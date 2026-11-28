@@ -98,6 +98,15 @@ const check = (ok, what) => { console.log((ok ? '✔ ' : '✘ ') + what); if (!o
   await sleep(600);
   check(await A.evaluate(() => window.__game.G.s.day === 2) && await B.evaluate(() => window.__game.G.players[window.__game.G.me].pose === null), 'Beide schlafen → neuer Tag, beide wach');
 
+  // Gast spielt später seine Kopie: landet wieder auf der echten Farm statt in einer getrennten Welt
+  await B.evaluate(() => [...document.querySelectorAll('[data-open=settings]')][0].click());
+  await B.click('#pbody [data-ui=leave]');
+  await B.click('[data-go=farms]');
+  await B.click('#farms [data-play]');
+  await B.waitForFunction(() => window.__game.G?.ready && window.__game.G.role === 'guest', null, { timeout: 30000 }).catch(() => {});
+  await sleep(500);
+  check(await B.evaluate(() => window.__game.G?.role === 'guest') && await A.evaluate(() => Object.keys(window.__game.G.players).length === 2), 'Kopie spielen verbindet zur echten Farm des Hosts');
+
   await A.evaluate(() => [...document.querySelectorAll('[data-open=settings]')][0].click());
   await A.click('#pbody [data-ui=leave]');
   await sleep(800);

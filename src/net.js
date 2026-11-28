@@ -44,7 +44,7 @@ export function join(code, h) {
     const peer = new Peer(opts());
     let done = false, live = false;
     const fail = e => { if (!done) { done = true; clearTimeout(timer); peer.destroy(); reject(e); } };
-    const timer = setTimeout(() => fail({ type: 'timeout' }), 15000);
+    const timer = setTimeout(() => fail({ type: 'timeout' }), 25000);
     // Nach dem Verbinden zählt nur die direkte Verbindung; Fehler des Vermittlungs-Servers sind dann egal.
     peer.on('error', e => { if (!done) fail(e); });
     peer.on('disconnected', () => setTimeout(() => { if (live && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
@@ -70,6 +70,6 @@ export function errorText(e) {
     'server-error': 'Der Vermittlungs-Server antwortet nicht. Versuch es gleich nochmal.',
     'socket-error': 'Keine Verbindung zum Vermittlungs-Server.',
     'browser-incompatible': 'Dieser Browser unterstützt keinen Multiplayer (WebRTC).',
-    timeout: 'Zeitüberschreitung – die Verbindung hat nicht geklappt.',
+    timeout: 'Zeitüberschreitung – die Verbindung hat nicht geklappt. Ist Kuschelhof beim Host geöffnet (Bildschirm an)?',
   }[e?.type] || 'Verbindung fehlgeschlagen (' + (e?.type || e?.message || e) + ')';
 }

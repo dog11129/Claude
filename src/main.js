@@ -203,7 +203,7 @@ function social(a, b, k) {
 }
 
 // ---------- Gast ----------
-async function startGuest(code) {
+async function startGuest(code, onFail) {
   unlock();
   const g = G = session('guest', null, null);
   g.joinCode = code;
@@ -214,6 +214,7 @@ async function startGuest(code) {
     if (G !== g) return;
     G = null;
     hideCover();
+    if (onFail) return onFail(e);
     showMenu('join');
     $('jerr').textContent = net.errorText(e);
   }
@@ -228,7 +229,7 @@ async function connectGuest(g) {
   g.lastHost = performance.now();
   conn.send({ t: 'join', profile });
   try {
-    await new Promise((res, rej) => { g.onWelcome = res; setTimeout(() => rej({ type: 'timeout' }), 10000); });
+    await new Promise((res, rej) => { g.onWelcome = res; setTimeout(() => rej({ type: 'timeout' }), 20000); });
   } catch (e) {
     conn.close();
     if (g.conn === conn) g.conn = null;
@@ -541,7 +542,12 @@ $('farms').onclick = e => {
     store.set('kh.farms', farms);
     showMenu('farms');
   }
-  if (b.dataset.play && farms[b.dataset.play] && !needName()) startHost(farms[b.dataset.play].s, b.dataset.play, farms[b.dataset.play].guest);
+  const f = farms[b.dataset.play];
+  if (!f || needName()) return;
+  const alone = () => startHost(f.s, b.dataset.play, f.guest);
+  // Kopie: die echte Farm läuft beim Host – sonst entstehen zwei getrennte Welten
+  if (f.guest && f.s.code) startGuest(f.s.code, () => confirm(`${f.guest}s Farm ist gerade nicht online.\n\nDie Kopie allein weiterspielen? Was du dort machst, landet NICHT auf ${f.guest}s Farm.`) ? alone() : showMenu('farms'));
+  else alone();
 };
 $('newbtn').onclick = () => {
   if (needName()) return;
@@ -1304,8 +1310,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  if (G?.ready) gameFrame(dt, now);
-  else {
+  if (G?.ready) { if (!G.reconnecting) gameFrame(dt, now); } // beim Neu-Verbinden liegt die Abdeckung drüber
+  else if ($('cover').classList.contains('hidden')) { // beim Verbinden nichts zeichnen – langsame PCs schaffen sonst den Aufbau nicht
     demo.time += dt;
     if (editor.isOpen) world.render(demo, { preview }, 'preview', dt, { preview: previewCam(preview.x, preview.z), hideNames: true });
     else world.render(demo, {}, null, dt, { orbit: true });
