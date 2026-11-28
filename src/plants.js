@@ -4,6 +4,12 @@
 // Pflanzen bleiben schlank (≈ 150–900 Dreiecke), weil bis zu ~250 gleichzeitig zu sehen sind.
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, GLOW, merge, box, cyl, cone } from './models.js';
+import { PLACE_X } from './models-extra.js';
+import { PLACE_12 } from './models-12.js';
+import { PLACE_13, fenceParts, gateFrame, gateLeaf } from './models-13.js';
+import { PLACE_14 } from './models-14.js';
+import { PLACE_15 } from './models-15.js';
+import { CROPS } from './data.js';
 
 const PI = Math.PI, H = PI / 2, TAU = PI * 2;
 let seed = 1;
@@ -19,7 +25,7 @@ function put(g, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
   return { g, c };
 }
 // ohne "parameters" behält merge() unsere glatten Normalen, auch bei wenigen Segmenten
-const plain = g => new THREE.BufferGeometry().copy(g);
+const plain = g => { const p = new THREE.BufferGeometry().copy(g); p.userData = { ...g.userData, src: [g.type, g.parameters] }; return p; }; // src: für den Blender-Nachbau
 function bend(g, fn) {
   const a = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < a.count; i++) { fn(v.fromBufferAttribute(a, i)); a.setXYZ(i, v.x, v.y, v.z); }
@@ -40,6 +46,7 @@ const ring = (R, t, c, x, y, z, rx = H, arc = TAU, ts = 16, rs = 5, ry = 0, rz =
 function soft(w, h, d, c, x = 0, y = 0, z = 0, e = 0.3, ry = 0, rx = 0, rz = 0, seg = 12) {
   const g = new THREE.SphereGeometry(1, seg, Math.round(seg * 2 / 3)), a = g.attributes.position.array;
   for (let i = 0; i < a.length; i++) a[i] = Math.sign(a[i]) * Math.abs(a[i]) ** e;
+  g.userData.soft = e; // für den Blender-Nachbau
   g.scale(w / 2, h / 2, d / 2);
   return put(g, c, x, y, z, rx, ry, rz);
 }
@@ -206,6 +213,48 @@ const CROP = {
     }
     return p;
   },
+  // Inselleben 12: Radieschen, Gurke, Paprika, Aubergine
+  radieschen(st) {
+    const p = [], s = [0, 0.6, 0.85, 1][st], n = [0, 4, 6, 7][st];
+    for (let i = 0; i < n; i++) p.push(leaf(0.2 * s, 0.1 * s, i % 2 ? LEAF : LEAFL, 0, 0.03, 0, i * TAU / n + 0.3, 1.0, 0.3, 0.3, 4, 6));
+    if (st >= 2) for (const [x, z, r] of st === 3 ? [[0, 0, 0.07], [0.13, 0.06, 0.055], [-0.11, 0.08, 0.05], [0.02, -0.13, 0.05]] : [[0, 0, 0.045]])
+      p.push(B(r, st === 3 ? 0xe8324a : 0xf08a9a, x, 0.02, z, 1, 0.9, 1, 8, 6), B(r * 0.5, 0xfff0f2, x, -0.005, z, 1, 0.5, 1, 6, 3), ...(x || z ? [leaf(0.1, 0.05, LEAF, x, 0.06, z, x * 9, 1.1, 0.3, 0.3, 4, 5), leaf(0.09, 0.05, LEAFL, x, 0.06, z, x * 9 + 2.4, 1.0, 0.3, 0.3, 4, 5)] : []));
+    return p;
+  },
+  gurke(st) {
+    const p = vine(st === 1 ? 3 : 5, st === 1 ? 0.18 : 0.3, st === 1 ? 0.13 : 0.17);
+    if (st >= 2) p.push(C(0.014, 0.018, 0.5, WOODD, 0, 0.25, -0.02, 5), tube([[0.05, 0.02, 0], [0.06, 0.2, 0.03], [-0.03, 0.35, -0.02], [0.02, 0.48, 0]], 0.012, STEM, 6, 4),
+      leaf(0.15, 0.15, LEAF, 0.04, 0.22, 0.02, 0.6, 0.5, 0.3, 0.3), leaf(0.14, 0.14, LEAFD, -0.02, 0.36, 0, 3.4, 0.5, 0.3, 0.3), leaf(0.12, 0.12, LEAF, 0.02, 0.46, 0, 1.9, 0.5, 0.3, 0.3));
+    if (st === 2) p.push(bloom(0.035, YEL, 0.08, 0.3, 0.06, 5, 0.4), bloom(0.03, YEL, -0.12, 0.08, 0.1, 5, 0.4), curl(0.1, 0.3, -0.04, 0.035));
+    if (st === 3) {
+      for (const [x, y, z, rz, len] of [[0.1, 0.2, 0.08, 0.15, 0.2], [-0.07, 0.3, 0.07, -0.2, 0.17], [0.16, 0.05, -0.08, 1.4, 0.19], [-0.17, 0.05, 0.1, 1.2, 0.16]])
+        p.push(put(plain(new THREE.CapsuleGeometry(0.032, len, 3, 7)), 0x4f9a3c, x, y, z, 0, x * 5, rz), B(0.012, YEL, x - Math.sin(rz) * (len / 2 + 0.035), y + Math.cos(rz) * -(len / 2 + 0.035) * (rz > 1 ? 0 : 1), z, 1, 1, 1, 4, 3));
+      p.push(bloom(0.03, YEL, -0.02, 0.44, 0.06, 5, 0.4), curl(0.1, 0.3, -0.04, 0.035));
+    }
+    return p;
+  },
+  paprika(st) {
+    const p = [], h = [0, 0.22, 0.42, 0.52][st], n = [0, 5, 8, 9][st];
+    p.push(tube([[0, 0, 0], [0.02, h * 0.5, 0.01], [0, h, 0]], 0.018, STEM, 6, 3));
+    for (let i = 0; i < n; i++) { const t = (i + 1) / (n + 1), a = i * 2.4; p.push(leaf(0.2 * (1.15 - t * 0.35), 0.11 * (1.15 - t * 0.35), i % 2 ? LEAF : LEAFD, 0, h * (0.25 + t * 0.75), 0, a, 0.5, 0.3, 0.3)); }
+    if (st === 2) for (const [x, y, z] of [[0.1, 0.3, 0.06], [-0.09, 0.36, 0.05]]) p.push(bloom(0.028, WHITE, x, y, z, 5, 0.3), B(0.03, 0x8fc85a, x, y - 0.06, z, 0.9, 1.2, 0.9, 6, 4));
+    if (st === 3) for (const [x, y, z, c] of [[0.12, 0.26, 0.09, 0xe8322c], [-0.11, 0.3, 0.08, 0xf2b01e], [0.03, 0.2, 0.16, 0xe8322c], [-0.04, 0.34, -0.12, 0x5fae3c]]) {
+      const g = bend(plain(new THREE.SphereGeometry(0.062, 8, 6)), v => { const k = 1 - 0.3 * Math.max(0, -v.y / 0.062); v.x *= k; v.z *= k; v.y *= 1.35; });
+      p.push({ g: g.translate(x, y, z), c }, C(0.012, 0.014, 0.05, LEAFD, x, y + 0.1, z, 5), B(0.03, LEAFD, x, y + 0.078, z, 1, 0.35, 1, 6, 3));
+    }
+    return p;
+  },
+  aubergine(st) {
+    const p = [], h = [0, 0.22, 0.44, 0.56][st], n = [0, 5, 8, 9][st];
+    p.push(tube([[0, 0, 0], [-0.02, h * 0.5, 0.01], [0.01, h, 0]], 0.02, 0x6a5a7a, 6, 3));
+    for (let i = 0; i < n; i++) { const t = (i + 1) / (n + 1), a = i * 2.4 + 0.5; p.push(leaf(0.24 * (1.15 - t * 0.35), 0.17 * (1.15 - t * 0.35), i % 2 ? 0x6aa860 : 0x5a9a58, 0, h * (0.2 + t * 0.8), 0, a, 0.5, 0.3, 0.25)); }
+    if (st === 2) for (const [x, y, z] of [[0.11, 0.32, 0.06], [-0.1, 0.38, 0.06]]) p.push(bloom(0.038, 0xc8a0f0, x, y, z, 5, 0.3), B(0.014, YEL, x, y + 0.01, z + 0.005, 1, 1, 1, 5, 3));
+    if (st === 3) for (const [x, y, z, s] of [[0.13, 0.2, 0.1, 1], [-0.12, 0.24, 0.09, 0.9], [0.02, 0.17, 0.18, 0.8]]) {
+      const g = bend(plain(new THREE.SphereGeometry(0.07 * s, 9, 7)), v => { const k = 1 - 0.35 * Math.max(0, v.y / (0.07 * s)); v.x *= k; v.z *= k; v.y *= 1.7; });
+      p.push({ g: g.translate(x, y, z), c: 0x5a2a7a }, B(0.02 * s, 0xa070c8, x + 0.03 * s, y - 0.04 * s, z + 0.04 * s, 1, 1.6, 0.5, 5, 3), put(plain(new THREE.ConeGeometry(0.045 * s, 0.05 * s, 5)), LEAFD, x, y + 0.12 * s, z), C(0.01, 0.012, 0.05, LEAFD, x, y + 0.16 * s, z, 5));
+    }
+    return p;
+  },
   melone(st) {
     if (st < 3) {
       const p = vine(st === 1 ? 3 : 5, st === 1 ? 0.2 : 0.34, st === 1 ? 0.15 : 0.2);
@@ -299,6 +348,65 @@ const CROP = {
   },
 };
 
+
+// ---------- Blumen (Tulpe, Kosmee, Stiefmütterchen, Rose, Hyazinthe) ----------
+const FCOL = { tulpe: 0xff5d7a, kosmee: 0xffd23f, stiefmuetterchen: 0xb48cff, rose: 0xe8283c, hyazinthe: 0x8f7bff, lilie: 0xfff0f4, mohn: 0xff3b2f, kornblume: 0x4f7dff, lavendel: 0xa98bff, pfingstrose: 0xff9ac4, glockenblume: 0x6f8cff, orchidee: 0xf2a0ff,
+  veilchen: 0x8a5cf0, anemone: 0xe8384c, iris: 0x7a6cf0, ranunkel: 0xffa24a, sonnenhut: 0xf070a8, aster: 0xb070e0, lupine: 0x5f7cf0, chrysantheme: 0xf2b83a,
+  gaensebluemchen: 0xffffff, ringelblume: 0xff9a2a, vergissmeinnicht: 0x6fa8ff, narzisse: 0xffe14a, nelke: 0xff7fa8, margerite: 0xfffbea, krokus: 0xb07bff, dahlie: 0xe0408a, schneegloeckchen: 0xffffff, christrose: 0xf8e2ec };
+for (const [k, c] of Object.entries(CROPS)) if (c.peony && c.flower !== undefined) FCOL[k] = c.flower; // Pfingstrosen in allen Farben
+// Pfingstrose: große, runde, gefüllte Blüte aus mehreren gewölbten Blütenblatt-Lagen
+function peonyHead(k, c, x, y, z) {
+  const sp = CROPS[k]?.peony, cols = sp === 'zweifarbig' ? [0xfff6f8, 0xffe0ea, 0xffa8c8, 0xff7fae] : sp === 'regenbogen' ? [0xff8a8a, 0xffd36a, 0x8fe3a0, 0x8fb8ff, 0xc8a0ff] : [shade(c, -0.08), c, shade(c, 0.04), shade(c, 0.09)];
+  const p = [bloom(0.115, cols[0], x, y, z, 10, 0.5, 0.016, -0.25, x * 9), bloom(0.095, cols[1], x, y + 0.018, z, 9, 0.75, 0.016, -0.25, x * 7 + 0.5), bloom(0.072, cols[2], x, y + 0.034, z, 8, 0.95, 0.014, -0.25, x * 5 + 1)];
+  if (cols[4]) p.push(bloom(0.05, cols[3], x, y + 0.046, z, 7, 1.0, 0.012, -0.25, x * 3), B(0.034, cols[4], x, y + 0.056, z, 1, 0.7, 1, 8, 6));
+  else p.push(B(0.046, cols[3], x, y + 0.05, z, 1, 0.72, 1, 8, 6));
+  return p;
+}
+// Neue Blumen mit eigener Blütenform (sonst: einfache Blüte)
+function newBloom(k, c, x, y, z) {
+  const Y = 0xffd23f;
+  if (k.startsWith('pfingstrose')) return peonyHead(k, c, x, y, z);
+  if (k === 'gaensebluemchen') return [bloom(0.05, c, x, y - 0.08, z, 12, 0.1, 0.01, -0.3, x * 9), B(0.018, Y, x, y - 0.075, z, 1, 0.6, 1, 6, 4)];
+  if (k === 'margerite') return [bloom(0.085, c, x, y, z, 14, 0.12, 0.012, -0.35, x * 9), B(0.026, Y, x, y + 0.01, z, 1, 0.6, 1, 7, 5)];
+  if (k === 'ringelblume') return [bloom(0.075, c, x, y, z, 12, 0.2, 0.014, -0.35, x * 9), bloom(0.05, shade(c, 0.08), x, y + 0.012, z, 10, 0.3, 0.012, -0.35, x * 7), B(0.022, 0xc8641a, x, y + 0.02, z, 1, 0.6, 1, 6, 4)];
+  if (k === 'vergissmeinnicht') return [0, 1, 2, 3, 4].flatMap(j => { const a = j * 1.26, px = x + Math.cos(a) * 0.035, pz = z + Math.sin(a) * 0.035, py = y + (j % 2) * 0.015; return [bloom(0.022, c, px, py, pz, 5, 0.2, 0.008, -0.2, a), B(0.008, Y, px, py + 0.006, pz, 1, 1, 1, 4, 3)]; });
+  if (k === 'narzisse') return [bloom(0.07, 0xfff6c8, x, y, z, 6, 0.15, 0.012, -1.2, x * 9), C(0.025, 0.035, 0.05, c, x, y + 0.02, z + 0.02, 10, true, -1.2)];
+  if (k === 'nelke') return [B(0.045, c, x, y + 0.03, z, 1, 0.7, 1, 9, 6), bloom(0.06, shade(c, 0.06), x, y + 0.02, z, 12, 0.5, 0.012), B(0.03, LEAF, x, y - 0.01, z, 0.8, 1.3, 0.8, 6, 4)];
+  if (k === 'krokus') return [B(0.04, c, x, y - 0.12, z, 1, 1.5, 1, 8, 6), ...[0, 1, 2].map(j => leaf(0.07, 0.04, shade(c, 0.05), x, y - 0.13, z, j * 2.1, 1.2, -0.1, 0.45, 4, 5)), B(0.012, 0xff9a2a, x, y - 0.06, z)];
+  if (k === 'dahlie') return [bloom(0.11, shade(c, -0.05), x, y, z, 12, 0.25, 0.014, -0.35, x * 9), bloom(0.08, c, x, y + 0.012, z, 10, 0.4, 0.014, -0.35, x * 7), bloom(0.05, shade(c, 0.1), x, y + 0.024, z, 8, 0.55, 0.012, -0.35, x * 5), B(0.02, shade(c, 0.15), x, y + 0.03, z, 1, 0.7, 1, 6, 4)];
+  // Inselleben 12
+  if (k === 'veilchen') return [[0, 0, 0], [0.05, -0.02, 0.04], [-0.05, -0.03, 0.03]].flatMap(([dx, dy, dz], j) => [bloom(0.04, j ? shade(c, 0.06) : c, x + dx, y - 0.1 + dy, z + dz, 5, 0.25, 0.01, -0.5, x * 9 + j), B(0.011, Y, x + dx, y - 0.094 + dy, z + dz + 0.006, 1, 0.7, 1, 5, 3)]);
+  if (k === 'anemone') return [bloom(0.088, c, x, y, z, 6, 0.3, 0.014, -0.4, x * 9), bloom(0.036, 0xfff3c0, x, y + 0.008, z, 10, 0.1, 0.006, -0.4, x * 5), B(0.027, 0x2b2030, x, y + 0.014, z + 0.006, 1, 0.6, 1, 7, 5)];
+  if (k === 'iris') return [...[0, 1, 2].map(j => leaf(0.1, 0.06, shade(c, 0.06), x, y, z, j * 2.094, 1.35, -0.15, 0.45, 4, 5)), ...[0, 1, 2].flatMap(j => [leaf(0.115, 0.075, shade(c, -0.05), x, y, z, j * 2.094 + 1.047, 0.25, 0.9, 0.2, 4, 6), B(0.014, Y, x + Math.sin(j * 2.094 + 1.047) * 0.04, y + 0.012, z + Math.cos(j * 2.094 + 1.047) * 0.04, 1, 0.6, 1.6, 5, 3)]), B(0.02, LEAF, x, y - 0.01, z, 0.9, 1.4, 0.9, 6, 4)];
+  if (k === 'ranunkel') return [bloom(0.085, shade(c, -0.06), x, y, z, 9, 0.6, 0.016, -0.25, x * 9), bloom(0.07, c, x, y + 0.016, z, 8, 0.85, 0.016, -0.25, x * 7 + 0.4), bloom(0.052, shade(c, 0.06), x, y + 0.03, z, 7, 1.0, 0.014, -0.25, x * 5 + 0.9), B(0.03, shade(c, 0.12), x, y + 0.044, z, 1, 0.75, 1, 8, 6)];
+  if (k === 'sonnenhut') return [...Array.from({ length: 10 }, (_, j) => leaf(0.085, 0.032, j % 2 ? c : shade(c, 0.05), x, y + 0.005, z, j * 0.628 + x * 9, 0.05, 0.85, 0.15, 3, 5)), B(0.04, 0xc8641a, x, y + 0.03, z, 1, 1.05, 1, 8, 6), B(0.022, 0x8a4418, x, y + 0.06, z, 1, 0.8, 1, 6, 4)];
+  if (k === 'aster') return [bloom(0.082, c, x, y, z, 12, 0.12, 0.01, -0.35, x * 9), bloom(0.06, shade(c, 0.07), x, y + 0.008, z, 9, 0.22, 0.01, -0.35, x * 7 + 0.3), B(0.024, Y, x, y + 0.016, z + 0.004, 1, 0.6, 1, 7, 5)];
+  if (k === 'lupine') return Array.from({ length: 10 }, (_, j) => { const a = j * 2.4, r = 0.042 * (1 - j / 13); return B(0.032 - j * 0.0018, j % 3 === 0 ? shade(c, 0.14) : j % 3 === 1 ? c : shade(c, -0.05), x + Math.cos(a) * r, y - 0.09 + j * 0.027, z + Math.sin(a) * r, 1, 0.9, 1, 5, 4); });
+  if (k === 'chrysantheme') return [bloom(0.092, shade(c, -0.07), x, y, z, 12, 0.35, 0.014, -0.3, x * 9), bloom(0.076, c, x, y + 0.014, z, 10, 0.6, 0.014, -0.3, x * 7 + 0.2), bloom(0.056, shade(c, 0.07), x, y + 0.028, z, 8, 0.85, 0.012, -0.3, x * 5 + 0.5), B(0.03, shade(c, 0.13), x, y + 0.042, z, 1, 0.7, 1, 8, 6)];
+  if (k === 'schneegloeckchen') return [B(0.035, c, x + 0.03, y - 0.04, z, 0.9, 1.35, 0.9, 8, 6), B(0.015, LEAF, x + 0.03, y + 0.005, z, 1, 1, 1, 5, 3), stick([x, y, z], [x + 0.03, y + 0.01, z], 0.006, STEM, 3)];
+  if (k === 'christrose') return [bloom(0.085, c, x, y, z, 5, 0.25, 0.014, -0.4, x * 9), bloom(0.05, 0xfff8fb, x, y + 0.01, z, 5, 0.3, 0.012, -0.4, x * 9 + 0.6), B(0.025, Y, x, y + 0.02, z, 1, 0.5, 1, 7, 4)];
+  return null;
+}
+function flowerPlant(k, st) {
+  const c = FCOL[k], p = [];
+  const n = st === 1 ? 4 : 6;
+  for (let i = 0; i < n; i++) p.push(leaf(k === 'tulpe' || k === 'hyazinthe' ? 0.2 : 0.13, k === 'tulpe' || k === 'hyazinthe' ? 0.06 : 0.08, i % 2 ? LEAF : LEAFL, 0, 0.01, 0, i * TAU / n + 0.3, 1.0, 0.35, 0.35, 4, 6));
+  if (st === 1) return p;
+  const heads = [[0, 0.3, 0], [0.13, 0.24, 0.06], [-0.1, 0.22, -0.09]].slice(0, st === 2 ? 1 : 3);
+  for (const [x, y, z] of heads) {
+    p.push(stick([x * 0.3, 0, z * 0.3], [x, y, z], 0.012, STEM, 4));
+    if (st === 2) { p.push(B(0.04, c, x, y + 0.03, z, 1, 1.4, 1, 6, 5), B(0.03, LEAF, x, y, z, 1.1, 0.8, 1.1, 6, 4)); continue; }
+    const nb = newBloom(k, c, x, y, z);
+    if (nb) p.push(...nb);
+    else if (k === 'tulpe') p.push(B(0.06, c, x, y + 0.05, z, 1, 1.3, 1, 8, 6), ...[0, 1, 2].map(j => leaf(0.09, 0.065, c, x, y + 0.01, z, j * 2.1, 1.25, -0.05, 0.45, 4, 5)));
+    else if (k === 'rose') p.push(B(0.06, c, x, y + 0.04, z, 1, 0.85, 1, 9, 6), B(0.045, shade(c, 0.08), x, y + 0.07, z, 1, 0.8, 1, 8, 5), bloom(0.075, shade(c, -0.05), x, y + 0.02, z, 6, 0.55, 0.016));
+    else if (k === 'hyazinthe') for (let j = 0; j < 9; j++) { const a = j * 2.4; p.push(B(0.03, j % 2 ? c : shade(c, 0.1), x + Math.cos(a) * 0.035, y + 0.02 + j * 0.018, z + Math.sin(a) * 0.035, 1, 1, 1, 6, 4)); }
+    else p.push(bloom(k === 'kosmee' ? 0.09 : 0.075, c, x, y, z, k === 'kosmee' ? 8 : 5, k === 'kosmee' ? 0.15 : 0.25, 0.016, -0.35, x * 9), B(0.025, k === 'kosmee' ? 0xffa020 : 0xfff0a0, x, y + 0.012, z + 0.01, 1, 0.7, 1, 6, 4));
+  }
+  return p;
+}
+for (const k of Object.keys(FCOL)) CROP[k] = st => flowerPlant(k, st);
+
 // ---------- Platzierbares ----------
 const tree = (blobs) => blobs.map(([x, y, z, r, c, sy = 0.85]) => B(r, c, x, y, z, 1, sy, 1, 12, 9));
 const trunk = () => [C(0.1, 0.15, 1.05, BARK, 0, 0.52, 0, 9), stick([0, 0.8, 0], [0.32, 1.2, 0.08], 0.06, BARK, 6, 0.04), stick([0, 0.85, 0], [-0.3, 1.25, -0.1], 0.06, BARK, 6, 0.04),
@@ -306,6 +414,10 @@ const trunk = () => [C(0.1, 0.15, 1.05, BARK, 0, 0.52, 0, 9), stick([0, 0.8, 0],
 const FLOWERS = [ROSE, 0xffe066, LILA, WHITE, 0xff9f6b, PINK];
 
 const PLACE = {
+  bienenstock: () => [box(0.7, 0.12, 0.7, 0x9a6b44, 0, 0.06, 0), ...[0, 1, 2, 3].map(i => box(0.62 - i * 0.02, 0.18, 0.62 - i * 0.02, i % 2 ? 0xffd23f : 0xf2b632, 0, 0.21 + i * 0.18, 0)), cone(0.5, 0.32, 0xc99260, 0, 1.02, 0, 4, 0, Math.PI / 4), box(0.16, 0.06, 0.04, 0x4a3a2a, 0, 0.3, 0.32), B(0.04, 0x2a2222, 0.3, 0.8, 0.3), B(0.04, 0xffd23f, 0.34, 0.82, 0.28)],
+  beerenstrauch: ready => [B(0.45, 0x4f9f44, 0, 0.42, 0, 1.1, 0.9, 1), B(0.3, 0x5fb84a, 0.22, 0.6, 0.12, 1, 0.9, 1), ...(ready ? Array.from({ length: 10 }, (_, i) => B(0.065, 0x4a5aff, Math.cos(i * 2.4) * 0.42, 0.42 + Math.sin(i * 1.3) * 0.24, Math.sin(i * 2.4) * 0.34 + 0.12)) : [])],
+  kristallfels: () => [[B(0.45, 0x8a8094, 0, 0.26, 0, 1.2, 0.7, 1), B(0.3, 0x9a90a4, 0.3, 0.2, 0.2), C(0.09, 0.09, 0.6, 0xc9a8ff, 0, 0.6, 0, 6), cone(0.09, 0.18, 0xd8c8ff, 0, 0.98, 0, 6), C(0.07, 0.07, 0.4, 0x8fd4ff, 0.22, 0.5, 0.05, 6, false, 0, 0, -0.4), C(0.07, 0.07, 0.38, 0xff9ad8, -0.22, 0.48, -0.02, 6, false, 0, 0, 0.45)], [B(0.08, 0, 0, 0.45, 0.12)]],
+  pilzlaterne: () => [[C(0.1, 0.13, 0.7, 0xfff6ee, 0, 0.35, 0, 12), B(0.38, 0xff5a4a, 0, 0.78, 0, 1, 0.55, 1), ...Array.from({ length: 6 }, (_, i) => B(0.05, 0xffffff, Math.cos(i) * 0.3, 0.86, Math.sin(i) * 0.3))], [B(0.3, 0, 0, 0.66, 0, 1, 0.2, 1)]],
   weg() {
     seed = 3;
     const p = [];
@@ -405,6 +517,28 @@ const PLACE = {
     p.push(...heart(0.11, ROSE, 0, 0.69, -0.215, 0.3));
     return p;
   },
+  sonnenschirm() {
+    const p = [C(0.03, 0.03, 1.9, WHITE, 0, 0.95, 0, 8), C(0.16, 0.2, 0.08, WOODD, 0, 0.04, 0, 10)];
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8, a2 = (i + 1) * TAU / 8, c = i % 2 ? WHITE : 0x5ab8e8;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 2.05, 0, Math.sin(a) * 1.05, 1.62, Math.cos(a) * 1.05, Math.sin(a2) * 1.05, 1.62, Math.cos(a2) * 1.05], 3));
+      g.computeVertexNormals(); p.push({ g, c }, B(0.07, c, Math.sin((a + a2) / 2) * 1.0, 1.6, Math.cos((a + a2) / 2) * 1.0, 1, 0.6, 1, 6, 4)); }
+    p.push(B(0.05, 0xffd23f, 0, 2.08, 0, 1, 1, 1, 8, 6));
+    return p;
+  },
+  liegestuhl() {
+    const p = [];
+    for (const x of [-0.28, 0.28]) p.push(stick([x, 0, 0.45], [x, 0.3, -0.05], 0.025, WOODD, 6), stick([x, 0.3, -0.05], [x, 0.75, -0.4], 0.025, WOODD, 6), stick([x, 0, -0.35], [x, 0.3, -0.05], 0.025, WOODD, 6));
+    for (let i = 0; i < 6; i++) { const t = i / 5, y = 0.3 + t * 0.45, z = -0.05 - t * 0.35; p.push(soft(0.56, 0.03, 0.1, i % 2 ? 0xff8fab : WHITE, 0, y, z, 0.3, 0, -0.9)); }
+    for (let i = 0; i < 4; i++) p.push(soft(0.56, 0.03, 0.12, i % 2 ? 0xff8fab : WHITE, 0, 0.31 - i * 0.02, 0.06 + i * 0.12, 0.3, 0, 0.15));
+    return p;
+  },
+  sternlampe() {
+    const p = [C(0.16, 0.2, 0.08, 0x3d4458, 0, 0.04, 0, 10), C(0.03, 0.035, 1.0, 0x3d4458, 0, 0.55, 0, 8)];
+    const star = [];
+    for (let i = 0; i < 5; i++) { const a = i * TAU / 5; star.push(cone(0.09, 0.26, 0, Math.sin(a) * 0.13, 1.25 + Math.cos(a) * 0.13, 0, 6, 0, 0, -a)); }
+    star.push(B(0.12, 0, 0, 1.25, 0, 1, 1, 0.6, 10, 8));
+    return [p, star];
+  },
   kirschbaum() {
     seed = 21;
     const P = [0xffb7d0, 0xffa3c4, 0xffc8dc, 0xff94b8], p = [...trunk(), ...tree([
@@ -476,18 +610,156 @@ const PLACE = {
     return p;
   },
 
-  apfelbaum(ready) {
+  apfelbaum(ready, fruitCol = 0xff3b3b, big = 1) {
     seed = 31;
     const G = [0x5fb84a, 0x4fa843, 0x6cc455, 0x47993f], p = [...trunk(), ...tree([
       [0, 1.55, 0, 0.55, G[0]], [0.42, 1.36, 0.12, 0.38, G[1]], [-0.4, 1.42, -0.06, 0.4, G[2]], [0.04, 1.95, 0.0, 0.38, G[2]],
       [-0.1, 1.32, 0.36, 0.34, G[3]], [0.22, 1.6, -0.34, 0.36, G[1]], [-0.3, 1.78, 0.22, 0.27, G[0]]])];
     if (ready) for (const [a, e] of [[0.1, 0.1], [0.9, -0.15], [-0.7, 0.05], [1.8, 0.2], [-1.6, -0.1], [0.4, 0.6], [-0.3, -0.35], [2.6, -0.05], [3.6, 0.3], [-0.9, 0.55]]) {
       const [x, y, z] = onBall(0, 1.55, 0.02, 0.6, a, e, 0.88);
-      p.push(B(0.075, 0xff3b3b, x, y, z, 1, 0.92, 1, 8, 6), stick([x, y + 0.06, z], [x + 0.01, y + 0.1, z], 0.008, BARK, 3), leaf(0.05, 0.03, LEAFL, x + 0.01, y + 0.09, z, a, 0.4, 0, 0.3, 4, 4));
+      p.push(B(0.075 * big, fruitCol, x, y, z, 1, 0.92, 1, 8, 6), stick([x, y + 0.06, z], [x + 0.01, y + 0.1, z], 0.008, BARK, 3), leaf(0.05, 0.03, LEAFL, x + 0.01, y + 0.09, z, a, 0.4, 0, 0.3, 4, 4));
     }
     else for (let i = 0; i < 10; i++) { const [x, y, z] = onBall(0, 1.55, 0.05, 0.62, rnd() * TAU, (rnd() - 0.2) * 1.1, 0.85); p.push(bloom(0.05, i % 2 ? WHITE : 0xffd6e4, x, y, z, 5, 0.2, 0.02, (rnd() - 0.5), rnd() * 3)); }
     for (const o of p) o.g.scale(0.92, 0.92, 0.92);
     return p;
+  },
+  orangenbaum: ready => PLACE.apfelbaum(ready, 0xffa21f, 1.1),
+  pfirsichbaum: ready => PLACE.apfelbaum(ready, 0xffa98a, 1.05),
+  kirschenbaum: ready => PLACE.apfelbaum(ready, 0xd8102c, 0.8),
+  birnbaum: ready => PLACE.apfelbaum(ready, 0xd6dc4a, 1.05),
+  // ---------- Bürgermeister-Update ----------
+  bananenbaum(ready) { // Staude mit großen Blättern und Bananenbündel
+    seed = 41;
+    const p = [C(0.09, 0.14, 1.5, 0x9a8a4a, 0, 0.75, 0, 9)];
+    for (let i = 0; i < 7; i++) { const a = i * TAU / 7; p.push(leaf(0.95, 0.32, i % 2 ? LEAF : LEAFD, 0, 1.45, 0, a, 0.5, 0.55, 0.15, 5, 8)); }
+    if (ready) for (let i = 0; i < 6; i++) { const a = i * 1.1; p.push(B(0.05, 0xffe14d, Math.sin(a) * 0.12, 1.15 - (i % 3) * 0.06, Math.cos(a) * 0.12 + 0.12, 1, 2.6, 1, 6, 5, 0.3, 0, 0.4)); }
+    return p;
+  },
+  mangobaum: ready => PLACE.apfelbaum(ready, 0xff9a3c, 1.25),
+  hortensie() {
+    seed = 51;
+    const p = [];
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6; p.push(B(0.22, i % 2 ? LEAF : LEAFD, Math.sin(a) * 0.18, 0.25, Math.cos(a) * 0.18, 1, 0.8, 1, 9, 7)); }
+    for (let i = 0; i < 7; i++) { const [x, y, z] = onBall(0, 0.32, 0, 0.3, rnd() * TAU, rnd() * 1.2, 0.9); p.push(B(0.1, i % 3 ? 0x8fb4ff : 0xd9a0ff, x, y, z, 1, 0.85, 1, 8, 6)); }
+    return p;
+  },
+  buchsbaum() {
+    return [C(0.2, 0.16, 0.26, 0xd27a5a, 0, 0.13, 0, 12), B(0.32, LEAFD, 0, 0.56, 0, 1, 1, 1, 14, 10), B(0.12, LEAF, 0.1, 0.72, 0.18, 1, 0.8, 1, 8, 6)];
+  },
+  rosenbogen() {
+    const p = [];
+    for (const x of [-0.55, 0.55]) p.push(C(0.03, 0.03, 1.5, WHITE, x, 0.75, 0, 6));
+    p.push(ring(0.55, 0.03, WHITE, 0, 1.5, 0, 0, PI, 16, 4));
+    for (let i = 0; i < 16; i++) { const a = i / 15 * PI, r = 0.55; p.push(B(0.08, i % 2 ? LEAF : LEAFD, Math.cos(a) * r, 1.5 + Math.sin(a) * r, 0, 1, 1, 0.8, 7, 5), B(0.05, i % 3 ? 0xff3b5c : PINK, Math.cos(a) * r + 0.03, 1.52 + Math.sin(a) * r, 0.06, 1, 1, 1, 6, 4)); }
+    for (const x of [-0.55, 0.55]) for (let j = 0; j < 4; j++) p.push(B(0.07, LEAF, x, 0.3 + j * 0.3, 0.04, 1, 1, 0.8, 6, 4), B(0.045, 0xff3b5c, x + 0.04, 0.38 + j * 0.3, 0.08, 1, 1, 1, 6, 4));
+    return p;
+  },
+  tikifackel() {
+    const p = [C(0.04, 0.05, 1.3, 0x8a5a3a, 0, 0.65, 0, 6), C(0.1, 0.07, 0.22, 0xc9a06a, 0, 1.35, 0, 8), ring(0.1, 0.015, 0x6b4428, 0, 1.3, 0, H, TAU, 10, 3)];
+    return [p, [cone(0.08, 0.26, 0, 0, 1.58, 0, 7), B(0.07, 0, 0, 1.5, 0, 1, 1, 1, 7, 5)]];
+  },
+  haengematte() {
+    const p = [];
+    for (const x of [-0.7, 0.7]) p.push(C(0.05, 0.06, 1.2, 0x8a5a3a, x, 0.6, 0, 7), B(0.06, 0x8a5a3a, x, 1.22, 0, 1, 1, 1, 6, 4));
+    const pts = Array.from({ length: 9 }, (_, i) => { const t = i / 8; return [-0.68 + t * 1.36, 1.0 - Math.sin(t * PI) * 0.45, 0]; });
+    p.push(tube(pts, 0.025, 0xc9a06a, 12, 4));
+    for (let i = 0; i < 7; i++) { const t = (i + 0.5) / 7, x = -0.6 + t * 1.2, y = 0.98 - Math.sin(t * PI) * 0.43; p.push(soft(0.18, 0.03, 0.5, i % 2 ? 0xff8fab : 0x6cc4ff, x, y, 0, 0.3, 0, 0, Math.cos(t * PI) * 0.6)); }
+    return p;
+  },
+  surfbrett() {
+    return [soft(0.42, 1.5, 0.08, 0x6cc4ff, 0, 0.78, 0, 0.6, 0, -0.12), soft(0.08, 1.3, 0.09, WHITE, 0, 0.8, 0.005, 0.5, 0, -0.12), B(0.06, 0xffd23f, 0, 1.05, 0.06, 1, 1, 0.3, 6, 4), soft(0.6, 0.1, 0.3, 0xeedcaa, 0, 0.04, 0.05, 0.6)];
+  },
+  sandburg() {
+    const SA = 0xeedcaa, p = [soft(0.9, 0.12, 0.8, SA, 0, 0.06, 0, 0.6), soft(0.5, 0.3, 0.4, SA, 0, 0.27, 0, 0.3)];
+    for (const [x, z] of [[-0.3, -0.25], [0.3, -0.25], [-0.3, 0.25], [0.3, 0.25]]) p.push(C(0.1, 0.12, 0.42, SA, x, 0.27, z, 10), cone(0.11, 0.14, SA, x, 0.55, z, 10));
+    p.push(C(0.008, 0.008, 0.3, BARK, 0, 0.55, 0, 4), box(0.12, 0.08, 0.01, RED, 0.06, 0.66, 0), B(0.05, 0xffb7c8, 0.35, 0.03, 0.35, 1, 0.5, 1, 6, 4));
+    return p;
+  },
+  pokal() {
+    const G = 0xffd23f;
+    return [C(0.22, 0.26, 0.1, STONE, 0, 0.05, 0, 12), soft(0.36, 0.2, 0.36, 0x6b4428, 0, 0.2, 0, 0.4), C(0.05, 0.08, 0.25, G, 0, 0.42, 0, 10), C(0.2, 0.06, 0.35, G, 0, 0.72, 0, 14),
+      ring(0.1, 0.025, G, -0.22, 0.75, 0, 0, TAU, 10, 4), ring(0.1, 0.025, G, 0.22, 0.75, 0, 0, TAU, 10, 4), B(0.04, 0xffffff, 0, 0.92, 0, 1, 1, 1, 6, 4)];
+  },
+  baustelle() { // Bauschild mit Absperrung und Steinhaufen
+    const p = [C(0.03, 0.03, 1.1, WOODD, -0.25, 0.55, 0, 6), C(0.03, 0.03, 1.1, WOODD, 0.25, 0.55, 0, 6), soft(0.75, 0.45, 0.05, WHITE, 0, 0.95, 0.02, 0.2),
+      soft(0.7, 0.08, 0.06, 0xff8a2a, 0, 1.12, 0.05, 0.3), B(0.12, 0xffd23f, 0, 0.92, 0.05, 1, 1, 0.3, 8, 6)];
+    for (const [x, z] of [[-0.9, 0.8], [0.9, 0.8], [-0.9, -0.8], [0.9, -0.8]]) p.push(C(0.05, 0.07, 0.5, 0xff8a2a, x, 0.25, z, 6), ring(0.05, 0.012, WHITE, x, 0.32, z, H, TAU, 8, 3));
+    for (const [a, b] of [[[-0.9, 0.8], [0.9, 0.8]], [[-0.9, -0.8], [-0.9, 0.8]], [[0.9, -0.8], [0.9, 0.8]]]) for (const y of [0.32, 0.18]) p.push(stick([a[0], y, a[1]], [b[0], y, b[1]], 0.012, y > 0.3 ? 0xff5050 : WHITE, 4));
+    for (let i = 0; i < 6; i++) p.push(soft(0.2, 0.12, 0.16, i % 2 ? STONE : 0xb9b4ad, 0.5 - (i % 3) * 0.14, 0.06 + Math.floor(i / 3) * 0.1, -0.45 + (i % 2) * 0.1, 0.5, i));
+    return p;
+  },
+  laternenpfahl() {
+    const M = 0x2f3e5c, p = [C(0.16, 0.2, 0.12, M, 0, 0.06, 0, 10), C(0.05, 0.06, 2.2, M, 0, 1.2, 0, 8), ring(0.06, 0.02, BRASS, 0, 0.6, 0, H, TAU, 10, 4)];
+    for (const sx of [-1, 1]) p.push(stick([0, 2.1, 0], [sx * 0.4, 2.15, 0], 0.025, M, 5), C(0.12, 0.08, 0.06, M, sx * 0.4, 2.05, 0, 6), cone(0.15, 0.16, M, sx * 0.4, 2.42, 0, 6));
+    return [p, [-1, 1].map(sx => C(0.09, 0.07, 0.24, 0, sx * 0.4, 2.2, 0, 6))];
+  },
+  sonnenuhr() {
+    const p = [C(0.4, 0.45, 0.12, STONE, 0, 0.06, 0, 16), C(0.22, 0.28, 0.6, STONE, 0, 0.42, 0, 12), C(0.42, 0.38, 0.08, 0xe6dfd5, 0, 0.76, 0, 20)];
+    for (let i = 0; i < 12; i++) { const a = i * TAU / 12; p.push(box(0.03, 0.01, 0.08, DARK, Math.sin(a) * 0.32, 0.805, Math.cos(a) * 0.32, a)); }
+    p.push(cone(0.18, 0.3, BRASS, 0, 0.92, 0, 3, 0, 0, 0), B(0.03, BRASS, 0, 1.08, 0, 1, 1, 1, 6, 4));
+    return p;
+  },
+  picknick() {
+    const p = [soft(1.4, 0.06, 0.7, WOOD, 0, 0.62, 0, 0.25), soft(1.4, 0.05, 0.22, WOOD, 0, 0.36, 0.55, 0.25), soft(1.4, 0.05, 0.22, WOOD, 0, 0.36, -0.55, 0.25)];
+    for (const x of [-0.55, 0.55]) p.push(stick([x, 0, 0.6], [x, 0.62, -0.1], 0.04, WOODD, 6), stick([x, 0, -0.6], [x, 0.62, 0.1], 0.04, WOODD, 6));
+    p.push(soft(0.6, 0.02, 0.45, 0xff6b6b, 0.1, 0.66, 0, 0.2), soft(0.3, 0.2, 0.2, 0xc9a06a, -0.4, 0.75, 0, 0.5), ring(0.1, 0.015, 0x8a5a3a, -0.4, 0.88, 0, 0, PI, 10, 3), B(0.06, RED, 0.25, 0.7, 0.05, 1, 1, 1, 7, 5));
+    return p;
+  },
+  blumentor() {
+    const p = [];
+    for (const x of [-0.8, 0.8]) p.push(soft(0.24, 2.0, 0.24, WHITE, x, 1.0, 0, 0.3), B(0.14, WHITE, x, 2.08, 0, 1, 1, 1, 8, 6));
+    p.push(ring(0.8, 0.07, WHITE, 0, 2.0, 0, 0, PI, 18, 5));
+    for (let i = 0; i < 22; i++) { const a = i / 21 * PI; p.push(B(0.1, [ROSE, 0xffe066, LILA, 0xff9f6b][i % 4], Math.cos(a) * 0.8, 2.0 + Math.sin(a) * 0.8, 0.07, 1, 1, 0.7, 7, 5)); }
+    for (const x of [-0.8, 0.8]) for (let j = 0; j < 6; j++) p.push(B(0.08, j % 2 ? LEAF : 0xff8fab, x + (j % 2 ? 0.1 : -0.1), 0.3 + j * 0.28, 0.12, 1, 1, 0.8, 6, 4));
+    return p;
+  },
+  fernrohr() {
+    const p = [C(0.3, 0.34, 0.12, STONE, 0, 0.06, 0, 12)];
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3; p.push(stick([Math.sin(a) * 0.25, 0.1, Math.cos(a) * 0.25], [0, 0.95, 0], 0.03, BRASS, 5)); }
+    p.push(C(0.09, 0.12, 0.9, 0x3b4a7a, 0, 1.15, 0.1, 12, false, -0.7), C(0.13, 0.13, 0.08, BRASS, 0, 1.45, 0.42, 12, false, -0.7), C(0.06, 0.06, 0.1, BRASS, 0, 0.85, -0.25, 8, false, -0.7));
+    return p;
+  },
+  statue() { // Teddy auf Sockel
+    const T = 0xd9d2c8, p = [soft(0.7, 0.5, 0.7, STONE, 0, 0.25, 0, 0.3), soft(0.8, 0.08, 0.8, 0xb9b4ad, 0, 0.52, 0, 0.3)];
+    p.push(B(0.32, T, 0, 0.88, 0, 1, 1.05, 0.9, 12, 10), B(0.25, T, 0, 1.35, 0, 1, 1, 1, 12, 10), B(0.09, T, -0.2, 1.55, 0, 1, 1, 0.7, 8, 6), B(0.09, T, 0.2, 1.55, 0, 1, 1, 0.7, 8, 6),
+      B(0.09, 0xece6de, 0, 1.3, 0.21, 1.3, 0.9, 0.8, 8, 6), B(0.1, T, -0.3, 0.95, 0.12, 1, 1.4, 1, 8, 6), B(0.1, T, 0.3, 0.95, 0.12, 1, 1.4, 1, 8, 6), ...heart(0.16, 0xe0b0b0, 0, 0.9, 0.29, 0.3));
+    return p;
+  },
+  pavillon() {
+    const p = [C(1.1, 1.15, 0.2, STONE, 0, 0.1, 0, 8), C(1.05, 1.05, 0.04, WOODL, 0, 0.22, 0, 8)];
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + PI / 8; p.push(C(0.05, 0.05, 1.5, WHITE, Math.sin(a) * 0.95, 0.97, Math.cos(a) * 0.95, 8)); if (i !== 0) p.push(stick([Math.sin(a) * 0.95, 0.55, Math.cos(a) * 0.95], [Math.sin(a + PI / 4) * 0.95, 0.55, Math.cos(a + PI / 4) * 0.95], 0.02, WHITE, 4)); }
+    p.push(C(1.2, 1.2, 0.08, WHITE, 0, 1.74, 0, 8), cone(1.3, 0.8, 0x6cc4ff, 0, 2.18, 0, 8), B(0.08, BRASS, 0, 2.62, 0, 1, 1, 1, 8, 6));
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + PI / 8; p.push(B(0.05, [ROSE, YEL][i % 2], Math.sin(a) * 1.2, 1.68, Math.cos(a) * 1.2, 1, 1, 1, 6, 4)); }
+    return p;
+  },
+  springbrunnen() {
+    seed = 61;
+    const p = [C(1.0, 1.05, 0.35, STONE, 0, 0.17, 0, 24), ring(1.0, 0.08, 0xe6dfd5, 0, 0.35, 0, H, TAU, 30, 6), C(0.94, 0.94, 0.02, WATER, 0, 0.3, 0, 24),
+      C(0.12, 0.16, 0.8, STONE, 0, 0.7, 0, 10), C(0.45, 0.14, 0.15, STONE, 0, 1.08, 0, 16), ring(0.44, 0.04, 0xe6dfd5, 0, 1.15, 0, H, TAU, 20, 5), C(0.4, 0.4, 0.015, WATER, 0, 1.13, 0, 16),
+      C(0.05, 0.08, 0.35, STONE, 0, 1.3, 0, 8), C(0.2, 0.06, 0.08, STONE, 0, 1.5, 0, 12), B(0.07, 0xbfeaff, 0, 1.68, 0, 1, 2, 1, 8, 6)];
+    for (let i = 0; i < 8; i++) { const a = i * TAU / 8; p.push(tube([[Math.sin(a) * 0.42, 1.12, Math.cos(a) * 0.42], [Math.sin(a) * 0.62, 0.9, Math.cos(a) * 0.62], [Math.sin(a) * 0.72, 0.32, Math.cos(a) * 0.72]], 0.02, 0xbfeaff, 6, 4)); }
+    return p;
+  },
+  windmuehle() {
+    const p = [C(0.55, 0.85, 2.6, 0xfff3e0, 0, 1.3, 0, 12), cone(0.75, 0.9, 0xd27a5a, 0, 3.05, 0, 12), soft(0.5, 0.75, 0.06, 0x8f603c, 0, 0.45, 0.78, 0.2, 0, 0.18),
+      C(0.1, 0.1, 0.4, WOODD, 0, 2.55, 0.65, 8, false, H), B(0.12, WOODD, 0, 2.55, 0.85, 1, 1, 1, 8, 6)];
+    for (let i = 0; i < 4; i++) { const a = i * H + 0.3; p.push(...[0.3, 0.6, 0.9, 1.2].map(r => soft(0.34, 0.04, 0.02, WHITE, Math.sin(a) * r, 2.55 + Math.cos(a) * r, 0.88, 0.3, 0, 0, -a)), stick([0, 2.55, 0.9], [Math.sin(a) * 1.45, 2.55 + Math.cos(a) * 1.45, 0.9], 0.03, WOODD, 4)); }
+    for (const y of [1.1, 1.9]) p.push(soft(0.3, 0.3, 0.05, SKY, 0, y, 0.68 - (y - 1.1) * 0.15, 0.3, 0, 0.2));
+    return p;
+  },
+  glockenturm() {
+    const p = [soft(1.0, 0.3, 1.0, STONE, 0, 0.15, 0, 0.2), soft(0.8, 2.6, 0.8, 0xfff3e0, 0, 1.6, 0, 0.15), soft(0.95, 0.12, 0.95, WHITE, 0, 2.95, 0, 0.2)];
+    for (const [x, z] of [[-0.38, -0.38], [0.38, -0.38], [-0.38, 0.38], [0.38, 0.38]]) p.push(C(0.06, 0.06, 0.9, WHITE, x, 3.45, z, 8));
+    p.push(soft(1.0, 0.12, 1.0, WHITE, 0, 3.95, 0, 0.2), cone(0.75, 1.0, 0x4f7fc9, 0, 4.5, 0, 4, 0, PI / 4), B(0.06, BRASS, 0, 5.05, 0, 1, 1, 1, 8, 6));
+    p.push(C(0.12, 0.28, 0.4, BRASS, 0, 3.4, 0, 14), B(0.06, BRASS, 0, 3.18, 0, 1, 1, 1, 8, 6), C(0.25, 0.25, 0.04, WHITE, 0, 2.1, 0.41, 18, false, H), box(0.02, 0.16, 0.02, DARK, 0, 2.16, 0.44), box(0.12, 0.02, 0.02, DARK, 0.05, 2.1, 0.44));
+    return p;
+  },
+  leuchtturm() {
+    const p = [C(0.8, 0.9, 0.3, STONE, 0, 0.15, 0, 14)];
+    for (let i = 0; i < 6; i++) p.push(C(0.55 - i * 0.04, 0.59 - i * 0.04, 0.6, i % 2 ? RED : WHITE, 0, 0.6 + i * 0.6, 0, 14));
+    p.push(C(0.5, 0.5, 0.1, DARK, 0, 4.0, 0, 14), ring(0.5, 0.025, DARK, 0, 4.3, 0, H, TAU, 16, 4), C(0.38, 0.38, 0.06, DARK, 0, 4.72, 0, 12), cone(0.42, 0.45, RED, 0, 4.98, 0, 12), B(0.06, BRASS, 0, 5.24, 0, 1, 1, 1, 6, 4));
+    p.push(soft(0.3, 0.5, 0.05, 0x8f603c, 0, 0.55, 0.88, 0.2, 0, 0.15));
+    return [p, [C(0.3, 0.3, 0.6, 0, 0, 4.4, 0, 10)]];
   },
   bienenstock(ready) {
     const S = [0xf2c35a, 0xe2ad45], p = [C(0.3, 0.34, 0.22, BARK, 0, 0.11, 0, 14), C(0.29, 0.29, 0.02, 0xe8c48e, 0, 0.225, 0, 14), ring(0.16, 0.008, 0xc9a06a, 0, 0.236, 0, H, TAU, 16, 3),
@@ -590,6 +862,22 @@ const missing = () => [box(0.5, 0.5, 0.5, 0xff00ff, 0, 0.25, 0)];
 
 export function crop(k, st) {
   return make('c' + k + st, () => { seed = 7; return st === 0 ? sprout(k) : CROP[k] ? CROP[k](st) : missing(); });
+}
+Object.assign(PLACE, PLACE_X); // Gewächshaus, Sprinkler, Sternenrakete, Fahne, Tauschstand … (models-extra.js)
+Object.assign(PLACE, PLACE_12); // Inselleben 12: Garten-Deko (models-12.js)
+Object.assign(PLACE, PLACE_13); // Inselleben 13: Zäune, Tore, Feengarten (models-13.js)
+Object.assign(PLACE, PLACE_14); // Inselleben 14: Stege, Treppen, Laternen, Kuschelplätze, Saisonkatalog (models-14.js)
+Object.assign(PLACE, PLACE_15); // Inselleben 15: Federballnetz, Erinnerungsbaum, Koi-Deko, geschnitzte Kürbisse, Lebkuchenhaus (models-15.js)
+// Zaunstück passend zur Nachbarschaft (mask: 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen)
+export const fencePiece = (kind, mask) => make('fz' + kind + (mask & 15), () => fenceParts(kind, mask));
+// Tor: Rahmen und Flügel getrennt, der Flügel hängt an seiner Angel (userData.leaf dreht sich um y).
+// frame/leaf: fertige Blender-Teile (tor_<art>_rahmen / tor_<art>_fluegel), sonst die Code-Fassung.
+export const gateFramePiece = kind => make('gf' + kind, () => gateFrame(kind));
+export const gateLeafPiece = kind => make('gl' + kind, () => gateLeaf(kind));
+export function gateModel(kind, frame, leaf) {
+  const g = frame || gateFramePiece(kind), hinge = new THREE.Group();
+  hinge.position.x = -0.42; hinge.add(leaf || gateLeafPiece(kind)); g.add(hinge); g.userData.leaf = hinge;
+  return g;
 }
 export function placeable(k, ready) {
   return make('p' + k + (ready ? 1 : 0), () => (PLACE[k] ? PLACE[k](!!ready) : missing()));

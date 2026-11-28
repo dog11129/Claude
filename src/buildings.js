@@ -3,6 +3,7 @@
 // Pro (id, Stufe, Jahreszeit) wird EINMAL gebaut: ein MAT-Mesh + ein GLOW-Mesh (Fenster, Laternen, Glut); Kopien teilen die Geometrie.
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, GLOW, merge, box, ball, cyl, cone } from './models.js';
+import { model } from './assets.js';
 
 const PI = Math.PI, H = PI / 2;
 const SNOW = 0xfbfdff, ICE = 0xdcf1ff, PLASTER = 0xfff0dc, TIMBER = 0x93613d, STONE = 0xc6bdb2, STONE_D = 0xa2998f,
@@ -672,15 +673,308 @@ function mail(l, P, G, s) {
   }
 }
 
+
+// ---------- Insel-Gebäude (lokal um den Ursprung gebaut, Vorderseite +z; die Welt setzt sie an ihre Stelle) ----------
+// Dreieck (Giebel) als dünne Platte
+function tri(w, h, d, c, x, y, z) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, h)]), { depth: d, bevelEnabled: false });
+  g.translate(0, 0, -d / 2);
+  return place(g, c, x, y, z);
+}
+// Inselbüro: großes, gestreiftes Zelt mit Wimpelkette
+function office(P, G, s) {
+  const W = 4.6, D = 2.7, H0 = 0.9, H1 = 2.5, snow = s === 'winter', A = 0x6cbf63, B = 0xfff4d6;
+  P.push(rb(W + 0.5, 0.12, D + 0.6, 0xd9c49a, 0, 0.06, 0, 0.05));
+  // senkrechte Seitenwände bis H0, darüber das Satteldach aus Stoffbahnen
+  for (let i = 0; i < 10; i++) {
+    const x = -W / 2 + (i + 0.5) * W / 10, c = i % 2 ? A : B;
+    P.push(box(W / 10 + 0.005, H0, 0.05, c, x, H0 / 2 + 0.1, -D / 2), box(W / 10 + 0.005, H0, 0.05, c, x, H0 / 2 + 0.1, D / 2));
+    const S = Math.hypot(D / 2 + 0.2, H1 - H0), a = Math.atan2(H1 - H0, D / 2 + 0.2);
+    for (const sz of [-1, 1]) P.push(box(W / 10 + 0.005, 0.05, S, c, x, (H0 + H1) / 2 + 0.1, sz * (D / 4 + 0.05), 0, sz * a));
+    P.push(semi(W / 20, 0.05, c, x, H0 + 0.1, D / 2 + 0.22, true));
+  }
+  for (const sx of [-1, 1]) P.push(box(0.05, H0, D, B, sx * W / 2, H0 / 2 + 0.1, 0), tri(D + 0.4, H1 - H0, 0.05, sx > 0 ? A : B, sx * W / 2, H0 + 0.1, 0));
+  P.push(cyl(0.06, 0.06, W + 0.3, 0xa8743f, 0, H1 + 0.12, 0, 8, 0, 0, H));
+  // Eingang: hochgeschlagene Plane
+  P.push(box(1.2, 1.5, 0.06, 0x5a4636, 0, 0.85, D / 2 + 0.02), tri(1.3, 0.5, 0.06, 0x5a4636, 0, 1.6, D / 2 + 0.02));
+  for (const sx of [-1, 1]) P.push(beam([sx * 0.62, 2.0, D / 2 + 0.06], [sx * 0.95, 0.4, D / 2 + 0.1], 0.18, A, 0.05));
+  G.push(box(1.0, 1.2, 0.02, 0, 0, 0.75, D / 2 + 0.06));
+  // Schild mit Blatt
+  P.push(rb(1.1, 0.5, 0.08, 0xfff7ea, 0, 2.05, D / 2 + 0.12, 0.04), rb(1.2, 0.08, 0.1, 0xa8743f, 0, 2.33, D / 2 + 0.12, 0.02),
+    ball(0.15, 0x5cb85c, -0.05, 2.05, D / 2 + 0.17, 1.4, 0.8, 0.3, 10), cyl(0.012, 0.012, 0.22, 0x3e8a3e, 0.12, 2.0, D / 2 + 0.18, 4, 0, 0, 0.8));
+  // Masten mit Wimpeln
+  for (const sx of [-1, 1]) {
+    const x = sx * (W / 2 + 0.35);
+    P.push(cyl(0.05, 0.06, 3.1, 0xa8743f, x, 1.55, D / 2 + 0.3, 8), ball(0.08, 0xffd23f, x, 3.15, D / 2 + 0.3, 1, 1, 1, 8));
+  }
+  const cols = [0xff6b8a, 0xffd23f, 0x6cc4ff, 0x8fd694, 0xb39cff];
+  for (let i = 0; i < 12; i++) {
+    const t = (i + 0.5) / 12, x = -W / 2 - 0.35 + t * (W + 0.7), y = 2.95 - Math.sin(t * PI) * 0.35;
+    P.push(cone(0.1, 0.22, cols[i % 5], x, y - 0.1, D / 2 + 0.3, 3, 0, 0, PI));
+  }
+  // Tisch mit Laterne und Blumentöpfen
+  P.push(rb(0.9, 0.06, 0.5, WOOD, 1.6, 0.72, D / 2 + 0.55, 0.02), rb(0.08, 0.7, 0.08, WOODD, 1.25, 0.36, D / 2 + 0.55, 0.02), rb(0.08, 0.7, 0.08, WOODD, 1.95, 0.36, D / 2 + 0.55, 0.02));
+  pot(P, -1.75, 0, D / 2 + 0.5, s);
+  pot(P, -1.35, 0, D / 2 + 0.7, s);
+  if (snow) P.push(rb(W, 0.08, D * 0.62, SNOW, 0, H1 - 0.35, -0.1, 0.04));
+}
+// Krämerladen: Holzhaus mit gestreifter Markise, großem Schaufenster und Kisten voller Obst
+function shop(P, G, s) {
+  const W = 4.5, D = 2.6, top = 2.0, snow = s === 'winter', prof = [[D / 2 + 0.4, 0], [0, 1.3]], gf = fill(W, D, prof, WOODL), fr = PRODUCE[s] || PRODUCE.summer;
+  P.push(rb(W + 0.2, 0.25, D + 0.2, STONE_D, 0, 0.125, 0, 0.05));
+  for (let i = 0; i < 9; i++) P.push(rb(W, 0.22, D, vary(i % 2 ? WOODL : WOOD, 0.03), 0, 0.36 + i * 0.205, 0, 0.03));
+  P.push(...tf([gf.p], 0, top, 0), ...tf(roofOf(W + 0.5, prof, 0x48a9a6, { snow, trim: CREAM, back: true, sw: 0.32, st: 0.21 }), 0, top, 0));
+  // Schaufenster + Tür
+  at(P, G, -1.05, 1.05, D / 2, 0, (p, g) => win(p, g, { w: 1.4, h: 0.8, frame: CREAM, s }));
+  at(P, G, 1.25, 0, D / 2, 0, (p, g) => {
+    p.push(rb(0.78, 1.5, 0.06, 0x6fb5a3, 0, 0.98, 0.03, 0.03), ball(0.045, BRASS, 0.26, 0.95, 0.08, 1, 1, 1, 8));
+    g.push(box(0.4, 0.45, 0.02, 0, 0, 1.3, 0.07));
+  });
+  // Markise
+  const a = Math.atan2(0.35, 0.9);
+  for (let i = 0; i < 13; i++) {
+    const x = -W / 2 + (i + 0.5) * W / 13, c = i % 2 ? CREAM : 0x5cb85c;
+    P.push(box(W / 13 + 0.005, 0.04, 0.95, c, x, 1.9, D / 2 + 0.42, 0, a), semi(W / 26, 0.03, c, x, 1.72, D / 2 + 0.88, true));
+  }
+  // Schild mit Blatt + Kisten
+  P.push(rb(1.3, 0.45, 0.08, CREAM, 0, 2.75, D / 2 + 0.3, 0.04), ball(0.16, 0x5cb85c, 0, 2.75, D / 2 + 0.36, 1.4, 0.8, 0.3, 10));
+  crate(P, -1.55, 0, D / 2 + 0.75, 0.5, 0.42, fr[0]);
+  crate(P, -0.95, 0, D / 2 + 0.75, 0.5, 0.42, fr[1]);
+  crate(P, -1.25, 0.2, D / 2 + 0.35, 0.5, 0.42, fr[2]);
+  if (s === 'autumn') pumpkin(P, 2.1, 0, D / 2 + 0.5);
+}
+// Museum: heller Steinbau mit Säulen, Giebel und Kuppel
+function museum(P, G, s) {
+  const W = 4.6, D = 3.4, snow = s === 'winter', MARB = 0xf4eee4, ROOF = 0x4e9fa8;
+  for (let i = 0; i < 3; i++) P.push(rb(W + 0.6 - i * 0.2, 0.14, D + 0.9 - i * 0.2, vary(STONE, 0.03), 0, 0.07 + i * 0.14, 0.15 + i * 0.05, 0.03));
+  P.push(rb(W, 2.0, D - 0.6, MARB, 0, 1.42, -0.3, 0.05));
+  for (let i = 0; i < 5; i++) { const x = -1.9 + i * 0.95; P.push(cyl(0.16, 0.18, 1.9, 0xfffaf2, x, 1.37, D / 2 - 0.05, 14), rb(0.44, 0.12, 0.44, MARB, x, 2.37, D / 2 - 0.05, 0.03), rb(0.44, 0.12, 0.44, MARB, x, 0.48, D / 2 - 0.05, 0.03)); }
+  P.push(rb(W + 0.3, 0.25, D + 0.1, MARB, 0, 2.55, -0.05, 0.04), tri(W + 0.3, 0.9, 0.3, MARB, 0, 2.66, D / 2 - 0.1), tri(W - 0.2, 0.65, 0.32, 0xe8dfd0, 0, 2.74, D / 2 - 0.09));
+  // Dach: zwei Flächen + Kuppel
+  const a = Math.atan2(0.9, W / 2);
+  for (const sx of [-1, 1]) P.push(box(Math.hypot(W / 2 + 0.2, 0.9), 0.1, D + 0.2, ROOF, sx * (W / 4 + 0.05), 3.13, -0.05, 0, 0, -sx * a));
+  P.push(cyl(0.95, 1.0, 0.5, MARB, 0, 3.4, -0.6, 20), ball(0.95, ROOF, 0, 3.6, -0.6, 1, 0.85, 1, 20), cyl(0.06, 0.06, 0.4, BRASS, 0, 4.55, -0.6, 8), ball(0.1, BRASS, 0, 4.78, -0.6, 1, 1, 1, 8));
+  // Tür, Fenster und Rundfenster im Giebel
+  at(P, G, 0, 0, D / 2 - 0.58, 0, (p, g) => { p.push(rb(1.0, 1.55, 0.08, 0x7a4e35, 0, 1.15, 0.04, 0.03), semi(0.5, 0.08, 0x7a4e35, 0, 1.92, 0.04)); g.push(semi(0.4, 0.02, 0, 0, 1.92, 0.09)); });
+  for (const sx of [-1, 1]) at(P, G, sx * 1.45, 1.5, D / 2 - 0.58, 0, (p, g) => win(p, g, { w: 0.5, h: 0.8, frame: MARB, s }));
+  at(P, G, 0, 3.05, D / 2 + 0.06, 0, (p, g) => roundWin(p, g, 0.2, MARB));
+  // Banner und Büsche
+  for (const sx of [-1, 1]) {
+    P.push(box(0.4, 1.0, 0.03, sx > 0 ? 0x6cc4ff : 0xff8fab, sx * 2.55, 1.9, D / 2 + 0.05), cone(0.2, 0.2, sx > 0 ? 0x6cc4ff : 0xff8fab, sx * 2.55, 1.3, D / 2 + 0.05, 4, 0, PI / 4, PI));
+    if (!snow) P.push(ball(0.35, vary(LEAF), sx * 2.7, 0.35, D / 2 + 0.55, 1, 0.8, 1, 9));
+  }
+  if (snow) P.push(ball(0.9, SNOW, 0, 3.85, -0.6, 1, 0.45, 1, 16));
+}
+// Dorfbaum auf dem Platz: großer Baum mit Steinring und Blumen
+function plazatree(P, G, s) {
+  const L = { spring: [0xffb7d0, 0xffc8dc], summer: [0x4fb548, 0x62c654], autumn: [0xf2a23a, 0xe9822f], winter: [0xeef4f8, 0xffffff] }[s] || [0x4fb548, 0x62c654];
+  P.push(cyl(0.95, 1.0, 0.3, STONE, 0, 0.15, 0, 18), cyl(0.85, 0.85, 0.32, 0x7a5232, 0, 0.17, 0, 18));
+  P.push(cyl(0.3, 0.45, 2.2, 0x8a5a36, 0, 1.2, 0, 12));
+  for (const [x, y, z, r, c] of [[0, 3.0, 0, 1.6, 0], [1.1, 2.6, 0.4, 1.0, 1], [-1.1, 2.7, -0.2, 1.05, 1], [0.3, 3.9, 0.1, 1.0, 1], [-0.4, 2.5, 1.0, 0.9, 0], [0.5, 2.7, -1.0, 0.95, 0]]) P.push(ball(r, vary(L[c], 0.03), x, y, z, 1, 0.9, 1, 14));
+  if (s !== 'winter') { const F = FLOWERS[s] || FLOWERS.summer; for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; P.push(ball(0.08, F[k % F.length], Math.cos(a) * 0.65, 0.4, Math.sin(a) * 0.65, 1, 1, 1, 6)); } }
+  else P.push(cyl(0.86, 0.86, 0.05, SNOW, 0, 0.35, 0, 18));
+}
+// Häuschen der Nachbarn: in ihren Lieblingsfarben, mit Briefkasten
+const VH = { mira: [0xfff2e6, 0xff8fab, 0xb77a5a], bruno: [0xd9a46b, 0x4f8f5a, 0x7a4e35], pippa: [0xd6efff, 0x5aa0e0, 0xfff7ea], lio: [0xffc98f, 0xd9583a, 0x8f5a3c], kalle: [0xfff0c9, 0x7fbf6a, 0x9a6b44], wanda: [0xf3e6ff, 0xff8fbf, 0x7d9ad6] };
+function vhouse(id, P, G, s) {
+  const [wall, roof, door] = VH[id] || VH.mira, W = 1.9, D = 1.6, top = 1.35, snow = s === 'winter', prof = [[D / 2 + 0.3, 0], [0, 0.95]], gf = fill(W, D, prof, wall);
+  P.push(rb(W + 0.14, 0.2, D + 0.14, STONE_D, 0, 0.1, -0.1, 0.04), rb(W, top - 0.2, D, wall, 0, 0.2 + (top - 0.2) / 2, -0.1, 0.05), ...tf([gf.p], 0, top, -0.1));
+  P.push(...tf(roofOf(W + 0.4, prof, roof, { snow, trim: CREAM, back: true, sw: 0.26, st: 0.18 }), 0, top, -0.1));
+  at(P, G, 0, 0, D / 2 - 0.1, 0, (p, g) => { p.push(rb(0.55, 0.95, 0.05, door, -0.35, 0.67, 0.03, 0.02), ball(0.035, BRASS, -0.18, 0.66, 0.07, 1, 1, 1, 6)); });
+  at(P, G, 0.45, 0.85, D / 2 - 0.1, 0, (p, g) => win(p, g, { w: 0.42, h: 0.42, frame: CREAM, s, box: true }));
+  P.push(cyl(0.04, 0.04, 0.8, WOODD, 1.15, 0.4, D / 2 + 0.25, 6), rb(0.24, 0.18, 0.32, roof, 1.15, 0.86, D / 2 + 0.25, 0.04));
+  if (!snow) { const F = FLOWERS[s] || FLOWERS.summer; for (let k = 0; k < 4; k++) P.push(ball(0.13, vary(LEAF), -0.9 + k * 0.18, 0.12, D / 2 + 0.1, 1, 0.8, 1, 7), ball(0.05, F[k % F.length], -0.9 + k * 0.18, 0.24, D / 2 + 0.15, 1, 1, 1, 6)); }
+}
+
+// ---------- Bürgermeister-Update ----------
+// Rathaus: Steinbau mit Uhrturm, Säulen und Fahnen (ersetzt das Zelt des Inselbüros)
+function cityhall(P, G, s) {
+  const W = 4.6, D = 2.6, top = 1.9, snow = s === 'winter', WALL = 0xfff3e0, ROOF = 0x4f7fc9, prof = [[D / 2 + 0.35, 0], [0, 1.0]], gf = fill(W, D, prof, WALL);
+  P.push(rb(W + 0.4, 0.22, D + 0.6, STONE_D, 0, 0.11, 0.1, 0.05), rb(W, top - 0.22, D, WALL, 0, 0.22 + (top - 0.22) / 2, 0, 0.05), ...tf([gf.p], 0, top, 0));
+  at(P, G, 0, 0, D / 2 + 0.06, 0, p => stones(p, W + 0.4, 0.22, 1));
+  P.push(...tf(roofOf(W + 0.4, prof, ROOF, { snow, trim: CREAM, back: true, sw: 0.3, st: 0.2 }), 0, top, 0));
+  // Treppe + Säulen + Tür
+  for (let i = 0; i < 3; i++) P.push(rb(1.8 - i * 0.2, 0.1, 0.34, vary(STONE, 0.03), 0, 0.05 + i * 0.1, D / 2 + 0.55 - i * 0.16, 0.03));
+  for (const x of [-0.8, 0.8]) P.push(cyl(0.11, 0.13, 1.5, 0xfffaf2, x, 1.05, D / 2 + 0.25, 12), rb(0.3, 0.1, 0.3, CREAM, x, 1.83, D / 2 + 0.25, 0.02));
+  P.push(rb(2.0, 0.14, 0.5, CREAM, 0, 1.94, D / 2 + 0.2, 0.03));
+  at(P, G, 0, 0, D / 2, 0, (p, g) => { p.push(rb(0.9, 1.25, 0.06, 0x8f603c, 0, 0.88, 0.03, 0.03), semi(0.45, 0.06, 0x8f603c, 0, 1.5, 0.03), ball(0.05, BRASS, 0.3, 0.9, 0.08, 1, 1, 1, 8)); g.push(semi(0.3, 0.02, 0, 0, 1.52, 0.07)); });
+  for (const x of [-1.65, 1.65]) at(P, G, x, 1.05, D / 2, 0, (p, g) => win(p, g, { w: 0.6, h: 0.7, frame: CREAM, shut: ROOF, s, box: true }));
+  // Uhrturm
+  const tw = 1.1, th = 1.6, ty = top + 0.7;
+  P.push(rb(tw, th, tw, WALL, 0, ty + th / 2, -0.2, 0.04), rb(tw + 0.12, 0.12, tw + 0.12, CREAM, 0, ty + th, -0.2, 0.03));
+  P.push(cyl(0.36, 0.36, 0.06, CREAM, 0, ty + th * 0.62, -0.2 + tw / 2 + 0.02, 20, H), cyl(0.31, 0.31, 0.04, 0xfffdf6, 0, ty + th * 0.62, -0.2 + tw / 2 + 0.05, 20, H));
+  P.push(box(0.03, 0.22, 0.02, DARK, 0, ty + th * 0.62 + 0.09, -0.2 + tw / 2 + 0.08), box(0.16, 0.03, 0.02, DARK, 0.07, ty + th * 0.62, -0.2 + tw / 2 + 0.08));
+  at(P, G, 0, ty + th, -0.2, 0, p => coneRoof(p, 0.78, 0.9, ROOF, snow));
+  P.push(cyl(0.02, 0.02, 0.5, IRON, 0, ty + th + 1.1, -0.2, 5), box(0.3, 0.2, 0.01, 0xff6b8a, 0.15, ty + th + 1.25, -0.2));
+  // Fahnen an Masten
+  for (const [sx, c] of [[-1, 0xff8fab], [1, 0x6cc4ff]]) {
+    const x = sx * (W / 2 + 0.45);
+    P.push(cyl(0.05, 0.06, 3.0, 0xd9d2c8, x, 1.5, D / 2 + 0.4, 8), ball(0.08, BRASS, x, 3.04, D / 2 + 0.4, 1, 1, 1, 8), box(0.6, 0.38, 0.02, c, x + sx * 0.32, 2.72, D / 2 + 0.4));
+  }
+  if (!snow) for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) P.push(ball(0.28, vary(LEAF), sx * (1.3 + k * 0.45), 0.3, D / 2 + 0.55, 1, 0.8, 1, 9));
+}
+// Ladenfront für die Bummelgasse: Wand, Dach, Schaufenster, Markise, Schild
+function storefront(P, G, s, o) {
+  const { W = 4.8, D = 2.6, top = 2.2, wall, roof, door, awn = [CREAM, ROSE], sign = CREAM } = o, prof = [[D / 2 + 0.35, 0], [0, 1.1]], gf = fill(W, D, prof, wall);
+  P.push(rb(W + 0.2, 0.25, D + 0.2, STONE_D, 0, 0.125, 0, 0.05), rb(W, top - 0.25, D, wall, 0, 0.25 + (top - 0.25) / 2, 0, 0.05), ...tf([gf.p], 0, top, 0));
+  P.push(...tf(roofOf(W + 0.4, prof, roof, { trim: CREAM, back: true, sw: 0.32, st: 0.21 }), 0, top, 0));
+  at(P, G, -1.15, 1.1, D / 2, 0, (p, g) => win(p, g, { w: 1.6, h: 0.9, frame: CREAM, s }));
+  at(P, G, 1.3, 0, D / 2, 0, (p, g) => { p.push(rb(0.8, 1.55, 0.06, door, 0, 1.02, 0.03, 0.03), ball(0.045, BRASS, 0.27, 0.95, 0.08, 1, 1, 1, 8)); g.push(box(0.42, 0.45, 0.02, 0, 0, 1.4, 0.07)); });
+  const a = Math.atan2(0.35, 0.9);
+  for (let i = 0; i < 14; i++) { const x = -W / 2 + (i + 0.5) * W / 14, c = awn[i % 2]; P.push(box(W / 14 + 0.005, 0.04, 0.9, c, x, 2.05, D / 2 + 0.4, 0, a), semi(W / 28, 0.03, c, x, 1.88, D / 2 + 0.84, true)); }
+  P.push(rb(1.7, 0.5, 0.1, sign, 0, 2.75, D / 2 + 0.3, 0.05), rb(1.8, 0.08, 0.12, WOODD, 0, 3.04, D / 2 + 0.3, 0.02));
+}
+function tailor(P, G, s) {
+  storefront(P, G, s, { wall: 0xffe3ec, roof: 0xd96a8f, door: 0x9a6bd6, awn: [CREAM, 0xb39cff] });
+  // Schild: Garnrolle mit Nadel, Schneiderpuppe im Fenster
+  P.push(cyl(0.16, 0.16, 0.06, 0xff8fab, 0, 2.75, 1.65, 14, H), cyl(0.1, 0.1, 0.08, CREAM, 0, 2.75, 1.66, 12, H), box(0.5, 0.025, 0.02, 0xb9b6b2, 0.1, 2.85, 1.7, 0, 0, 0.5));
+  P.push(cyl(0.02, 0.02, 0.5, WOODD, -1.15, 0.9, 1.05, 5), ball(0.2, 0x8fcdb4, -1.15, 1.22, 1.05, 1, 1.4, 0.8, 10), ball(0.07, 0xffd23f, -1.15, 1.5, 1.05, 1, 1, 1, 6));
+}
+function garden(P, G, s) {
+  storefront(P, G, s, { wall: 0xe8f5d8, roof: 0x5aa84a, door: 0xc9884f, awn: [CREAM, 0x7cc96a] });
+  // Glasdach-Anbau, Blumentöpfe, Gießkanne aufs Schild
+  P.push(ball(0.2, 0x7cc96a, 0, 2.76, 1.68, 1.5, 0.9, 0.35, 10), cyl(0.012, 0.012, 0.26, 0x3e8a3e, 0.15, 2.72, 1.7, 4, 0, 0, 0.8));
+  for (const [x, c] of [[-2.0, 0xff6b8a], [-1.5, 0xffd23f], [-0.85, 0xb39cff], [2.1, 0xff8a3d]]) P.push(cyl(0.17, 0.13, 0.26, TERRA, x, 0.13, 1.75, 10), ball(0.2, vary(LEAF), x, 0.38, 1.75, 1, 0.8, 1, 8), ball(0.07, c, x + 0.07, 0.5, 1.82, 1, 1, 1, 6), ball(0.06, c, x - 0.08, 0.47, 1.85, 1, 1, 1, 6));
+}
+function club(P, G, s) {
+  const W = 5.2, D = 2.6, top = 2.4, WALL = 0x3b3560, prof = [[D / 2 + 0.3, 0], [0, 0.6]], gf = fill(W, D, prof, WALL);
+  P.push(rb(W + 0.2, 0.25, D + 0.2, 0x5d5862, 0, 0.125, 0, 0.05), rb(W, top - 0.25, D, WALL, 0, 0.25 + (top - 0.25) / 2, 0, 0.05), ...tf([gf.p], 0, top, 0));
+  P.push(...tf(roofOf(W + 0.4, prof, 0x2a2648, { trim: 0x6c63a8, back: true, sw: 0.32, st: 0.21 }), 0, top, 0));
+  // Tür mit Vordach, Mond-Schild, bunte Lichterkette
+  at(P, G, 0, 0, D / 2, 0, (p, g) => { p.push(rb(1.1, 1.6, 0.06, 0x7b5cd6, 0, 1.05, 0.03, 0.03), rb(1.6, 0.1, 0.6, 0x6c63a8, 0, 1.95, 0.3, 0.03)); g.push(box(0.9, 0.06, 0.02, 0, 0, 1.75, 0.07)); });
+  G.push(ball(0.34, 0, 0, 2.95, D / 2 + 0.12, 1, 1, 0.25, 14));
+  P.push(ball(0.3, 0x3b3560, 0.16, 3.02, D / 2 + 0.17, 1, 1, 0.25, 12));
+  for (let i = 0; i < 13; i++) { const x = -W / 2 + 0.2 + i * (W - 0.4) / 12, y = 2.2 - Math.sin(i / 12 * PI) * 0.18; G.push(ball(0.06, 0, x, y, D / 2 + 0.07, 1, 1, 1, 6)); }
+  for (const x of [-1.8, 1.8]) at(P, G, x, 1.2, D / 2, 0, (p, g) => roundWin(p, g, 0.32, 0x6c63a8));
+  for (const [x, c] of [[-2.3, 0xff6b8a], [2.3, 0x6cc4ff]]) P.push(cyl(0.05, 0.05, 1.6, IRON, x, 0.8, D / 2 + 0.5, 6), ball(0.13, c, x, 1.7, D / 2 + 0.5, 1, 1, 1, 8));
+}
+// Tor zur Bummelgasse (auf der Insel) und dasselbe Tor am Ende der Bummelgasse
+function streetgate(P, G, s) {
+  const snow = s === 'winter';
+  for (const sx of [-1, 1]) {
+    P.push(rb(0.5, 2.6, 0.5, STONE, sx * 1.4, 1.3, 0, 0.05), rb(0.62, 0.16, 0.62, STONE_D, sx * 1.4, 2.66, 0, 0.04), cone(0.35, 0.4, 0xd96a8f, sx * 1.4, 2.94, 0, 4, 0, PI / 4));
+    at(P, G, sx * 1.4, 0, 0.26, 0, p => stones(p, 0.5, 0.4));
+    if (!snow) P.push(ball(0.32, vary(LEAF), sx * 1.95, 0.3, 0.3, 1, 0.8, 1, 8), ball(0.08, 0xff8fab, sx * 1.9, 0.5, 0.5, 1, 1, 1, 6));
+  }
+  P.push(arc(1.4, 0.09, WOODD, 0, 2.3, 0, PI), rb(2.4, 0.55, 0.1, CREAM, 0, 2.75, 0.12, 0.05), rb(2.5, 0.08, 0.12, WOODD, 0, 3.06, 0.12, 0.02));
+  for (let i = 0; i < 9; i++) { const a = i / 8 * PI; G.push(ball(0.05, 0, Math.cos(a) * 1.4, 2.3 + Math.sin(a) * 1.4, 0.08, 1, 1, 1, 6)); }
+  const cols = [0xff6b8a, 0xffd23f, 0x6cc4ff, 0x8fd694, 0xb39cff];
+  for (let i = 0; i < 6; i++) P.push(cone(0.1, 0.18, cols[i % 5], -1.0 + i * 0.4, 3.25, 0.12, 3, PI));
+}
+// Käpt'n Flossis Boot am Steg
+function boat(P, G, s) {
+  const HULL = 0xf4f1ea, RED = 0xe0605a;
+  P.push(ball(0.6, HULL, 0, -0.05, 0, 0.95, 0.45, 2.1, 14), box(1.05, 0.12, 2.3, WOODL, 0, 0.18, 0), ball(0.62, RED, 0, -0.18, 0, 0.97, 0.18, 2.12, 14));
+  P.push(rb(0.7, 0.4, 0.6, WOODL, 0, 0.42, 0.5, 0.05), rb(0.8, 0.06, 0.7, 0x6cc4ff, 0, 0.66, 0.5, 0.03));
+  P.push(cyl(0.04, 0.05, 2.0, WOODD, 0, 1.2, -0.35, 6), beam([0, 2.1, -0.35], [0, 0.6, -1.1], 0.03, CREAM, 0.6));
+  P.push(cyl(0.12, 0.12, 0.05, RED, 0.5, 0.35, -0.6, 10, 0, 0, H), cyl(0.08, 0.08, 0.06, CREAM, 0.5, 0.35, -0.6, 10, 0, 0, H));
+  // Robbe Käpt'n Flossi
+  P.push(ball(0.22, 0x9aa6b2, 0, 0.55, -0.1, 1, 1.2, 1, 10), ball(0.16, 0x9aa6b2, 0, 0.86, -0.04, 1, 1, 1, 10), ball(0.06, 0xd9dde2, 0, 0.82, 0.1, 1.4, 0.8, 1, 8),
+    ball(0.025, DARK, -0.06, 0.92, 0.1, 1, 1, 1, 6), ball(0.025, DARK, 0.06, 0.92, 0.1, 1, 1, 1, 6), cyl(0.16, 0.17, 0.08, 0x2f3e5c, 0, 1.0, -0.04, 12), box(0.22, 0.02, 0.12, 0x2f3e5c, 0, 0.97, 0.12));
+}
+// Steg und Hütte auf der Tropeninsel
+function hut(P, G, s) {
+  const W = 4.2, D = 2.4, top = 1.7, prof = [[D / 2 + 0.6, 0], [0, 1.4]], gf = fill(W, D, prof, 0xe3b47c);
+  P.push(rb(W + 0.4, 0.3, D + 0.4, WOODD, 0, 0.15, 0, 0.04));
+  for (let i = 0; i < 8; i++) P.push(rb(W, 0.2, D, vary(i % 2 ? WOODL : WOOD, 0.03), 0, 0.4 + i * 0.18, 0, 0.03));
+  P.push(...tf([gf.p], 0, top, 0), ...tf(roofOf(W + 0.8, prof, HAY, { back: true, sw: 0.4, st: 0.24, trim: 0xd9b45a }), 0, top, 0));
+  at(P, G, 0, 0, D / 2, 0, (p, g) => { p.push(rb(0.9, 1.3, 0.06, 0x5a4636, 0, 0.95, 0.03, 0.03)); g.push(box(0.7, 1.0, 0.02, 0, 0, 0.95, 0.06)); });
+  P.push(rb(1.5, 0.45, 0.08, CREAM, 0, 2.15, D / 2 + 0.35, 0.04), ball(0.14, 0xff6b6b, -0.45, 2.15, D / 2 + 0.42, 1, 1.2, 0.4, 8), ball(0.08, 0xffd23f, -0.42, 2.3, D / 2 + 0.44, 1, 1, 0.4, 6));
+  for (const sx of [-1, 1]) P.push(cyl(0.05, 0.06, 1.8, WOODD, sx * 2.6, 0.9, D / 2 + 0.3, 6), cone(0.12, 0.18, HAY, sx * 2.6, 1.9, D / 2 + 0.3, 6)), G.push(ball(0.1, 0, sx * 2.6, 2.05, D / 2 + 0.3, 1, 1.4, 1, 6));
+  // Kiki der Papagei auf der Stange
+  P.push(cyl(0.02, 0.02, 0.9, WOODD, 1.6, 0.45, D / 2 + 0.6, 5), box(0.4, 0.03, 0.03, WOODD, 1.6, 0.9, D / 2 + 0.6), ball(0.12, 0x3fbf5a, 1.6, 1.05, D / 2 + 0.6, 1, 1.3, 1, 8),
+    ball(0.08, 0xff4d4d, 1.6, 1.24, D / 2 + 0.62, 1, 1, 1, 8), cone(0.03, 0.07, 0xffd23f, 1.6, 1.22, D / 2 + 0.72, 5, H), ball(0.06, 0x3f7fd9, 1.6, 0.9, D / 2 + 0.55, 0.8, 2, 0.6, 6));
+}
+function dock(P, G, s) {
+  for (let i = 0; i < 9; i++) P.push(box(1.5, 0.08, 0.46, vary(WOODL, 0.05), 0, 0.02, 9 + i * 0.5));
+  for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) P.push(cyl(0.07, 0.07, 1.0, WOODD, sx * 0.72, -0.3, 9.2 + i * 1.3, 6));
+  P.push(...tf(boatParts(), 1.6, 0, 12));
+}
+const boatParts = () => { const p = [], g = []; boat(p, g); return p; };
+
 const BUILD = {
   house, coop, barn, mail,
+  office: (l, s, P, G) => cityhall(P, G, s), tent: (l, s, P, G) => office(P, G, s), gate: (l, s, P, G) => streetgate(P, G, s), boat: (l, s, P, G) => boat(P, G, s),
+  tailor: (l, s, P, G) => tailor(P, G, s), garden: (l, s, P, G) => garden(P, G, s), club: (l, s, P, G) => club(P, G, s), hut: (l, s, P, G) => hut(P, G, s), dock: (l, s, P, G) => dock(P, G, s), shop: (l, s, P, G) => shop(P, G, s), museum: (l, s, P, G) => museum(P, G, s), plazatree: (l, s, P, G) => plazatree(P, G, s),
+  vhouse_mira: (l, s, P, G) => vhouse('mira', P, G, s), vhouse_bruno: (l, s, P, G) => vhouse('bruno', P, G, s), vhouse_pippa: (l, s, P, G) => vhouse('pippa', P, G, s), vhouse_lio: (l, s, P, G) => vhouse('lio', P, G, s),
+  vhouse_kalle: (l, s, P, G) => vhouse('kalle', P, G, s), vhouse_wanda: (l, s, P, G) => vhouse('wanda', P, G, s),
   market: (l, s, P, G) => market(P, G, s), bin: (l, s, P, G) => bin(P, G, s), board: (l, s, P, G) => board(P, G, s),
   bench: (l, s, P, G) => bench(P, G, s), kitchen: (l, s, P, G) => kitchen(P, G, s),
 };
 BUILD.mail = (l, s, P, G) => mail(l, P, G, s);
 
 const cache = new Map();
+// Neue Blender-Modelle (assets/models/buildings.glb) haben Vorrang
+function assetName(id, level, season) {
+  if (id === 'house') return 'house_' + Math.max(1, Math.min(5, level));
+  if (id === 'mail') return 'mail_' + (level ? 1 : 0);
+  if (id === 'plazatree') return 'plazatree_' + (['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'summer');
+  return id;
+}
+// Dein Haus Stufe 4 und 5: Grundform von Stufe 3 (Turm links, Anbau), neu eingefärbt und vergrößert,
+// dazu eine richtig sitzende Dachgaube, Blumenbalkon, Veranda und ein zweiter Turm vorne rechts.
+const HOUSE_LOOK = { 4: { hue: 0.94, roof: 0xe77ba0, wall: 0xffe6f0, trim: 0xffffff, scale: 1.07 }, 5: { hue: 0.075, roof: 0xf2a15a, wall: 0xfff3e4, trim: 0xffffff, scale: 1.13 } };
+const variantGeo = new Map();
+function recolored(geo, hue) {
+  const g = geo.clone(), a = g.getAttribute('color');
+  if (!a) return g;
+  const c = new THREE.Color(), hsl = {};
+  for (let i = 0; i < a.count; i++) {
+    c.setRGB(a.getX(i), a.getY(i), a.getZ(i));
+    c.getHSL(hsl);
+    if (hsl.h > 0.5 && hsl.h < 0.72 && hsl.s > 0.12) { c.setHSL(hue, hsl.s * 0.92, hsl.l); a.setXYZ(i, c.r, c.g, c.b); }
+  }
+  a.needsUpdate = true;
+  return g;
+}
+function houseExtras(l, L) {
+  const P = [], G = [], W = L.wall, R = L.roof;
+  // Vorgarten: zwei Blumenbeete mit Holzrand und zwei Laternen
+  for (const x of [-1.55, 1.45]) {
+    P.push(box(0.95, 0.14, 0.42, WOODD, x, 0.07, 1.78), box(0.85, 0.08, 0.32, 0x7a5a3a, x, 0.15, 1.78));
+    for (let i = 0; i < 4; i++) P.push(ball(0.075, [ROSE, BRASS, LILA, PINK][(i + (x > 0 ? 2 : 0)) % 4], x - 0.3 + i * 0.2, 0.25, 1.78 + (i % 2 ? 0.06 : -0.06)), cyl(0.012, 0.012, 0.12, LEAF, x - 0.3 + i * 0.2, 0.17, 1.78, 4));
+  }
+  for (const x of [-2.25, 2.0]) { P.push(cyl(0.04, 0.05, 1.1, DARK, x, 0.55, 2.05, 8), box(0.16, 0.06, 0.16, DARK, x, 1.13, 2.05)); G.push(box(0.12, 0.16, 0.12, 0, x, 1.22, 2.05)); P.push(cone(0.13, 0.12, DARK, x, 1.36, 2.05, 4, 0, PI / 4)); }
+  if (l >= 5) {
+    // Veranda mit Säulen vor der Tür
+    for (const x of [-1.25, 0.05]) P.push(cyl(0.07, 0.09, 1.45, L.trim, x, 0.98, 1.72, 12), cyl(0.12, 0.12, 0.08, L.trim, x, 0.3, 1.72, 12));
+    P.push(box(1.65, 0.12, 0.85, R, -0.6, 1.72, 1.45), box(1.75, 0.06, 0.95, L.trim, -0.6, 1.64, 1.45));
+    // zweiter Turm vorne rechts – mit sichtbarem Körper und Kuppel
+    const tx = 2.15, tz = 0.85;
+    P.push(cyl(0.48, 0.52, 2.75, W, tx, 1.38, tz, 22), cyl(0.56, 0.56, 0.12, STONE, tx, 0.06, tz, 22));
+    P.push(ball(0.64, R, tx, 2.76, tz, 1, 1.35, 1, 18), cyl(0.6, 0.6, 0.1, L.trim, tx, 2.76, tz, 22));
+    P.push(cyl(0.02, 0.02, 0.6, DARK, tx, 3.85, tz, 6), ball(0.08, BRASS, tx, 4.15, tz));
+    P.push(cyl(0.18, 0.18, 0.05, L.trim, tx, 1.75, tz + 0.5, 14, H));
+    G.push(cyl(0.14, 0.14, 0.06, 0, tx, 1.75, tz + 0.51, 14, H));
+    for (let i = 0; i < 4; i++) P.push(ball(0.07, [ROSE, BRASS, LILA, PINK][i], tx - 0.3 + i * 0.2, 0.18, tz + 0.55));
+  }
+  return [P, G];
+}
+function houseVariant(l) {
+  const base = model('house_3');
+  if (!base) return null;
+  const L = HOUSE_LOOK[l];
+  base.traverse(o => {
+    if (!o.isMesh || o.name.includes('__glow') || o.parent?.name?.includes('__glow')) return;
+    const k = l + '|' + o.name;
+    if (!variantGeo.has(k)) variantGeo.set(k, recolored(o.geometry, L.hue));
+    o.geometry = variantGeo.get(k);
+  });
+  const k = 'x' + l;
+  if (!variantGeo.has(k)) { const [P, G] = houseExtras(l, L); variantGeo.set(k, [merge(P), G.length ? merge(G) : null]); }
+  const [geo, glow] = variantGeo.get(k), ex = new THREE.Mesh(geo, MAT);
+  ex.castShadow = ex.receiveShadow = true;
+  base.add(ex);
+  if (glow) base.add(new THREE.Mesh(glow, GLOW));
+  base.scale.setScalar(L.scale);
+  base.userData.asset = 'house_' + l;
+  return base;
+}
+
 export function building(id, level = 1, season = 'summer') {
+  if (id === 'house' && level >= 4) { const v = houseVariant(Math.min(5, level)); if (v) return v; }
+  const a = model(assetName(id, level, season));
+  if (a) return a;
   if (season !== 'winter' && !FLOWERS[season]) season = 'summer';
   const k = id + '|' + level + '|' + season;
   if (!cache.has(k)) {

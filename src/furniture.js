@@ -3,8 +3,14 @@
 // Wandsachen (wall: true) hängen an der Rückseite ihrer Kachel (z ≈ -0.47), gedreht also an jeder Wand.
 // Jedes Modell wird einmal gebaut und zwischengespeichert; Kopien teilen sich die Geometrie.
 import * as THREE from '../vendor/three.module.min.js';
-import { MAT, GLOW, merge, box, ball, cyl, cone } from './models.js';
+import { MAT, GLOW, merge, box, ball, cyl, cone, flat } from './models.js';
 import { FURNITURE, WALLS, FLOORS } from './furni-data.js';
+import { tex, model } from './assets.js';
+import { FURN_X } from './models-extra.js';
+import { FURN_2 } from './models-furn2.js';
+import { FURN_12 } from './models-12.js';
+import { FURN_14 } from './models-14.js';
+import { FURN_15 } from './models-15.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -30,11 +36,13 @@ function place(g, c, x, y, z, rx, ry, rz) {
 function soft(w, h, d, c, x = 0, y = 0, z = 0, e = 0.3, ry = 0, rx = 0, rz = 0) {
   const g = new THREE.SphereGeometry(1, 12, 8), a = g.attributes.position.array;
   for (let i = 0; i < a.length; i++) a[i] = Math.sign(a[i]) * Math.abs(a[i]) ** e;
+  g.userData.soft = e; // für den Blender-Export
   g.scale(w / 2, h / 2, d / 2);
   return place(g, c, x, y, z, rx, ry, rz);
 }
 const ell = (sx, sy, sz, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => place(new THREE.SphereGeometry(1, 10, 8).scale(sx, sy, sz), c, x, y, z, rx, ry, rz);
 const ring = (R, r, c, x, y, z, rx = H) => place(new THREE.TorusGeometry(R, r, 6, 24), c, x, y, z, rx);
+const torus_ = (R, r, c, x, y, z) => place(new THREE.TorusGeometry(R, r, 8, 24), c, x, y, z);
 // Stab von Punkt a nach Punkt b
 function stick(a, b, r, c) {
   const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), g = new THREE.CylinderGeometry(r, r, v.length(), 6);
@@ -268,6 +276,61 @@ const MAKE = {
     }
     return p;
   },
+  // ---------- Neue eigene Möbel ----------
+  kristalllampe: () => [[C(0.18, 0.22, 0.12, 0x6d6478, 0, 0.06, 0, 16), C(0.03, 0.03, 0.5, BRASS, 0, 0.35, 0, 8), C(0.08, 0.08, 0.36, 0xc9a8ff, 0, 0.78, 0, 6), cone(0.08, 0.14, 0xd8c8ff, 0, 1.03, 0, 6), C(0.06, 0.06, 0.24, 0x8fd4ff, 0.12, 0.7, 0.03, 6, 0, 0, -0.4), C(0.06, 0.06, 0.22, 0xff9ad8, -0.12, 0.68, -0.02, 6, 0, 0, 0.45)], [B(0.07, 0, 0, 0.62, 0.06)]],
+  pilzlampe: () => [[C(0.08, 0.1, 0.55, 0xfff6ee, 0, 0.27, 0, 12), B(0.3, 0xff6a5a, 0, 0.62, 0, 1, 0.55, 1), ...[0, 1, 2, 3, 4].map(i => B(0.04, WHITE, Math.cos(i * 1.2) * 0.22, 0.7, Math.sin(i * 1.2) * 0.22))], [B(0.24, 0, 0, 0.53, 0, 1, 0.2, 1)]],
+  edelsteinvitrine: () => [[soft(0.7, 0.9, 0.5, WOOD, 0, 0.45, -0.1, 0.15), soft(0.6, 0.06, 0.42, WOODL, 0, 0.92, -0.1, 0.3), soft(0.56, 0.04, 0.4, WOODL, 0, 0.5, -0.1, 0.3), ...[[0xe8203a, -0.15], [0x2a6aff, 0.0], [0xa87af0, 0.15]].map(([c, x]) => C(0.06, 0.04, 0.1, c, x, 0.58, -0.05, 6)), C(0.08, 0.05, 0.12, 0xf2f6ff, 0, 0.98, -0.05, 8)], [box(0.5, 0.02, 0.03, 0, 0, 0.88, 0.12)]],
+  zapfenkranz: () => [torus_(0.26, 0.06, 0x4f9f44, 0, 1.45, -0.44), ...Array.from({ length: 8 }, (_, i) => B(0.05, i % 2 ? 0x8a5a36 : 0xa86a3a, Math.cos(i / 8 * PI * 2) * 0.26, 1.45 + Math.sin(i / 8 * PI * 2) * 0.26, -0.4, 0.8, 1.2, 0.8)), B(0.06, ROSE, 0, 1.2, -0.4)],
+  honigregal: () => [soft(0.8, 1.0, 0.36, WOOD, 0, 0.5, -0.28, 0.15), ...[0.35, 0.7].map(y => box(0.74, 0.04, 0.32, WOODL, 0, y, -0.26)), ...[[-0.22, 0.4], [0, 0.4], [0.22, 0.4], [-0.12, 0.75], [0.14, 0.75]].flatMap(([x, y]) => [C(0.08, 0.08, 0.16, 0xffb02a, x, y + 0.08, -0.22, 12), C(0.085, 0.085, 0.04, 0xfff2dc, x, y + 0.18, -0.22, 12)])],
+  baumstumpftisch: () => [C(0.36, 0.42, 0.5, 0x9a6b44, 0, 0.25, 0, 18), C(0.36, 0.36, 0.03, 0xe8c48a, 0, 0.51, 0, 18), ...[0.12, 0.22, 0.3].map(r => ring(r, 0.008, 0xc99a68, 0, 0.525, 0)), B(0.08, LEAF, 0.4, 0.06, 0.1, 1, 0.5, 1)],
+  kiste: () => [
+    soft(0.82, 0.46, 0.56, WOOD, 0, 0.25, -0.04, 0.18), ...[-0.39, 0.39].map(x => soft(0.06, 0.48, 0.6, WOODD, x, 0.25, -0.04, 0.3)),
+    ...[0.1, 0.4].map(y => box(0.84, 0.05, 0.58, 0xa8b0b8, 0, y, -0.04)),
+    C(0.28, 0.28, 0.84, WOODL, 0, 0.5, -0.04, 18, 0, 0, H), box(0.86, 0.04, 0.6, WOODD, 0, 0.5, -0.04),
+    ...[-0.25, 0.25].map(x => C(0.29, 0.29, 0.05, 0xa8b0b8, x, 0.5, -0.04, 18, 0, 0, H)),
+    soft(0.16, 0.18, 0.06, BRASS, 0, 0.47, 0.25, 0.4), ...heart(0.08, ROSE, 0, 0.47, 0.285, 0.015),
+  ],
+  teeservice: () => [
+    C(0.3, 0.26, 0.05, WOOD, 0, 0.32, 0, 20), C(0.31, 0.31, 0.025, WOODL, 0, 0.355, 0, 20),
+    ...[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z]) => C(0.025, 0.02, 0.3, WOODD, x, 0.15, z, 8)),
+    B(0.11, 0xfff6ea, -0.05, 0.47, -0.04, 1.15, 0.9, 1.15), C(0.06, 0.08, 0.03, 0xfff6ea, -0.05, 0.56, -0.04, 12), B(0.025, MINT, -0.05, 0.59, -0.04),
+    stick([0.08, 0.47, -0.04], [0.17, 0.53, -0.04], 0.016, 0xfff6ea), ring(0.05, 0.012, 0xfff6ea, -0.17, 0.48, -0.04, 0), C(0.11, 0.11, 0.02, MINT, -0.05, 0.47, -0.04, 18),
+    ...[[0.17, 0.14], [-0.14, 0.17]].flatMap(([x, z]) => [C(0.05, 0.04, 0.06, 0xfff6ea, x, 0.4, z, 12), C(0.045, 0.045, 0.006, 0x9fd26e, x, 0.428, z, 12), C(0.08, 0.08, 0.01, MINT, x, 0.372, z, 16)]),
+    B(0.03, BUTTER, 0.16, 0.38, -0.17, 1, 0.5, 1), B(0.03, PEACH, 0.2, 0.38, -0.12, 1, 0.5, 1),
+  ],
+  forschertisch: () => [
+    soft(0.86, 0.06, 0.6, WOOD, 0, 0.72, -0.05, 0.2), ...[[-0.38, 0.2], [0.38, 0.2], [-0.38, -0.3], [0.38, -0.3]].map(([x, z]) => C(0.03, 0.025, 0.7, WOODD, x, 0.36, z, 8)),
+    soft(0.3, 0.2, 0.36, WOODL, 0.24, 0.6, -0.08, 0.25),
+    // Mikroskop
+    soft(0.2, 0.04, 0.16, 0x6d7f91, -0.18, 0.77, -0.1, 0.3), stick([-0.18, 0.78, -0.17], [-0.18, 1.0, -0.14], 0.025, 0x8796a6), stick([-0.18, 0.98, -0.16], [-0.18, 1.08, -0.02], 0.035, 0xe9eef2),
+    C(0.02, 0.02, 0.05, DARK, -0.18, 1.11, 0.0, 10, 0.5), box(0.12, 0.012, 0.1, 0xc6d4de, -0.18, 0.84, -0.04), ell(0.03, 0.01, 0.03, 0xff8fbf, -0.18, 0.85, -0.04),
+    // Notizbuch und Stift
+    box(0.2, 0.025, 0.26, 0x8fae6a, 0.18, 0.765, 0.05, -0.2), box(0.18, 0.006, 0.24, CREAM, 0.18, 0.78, 0.05, -0.2), stick([0.06, 0.785, 0.16], [0.24, 0.785, 0.2], 0.008, BUTTER),
+    C(0.04, 0.035, 0.08, 0xcdeeff, 0.33, 0.79, -0.2, 12), B(0.02, LEAF, 0.33, 0.8, -0.2),
+  ],
+  muschellampe: () => [[
+    C(0.16, 0.19, 0.06, 0xf3e3cf, 0, 0.03, 0, 18), stick([0, 0.06, 0], [0.03, 0.9, 0.02], 0.022, 0xd9c2a3), B(0.03, 0xf3e3cf, 0.03, 0.92, 0.02),
+    ...Array.from({ length: 7 }, (_, i) => { const a = -1.05 + i * 0.35; return ell(0.07, 0.2, 0.05, i % 2 ? 0xffd4dc : 0xffc2cf, Math.sin(a) * 0.2, 1.1 + Math.cos(a) * 0.12, -0.05, 0.35, 0, -a); }),
+    ...[0, 1, 2].map(i => B(0.03, 0xfff4f6, -0.08 + i * 0.08, 0.06, 0.15, 1, 0.6, 1)),
+  ], [B(0.13, 0, 0.0, 1.02, 0.03, 1.1, 0.75, 0.9)]],
+  badezuber: () => [
+    C(0.4, 0.36, 0.48, WOOD, 0, 0.24, 0, 22), ...[0.08, 0.4].map(y => ring(0.385, 0.018, 0x8a929c, 0, y, 0)),
+    ...Array.from({ length: 11 }, (_, i) => { const a = i / 11 * PI * 2; return box(0.012, 0.47, 0.012, WOODD, Math.cos(a) * 0.39, 0.24, Math.sin(a) * 0.39, -a); }),
+    C(0.37, 0.37, 0.02, 0xa8dcf2, 0, 0.42, 0, 22), ring(0.39, 0.03, WOODL, 0, 0.48, 0),
+    ...[[-0.1, 0.05], [0.12, -0.08], [0.02, 0.15], [-0.15, -0.12]].map(([x, z], i) => B(0.06 + (i % 2) * 0.02, WHITE, x, 0.44, z, 1, 0.45, 1)),
+    B(0.06, BUTTER, 0.15, 0.47, 0.12), B(0.04, BUTTER, 0.19, 0.52, 0.15), cone(0.018, 0.04, 0xff9d4d, 0.22, 0.515, 0.17, 6, 0, 0, -H),
+    box(0.3, 0.08, 0.05, WOODL, 0, 0.53, -0.32), ell(0.1, 0.04, 0.07, 0xc7e8ff, 0, 0.6, -0.32),
+  ],
+  wolkensofa: () => {
+    const c1 = 0xf4f8ff, c2 = 0xe3ecfb, c3 = 0xd6e2f6;
+    return [
+      soft(1.75, 0.3, 0.72, c3, 0, 0.2, 0, 0.6),
+      ...[-0.55, 0, 0.55].map((x, i) => B(0.34, i === 1 ? c1 : c2, x, 0.4, 0.06, 1.05, 0.48, 1.0)),
+      ...[-0.6, -0.2, 0.2, 0.6].map((x, i) => B(0.3, i % 2 ? c1 : c2, x, 0.72, -0.24, 1, 0.95, 0.55)),
+      B(0.26, c1, -0.82, 0.56, 0.02, 0.6, 0.95, 1.1), B(0.26, c1, 0.82, 0.56, 0.02, 0.6, 0.95, 1.1),
+      ...[-0.45, 0.45].map(x => B(0.12, 0xffd6e4, x, 0.6, 0.08, 1, 0.9, 0.55)), B(0.07, BUTTER, 0.12, 0.98, -0.3, 1, 1, 0.5),
+    ];
+  },
   teddy: () => [
     B(0.19, BEAR, 0, 0.2, 0, 1, 1, 0.9), B(0.12, BEARL, 0, 0.19, 0.1, 1, 1.1, 0.6), B(0.15, BEAR, 0, 0.46, 0.02),
     B(0.065, BEARL, 0, 0.43, 0.15, 1, 0.8, 0.8), B(0.025, DARK, 0, 0.455, 0.205), B(0.018, DARK, -0.055, 0.5, 0.15), B(0.018, DARK, 0.055, 0.5, 0.15),
@@ -368,6 +431,11 @@ const MAKE = {
   ],
 };
 
+Object.assign(MAKE, FURN_X); // seltene Möbel (models-extra.js)
+for (const [k, fn] of Object.entries(FURN_2)) MAKE[k] ||= fn; // 120 Möbel in Serien (models-furn2.js)
+for (const [k, fn] of Object.entries(FURN_12)) MAKE[k] ||= fn; // Wintergarten (models-12.js)
+for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog, Sträuße, Kränze (models-14.js)
+for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
 const cache = new Map();
 function built(k, fn) {
   if (!cache.has(k)) {
@@ -474,6 +542,28 @@ function wallParts(p, gl, w, d, [, , base, pat, acc]) {
         }
         if (k === 0) { disc(0, -L / 2 + 0.8, 1.95, 0.2, 0, 0.02, gl); disc(0, -L / 2 + 0.89, 2.0, 0.18, base, 0.03); }
         break;
+      case 'peonies': // Pfingstrosen-Tapete: große rosa Blüten mit Blättern auf zartem Rosa
+        for (let j = 0, v = V0 + 0.42; v < ROOM_H - 0.15; j++, v += 0.62)
+          for (let u = -L / 2 + 0.35 + (j % 2) * 0.4; u < L / 2 - 0.2; u += 0.8) {
+            for (const [r, n, c] of [[0.13, 8, shade(acc, -0.06)], [0.085, 6, acc], [0.045, 5, shade(acc, 0.08)]]) for (let q = 0; q < n; q++) disc(k, u + Math.cos(q / n * 6.283 + r * 9) * r, v + Math.sin(q / n * 6.283 + r * 9) * r, r * 0.62, c, 0.02 + (0.14 - r) * 0.12);
+            disc(k, u, v, 0.035, 0xffe6a0, 0.04);
+            disc(k, u - 0.16, v - 0.12, 0.05, 0x8fcf7a, 0.015); disc(k, u + 0.15, v - 0.13, 0.045, 0x7cc06a, 0.015);
+          }
+        break;
+      case 'hearts': // Herzchen-Tapete: zarte Streifen und kleine Herzen im Versatz
+        for (let u = -L / 2 + 0.2; u < L / 2 - 0.05; u += 0.4) put(k, u, (V0 + ROOM_H) / 2, 0.05, ROOM_H - V0, shade(base, -0.03));
+        for (let j = 0, v = V0 + 0.3; v < ROOM_H - 0.1; j++, v += 0.36)
+          for (let u = -L / 2 + 0.2 + (j % 2) * 0.2; u < L / 2 - 0.1; u += 0.4) {
+            const c = (j + Math.round(u * 5)) % 3 ? acc : shade(acc, -0.1);
+            disc(k, u - 0.028, v + 0.018, 0.04, c); disc(k, u + 0.028, v + 0.018, 0.04, c); put(k, u, v - 0.012, 0.058, 0.058, c, 0.021, PI / 4);
+          }
+        break;
+      case 'clouds': // Zuckerwolken: weiße Wolken und kleine Sterne auf Himmelblau
+        for (let j = 0, v = V0 + 0.45; v < ROOM_H - 0.2; j++, v += 0.7)
+          for (let u = -L / 2 + 0.4 + (j % 2) * 0.45; u < L / 2 - 0.2; u += 0.9)
+            for (const [du, dv, r] of [[0, 0, 0.13], [-0.13, -0.03, 0.09], [0.13, -0.03, 0.1], [0.06, 0.07, 0.08]]) disc(k, u + du, v + dv, r, acc);
+        for (let i = 0; i < L * 4; i++) { const u = (rnd() - 0.5) * (L - 0.1), v = V0 + 0.2 + rnd() * (ROOM_H - V0 - 0.3); put(k, u, v, 0.04, 0.04, 0xffe39a, 0.02, PI / 4); }
+        break;
       case 'wainscot':
         put(k, 0, 0.52, L, 0.76, acc, 0.025);
         put(k, 0, 0.92, L, 0.06, acc, 0.06);
@@ -495,11 +585,12 @@ function window_(p, gl, u, hd, flowers) {
   if (flowers) p.push(C(0.07, 0.055, 0.1, TERRA, u + 0.35, 1.06, z + 0.09, 12), B(0.07, LEAF, u + 0.35, 1.15, z + 0.09), B(0.025, ROSE, u + 0.38, 1.2, z + 0.13), B(0.025, BUTTER, u + 0.31, 1.18, z + 0.14));
 }
 
-function buildRoom(w, d, wallId, floorId) {
+function buildRoom(w, d, wallId, floorId, textured = false) {
   const Wd = WALLS.find(x => x[0] === wallId) || WALLS[0], Fl = FLOORS.find(x => x[0] === floorId) || FLOORS[0];
   const p = [], gl = [], hw = w / 2, hd = d / 2, wh = ROOM_H + 0.1, wy = ROOM_H / 2 - 0.05, base = Wd[2];
   seed = 1234;
-  floorParts(p, gl, w, d, Fl);
+  if (textured) p.push(box(w, 0.1, d, shade(Fl[2], -0.12), 0, -0.06, 0)); // Muster kommt als Textur aus Blender
+  else floorParts(p, gl, w, d, Fl);
   // Wände: Rückwand und Seitenwände in voller Höhe, vorne nur ein niedriges Mäuerchen mit Türöffnung
   p.push(box(w + 2 * T, wh, T, base, 0, wy, -hd - T / 2));
   for (const s of [-1, 1]) {
@@ -512,11 +603,34 @@ function buildRoom(w, d, wallId, floorId) {
   p.push(box(w + 2 * T + 0.04, 0.07, T + 0.04, TRIM, 0, ROOM_H + 0.035, -hd - T / 2), box(w, 0.14, 0.05, BASE, 0, 0.07, -hd + 0.025));
   // Türschwelle und Fußmatte
   p.push(box(1.3, 0.1, T, TRIM, 0, -0.04, hd + T / 2), soft(1.0, 0.03, 0.46, 0xc98d55, 0, 0.025, hd + T / 2, 0.2), soft(0.84, 0.032, 0.32, 0xe8b27a, 0, 0.027, hd + T / 2, 0.2), ...flatHeart(0.25, ROSE, 0.04, 0.012).map(q => (q.g.translate(0, 0, hd + T / 2), q)));
+  if (textured) return [p, gl]; // Tapete und Fenster kommen aus Blender
   wallParts(p, gl, w, d, Wd);
   (w >= 6 ? [-w / 4, w / 4] : [0]).forEach((u, i) => window_(p, gl, u, hd, i === 0));
   return [p, gl];
 }
 
 export function makeRoom(w, d, wallId, floorId) {
-  return instance(built(['room', w, d, wallId, floorId].join(), () => buildRoom(w, d, wallId, floorId)), false);
+  const fl = tex('floor_' + floorId, w / 2, d / 2), wl = tex('wall_' + wallId);
+  if (!fl || !wl) return instance(built(['room', w, d, wallId, floorId].join(), () => buildRoom(w, d, wallId, floorId)), false);
+  // Raum-Hülle (Wände, Leisten, Schwelle) + Boden und Tapete als Blender-Texturen (2×2 Felder bzw. 2 breit × Raumhöhe)
+  const g = instance(built(['roomshell', w, d, wallId, floorId].join(), () => buildRoom(w, d, wallId, floorId, true)), false), hw = w / 2, hd = d / 2;
+  const floor = new THREE.Mesh(flat(w, d, 1), new THREE.MeshLambertMaterial({ map: fl }));
+  floor.rotation.x = -PI / 2; floor.position.y = 0.002; floor.receiveShadow = true;
+  g.add(floor);
+  const wall = (L, x, z, ry) => {
+    const t = tex('wall_' + wallId, L / 2, 1), m = new THREE.Mesh(new THREE.PlaneGeometry(L, ROOM_H, Math.ceil(L), 1), new THREE.MeshLambertMaterial({ map: t }));
+    m.position.set(x, ROOM_H / 2, z); m.rotation.y = ry; m.receiveShadow = true;
+    g.add(m);
+  };
+  wall(w, 0, -hd + 0.004, 0); wall(d, -hw + 0.004, 0, H); wall(d, hw - 0.004, 0, -H);
+  (w >= 6 ? [-w / 4, w / 4] : [0]).forEach((u, i) => {
+    for (const n of i === 0 ? ['room_window_f', 'room_window_f__glow'] : ['room_window', 'room_window__glow']) {
+      const m = model(n);
+      if (m) { m.position.set(u, 0, -hd); g.add(m); }
+    }
+  });
+  return g;
 }
+
+// Für den Blender-Export (tools/dump-shapes.mjs): Fenster mit Vorhängen (an der Wand bei z = 0)
+export const __room = { window: flowers => { const p = [], gl = []; window_(p, gl, 0, 0, flowers); return [p, gl]; } };
