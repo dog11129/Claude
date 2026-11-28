@@ -5,6 +5,14 @@ globalThis.location ||= { search: '', hash: '', origin: 'https://example.org', p
 const SW = await import('../src/serverwelt.js');
 const S = await import('../src/state.js');
 
+test('Welt-Nr.: fest, je Welt anders, verrät den Raum-Code nicht', () => {
+  const k = 'ABCDEFGHJKLMNPQRSTUV';
+  assert.match(SW.tag(k), /^[A-Z0-9]{4}$/);
+  assert.equal(SW.tag(k), SW.tag(k));
+  assert.notEqual(SW.tag(k), SW.tag('ABCDEFGHJKLMNPQRSTUW'));
+  assert.ok(!SW.codeOf(k).startsWith(SW.tag(k)));
+});
+
 test('Raum-Code: fest, 5 Zeichen, passt zum Server', () => {
   const k = 'ABCDEFGHJKLMNPQRSTUV';
   assert.equal(SW.codeOf(k), SW.codeOf(k));

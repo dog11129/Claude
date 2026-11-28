@@ -37,6 +37,9 @@ export function codeOf(key) {
   return out;
 }
 
+// Welt-Nummer zum Vergleichen zwischen Geräten (gleiche Nummer = gleiche Serverwelt); verrät weder Schlüssel noch Raum-Code
+export const tag = key => codeOf('tag:' + key).slice(0, 4);
+
 // Link …#welt=SCHLÜSSEL (oder ?welt=) einlesen, merken und aus der Adresszeile nehmen
 export function readLink() {
   const h = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);

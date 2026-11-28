@@ -534,7 +534,15 @@ function guestData(d) {
       if (old || G.keepMe) Object.assign(G.players[G.me], old ? { x: old.x, z: old.z, ry: old.ry } : G.keepMe);
       G.keepMe = null;
       G.code = d.code;
-      if (G.server) { G.key = SW.LOCAL; SW.remember(G.s); } else {
+      if (G.server) {
+        // Hier lag ein neuerer Stand, der den Server nie erreicht hat (Handy war offline)? Vor dem Überschreiben sichern.
+        const m = store.get('ki.islands', {})[SW.LOCAL];
+        if (m?.server && cloud.valid(m) && m.saved > (m.pushed || 0) && SW.ahead(m, { s: d.s })) {
+          backup.snapshot(SW.LOCAL, m, true);
+          setTimeout(() => toast('⏪ Auf diesem Gerät war ein neuerer Stand – er ist unter „Meine Inseln“ als Zwischenstand gesichert.', true), 1500);
+        }
+        G.key = SW.LOCAL; SW.remember(G.s);
+      } else {
         G.key = 'copy:' + G.s.id;
         store.set('ki.lastJoin', { code: G.joinCode, host: G.players.h?.name || '', farm: G.s.name });
       }
@@ -1073,7 +1081,7 @@ function showMenu(screen = 'title') {
   if (screen === 'title') {
     const m = farms.find(([k]) => k === SW.LOCAL)?.[1];
     $('b-server').classList.toggle('hidden', !sc);
-    if (sc) $('server-sub').textContent = `${m?.name || sc.name || 'Eure gemeinsame Insel'}${m ? ` · Tag ${m.s.day}` : ''} · einfach rein, ohne Einladen`;
+    if (sc) $('server-sub').textContent = `${m?.name || sc.name || 'Eure gemeinsame Insel'}${m ? ` · Tag ${m.s.day}` : ''} · Welt-Nr. ${SW.tag(sc.key)}`;
     $('b-continue').classList.toggle('pink', !sc);
     const own = farms.find(([, f]) => !f.guest && !f.server && !oldOf(f));
     $('b-continue').classList.toggle('hidden', !own);
@@ -1172,7 +1180,8 @@ function serverBox() {
   if (!el) return;
   const farms = Object.entries(store.get('ki.islands', {})).filter(([k, f]) => k !== SW.LOCAL && Number.isFinite(f?.s?.money)).sort((a, b) => b[1].saved - a[1].saved);
   el.innerHTML = c
-    ? `<b>🌍 Serverwelt: ${esc(store.get('ki.islands', {})[SW.LOCAL]?.name || c.name || 'eure Insel')}</b><small>Liegt auf eurem Server. Wer zuerst kommt, öffnet sie – wer dazukommt, landet automatisch dort. Kein Einladen, kein Herunterladen. Den Link nur deinem Lieblingsmenschen geben!</small>
+    ? `<b>🌍 Serverwelt: ${esc(store.get('ki.islands', {})[SW.LOCAL]?.name || c.name || 'eure Insel')} · Welt-Nr. ${SW.tag(c.key)}</b><small>Liegt auf eurem Server. Wer zuerst kommt, öffnet sie – wer dazukommt, landet automatisch dort. Kein Einladen, kein Herunterladen. Den Link nur deinem Lieblingsmenschen geben!</small>
+      <small>Auf allen Geräten muss dieselbe <b>Welt-Nr.</b> stehen. Steht irgendwo eine andere, ist das eine zweite, getrennte Welt: dann auf dem Gerät mit der richtigen Welt „🔗 Link teilen“ und den Link auf dem anderen Gerät öffnen.</small>
       <div class="row2"><button class="btn small pink" data-sw="go">🌍 Betreten</button><button class="btn small white" data-sw="share">🔗 Link teilen</button><button class="btn small white" data-sw="off">Von diesem Gerät entfernen</button></div>`
     : `<b>🌍 Serverwelt</b><small>Eine gemeinsame Insel auf dem Server: ihr könnt beide jederzeit rein – ohne einander einzuladen und ohne Dateien hin und her zu schicken.</small>
       ${farms.length ? `<div class="row2"><select id="swpick">${farms.map(([k, f]) => `<option value="${esc(k)}">${esc(f.name)} · Tag ${f.s.day}${f.guest ? ' · Kopie' : ''}</option>`).join('')}</select><button class="btn small pink" data-sw="make">Zur Serverwelt machen</button></div>` : ''}
