@@ -260,6 +260,9 @@ const DISH_MODELS = {
   honigbrot: () => [ell(0.24, 0xd8944a, 0, 0.12, 0, 1.3, 0.55, 0.9), ell(0.18, 0xffb02a, 0, 0.21, 0, 1.2, 0.15, 0.8), ball(0.04, 0xffc85a, 0.12, 0.2, 0.08)],
   waldtee: () => [cyl(0.12, 0.1, 0.2, 0xffffff, 0, 0.1, 0, 16), cyl(0.11, 0.11, 0.01, 0x9a6a3a, 0, 0.19, 0, 16), torus(0.06, 0.018, 0xffffff, 0.14, 0.11, 0, 0, 0, 0), cyl(0.18, 0.16, 0.02, 0xfff2dc, 0, 0.01, 0, 18), ell(0.04, 0x8a5a36, -0.08, 0.2, 0.05, 1, 1.4, 1)],
 };
+// Inselleben 16: Eis in der Waffel – eine Form, zwölf Farben
+const ICE_COLORS = { vanille: 0xfff3d6, erdbeer: 0xff9db5, kirsch: 0xe0567a, pfirsich: 0xffc49a, apfel: 0xe6d08a, schoko: 0x8a5a3a, blaubeer: 0x8a8ad8, himbeer: 0xf06aa0, banane: 0xffe680, mango: 0xffb347, kokos: 0xffffff, lavendel: 0xc8a8f0 };
+for (const [id, c] of Object.entries(ICE_COLORS)) DISH_MODELS['eis_' + id] = () => [cone(0.11, 0.3, 0xe8b96a, 0, 0.15, 0, 12, PI), ball(0.135, c, 0, 0.37, 0, 1, 0.9, 1, 12), ball(0.1, c, 0.02, 0.5, 0, 1, 0.9, 1, 10), box(0.03, 0.14, 0.012, 0xd9a86c, 0.09, 0.56, 0, 0, 0, -0.4)];
 
 // ---------- Werkzeuge & Ballen ----------
 const FRUIT_COL = { apfel: 0xe8302a, kirsche: 0xc8102c, orange: 0xff9a1a, pfirsich: 0xffa880, birne: 0xc8d83a, kokosnuss: 0x7a4e2e };

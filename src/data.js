@@ -579,7 +579,7 @@ export const PLACE = {
   fass:       { name: 'Holzfass',        icon: '🛢️', buy: 400,  lvl: 1, kind: 'deco', solid: 1 },
   kistenstapel: { name: 'Kistenstapel',  icon: '📦', buy: 500,  lvl: 1, kind: 'deco', solid: 1 },
   telefonzelle: { name: 'Telefonzelle',  icon: '☎️', buy: 3200, lvl: 3, kind: 'deco', solid: 1, glow: 1 },
-  eiswagen:   { name: 'Eiswagen',        icon: '🍦', buy: 3600, lvl: 3, kind: 'deco', solid: 1 },
+  eiswagen:   { name: 'Eiswagen',        icon: '🍦', buy: 3600, lvl: 3, kind: 'deco', solid: 1, desc: 'Zwölf Sorten Eis aus Obst, Milch und Zucker' },
   musikbox:   { name: 'Musikbox',        icon: '📻', buy: 2600, lvl: 3, kind: 'deco', solid: 1, glow: 1 },
   gaestebuch: { name: 'Gästebuch',       icon: '📖', buy: 900, lvl: 1, kind: 'deco', solid: 1, desc: 'Besucher und Mitspieler hinterlassen hier Grüße' },
   gartenpokal: { name: 'Garten-Pokal',    icon: '🏆', lvl: 1, kind: 'deco', solid: 1, desc: 'Gewonnen beim Gartenwettbewerb' },
@@ -667,6 +667,8 @@ export const PLACE = {
   schnitzkuerbis_froh: { name: 'Fröhlicher Kürbis', icon: '🎃', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.5, sell: 400, desc: 'Selbst geschnitzt' },
   schnitzkuerbis_grusel: { name: 'Grusel-Kürbis', icon: '🎃', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.5, sell: 400, desc: 'Selbst geschnitzt' },
   schnitzkuerbis_herz: { name: 'Herz-Kürbis', icon: '🎃', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.5, sell: 400, desc: 'Selbst geschnitzt' },
+  // Inselleben 16 „Wohlfühlzeit“: Badefass für zwei (der Eiswagen weiter oben macht jetzt Eis)
+  badefass:    { name: 'Badefass',           icon: '♨️', buy: 4800, lvl: 3, kind: 'deco', solid: 1, desc: 'Heißes Bad für zwei unter freiem Himmel – einmal am Tag, am schönsten abends' },
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
@@ -697,6 +699,14 @@ export const PROJECTS = {
 };
 for (const [k, p] of Object.entries(PROJECTS)) PLACE[k] = { name: p.name, icon: p.icon, lvl: p.lvl, kind: 'project', solid: 1, glow: p.glow, sit: p.sit, desc: 'Inselprojekt' };
 for (const [k, p] of Object.entries(PLACE)) ITEMS[k] = { name: p.name, icon: p.icon, buy: p.buy, lvl: p.lvl, place: k, ...(p.buy || p.kind === 'site' || p.kind === 'project' ? {} : { sell: p.sell ?? 500, cat: 'misc' }), ...(p.garden ? { garden: 1 } : {}) };
+// Inselleben 16: Eissorten am Eiswagen – [id, Name, Icon, Zutaten, Verkaufspreis]; der Gegenstand heißt eis_<id>
+export const ICES = [
+  ['vanille', 'Milcheis', '🍦', { milch: 2, zucker: 1 }, 260], ['erdbeer', 'Erdbeereis', '🍓', { erdbeere: 2, milch: 1 }, 420], ['kirsch', 'Kirscheis', '🍒', { kirsche: 2, milch: 1 }, 440],
+  ['pfirsich', 'Pfirsicheis', '🍑', { pfirsich: 2, milch: 1 }, 440], ['apfel', 'Bratapfel-Eis', '🍎', { apfel: 2, zucker: 1, milch: 1 }, 480], ['schoko', 'Schokoeis', '🍫', { kakao: 1, milch: 1, zucker: 1 }, 560],
+  ['blaubeer', 'Blaubeereis', '🫐', { blaubeere: 2, milch: 1 }, 420], ['himbeer', 'Himbeereis', '🍧', { himbeere: 2, milch: 1 }, 420], ['banane', 'Bananeneis', '🍌', { banane: 1, milch: 1 }, 950],
+  ['mango', 'Mango-Sorbet', '🥭', { mango: 1, zucker: 1 }, 950], ['kokos', 'Kokoseis', '🥥', { kokosnuss: 1, milch: 1 }, 540], ['lavendel', 'Lavendel-Honig-Eis', '💜', { lavendel: 1, honig: 1, milch: 1 }, 1200],
+];
+for (const [id, name, icon, , sell] of ICES) ITEMS['eis_' + id] = { name, icon, sell, cat: 'dish', xp: 3 };
 export const MACHINE_CAP = 20;
 
 // Ausbau: cost[i] = Preis für die nächste Stufe, req[i] = benötigtes Insel-Level.
@@ -819,6 +829,11 @@ export const ACHIEVEMENTS = [
   ['edel', '💎', 'Schatzsucher', 'Rubin und Saphir gefunden', s => !!(s.album?.rubin && s.album?.saphir), 3000],
   ['opal', '🌈', 'Regenbogenstein', 'Einen Opal gefunden', s => !!s.album?.opal, 5000],
   ['kiste', '🧰', 'Ordnung muss sein', '50 Sachen in die Lagerkiste gelegt', s => Object.values(s.box || {}).reduce((a, b) => a + b, 0) >= 50, 800],
+  ['eis12', '🍦', 'Eiskönig:in', 'Alle zwölf Eissorten gemacht', s => Object.keys(s.w16?.eis || {}).length >= ICES.length, 3000],
+  ['rekord10', '🏆', 'Petri Heil', 'Zehn Fischarten im Rekordbuch', s => Object.keys(s.w16?.rec || {}).length >= 10, 2000],
+  ['bad10', '♨️', 'Wasserratte', 'Zehnmal im Badefass entspannt', s => (s.stats.baths || 0) >= 10, 1000],
+  ['sparziel', '🐷', 'Sparfuchs', 'Ein gemeinsames Sparziel erreicht', s => (s.w16?.spared || 0) >= 1, 1500],
+  ['tierfund', '🐾', 'Fleißiges Pfötchen', 'Das Haustier war zehnmal auf Entdeckungstour', s => (s.stats.pettours || 0) >= 10, 1200],
 ].map(([id, icon, name, desc, test, reward]) => ({ id, icon, name, desc, test, reward }));
 
 // Rezepte: Werkbank (craft) und Küche (cook)

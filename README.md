@@ -40,7 +40,17 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### ❄️ Neu: Winterzauber (Inselleben 15)
+### 🌿 Neu: Wohlfühlzeit (Inselleben 16)
+- **Badefass für zwei:** Im Krämerladen gibt es ein Holzfass mit heißem Wasser für den Garten. Jede:r kann einmal am Tag hinein – steigt ihr am selben Tag beide ins Fass, gibt es Herzpunkte und eine Seite im Fotobuch; abends unterm Sternenhimmel zählt es mehr.
+- **Eiswagen:** Der Eiswagen ist nicht mehr nur Deko: Aus Obst, Milch und Zucker mischt ihr zwölf Sorten Eis (Rosi schickt euch einen Wagen). Von der Sorte des Tages gibt es zwei Kugeln; das Sortenbuch belohnt sechs und zwölf Sorten. Die Nachbarn mögen jedes Eis – und jede:r hat eine Lieblingssorte.
+- **Fang-Rekorde:** Jeder Fisch hat jetzt eine Länge. Der längste jeder Art steht mit Namen im Rekordbuch – wer von euch hält den Hecht-Rekord?
+- **Tombola:** Bis zu fünf Lose für jede:n, Ziehung jeden Mittwochmorgen per Post. Jedes Los gewinnt, vom Trostpreis bis zum Hauptgewinn von 25.000 Talern.
+- **Sparschwein:** Ein gemeinsames Sparziel (Hausausbau, neues Land, etwas ganz Besonderes …) mit Betrag. Am Ziel kommt alles zurück in die Inselkasse – plus 5 % Zinsen von Rosi.
+- **Haustier auf Entdeckungstour:** Einmal am Tag flitzt euer Haustier los und bringt nach drei Stunden mit, was es gefunden hat – je nach Jahreszeit etwas anderes.
+- **Rückblick:** Am ersten Morgen jeder Jahreszeit schreibt Rosi auf, was ihr in der letzten erlebt habt (Fische, Ernten, Taler, Bäder …). Alle Rückblicke stehen im Handy.
+- Alles Neue außer Fass und Eiswagen liegt in der Handy-App **🌿 Wohlfühlzeit**. Dazu fünf neue Erfolge. Das Badefass ist vorerst ein Platzhalter-Modell aus dem Code (siehe `ART.md`).
+
+### ❄️ Winterzauber (Inselleben 15)
 - **Adventskalender:** Vom 1. bis 24. Dezember (echtes Datum) öffnet jede:r jeden Tag ein Türchen – im Inselhandy oder am Wandkalender, den Mira schickt. Verpasste Türchen lassen sich bis Silvester nachholen; am 24. gibt es Weihnachtspyramide und Lebkuchenhaus.
 - **Koi-Teich:** Selbst gegrabenes Wasser antippen, Koi einsetzen (je zwei Wasser-Kacheln ein Fisch, höchstens zwölf), täglich füttern. Über Nacht schlüpft manchmal Nachwuchs – je nach Eltern in neuen Farben. Zwölf Sorten fürs Koi-Buch, die Fische schwimmen sichtbar im Teich.
 - **Gemeinsames Puzzle:** Am Puzzletisch legt jede:r vier Teile am Tag (richtigen Platz finden). Das fertige Bild kommt als Wandbild in die Tasche; sechs Motive.

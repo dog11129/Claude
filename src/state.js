@@ -24,6 +24,7 @@ import * as E12 from './extras12.js';
 import * as E13 from './extras13.js';
 import * as E14 from './extras14.js';
 import * as E15 from './extras15.js';
+import * as E16 from './extras16.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -1083,6 +1084,7 @@ const ACTIONS = {
     fx(out, a.x, a.z, `+1 ${ITEMS[id].icon}`, 'water');
     out.caught = id;
     out.snd = 'harvest';
+    E16.record16(s, id, a.name, out); // Fang-Rekorde: Länge & Rekordbuch
     contestCount(s, a.by, 'fish', out);
     return true;
   },
@@ -1395,7 +1397,7 @@ const ACTIONS = {
     const n = friend(s, a.id), d = NPC_DATA[a.id];
     if (n.gift === s.day) { out.msg = `${d.name} hat heute schon ein Geschenk bekommen.`; return false; }
     if (!takeInv(s, a.item, 1)) return false;
-    const r = d.loves.includes(a.item) ? 'love' : d.likes.includes(a.item) ? 'like' : d.dislikes.includes(a.item) ? 'dislike' : 'neutral';
+    const r = E16.iceTaste(a.id, a.item) || (d.loves.includes(a.item) ? 'love' : d.likes.includes(a.item) ? 'like' : d.dislikes.includes(a.item) ? 'dislike' : 'neutral'); // Eis mögen alle
     n.gift = s.day;
     const bday = birthdayOf(s.day) === a.id;
     n.f = Math.max(0, n.f + { love: 80, like: 40, neutral: 20, dislike: -10 }[r] * (bday && r !== 'dislike' ? 2 : 1));
@@ -1892,7 +1894,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2015,7 +2017,7 @@ export function resolveBuild(s, b, x, z) {
 export function resolve(s, me, sel, at) {
   const r14 = E14.resolve14(s, me, sel, at); // Hase, Schneemänner, Liebesschlösser, Salon
   if (r14) return r14;
-  const r15 = E15.resolve15(s, me, sel, at); // Federballnetz, Erinnerungsbaum, Koi-Teich
+  const r15 = E15.resolve15(s, me, sel, at) || E16.resolve16(s, me, sel, at); // Federballnetz, Erinnerungsbaum, Koi-Teich · Badezuber, Eiswagen
   if (r15) return r15;
   const r = resolveBase(s, me, sel, at);
   if (r && !r.a && !r.ui && !r.go && !r.label && !r.net && !r.petals && !r.sit) return resolveDeco(s, me, sel, at) || r;
