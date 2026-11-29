@@ -17,7 +17,8 @@ export function initFun4(ctx) {
   st.textContent = `#introcard { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 112px); transform: translateX(-50%); z-index: 30; background: #fffdf9; border: 3px solid #ffb7c8; border-radius: 18px; padding: 8px 14px 9px;
   box-shadow: 0 6px 18px rgba(90,60,50,.18); font: 600 15px Fredoka, system-ui, sans-serif; color: #5a4636; max-width: min(420px, 92vw); text-align: center; pointer-events: auto; }
 #introcard small { display: block; font-weight: 500; font-size: 12.5px; color: #8a7666; margin-top: 2px; }
-#introcard button { margin-top: 5px; font: inherit; font-size: 12px; border: 0; background: none; color: #b08a7a; text-decoration: underline; cursor: pointer; }
+#introcard { pointer-events: none; } /* Klicks auf die Welt dahinter (z. B. den Baum aus dem Hinweis) gehen durch */
+#introcard button { pointer-events: auto; margin-top: 5px; font: inherit; font-size: 12px; border: 0; background: none; color: #b08a7a; text-decoration: underline; cursor: pointer; }
 #introcard .bar { height: 6px; background: #f3e6dc; border-radius: 4px; margin-top: 6px; overflow: hidden; } #introcard .bar i { display: block; height: 100%; background: #ff8fab; }
 .intro-pulse { animation: ipulse 1.1s ease-in-out infinite; } @keyframes ipulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255,143,171,.35); } }`;
   document.head.appendChild(st);

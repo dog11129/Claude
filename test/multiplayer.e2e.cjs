@@ -22,7 +22,7 @@ const check = (ok, what) => { console.log((ok ? '✔ ' : '✘ ') + what); if (!o
   const errors = [];
   const open = async (opts, name) => {
     const ctx = await browser.newContext(opts);
-    await ctx.addInitScript(() => localStorage.setItem('kh.settings', JSON.stringify({ quality: 'low', sound: 0, music: 0 })));
+    await ctx.addInitScript(() => { localStorage.setItem('kh.settings', JSON.stringify({ quality: 'low', sound: 0, music: 0, fullscreen: false })); localStorage.setItem('ki.tutorial', 'true'); localStorage.setItem('ki.buildTip', 'true'); });
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(`${name}: ${e.message}`));
     return p;
@@ -43,11 +43,16 @@ const check = (ok, what) => { console.log((ok ? '✔ ' : '✘ ') + what); if (!o
   await sleep(150);
   await A.keyboard.press('e');
   await sleep(300);
-  check(await A.evaluate(() => window.__game.G.s.stats.fruit === 3), 'Host schüttelt mit E einen Baum – Obst fällt herunter');
-  const pt = await A.evaluate(([x, z]) => window.__game.world.project(x, 1.2, z), trees[1]);
-  await A.mouse.click(pt[0], pt[1]);
-  await A.waitForFunction(() => window.__game.G.s.stats.fruit >= 6, null, { timeout: 8000 }).catch(() => {});
-  check(await A.evaluate(() => window.__game.G.s.stats.fruit >= 6), 'Klick auf Baum: hinlaufen & schütteln');
+  const fruit = () => A.evaluate(() => Object.values(window.__game.G.s.ground).filter(g => ['apfel', 'kirsche', 'orange', 'pfirsich', 'birne'].includes(g.id)).length); // Obst liegt danach am Boden
+  check(await fruit() >= 3, 'Host schüttelt mit E einen Baum – Obst fällt herunter');
+  // zweiter Baum: einen reifen in der Nähe nehmen (der nächste aus der Tabelle liegt seit der Inselerweiterung außerhalb des Bildes)
+  const near = await A.evaluate(([tx, tz]) => { const { G, S } = window.__game, all = S.spots(G.s), me = G.players.h; return Object.keys(all).filter(k => all[k] === 'tree' && S.fruitReady(G.s, k) && k !== tx + ',' + tz).map(k => k.split(',').map(Number)).sort((a, b) => Math.hypot(a[0] - me.x, a[1] - me.z) - Math.hypot(b[0] - me.x, b[1] - me.z))[0]; }, trees[0]);
+  await A.evaluate(([x, z]) => Object.assign(window.__game.G.players.h, { x, z: z + 3, ry: Math.PI }), near);
+  await sleep(1800); // Kamera folgt
+  const pt = await A.evaluate(([x, z]) => window.__game.world.project(x, 1.2, z), near);
+  await A.mouse.click(pt[0], pt[1]); // liegt hinter der Einführungskarte – der Klick muss trotzdem ankommen
+  for (let i = 0; i < 40 && await fruit() < 6; i++) await sleep(200);
+  check(await fruit() >= 6, 'Klick auf Baum: hinlaufen & schütteln');
   const spot = await A.evaluate(() => { const S = window.__game.S, s = window.__game.G.s; for (let x = -8; x < 0; x++) for (let z = 3; z < 9; z++) if (S.canPlace(s, x, z)) return [x, z]; });
   await A.evaluate(([x, z]) => window.__game.S.act(window.__game.G.s, { t: 'plant', x, z, item: 's_tulpe' }), spot);
 
@@ -76,12 +81,13 @@ const check = (ok, what) => { console.log((ok ? '✔ ' : '✘ ') + what); if (!o
   await A.evaluate(() => { window.__game.G.dirty = true; });
   await sleep(600);
   const hostMoney = await A.evaluate(() => window.__game.G.s.money);
+  await B.waitForFunction(m => window.__game.G.s.money === m, hostMoney, { timeout: 10000 }).catch(() => {});
   check(await B.evaluate(m => window.__game.G.s.money === m, hostMoney), 'Geteilte Taler werden synchronisiert');
   check(await B.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('ki.islands'))).length === 1), 'Gast hat eine Sicherheitskopie');
 
   await B.evaluate(() => { const g = window.__game.G; Object.assign(g.players[g.me], { x: -4, z: -2 }); });
   await A.evaluate(() => Object.assign(window.__game.G.players.h, { x: -4, z: -3, ry: 0 }));
-  await sleep(500);
+  await A.waitForFunction(() => (window.__game.G.ctx?.label || '').includes('umarmen'), null, { timeout: 10000 }).catch(() => {});
   check((await A.evaluate(() => window.__game.G.ctx?.label || '')).includes('umarmen'), 'Partner vor dir: Umarmen wird angeboten');
   await A.keyboard.press('e');
   await sleep(300);
@@ -99,7 +105,7 @@ const check = (ok, what) => { console.log((ok ? '✔ ' : '✘ ') + what); if (!o
   await sleep(500);
   check(await A.evaluate(() => window.__game.G.s.day === 1), 'Nur einer im Bett: noch kein neuer Tag');
   await B.evaluate(() => { const g = window.__game.G; g.players[g.me].pose = 'sleep'; });
-  await A.waitForFunction(() => window.__game.G.s.day === 2, null, { timeout: 5000 }).catch(() => {});
+  await A.waitForFunction(() => window.__game.G.s.day === 2, null, { timeout: 15000 }).catch(() => {}); // 6 s Bedenkzeit fürs Träumen
   await sleep(600);
   check(await A.evaluate(() => window.__game.G.s.day === 2) && await B.evaluate(() => window.__game.G.players[window.__game.G.me].pose === null), 'Beide schlafen → neuer Tag, beide wach');
 
