@@ -82,7 +82,7 @@ export function clawFill(rnd = Math.random, n = 7) {
   return out;
 }
 function claw11(s, a, out) {
-  if (a.op !== 'play' || (a.win != null && !KUSCHEL[a.win])) return false;
+  if (a.op !== 'play' || (a.win != null && !Object.hasOwn(KUSCHEL, a.win))) return false;
   if (s.money < CLAW_PRICE) { out.msg = '🪙 Ein Versuch kostet 100 Taler.'; return false; }
   s.money -= CLAW_PRICE;
   const C = s.claw11 ||= { n: 0, won: {} };

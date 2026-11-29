@@ -11,7 +11,7 @@ const key = (x, z) => x + ',' + z;
 export const terraAt = (s, x, z) => s.terra?.[key(Math.round(x), Math.round(z))] || null;
 // Wo darf man graben oder aufschütten? Freies Gras, nicht auf Dorfwegen oder dem Dorfplatz, nicht direkt an Gebäuden.
 export function terraOk(s, x, z) {
-  if (!S.canPlace(s, x, z) || onPath(x, z, 0.6) || onPlaza(x, z, 0.8) || s.paths?.[key(x, z)]) return false;
+  if (s.tmap?.spot === key(x, z) || !S.canPlace(s, x, z) || onPath(x, z, 0.6) || onPlaza(x, z, 0.8) || s.paths?.[key(x, z)]) return false;
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (S.buildingAt(x + dx, z + dz)) return false;
   return true;
 }
@@ -31,7 +31,7 @@ export function terra14(s, a, out) {
     if (s.obj[k]) { out.msg = 'Erst wegräumen, was hier steht.'; return false; }
     if (old === 'w' && koiNeedsWater(s)) { out.msg = 'Dann wird es den Koi zu eng – erst einen Fisch abgeben oder den Teich woanders vergrößern.'; return false; }
     delete T[k];
-    (out.fx ||= []).push({ x: a.x, z: a.z, t: '', k: 'dust' });
+    (out.fx ||= []).push({ x: a.x, z: a.z, txt: '', k: 'dust' });
     out.snd = 'till';
     return true;
   }
@@ -44,7 +44,7 @@ export function terra14(s, a, out) {
   T[k] = a.k;
   if (s.weeds?.[k]) delete s.weeds[k];
   (s.stats ||= {}).terra = (s.stats.terra || 0) + 1;
-  (out.fx ||= []).push({ x: a.x, z: a.z, t: '', k: a.k === 'w' ? 'splash' : 'dust' });
+  (out.fx ||= []).push({ x: a.x, z: a.z, txt: '', k: a.k === 'w' ? 'splash' : 'dust' });
   out.snd = a.k === 'w' ? 'splash' : 'till';
   return true;
 }
@@ -63,7 +63,7 @@ const lvl = (s, x, z) => { const k = key(x, z); return s.terra[k] === 'h' ? 2 : 
 export function terraPass(s, x0, z0, x1, z1) {
   if (!s.terra) return true;
   const ax = Math.round(x0), az = Math.round(z0), bx = Math.round(x1), bz = Math.round(z1);
-  return (ax === bx && az === bz) || Math.abs(lvl(s, ax, az) - lvl(s, bx, bz)) < 2;
+  return (ax === bx && az === bz) || lvl(s, bx, bz) - lvl(s, ax, az) < 2; // hinunter geht immer, sonst säße man oben fest
 }
 // Wie hoch steht man hier? (Hügel, Treppe steigt in ihre Blickrichtung an, Brücke leicht gewölbt)
 export function terraY(s, x, z) {

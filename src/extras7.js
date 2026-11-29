@@ -6,7 +6,7 @@ import { weather7, resolveWeather, morningWeather } from './features/weather2.js
 import { fests2, resolveFests } from './features/fests2.js';
 import { nestMorning, nestResolve } from './features/nests.js';
 import { housing, movingMorning, resolveMoving } from './features/housing.js';
-import { market } from './features/market.js';
+import { market, marketMorning } from './features/market.js';
 import { reviewMorning } from './features/calendar.js';
 import * as S from './state.js';
 import { weekday } from './data.js';
@@ -51,5 +51,6 @@ export function morning7(s) {
   nestMorning(s);
   movingMorning(s);
   reviewMorning(s);
+  marketMorning(s);
 }
 export const E7_ACTIONS = { moor, bambus, weather7, fests2, housing, market };

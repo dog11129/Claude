@@ -53,7 +53,7 @@ function cableAt(id) {
 // Freie Kacheln für Fundstücke (keine Knoten, kein Weg, nicht am Ausgang, nicht bei Bewohnern & Ereignissen)
 export const SPOTS9 = {};
 for (const [id, A] of Object.entries(AREAS)) {
-  const busy = [...(SOLID9[id] || []), cableAt(id), ...areaTreesInside(id), ...(id === 'wald' ? [STAG_AT, RING_AT] : id === 'wiese' ? [SWARM_AT] : [[0, -(A.d - 1)], [-2, -(A.d - 1)], [2, -(A.d - 1)], CAVE_LAKE])];
+  const busy = [...(SOLID9[id] || []), cableAt(id), ...areaTreesInside(id), ...(id === 'wald' ? [STAG_AT, RING_AT, ...LOGS9] : id === 'wiese' ? [SWARM_AT, SWING9] : [[0, -(A.d - 1)], [-2, -(A.d - 1)], [2, -(A.d - 1)], CAVE_LAKE])];
   const out = [];
   for (let z = -A.d + 1; z <= A.d - 2; z++) for (let x = -A.w + 1; x <= A.w - 1; x++) {
     if (Math.abs(x - pathX(id, z)) <= 1.2 || areaBlock(id, x, z, 0.7) || NODES[id].some(n => Math.abs(n.x - x) <= 1 && Math.abs(n.z - z) <= 1 && (n.x === x && n.z === z || ['pine', 'ore', 'hive'].includes(n.kind)))) continue;
@@ -66,7 +66,7 @@ const whenOk = (s, o = {}) => (o.from == null || hour(s) >= o.from) && (o.to == 
 // Fundstücke des Tages: [{ i, id, x, z, tool }] (für alle gleich; ob etwas gerade sichtbar ist, hängt an der Uhrzeit)
 export function findsToday(id, day) {
   const spots = SPOTS9[id] || [], out = [], used = new Set();
-  for (const [k, [item, n, o = {}]] of FINDS[id].entries()) {
+  for (const [k, [item, n, o = {}]] of (Object.hasOwn(FINDS, id) ? FINDS[id] : []).entries()) {
     if (o.chance != null && h32(day * 13 + k, code(id)) > o.chance) continue;
     for (let j = 0, t = 0; j < n && t < 40; t++) {
       const p = Math.floor(h32(day * 97 + k * 11 + t, code(id) + 3) * spots.length);
@@ -127,7 +127,7 @@ const who = s => s._who || 'host';
 export function area9(s, a, out) {
   const S9 = A9(s), me = who(s);
   if (a.op === 'find') {
-    const id = a.area, f = AREAS[id] && s.areas?.[id] && findsToday(id, s.day)[a.i];
+    const id = a.area, f = Object.hasOwn(AREAS, id) && s.areas?.[id] && Number.isInteger(a.i) && findsToday(id, s.day)[a.i];
     if (!f || !findVisible(s, id, f)) return false;
     S9.got[id + ':' + f.i] = 1;
     give(s, f.id);
@@ -181,7 +181,7 @@ export function area9(s, a, out) {
     return true;
   }
   if (a.op === 'trade') {
-    const t = TRADES[a.area]?.find(([id]) => id === a.id);
+    const t = Object.hasOwn(TRADES, a.area) ? TRADES[a.area].find(([id]) => id === a.id) : null;
     if (!t || !s.areas?.[a.area]) return false;
     if (!has(s, t[1])) { out.msg = 'Dafür fehlt noch etwas.'; return false; }
     take(s, t[1]);

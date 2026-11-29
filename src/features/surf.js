@@ -36,7 +36,7 @@ export function surf(s, a, out) {
   s.stats.surf = (s.stats.surf || 0) + 1;
   if (pts >= SURF_MEDAL && !S8.medal[me]) { S8.medal[me] = 1; s.medals = (s.medals || 0) + 1; }
   if (pts >= 1500) X.moment(s, 'surf', '🏄', 'Die erste große Welle', `${name} reitet die Wellen – ${pts.toLocaleString('de-DE')} Punkte!`, out);
-  out.msg = `🏄 ${pts.toLocaleString('de-DE')} Punkte${tricks ? ` · ${tricks} Tricks` : ''}${rec ? ' · 🏆 Inselrekord!' : best ? ' · persönliche Bestleistung!' : ''}${pay ? ` · +${pay} Taler` : ''}${S8.medal[me] === 1 && pts >= SURF_MEDAL ? ' · 🏅 Medaille' : ''}`;
+  out.msg = `🏄 ${pts.toLocaleString('de-DE')} Punkte${tricks ? ` · ${tricks} Trick${tricks === 1 ? '' : 's'}` : ''}${rec ? ' · 🏆 Inselrekord!' : best ? ' · persönliche Bestleistung!' : ''}${pay ? ` · +${pay} Taler` : ''}${S8.medal[me] === 1 && pts >= SURF_MEDAL ? ' · 🏅 Medaille' : ''}`;
   if (S8.medal[me] === 1 && pts >= SURF_MEDAL) S8.medal[me] = 2;
   out.snd = rec || best ? 'fanfare' : 'coin';
   return true;

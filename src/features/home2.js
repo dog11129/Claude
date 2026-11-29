@@ -8,7 +8,7 @@ import { who, note, fmt } from './util.js';
 export const XROOMS = {
   attic: { name: 'Dachboden', icon: '🪜', z0: -50, size: [7, 5], wall: 'holz', floor: 'dielen', price: 60000, lvl: 5, item: 'treppe_hoch' },
   cellar: { name: 'Keller', icon: '🕯️', z0: -90, size: [7, 5], wall: 'ziegel', floor: 'stein', price: 60000, lvl: 5, item: 'treppe_runter' },
-  tree: { name: 'Baumhaus', icon: '🌳', z0: -130, size: [5, 4], wall: 'holz', floor: 'parkett' },
+  tree: { name: 'Baumhaus', icon: '🌳', z0: -130, size: [5, 5], wall: 'holz', floor: 'parkett' },
 };
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
 export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];

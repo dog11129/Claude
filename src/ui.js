@@ -148,11 +148,11 @@ const SHOP = {
   },
   furn(s, g) {
     const cats = { sitzen: '🪑 Sitzen', tische: '🍽️ Tische', betten: '🛏️ Schlafen & Schränke', licht: '💡 Licht', kueche: '🍳 Küche', bad: '🛁 Bad', teppiche: '🟫 Teppiche', pflanzen: '🪴 Pflanzen', deko: '🧸 Deko', wand: '🖼️ Wand' };
-    const flt = g?.furnCat || '', chip = (v, l) => `<button class="btn small ${flt === v ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'f:furncat', c: v })}'>${l}</button>`;
+    const flt = g?.furnCat || '', fchip = (v, l) => `<button class="btn small ${flt === v ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'f:furncat', c: v })}'>${l}</button>`;
     let h = tip('Möbel fürs Haus: kaufen ➜ ins Haus gehen 🚪 ➜ 🔨 Baumodus öffnen ➜ Möbel wählen ➜ aufs Feld tippen. Antippen im Baumodus hebt sie wieder auf. Manche Möbel gibt es nur an der Werkbank.');
     const sw = (kind, list) => `<div class="swatches">${list.map(([id, l, c]) => `<button title="${l}" style="background:${c};width:44px;height:44px;border-radius:12px" data-act='${JSON.stringify({ t: 'hstyle', kind, id })}' class="${s.home[kind] === id ? 'on' : ''}"></button>`).join('')}</div>`;
-    h += `<div class="pattools chips">${chip('', '✨ Alle')}${Object.entries(cats).map(([k, l]) => chip('cat:' + k, l)).join('')}</div>`;
-    h += `<div class="note" style="margin-bottom:2px">Serien: vier verschiedene Stücke im Haus = +${SET_BONUS.toLocaleString('de-DE')} Wohnwert-Punkte</div><div class="pattools chips">${Object.entries(FURN_SETS).map(([k, [ic, n]]) => chip('set:' + k, `${ic} ${n}`)).join('')}</div>`;
+    h += `<div class="pattools chips">${fchip('', '✨ Alle')}${Object.entries(cats).map(([k, l]) => fchip('cat:' + k, l)).join('')}</div>`;
+    h += `<div class="note" style="margin-bottom:2px">Serien: vier verschiedene Stücke im Haus = +${SET_BONUS.toLocaleString('de-DE')} Wohnwert-Punkte</div><div class="pattools chips">${Object.entries(FURN_SETS).map(([k, [ic, n]]) => fchip('set:' + k, `${ic} ${n}`)).join('')}</div>`;
     if (!flt) {
       h += `<div class="row"><div class="ic">🖌️</div><div class="tx"><b>Tapete <span class="lv">🪙 350</span></b><small>${WALLS.find(w => w[0] === s.home.wall)?.[1] || ''}</small>${sw('wall', WALLS)}</div></div>`;
       h += `<div class="row"><div class="ic">🪵</div><div class="tx"><b>Boden <span class="lv">🪙 350</span></b><small>${FLOORS.find(w => w[0] === s.home.floor)?.[1] || ''}</small>${sw('floor', FLOORS)}</div></div>`;

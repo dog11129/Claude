@@ -35,7 +35,8 @@ export function housing(s, a, out) {
   const M = s.moving, me = who(s);
   if (!M) return false;
   if (a.op === 'pick') {
-    if (M.hold[me] !== undefined || !M.boxes[a.i] || Object.values(M.hold).includes(a.i)) return false;
+    if (M.hold[me] !== undefined || !M.boxes[a.i]) return false;
+    for (const [k, v] of Object.entries(M.hold)) if (v === a.i) delete M.hold[k]; // Träger ist weg (Spiel verlassen): Karton übernehmen
     M.hold[me] = a.i; out.msg = '📦 Hoppla, ist der schwer! Zum Häuschen tragen.'; out.snd = 'plopp';
     return true;
   }
@@ -44,14 +45,14 @@ export function housing(s, a, out) {
     if (i === undefined) return false;
     delete M.hold[me]; M.boxes[i] = null; M.done++;
     const V = X.VISITORS[M.id];
-    if (M.done >= BOXES) {
+    if (M.done >= M.boxes.length) {
       const r = s.residents?.[M.id];
       if (r) r.f = (r.f || 0) + 60;
       s.money += 2000; s.stats.earned += 2000;
       out.msg = `📦 Alle Kartons drin! ${V?.icon || ''} ${V?.name || ''}: „Ihr seid die Besten – danke!“ +${fmt(2000)} Taler`; out.snd = 'fanfare';
       s.moving = null;
       S.questEventX(s, 'moving', 1, out);
-    } else { out.msg = `📦 ${M.done}/${BOXES} Kartons im Häuschen.`; out.snd = 'place'; }
+    } else { out.msg = `📦 ${M.done}/${M.boxes.length} Kartons im Häuschen.`; out.snd = 'place'; }
     return true;
   }
   return false;

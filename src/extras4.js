@@ -43,6 +43,13 @@ export const zoneW = z => (z > 3000 ? 'volcano' : z > 2600 ? 'grotto' : null);
 export const blockedW = (s, x, z) => (z > 3000 ? volcBlocked(s, x, z) : grottoBlocked(s, x, z));
 export const resolveW = (s, me, sel, at) => (me.z > 3000 ? resolveVolcano(s, me, sel, at) : resolveGrotto(s, me, sel, at));
 
+// Stempelstelle vor der Figur (auch außerhalb der Hauptinsel, siehe resolveBase in state.js)
+export function resolveStamp(s, me, at) {
+  const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9, st = stampAt(px, pz);
+  if (st < 0) return null;
+  const P = STAMPS[st], has = s.stamps?.[me.key || s._who || 'host']?.[P[0]];
+  return { a: has ? null : { t: 'stamp', op: 'take', id: P[0] }, label: has ? `📮 ${P[2]} ${P[1]} – schon gestempelt` : `📮 Stempel ${P[2]} ${P[1]}`, tiles: [] };
+}
 // Auf der Insel: Gezeiten-Tümpel, Stempelstellen, Zeitkapseln, Kanu-Einstieg, Riesendünger (vor allem anderen geprüft)
 export function resolveIslandW(s, me, sel, at, x, z) {
   const one = [[x, z]], cap = capsuleAt(s, `${x},${z}`);
@@ -53,8 +60,8 @@ export function resolveIslandW(s, me, sel, at, x, z) {
   }
   if (cap) return s.day >= cap.open ? (sel === 'shovel' ? { a: { t: 'capsule', op: 'open', x, z }, label: '⏳ Zeitkapsel ausgraben!', tiles: one } : { label: '⏳ Zeitkapsel – mit der Schaufel ausgraben!', tiles: one }) : { label: `⏳ Zeitkapsel von ${cap.by} – noch ${cap.open - s.day} Tage`, tiles: one };
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
-  const st = stampAt(px, pz);
-  if (st >= 0) { const P = STAMPS[st], has = s.stamps?.[me.key || s._who || 'host']?.[P[0]]; return { a: has ? null : { t: 'stamp', op: 'take', id: P[0] }, label: has ? `📮 ${P[2]} ${P[1]} – schon gestempelt` : `📮 Stempel ${P[2]} ${P[1]}`, tiles: [] }; }
+  const st = resolveStamp(s, me, at);
+  if (st) return st;
   const tp = tidePoolAt(px, pz);
   if (tp >= 0) return !tideLow(s) ? { label: '🌊 Felsbecken – bei Flut unter Wasser (Ebbe: 6–9 & 15–18 Uhr)', tiles: [] } : s.tidepool[tp] === s.day ? { label: '🌊 Heute schon leer', tiles: [] } : { a: { t: 'tide', op: 'pick', i: tp }, label: '🌊 Im Felsbecken suchen', tiles: [] };
   if (canoeAt(me.x, me.z) && s.inv.kanu > 0) return { canoe: true, label: '🛶 Kanutour flussaufwärts', tiles: [] };

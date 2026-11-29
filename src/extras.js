@@ -207,7 +207,7 @@ function gossip(s) {
     const two = ids.length > 1 ? [pick(ids), pick(ids)] : null;
     if (two && two[0] !== two[1]) L.push(pick([`${n(two[0])} und ${n(two[1])} wurden beim gemeinsamen Picknick gesichtet.`, `${n(two[0])} hat ${n(two[1])} einen Brief geschrieben – mit Herzchen!`, `${n(two[0])} und ${n(two[1])} streiten, wer den schöneren Garten hat.`]));
   }
-  if (s.camper?.day === s.day) L.push(`Auf dem Campingplatz zeltet heute ${s.camper.icon} ${s.camper.name}. Sagt doch mal Hallo!`);
+  if (s.camper?.day === s.day) L.push(`Auf dem Campingplatz zeltet heute ${vname(s.camper.id)}. Sagt doch mal Hallo!`);
   if (weekday(s.day) === 5) L.push('🏮 Gerüchte: Heute Abend soll auf dem Dorfplatz der Nachtmarkt öffnen …');
   if (weekday(s.day) === 0) L.push('🍳 Heute ist Kochwettbewerb! Die Nachbarn sind schon ganz hungrig.');
   return L.sort(() => Math.random() - 0.5).slice(0, 3);
@@ -262,7 +262,7 @@ export function mapPiece(s, out) {
   s.tmap.n++;
   if (s.tmap.n >= 4) {
     const free = [];
-    for (let x = -30; x <= 30; x++) for (let z = -14; z <= 30; z++) if (S.canPlace(s, x, z) && !s.paths?.[`${x},${z}`] && Math.hypot(x, z - 2) > 6) free.push(`${x},${z}`);
+    for (let x = -30; x <= 30; x++) for (let z = -14; z <= 30; z++) if (S.canPlace(s, x, z) && !s.paths?.[`${x},${z}`] && !s.terra?.[`${x},${z}`] && Math.hypot(x, z - 2) > 6) free.push(`${x},${z}`);
     s.tmap.spot = free.length ? pick(free) : null;
     out.msg = s.tmap.spot ? '🗺️ Das vierte Kartenstück! Die Schatzkarte ist komplett – auf der Inselkarte ist jetzt ein ❌. Nimm die Schaufel mit!' : '🗺️ Die Schatzkarte ist komplett, aber die Insel ist zu voll … räumt ein bisschen auf!';
     if (!s.tmap.spot) s.tmap.n = 3;
@@ -358,7 +358,7 @@ function stallTick(s, hours) {
     const p = r <= 1 ? 0.5 : r <= 1.3 ? 0.3 : r <= 1.7 ? 0.14 : r <= 2.5 ? 0.05 : 0.01; // Kaufchance pro Stunde
     if (Math.random() > 1 - (1 - p) ** hours) continue;
     st.offers.splice(st.offers.indexOf(o), 1);
-    const buyer = s.camper?.day === s.day && Math.random() < 0.4 ? `${s.camper.icon} ${s.camper.name}` : (id => `${NPC_DATA[id].icon} ${NPC_DATA[id].name}`)(pick(NPC_IDS));
+    const buyer = s.camper?.day === s.day && Math.random() < 0.4 ? vname(s.camper.id) : (id => `${NPC_DATA[id].icon} ${NPC_DATA[id].name}`)(pick(NPC_IDS));
     s.money += o.price; s.stats.earned += o.price;
     (st.log ||= []).push({ day: s.day, txt: `${buyer} hat ${o.n}× ${ITEMS[o.id].icon} ${ITEMS[o.id].name} von ${o.by} für ${fmt(o.price)} Taler gekauft` });
     if (st.log.length > 12) st.log.shift();
@@ -427,10 +427,18 @@ function campMorning(s) {
   // Zugestimmt: heute früh ausgezogen
   for (const [id, r] of Object.entries(s.residents)) if (r.leave && r.leave < s.day) {
     if (r.home && s.obj[r.home]?.who === id) delete s.obj[r.home];
+    let back = 0; // was ihr dort aufgestellt habt, kommt zurück in die Tasche (das Zimmer ist danach nicht mehr erreichbar)
+    for (const m of ['items', 'rugs', 'walls']) for (const [k, o] of Object.entries(s.nhome?.[id]?.[m] || {})) {
+      if (!o || o.npc || !FURNITURE[o.k] || (k === '-2,-1' && o.k === 'einzelbett' && !o.by)) continue;
+      if (o.a) E6.tankEmpty(s, o);
+      S.addInvX(s, o.k, 1);
+      delete s.nhome[id][m][k];
+      back++;
+    }
     delete s.residents[id];
     note(s, `📦 ${vname(id)} ist weitergezogen`, `Ihr Lieben,
 ich bin heute früh losgereist – danke für die schöne Zeit auf eurer Insel! Ich schicke euch eine Postkarte von unterwegs.
-Das Grundstück lege ich euch bei, falls bald wieder jemand einziehen möchte.
+Das Grundstück lege ich euch bei, falls bald wieder jemand einziehen möchte.${back ? '\nEure Möbel aus meinem Häuschen habe ich euch zurück in die Tasche gelegt.' : ''}
 
 ${vname(id)}`, 'grundstueck', 1);
     (s.diary ||= []).push({ day: s.day, icon: '📦', text: `${VISITORS[id].name} ist weitergezogen.` });
@@ -565,7 +573,7 @@ export function afterAct(s, a, out) {
   E15.after15(s, a, out); // Erinnerungsbaum: wer war heute da?
 }
 // Läuft beim Host ständig: Jahrestage prüfen (die echte Uhr kann über Mitternacht springen)
-let lastDate = '';
+let lastDate = '', lastId = null; // je Insel einmal am Tag (auch nach einem Inselwechsel ohne Neuladen)
 export function tickX(s, dt, auth) {
   if (!auth) return false;
   let changed = false;
@@ -576,7 +584,7 @@ export function tickX(s, dt, auth) {
   s.stallT = (s.stallT || 0) + dt;
   if (s.stallT > 20) { changed = stallTick(s, s.stallT / (S.DAY_SECS / 18)) || changed; s.stallT = 0; } // alle 20 s: Kunden am Tauschstand
   const t = realToday().iso;
-  if (t !== lastDate) { lastDate = t; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; }
+  if (t !== lastDate || s.id !== lastId) { lastDate = t; lastId = s.id; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; }
   return changed;
 }
 
@@ -748,7 +756,7 @@ export const X_ACTIONS = {
     return true;
   },
   hpat(s, a, out) { // Bilderrahmen im Haus: nächstes Muster zeigen
-    const k = `${a.x},${a.z}`, o = s.home?.walls?.[k] || s.home?.items?.[k];
+    const k = `${a.x},${a.z}`, R = V.XROOMS[a.room] ? S.roomOf(s, a.room) : S.roomOf(s), o = R.walls?.[k] || R.items?.[k]; // auch Dachboden, Keller, Baumhaus
     if (!o || !FURNITURE[o.k]?.pattern) return false;
     const have = (s.patterns || []).map((p, i) => p ? i : -1).filter(i => i >= 0);
     if (!have.length) { out.msg = '🎨 Male erst ein Muster im Muster-Editor (📱 → 🎨).'; return false; }

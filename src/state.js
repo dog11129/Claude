@@ -183,7 +183,7 @@ function refill(s) {
   s.shells = {};
   for (const k of Object.keys(s.weeds || {})) if (Math.random() < 0.3) delete s.weeds[k]; // ein paar verschwinden von selbst
   s.weeds ||= {};
-  const free = (x, z) => canPlace(s, x, z) && !onPlaza(x, z, 0.5) && !s.paths?.[key(x, z)];
+  const free = (x, z) => canPlace(s, x, z) && !onPlaza(x, z, 0.5) && !s.paths?.[key(x, z)] && !s.terra?.[key(x, z)]; // auf Hügeln/im Teich kann man nicht graben
   for (let t = 0; s.digs.length < DIG_SPOTS_PER_DAY && t < 300; t++) {
     const [x, z] = randTile();
     if (free(x, z)) s.digs.push(key(x, z));
@@ -225,7 +225,7 @@ function newDive(s) {
   }
 }
 // Etwas fällt auf den Boden (Obst vom Baum, Holz, Steine, Geschenke): auf eine freie Nachbarkachel, möglichst zur Spielerin hin
-const groundFree = (s, x, z) => walkable(x, z) && !onBridge(x, z) && !onPier(x, z) && !buildingAt(x, z) && !resAt(s, key(x, z)) && !s.ground[key(x, z)] && !s.obj[key(x, z)]?.k && !s.shells[key(x, z)];
+const groundFree = (s, x, z) => walkable(x, z) && !onBridge(x, z) && !onPier(x, z) && !buildingAt(x, z) && !resAt(s, key(x, z)) && !s.ground[key(x, z)] && !s.obj[key(x, z)]?.k && !s.shells[key(x, z)] && s.terra?.[key(x, z)] !== 'w';
 function drop(s, x, z, item, out, toward) {
   s.ground ||= {};
   const spots = [[0, 1], [1, 0], [-1, 0], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [2, 0], [-2, 0], [0, -2]].map(([a, b]) => [x + a, z + b]).filter(([i, j]) => groundFree(s, i, j));
@@ -764,7 +764,8 @@ function newDay(s) {
   if (bred) s.mail.push({ kind: 'note', from: 'lio', title: '🌱 Etwas Neues blüht!', text: `Hallo ihr zwei!\nIch hab heute früh in eurem Garten etwas entdeckt: Zwischen euren Blumen ist eine seltene Sorte gekeimt! Das passiert manchmal, wenn verschiedene Blumen nebeneinander stehen und gut gegossen sind.\n\nLio 🦊`, day: s.day });
   if (s.diary?.length > 120) s.diary.splice(0, s.diary.length - 120);
   X.morningX(s);
-  if (s.mail.length > 20) s.mail.splice(0, s.mail.length - 20);
+  for (let i = 0; s.mail.length > 20 && i < s.mail.length;) if (s.mail[i].item) i++; else s.mail.splice(i, 1); // voller Briefkasten: zuerst Briefe ohne Geschenk
+  if (s.mail.length > 60) s.mail.splice(0, s.mail.length - 60);
   fillOrders(s);
 }
 
@@ -1408,7 +1409,7 @@ const ACTIONS = {
     if (!R) return false;
     const h = homeAt(s, a.x, a.z, false, R) || homeAt(s, a.x, a.z, 'walls', R) || homeAt(s, a.x, a.z, true, R);
     if (!h) return false;
-    if (R.id && h.key === '-2,-1' && h.o.k === 'einzelbett' && !h.o.by) { out.msg = 'Das ist das Bett von ' + NPC_DATA[R.id].name + ' – das bleibt hier.'; return false; }
+    if (ROOM_IDS.includes(R.id) && h.key === '-2,-1' && h.o.k === 'einzelbett' && !h.o.by) { out.msg = 'Das ist das Bett von ' + X.pname(R.id) + ' – das bleibt hier.'; return false; }
     if (R.id && h.o.npc && ROOM_IDS.includes(R.id)) { out.msg = `${FURNITURE[h.o.k].icon} Das hat sich ${X.pname(R.id)} selbst ausgesucht – das bleibt hier.`; return false; }
     delete layer(s, FURNITURE[h.o.k], R)[h.key];
     if (h.o.a) E6.tankEmpty(s, h.o); // Aquarium/Terrarium: Bewohner zurück in die Tasche
@@ -1924,7 +1925,7 @@ function resolveHome(s, me, sel, at) {
     if (f.bed) return { ...base, sleep: { x: cx, z: cz, r: h.o.r, wide: f.w > 1 }, label: '😴 Schlafen gehen', tiles };
     if (h.o.k === 'herd') return { ...base, ui: 'cook', label: '🍳 Kochen', tiles };
     if (f.store) return { ...base, ui: 'chest', label: '🧰 Kiste öffnen', tiles };
-    if (f.pattern) return { ...base, a: { t: 'hpat', x: h.x, z: h.z }, label: '🎨 Anderes Muster zeigen', tiles };
+    if (f.pattern) return { ...base, a: { t: 'hpat', x: h.x, z: h.z, ...(R.id ? { room: R.id } : {}) }, label: '🎨 Anderes Muster zeigen', tiles };
     if (h.o.k === 'klavier') return { ...base, ui: 'piano', label: '🎹 Klavier spielen', tiles };
     if (h.o.k === 'spieltisch') return { ...base, ui: 'games', label: '🎲 Spieleabend', tiles };
     if (E6.FURN_UI6[h.o.k]) return { ...base, ui: E6.FURN_UI6[h.o.k][0], uid: { x: h.x, z: h.z, room: R.id || null }, label: E6.FURN_UI6[h.o.k][1], tiles };
@@ -2021,6 +2022,7 @@ function resolveBase(s, me, sel, at) {
   if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
   const r6 = me.sw ? null : E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
   if (r6) return r6;
+  if (me.x < -150 || Math.abs(me.z) > 150) { const st = W4.resolveStamp(s, me, at); if (st?.a) return st; } // Stempelrallye abseits der Hauptinsel (nur solange der Stempel fehlt)
   if (me.x < -150) return resolveArea(s, me, sel, at);
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);
@@ -2065,6 +2067,7 @@ function resolveBase(s, me, sel, at) {
     const it = ITEMS[g.id], label = g.id === 'bottle' ? '🍾 Flaschenpost aufheben' : g.id === 'diy' || g.box ? '🎁 Aufheben' : g.id === 'money' ? `💰 ${g.n} Taler aufheben` : it?.furn || it?.place ? '🍃 Aufheben' : `${it?.icon || ''} ${it?.name || ''} aufheben`;
     return { a: { t: 'pick', x, z }, label, tiles: one };
   }
+  if (sel === 'shovel') { const cap = W4.capsuleAt(s, k); if (cap && s.day >= cap.open) return { a: { t: 'capsule', op: 'open', x, z }, label: '⏳ Zeitkapsel ausgraben!', tiles: one }; } // auch wenn inzwischen ein Baum darauf steht
   const res = resAt(s, k);
   if (res === 'tree' || res === 'palm') {
     const fruit = fruitOf(s, k), ready = fruitReady(s, k), ic = ITEMS[fruit]?.icon || '🌳';

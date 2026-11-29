@@ -1,5 +1,5 @@
 // Teil von extras4.js – Gartenwettbewerb (letzter Tag jeder Jahreszeit) und Riesengemüse (Wiegen beim Kürbisfest).
-import { CROPS, PLACE, NPC_IDS, NPC_DATA, ITEMS } from '../data.js';
+import { CROPS, PLACE, NPC_IDS, NPC_DATA, ITEMS, isFlower } from '../data.js';
 import * as S from '../state.js';
 import { who, note, fmt } from './util.js';
 
@@ -7,7 +7,7 @@ import { who, note, fmt } from './util.js';
 export const isContestDay = day => S.daySea(day) === 7;
 export function gardenScore(s) {
   const flowers = [], cols = new Set();
-  for (const [k, t] of Object.entries(s.tiles || {})) if (t?.c && CROPS[t.c.k]?.flower !== undefined && S.stage(t.c) === 3) { flowers.push(k); cols.add(CROPS[t.c.k].flower); }
+  for (const [k, t] of Object.entries(s.tiles || {})) if (t?.c && isFlower(t.c.k) && S.stage(t.c) === 3) { flowers.push(k); cols.add(CROPS[t.c.k].flower ?? t.c.k); } // Sonnenblumen haben keine Farbnummer
   const kinds = new Set(flowers.map(k => s.tiles[k].c.k)).size;
   let deco = 0;
   for (const [k, o] of Object.entries(s.obj || {})) {

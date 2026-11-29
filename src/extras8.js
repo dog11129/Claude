@@ -40,8 +40,7 @@ export function migrate8(s) {
   const W = s.wedding;
   if (W && !(Number.isFinite(W.t0) && W.yes && typeof W.yes === 'object' && chapels(s).some(([x, z]) => x === W.x && z === W.z))) s.wedding = null;
   if (s.married && !(Array.isArray(s.married.names) && Number.isInteger(s.married.day))) s.married = null;
-  giveBench(s); // Geschenke kommen einmalig per Post
-  giveBoard(s);
+  giveBench(s); // Geschenke kommen einmalig per Post (das Surfbrett ab Stufe 2 am Morgen, siehe morning8)
 }
 export function morning8(s) {
   if (!s.duel) migrate8(s);

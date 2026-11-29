@@ -428,7 +428,7 @@ function handleAct(id, a) {
     a = { ...a, to: to.key };
   }
   const who = G.players[id]?.key || 'host';
-  const out = S.act(G.s, a && ['fish', 'bug', 'contest', 'letter', 'diary', 'riddle', 'cookin', 'stalladd', 'stallswap', 'fwstart', 'castle', 'snow14', 'kitescore', 'game', 'photoentry', 'sternbild', 'wed', 'surf'].includes(a.t) ? { ...a, by: id, name: G.players[id]?.name } : a, who);
+  const out = S.act(G.s, a && ['fish', 'bug', 'contest', 'letter', 'diary', 'riddle', 'cookin', 'stalladd', 'stallswap', 'fwstart', 'castle', 'snow14', 'kitescore', 'game', 'photoentry', 'sternbild', 'wed', 'surf', 'harvest'].includes(a.t) ? { ...a, by: id, name: G.players[id]?.name } : a, who);
   S.bindInv(G.s, 'host');
   if (duelName(G.s, who, G.players[id]?.name)) G.dirty = true; // Duell der Woche: Namen merken
   if (out.gave) { // dem Empfänger Bescheid sagen
@@ -2113,6 +2113,7 @@ function execute(r, fresh) {
     interrupt();
     if (r.slot !== undefined) G.reefSlot = r.slot;
     if (r.castle) G.castleK = r.castle;
+    if (r.grill) G.grillK = r.grill;
     G.uiAt = r.uid || null; // welches Becken, welcher Stand …
     if (r.visitor) { G.visitor = r.visitor; G.vline = null; send({ t: 'vtalk', id: r.visitor }); for (let i = 0; i < 4; i++) setTimeout(() => speak('aeiou'[i], NPCS[r.visitor].voice || {}), i * 90); }
     if (r.ui === 'farm') panels.show('shop', 'farm');

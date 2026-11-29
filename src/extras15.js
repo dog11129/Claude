@@ -24,7 +24,7 @@ export function resolve15(s, me, sel, at) {
   const o = s.obj?.[k];
   if (o?.k === NET_ID) return { ui: 'rally15', label: '🏸 Federball', tiles: one };
   if (o?.k === TREE_ID) return { ui: 'tree15', label: '🌳 Erinnerungsbaum', tiles: one };
-  if (!o && s.terra?.[k] === 'w') return { ui: 'koi15', label: s.koi?.fish?.length ? `🐟 Koi-Teich (${s.koi.fish.length})` : '🐟 Koi-Teich', tiles: one };
+  if (!o && !s.ground?.[k] && s.terra?.[k] === 'w') return { ui: 'koi15', label: s.koi?.fish?.length ? `🐟 Koi-Teich (${s.koi.fish.length})` : '🐟 Koi-Teich', tiles: one };
   return null;
 }
 // Zu Hause: Puzzletisch, Adventskalender, Polaroids

@@ -110,9 +110,9 @@ export function bindTake(s, need) {
   return take;
 }
 export function bind10(s, a, out) {
-  const R = BIND[a.id] || BIND_HATS[a.id];
+  const R = Object.hasOwn(BIND, a.id) ? BIND[a.id] : Object.hasOwn(BIND_HATS, a.id) ? BIND_HATS[a.id] : null;
   if (!R) return false;
-  if (BIND_HATS[a.id] && s.wardrobe?.[a.id]) { out.msg = `🌸 Den ${R.name} habt ihr schon in der Garderobe.`; return false; }
+  if (BIND_HATS[a.id] && s.wardrobe?.[a.id]) { out.msg = `🌸 ${R.name}: habt ihr schon in der Garderobe.`; return false; }
   const take = bindTake(s, R.in);
   if (!take) { out.msg = '🌷 Dafür fehlen noch Blumen.'; return false; }
   for (const [k, n] of Object.entries(take)) if ((s.inv[k] -= n) <= 0) delete s.inv[k];

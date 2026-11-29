@@ -95,7 +95,7 @@ export function wish13(s, a, out) {
   else if (r < 0.8) { const pool = FLOWER_SEEDS(), k = pool[Math.floor(Math.random() * pool.length)]; S.addInvX(s, 's_' + k, 3); out.msg = `⛲ Plitsch! Am Brunnenrand liegen drei Samen: ${CROPS[k].icon} ${CROPS[k].name}.`; }
   else if (r < 0.93 && ITEMS.sternsplitter) { S.addInvX(s, 'sternsplitter', 1); out.got = 'sternsplitter'; out.msg = '⛲ Plitsch! Im Wasser funkelt ein Sternsplitter.'; }
   else { const n = lucky(s, 'stars') ? 2 : 1; if (s.plus) { s.plus.stars += n; s.plus.total = (s.plus.total || 0) + n; } out.msg = `⛲ Plitsch! Ein Wunsch geht in Erfüllung: +${n} Sternchen ⭐`; }
-  (out.fx ||= []).push({ x: a.x, z: a.z, t: '✨', k: 'heart' });
+  (out.fx ||= []).push({ x: a.x, z: a.z, txt: '✨', k: 'heart' });
   out.snd = 'splash';
   return true;
 }

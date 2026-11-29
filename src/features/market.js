@@ -7,7 +7,7 @@ import { hour, fmt } from './util.js';
 export const MARKET_FROM = 8, MARKET_TO = 15, MARKET_SLOTS = 6, MARKET_MAX = 5;
 export const marketDay = s => weekday(s.day) === 6;
 export const marketOpen = s => marketDay(s) && hour(s) >= MARKET_FROM && hour(s) < MARKET_TO;
-export const marketOk = id => { const it = ITEMS[id]; return !!it && it.sell > 0 && !it.gear && !it.furn && !it.place && (['fruit', 'veg', 'dish'].includes(it.cat) || !!it.honey || id === 'honig' || id === 'seerose' || id === 'milch' || id === 'ei' || id === 'wolle'); };
+export const marketOk = id => { const it = ITEMS[id]; return !!it && (it.sell > 0 || id === 'milch' || id === 'ei') && !it.gear && !it.furn && !it.place && (['fruit', 'veg', 'dish'].includes(it.cat) || !!it.honey || id === 'honig' || id === 'seerose' || id === 'milch' || id === 'ei' || id === 'wolle'); };
 const GOODS = ['apfel', 'birne', 'kirsche', 'orange', 'pfirsich', 'erdbeermarmelade', 'apfelmus', 'kirschkompott', 'honig', 'tulpe', 'rose', 'karotte', 'kartoffel', 'tomate', 'kuerbis', 'ei', 'milch', 'apfelkuchen', 'honigbrot', 'wolle', 'sonnenhonig'];
 const h32 = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 13; return (Math.imul(h, 0x27d4eb2f) ^ (h >>> 16)) >>> 0; };
 // Wünsche der Nachbarn für diesen Samstag
@@ -16,12 +16,24 @@ export function marketWishes(day) {
   for (let i = 0; out.length < 3 && i < 20; i++) { const id = NPC_IDS[h32(day, i) % NPC_IDS.length], g = goods[h32(day, i + 50) % goods.length]; if (!out.some(w => w[0] === id || w[1] === g)) out.push([id, g]); }
   return out;
 }
-const rate = (s, id) => (marketWishes(s.day).some(w => w[1] === id) ? 1.8 : ITEMS[id].cat === 'dish' ? 1.1 : 0.8); // Stück pro Stunde
-export function marketSales(s, M = s.market) { // wie viel ist bis jetzt verkauft? (für alle gleich ausgerechnet)
-  const h = Math.min(hour(s), MARKET_TO) - M.t0;
-  return M.items.map((it, i) => Math.min(it.n, Math.floor(Math.max(0, h) * rate(s, it.id) + (h32(s.day, i) % 100) / 100)));
+const rate = (day, id) => (marketWishes(day).some(w => w[1] === id) ? 1.8 : ITEMS[id].cat === 'dish' ? 1.1 : 0.8); // Stück pro Stunde
+export function marketSales(s, M = s.market, end = false) { // wie viel ist bis jetzt verkauft? (für alle gleich ausgerechnet)
+  const h = (end ? MARKET_TO : Math.min(hour(s), MARKET_TO)) - M.t0;
+  return M.items.map((it, i) => Math.min(it.n, Math.floor(Math.max(0, h) * rate(M.day, it.id) + (h32(M.day, i) % 100) / 100)));
 }
-export const marketPrice = (s, id) => Math.round(ITEMS[id].sell * (marketWishes(s.day).some(w => w[1] === id) ? 2 : 1.35));
+export const marketBase = id => ITEMS[id]?.sell || Math.round((ITEMS[id]?.buy || 0) / 2); // Ei & Milch haben keinen Verkaufspreis
+export const marketPrice = (s, id, day = s.day) => Math.round(marketBase(id) * (marketWishes(day).some(w => w[1] === id) ? 2 : 1.35));
+// Morgens: Stand von gestern nicht abgeräumt → Einnahmen in die Inselkasse, Rest per Post zurück
+export function marketMorning(s) {
+  const M = s.market;
+  if (!M || M.closed || M.day >= s.day) return;
+  const sold = marketSales(s, M, true);
+  let money = 0;
+  M.items.forEach((it, i) => { money += Math.max(0, sold[i] - M.paid[i]) * marketPrice(s, it.id, M.day); if (it.n > sold[i]) s.mail.push({ kind: 'note', from: 'rosi', title: '🧺 Vom Markt übrig', text: 'Euer Stand war noch aufgebaut – das hier wurde nicht verkauft.', item: it.id, n: it.n - sold[i], day: s.day }); });
+  s.money += money; s.stats.earned += money;
+  if (money) s.mail.push({ kind: 'note', from: 'rosi', title: '🧺 Markt-Einnahmen', text: `Die Nachbarn haben gestern noch für ${fmt(money)} Taler bei euch eingekauft – das Geld liegt in der Inselkasse.`, item: null, n: 1, day: s.day });
+  M.closed = 1;
+}
 export function market(s, a, out) {
   const k = `${a.x},${a.z}`;
   if (a.op === 'open') {

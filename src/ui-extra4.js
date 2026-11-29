@@ -91,7 +91,7 @@ export const PANELS_7 = {
   market(s, g) {
     const k = g.uiAt?.k, [x, z] = (k || '0,0').split(',').map(Number), M = s.market?.day === s.day ? s.market : null, wishes = E.marketWishes(E.marketDay(s) ? s.day : nextSat(s));
     let h = hero('🧺 Bauernmarkt', E.marketDay(s) ? (E.marketOpen(s) ? 'Heute ist Markt bis 15 Uhr!' : hour(s) < E.MARKET_FROM ? 'Heute ab 8 Uhr' : 'Für heute vorbei') : `Nächster Markt: ${inDays(s, nextSat(s))}`, 'Samstags legt ihr bis zu sechs Sorten Obst, Gemüse, Honig, Eier, Wolle oder Gerichte aus. Die Nachbarn kaufen über den Vormittag – was sie sich wünschen, geht schneller weg und bringt das Doppelte.');
-    h += '<h3>Wünsche der Nachbarn</h3>' + wishes.map(([id, it]) => row(itemIcon(it), ITEMS[it]?.name || it, `${npc(id)} sucht danach · ${fmt(Math.round(ITEMS[it].sell * 2))} Taler`)).join('');
+    h += '<h3>Wünsche der Nachbarn</h3>' + wishes.map(([id, it]) => row(itemIcon(it), ITEMS[it]?.name || it, `${npc(id)} sucht danach · ${fmt(E.marketBase(it) * 2)} Taler`)).join('');
     if (M) {
       const sold = E.marketSales(s, M), open = sold.reduce((a, b) => a + b, 0) - M.paid.reduce((a, b) => a + b, 0);
       h += '<h3>Auf dem Stand</h3>' + M.items.map((it, i) => row(itemIcon(it.id), ITEMS[it.id]?.name || it.id, `${sold[i]}/${it.n} verkauft · ${fmt(E.marketPrice(s, it.id))} Taler pro Stück`)).join('');

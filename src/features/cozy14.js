@@ -9,7 +9,7 @@ import { castleScore } from './beach.js';
 import { hour, note, pick, who } from './util.js';
 
 const key = (x, z) => x + ',' + z;
-const fx = (out, x, z, t, k) => (out.fx ||= []).push({ x, z, t, k });
+const fx = (out, x, z, t, k) => (out.fx ||= []).push({ x, z, txt: t, k });
 
 // ---------- Liebesschlösser ----------
 export const LOCK_COLORS = [['Rot', 0xe8505a], ['Rosa', 0xff9ab8], ['Gold', 0xf2c84a], ['Silber', 0xd0d4dc], ['Türkis', 0x5cc8c0], ['Lila', 0xa98bff], ['Grün', 0x7fcf7a], ['Blau', 0x5a9ae8]];

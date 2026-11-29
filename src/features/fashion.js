@@ -32,7 +32,7 @@ export function fashion(s, a, out) {
   if (F.walked[me]) { out.msg = '👗 Heute bist du schon über den Laufsteg gelaufen – morgen gibt es ein neues Thema!'; return false; }
   F.walked[me] = 1;
   const p = lookPoints(T, a.look), J = judges(s);
-  const stars = J.map((id, i) => Math.max(1, Math.min(5, Math.round(p / 2 + ((s.day + i * 7 + id.length) % 3 - 1) * 0.6))));
+  const stars = J.map((id, i) => Math.max(1, Math.min(5, Math.round(p / 2 + ((s.day + i * 7 + id.length) % 3 - 1) * 0.4))));
   const total = stars.reduce((t, v) => t + v, 0), m = total * 60;
   s.money += m; s.stats.earned += m;
   F.last[me] = { day: s.day, theme: T.id, stars, by: J };

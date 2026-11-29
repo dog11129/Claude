@@ -17,7 +17,7 @@ export function nestMorning(s) {
     if (N.st === 4) { // flügge: die Familie fliegt weiter, eine Feder bleibt
       const name = NEST_BIRDS.find(b => b[0] === N.bird)?.[1] || 'Vogel';
       ((s.birds ||= {}).seen ||= {})[N.bird] ||= s.day;
-      note(s, '🐦 Die Küken sind flügge!', `Im Nistkasten ist es still geworden: Die kleinen ${name}n sind heute früh ausgeflogen. Eine Feder lag noch da.`, 'feder', 1);
+      note(s, '🐦 Die Küken sind flügge!', `Im Nistkasten ist es still geworden: Die kleinen ${name}-Küken sind heute früh ausgeflogen. Eine Feder lag noch da.`, 'feder', 1);
       s.stats.fledged = (s.stats.fledged || 0) + 1;
       s.nests[k] = { st: 0, day: s.day };
     }
@@ -26,6 +26,6 @@ export function nestMorning(s) {
 }
 export function nestResolve(s, k, x, z) {
   const N = s.nests?.[k] || { st: 0 }, name = NEST_BIRDS.find(b => b[0] === N.bird)?.[1];
-  const txt = N.st === 0 ? (treeNear(s, x, z) ? 'noch leer – bald zieht jemand ein' : 'leer · steht zu weit weg von Bäumen') : N.st === 1 ? `${name} ist eingezogen` : N.st === 2 ? `🥚 ${name} brütet` : `🐣 Kleine ${name}n piepsen`;
+  const txt = N.st === 0 ? (treeNear(s, x, z) ? 'noch leer – bald zieht jemand ein' : 'leer · steht zu weit weg von Bäumen') : N.st === 1 ? `${name} ist eingezogen` : N.st === 2 ? `🥚 ${name} brütet` : `🐣 ${name}-Küken piepsen`;
   return { label: `🐦 Nistkasten: ${txt}`, tiles: [[x, z]] };
 }

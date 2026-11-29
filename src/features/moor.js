@@ -39,13 +39,13 @@ export function resolveMoor(s, me, sel, at) {
     if (M.reed?.[i] === s.day) return { label: '🌾 Schilf · morgen wächst es nach', tiles: [] };
     return sel === 'axe' ? { a: { t: 'moor', op: 'reed', i }, label: '🌾 Schilf schneiden', tiles: [] } : { label: '🌾 Schilf · mit der Axt schneiden', tiles: [] };
   }
-  const frogs = frogPads(s.day), blooms = bloomPads(s.day);
+  const frogs = moorBugs(s, 'frog').length ? frogPads(s.day) : [], blooms = bloomPads(s.day);
   for (const [i, [fx, fz]] of LILIES.entries()) {
     if (Math.hypot(lx - fx, lz - fz) > 1.5 && Math.hypot(mx - fx, mz - fz) > 2.4) continue;
     if (frogs.includes(i) && M.caught?.['f' + i] !== s.day) return sel === 'net' ? { a: { t: 'moor', op: 'catch', kind: 'frog', i }, label: '🐸 Frosch fangen!', tiles: [] } : { label: '🐸 Ein Frosch · mit dem Kescher fangen', tiles: [] };
     if (blooms.includes(i) && M.lily?.[i] !== s.day && Math.hypot(lx - fx, lz - fz) < 1.5) return { a: { t: 'moor', op: 'lily', i }, label: '🪷 Seerose pflücken', tiles: [] };
   }
-  if (flyAwake(s)) for (const [i, [dx, dz]] of DRAGON.entries()) {
+  if (flyAwake(s) && moorBugs(s, 'fly').length) for (const [i, [dx, dz]] of DRAGON.entries()) {
     if (Math.hypot(lx - dx, lz - dz) > 1.6 || M.caught?.['d' + i] === s.day) continue;
     return sel === 'net' ? { a: { t: 'moor', op: 'catch', kind: 'fly', i }, label: '🦋 Libelle fangen!', tiles: [] } : { label: '🦋 Eine Libelle · mit dem Kescher fangen', tiles: [] };
   }

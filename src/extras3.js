@@ -48,7 +48,7 @@ export function migrateZ(s) {
     for (const m of ['items', 'rugs', 'walls']) if (!h[m] || typeof h[m] !== 'object') h[m] = {};
     h.w = Number.isInteger(h.w) ? Math.max(0, Math.min(3, h.w)) : 0;
   }
-  if (s.game && (!s.game.p || !Array.isArray(s.game.b))) s.game = null;
+  if (s.game && (!s.game.p || !(Array.isArray(s.game.b) || Array.isArray(s.game.d)))) s.game = null; // b = Brett, d = Würfel
   migrateDepth(s);
 }
 export function morningZ(s) {

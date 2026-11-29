@@ -15,7 +15,7 @@ export function loom(s, a, out) {
   if (!hasLoom(s)) return false;
   const wool = s.inv.wolle || 0, need = n => { if (wool < n) { out.msg = `🧶 Dafür braucht es ${n} Wolle (Schafweide).`; return false; } return true; };
   if (a.op === 'weave') {
-    const L = LOOM[a.what], C = WOOL_COLORS.find(c => c[0] === a.color);
+    const L = Object.hasOwn(LOOM, a.what) ? LOOM[a.what] : null, C = WOOL_COLORS.find(c => c[0] === a.color);
     if (!L || !C || !need(L.wool)) return false;
     const fl = dyeFlower(s, C[0]);
     if (!fl) { out.msg = `🌸 Zum Färben fehlt eine ${C[1]}e Blume.`; return false; }

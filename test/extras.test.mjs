@@ -69,9 +69,9 @@ test('Jahrestage: eigener Tag heute = Geschenk, Fotobuch-Seite, Feuerwerk', () =
   assert.equal(X.annivToday(s)?.name, 'Unser Jahrestag');
   assert.ok(X.fireworksTonight(s));
   assert.ok(s.mail.some(m => /Unser Jahrestag/.test(m.title)));
-  const mails = s.mail.length;
+  const mails = () => s.mail.filter(m => /Unser Jahrestag/.test(m.title)).length, before = mails();
   tick(s, 0.01, true);
-  assert.equal(s.mail.length, mails, 'nur einmal pro Jahr');
+  assert.equal(mails(), before, 'nur einmal pro Jahr');
   assert.ok(act(s, { t: 'anniv', op: 'founded', date: `${t.y - 2}-${t.md}` }).ok);
   assert.equal(X.annivToday(s).years, 2);
   assert.equal(act(s, { t: 'anniv', op: 'add', name: '', date: 'kaputt' }).ok, false);

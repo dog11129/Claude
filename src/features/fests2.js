@@ -33,12 +33,12 @@ export function fests2(s, a, out) {
     return true;
   }
   if (a.op === 'pstart') { // Umzug beginnt: die Nachbarn folgen dieser Person (bei allen Mitspielern)
-    if (!paradeTime(s) || s.parade?.done === s.day || (s.parade?.on === s.day && s.parade.by !== me) || !(s.inv.papierlaterne > 0)) return false;
+    if (!paradeTime(s) || s.parade?.done === s.day || !(s.inv.papierlaterne > 0)) return false;
     s.parade = { on: s.day, by: me };
     return true;
   }
   if (a.op === 'parade') {
-    if (!paradeTime(s) || s.parade?.done === s.day || (s.parade?.on === s.day && s.parade.by !== me) || !(s.inv.papierlaterne > 0)) return false;
+    if (!paradeTime(s) || s.parade?.done === s.day || !(s.inv.papierlaterne > 0)) return false;
     if (!Number.isFinite(a.secs) || a.secs < 25) { out.msg = '🏮 Der Umzug war ja schnell vorbei … nochmal, etwas länger!'; return false; }
     s.parade = { done: s.day, by: me };
     for (const id of NPC_IDS) S.friendX(s, id).f += 15;
@@ -71,7 +71,7 @@ export function fests2(s, a, out) {
     if (G.last === s.day) return false;
     G.last = s.day; G.n++;
     s.money += 100 + a.score * 25; s.stats.earned += 100 + a.score * 25;
-    out.msg = `🤸 Stempel ${G.n}/${GYM_GOAL}! ${a.score >= 7 ? 'Super mitgeturnt!' : 'Gut gemacht!'} +${100 + a.score * 25} Taler`; out.snd = 'coin';
+    out.msg = `🤸 Stempel ${Math.min(G.n, GYM_GOAL)}/${GYM_GOAL}! ${a.score >= 7 ? 'Super mitgeturnt!' : 'Gut gemacht!'} +${100 + a.score * 25} Taler`; out.snd = 'coin';
     if (G.n === GYM_GOAL) { S.addInvX(s, 'gymnastikmatte', 1); out.msg += ' – die Stempelkarte ist voll: eine Gymnastikmatte!'; out.snd = 'fanfare'; }
     S.questEventX(s, 'gym', 1, out);
     return true;
