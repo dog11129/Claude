@@ -6,6 +6,7 @@ import { fmt } from './util.js';
 export const COLOR_NAMES = { rot: '❤️ rot', rosa: '🩷 rosa', gelb: '💛 gelb', orange: '🧡 orange', lila: '💜 lila', blau: '💙 blau', weiss: '🤍 weiß' };
 // Farbe einer Blume aus ihrem Farbwert
 export function flowerColor(k) {
+  if (k === 'sonnenblume') return 'gelb'; // hat keinen eigenen Farbwert
   const c = CROPS[k]?.flower;
   if (c === undefined) return null;
   const r = (c >> 16 & 255) / 255, g = (c >> 8 & 255) / 255, b = (c & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;

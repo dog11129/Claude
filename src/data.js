@@ -926,7 +926,7 @@ export const STORY = [
   { title: 'Kochstunde', desc: 'Kocht 2 Gerichte in der Gartenküche.', ev: 'cook', n: 2, items: { herd: 1, kuechenzeile: 1 } },
   { title: 'Ein gemütliches Zuhause', desc: 'Stellt 5 Möbel im Haus auf.', ev: 'furnish', n: 5, items: { teppich_rund: 1, kerzen: 1, topfpflanze: 1 } },
   { title: 'Herzensgeschenk', desc: 'Schenkt einem Nachbarn etwas, das er liebt.', ev: 'gift_love', n: 1, money: 1000 },
-  { title: 'Zu zweit', desc: 'Umarmt euch auf der Insel 🤗', ev: 'hug', n: 1, items: { herz: 1, herzteppich: 1 } },
+  { title: 'Zu zweit', desc: 'Umarmt euch auf der Insel 🤗 (allein unterwegs? Dann plaudert mit einem Nachbarn)', ev: 'hug', n: 1, items: { herz: 1, herzteppich: 1 } },
   { title: 'Gute Nacht', desc: 'Schlaft eine Nacht im Bett durch.', ev: 'sleep', n: 1, items: { stehlampe: 1, teddy: 1 } },
   { title: 'Museumsfreunde', desc: 'Stellt insgesamt 15 Stücke im Museum aus.', ev: 'museum', n: 15, money: 3000 },
   { title: 'Insel-Stars', desc: 'Erreicht Insel-Level 8.', ev: 'level', n: 8, money: 5000, items: { bett: 1 } },

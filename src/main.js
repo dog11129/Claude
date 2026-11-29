@@ -430,6 +430,7 @@ function handleAct(id, a) {
   const who = G.players[id]?.key || 'host';
   const out = S.act(G.s, a && ['fish', 'bug', 'contest', 'letter', 'diary', 'riddle', 'cookin', 'stalladd', 'stallswap', 'fwstart', 'castle', 'snow14', 'kitescore', 'game', 'photoentry', 'sternbild', 'wed', 'surf', 'harvest'].includes(a.t) ? { ...a, by: id, name: G.players[id]?.name } : a, who);
   S.bindInv(G.s, 'host');
+  if (out.ok && a?.t === 'talk' && Object.keys(G.players).length === 1) S.questEvent(G.s, 'hug', 1, out); // allein auf der Insel: Plaudern zählt für die Quest „Zu zweit“ (sonst bliebe die Geschichte dort stehen)
   if (duelName(G.s, who, G.players[id]?.name)) G.dirty = true; // Duell der Woche: Namen merken
   if (out.gave) { // dem Empfänger Bescheid sagen
     const rid = Object.keys(G.players).find(k => G.players[k].key === out.gave.to), it = ITEMS[out.gave.item];
