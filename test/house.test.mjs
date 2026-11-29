@@ -86,3 +86,13 @@ test('Hausausbau: jede der 5 Stufen hat ein eigenes, nie kleineres Zimmer; Wands
   assert.deepEqual(S.roomSize(s), [13, 9]);
   assert.equal(s.inv.bild || 0, 0, 'kein Bild ging verloren oder zurück in die Tasche');
 });
+
+test('Alter Stand mit Hausstufe 5 und Bildern an den Wänden des zu kleinen Zimmers: Bilder rücken beim Laden an die echte Wand', () => {
+  const s = fresh();
+  s.up.house = 5;
+  s.home.walls = { '0,-2': { k: 'bild', r: 0 }, '-3,0': { k: 'bild', r: 1 }, '3,1': { k: 'bild', r: 3 } }; // Wände des 7×5-Zimmers
+  const again = JSON.stringify(migrate(s).home.walls);
+  assert.deepEqual(Object.keys(s.home.walls).sort(), ['-6,0', '0,-4', '6,1'].sort());
+  assert.equal(JSON.stringify(migrate(s).home.walls), again, 'zweimal laden ändert nichts mehr');
+  assert.equal(s.inv.bild || 0, 0);
+});

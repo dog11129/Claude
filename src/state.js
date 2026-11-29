@@ -270,6 +270,7 @@ export function migrate(s) {
   for (const k of ['level', 'day']) if (!Number.isInteger(s[k]) || s[k] < 1) s[k] = 1;
   s.home.walls ||= {};
   for (const [k, o] of Object.entries(s.home.items)) if (FURNITURE[o?.k]?.wall) { s.home.walls[k] = o; delete s.home.items[k]; }
+  rehangWalls(s);
   for (const [k, o] of Object.entries(s.obj)) {
     const p = PLACE[o?.k], [x, z] = k.split(',').map(Number);
     if (p && !buildingAt(x, z) && !resAt(s, k) && grass(x, z)) continue;
@@ -387,6 +388,19 @@ const inRoom = (s, x, z, R = roomOf(s)) => { const [w, d] = R.size; return Math.
 export function wallRot(s, x, z, R = roomOf(s)) { // Wandschmuck: Rückwand, sonst linke/rechte Wand
   const [w, d] = R.size;
   return z === -(d - 1) / 2 ? 0 : x === -(w - 1) / 2 ? 1 : x === (w - 1) / 2 ? 3 : -1;
+}
+// Wandschmuck hängt an Rückwand (r 0), linker (1) oder rechter Wand (3). Nach einem Ausbau – und bei Ständen, deren Zimmer
+// durch einen alten Fehler zu klein war – rückt er an die jetzige Wand; passt er dort nicht, kommt er zurück in die Tasche.
+function rehangWalls(s) {
+  const [w, d] = roomSize(s), old = Object.entries(s.home.walls);
+  s.home.walls = {};
+  for (const [k, o] of old) {
+    if (!FURNITURE[o?.k]) { s.home.walls[k] = o; continue; } // unbekannt (neuere Spielfassung): nicht anfassen
+    let [x, z] = k.split(',').map(Number);
+    if (o.r === 0) z = -(d - 1) / 2; else if (o.r === 1 || o.r === 3) x = (o.r === 1 ? -1 : 1) * (w - 1) / 2;
+    const r = wallRot(s, x, z);
+    if (r >= 0 && canFurnish(s, o.k, x, z, r)) s.home.walls[key(x, z)] = o.r === r ? o : { ...o, r }; else addInv(s, o.k, 1);
+  }
 }
 export function canFurnish(s, k, x, z, r, R = roomOf(s)) {
   const f = FURNITURE[k];
@@ -1665,15 +1679,7 @@ const ACTIONS = {
       s.money -= u.cost;
     }
     s.up[a.id]++;
-    if (a.id === 'house') { // Wandschmuck wandert mit seiner Wand nach außen; passt er dort nicht mehr, kommt er zurück in die Tasche
-      const [w, d] = roomSize(s), old = Object.entries(s.home.walls);
-      s.home.walls = {};
-      for (const [k, o] of old) {
-        let [x, z] = k.split(',').map(Number);
-        if (o.r === 0) z = -(d - 1) / 2; else x = (o.r === 1 ? -1 : 1) * (w - 1) / 2;
-        if (canFurnish(s, o.k, x, z, o.r) && wallRot(s, x, z) === o.r) s.home.walls[key(x, z)] = o; else addInv(s, o.k, 1);
-      }
-    }
+    if (a.id === 'house') rehangWalls(s);
     addXp(s, 10, out);
     out.msg = `${UPGRADES[a.id].icon} ${UPGRADES[a.id].name}: ${UPGRADES[a.id].desc(s.up[a.id])}`;
     out.snd = 'level';
