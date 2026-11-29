@@ -62,3 +62,27 @@ test('Brücken: Geländer ist fest, auf der Brücke läuft man oben drauf', () =
   assert.ok(bridgeY(x0, b) > 0.15 && bridgeY(x0 + 1.7, b) < bridgeY(x0, b), 'Brücke ist gewölbt');
   assert.equal(bridgeY(x0 + 5, b + 3), 0);
 });
+
+import * as S from '../src/state.js';
+import { UPGRADES } from '../src/data.js';
+test('Hausausbau: jede der 5 Stufen hat ein eigenes, nie kleineres Zimmer; Wandschmuck wandert mit der Wand', () => {
+  const s = fresh();
+  s.level = 99;
+  assert.equal(S.ROOMS.length - 1, 1 + UPGRADES.house.cost.length, 'eine Zimmergröße je Stufe');
+  s.inv.bild = 2;
+  const [w0, d0] = S.roomSize(s);
+  assert.ok(S.act(s, { t: 'hplace', x: 0, z: -(d0 - 1) / 2, item: 'bild', r: 0 }).ok, 'Bild an die Rückwand');
+  assert.ok(S.act(s, { t: 'hplace', x: (w0 - 1) / 2, z: 0, item: 'bild', r: 0 }).ok, 'Bild an die rechte Wand');
+  let last = w0 * d0;
+  for (let l = 2; l <= 5; l++) {
+    s.loan = 0;
+    assert.ok(S.act(s, { t: 'upgrade', id: 'house' }).ok, 'Ausbau auf Stufe ' + l);
+    const [w, d] = S.roomSize(s);
+    assert.ok(w * d > last, `Stufe ${l} ist größer (${w}×${d})`);
+    last = w * d;
+    assert.deepEqual(Object.keys(s.home.walls).sort(), [`${(w - 1) / 2},0`, `0,${-(d - 1) / 2}`].sort(), 'Bilder hängen weiter an ihren Wänden');
+    assert.equal(S.blocked(s, S.HOME_X + (w - 1) / 2, (d - 1) / 2 - 0.2), false, 'bis in die Ecke begehbar');
+  }
+  assert.deepEqual(S.roomSize(s), [13, 9]);
+  assert.equal(s.inv.bild || 0, 0, 'kein Bild ging verloren oder zurück in die Tasche');
+});

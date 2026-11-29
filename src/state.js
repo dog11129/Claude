@@ -347,7 +347,7 @@ export const canPlaceItem = (s, item, x, z) => (PLACE[item]?.bridge ? E14.placeO
 
 // ---------- Zuhause (Innenraum liegt weit weg bei x = HOME_X, damit es eine eigene Welt ist) ----------
 export const HOME_X = 300;
-export const ROOMS = [null, [7, 5], [9, 7], [11, 7]];
+export const ROOMS = [null, [7, 5], [9, 7], [11, 7], [11, 9], [13, 9]]; // eine Größe je Ausbaustufe (UPGRADES.house)
 export const roomSize = s => ROOMS[s.up.house] || ROOMS[1];
 export const inside = p => p.x > HOME_X / 2;
 // Zimmer der Nachbarn liegen hinter dem eigenen Haus (gleiche x, weiter südlich): je Nachbar eins
@@ -1665,9 +1665,14 @@ const ACTIONS = {
       s.money -= u.cost;
     }
     s.up[a.id]++;
-    if (a.id === 'house') for (const [k, o] of Object.entries(s.home.walls)) {
-      const [x, z] = k.split(',').map(Number);
-      if (wallRot(s, x, z) !== o.r) { delete s.home.walls[k]; addInv(s, o.k, 1); }
+    if (a.id === 'house') { // Wandschmuck wandert mit seiner Wand nach außen; passt er dort nicht mehr, kommt er zurück in die Tasche
+      const [w, d] = roomSize(s), old = Object.entries(s.home.walls);
+      s.home.walls = {};
+      for (const [k, o] of old) {
+        let [x, z] = k.split(',').map(Number);
+        if (o.r === 0) z = -(d - 1) / 2; else x = (o.r === 1 ? -1 : 1) * (w - 1) / 2;
+        if (canFurnish(s, o.k, x, z, o.r) && wallRot(s, x, z) === o.r) s.home.walls[key(x, z)] = o; else addInv(s, o.k, 1);
+      }
     }
     addXp(s, 10, out);
     out.msg = `${UPGRADES[a.id].icon} ${UPGRADES[a.id].name}: ${UPGRADES[a.id].desc(s.up[a.id])}`;
