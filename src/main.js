@@ -2243,7 +2243,8 @@ function areaTravel(where, me) {
   if (A) return [A.x, A.z + A.d - 0.6, Math.PI, `${A.icon} ${A.name}${A.cave ? ' – Schaufel bereithalten, die Erzadern glitzern!' : ' – schau dich um!'}`, 'door'];
   if (where === 'island' && me.x < -150) {
     const B = S.AREAS[S.areaOf(me)];
-    return [B.gate[0], B.gate[1] + 1.3, 0, '', 'door'];
+    const sp = [[0, 1.3], [1, 1.3], [-1, 1.3], [0, 2.3]].find(([a, b]) => freeAt(B.gate[0] + a, B.gate[1] + b)) || [0, 1.3]; // nicht im Baum neben dem Tor landen
+    return [B.gate[0] + sp[0], B.gate[1] + sp[1], 0, '', 'door'];
   }
   return null;
 }

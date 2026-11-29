@@ -651,6 +651,7 @@ export const X_ACTIONS = {
   stalladd(s, a, out) { // etwas am Tauschstand anbieten
     const st = (s.stall ||= { offers: [], log: [] });
     if (typeof a.id !== 'string' || !ITEMS[a.id] || !Number.isInteger(a.n) || a.n < 1 || a.n > 99) return false;
+    if (FURNITURE[a.id]?.rare === 'xroom') { out.msg = '🪜 Die Treppe braucht ihr noch – ohne sie kommt ihr nicht mehr in euer Zimmer.'; return false; }
     if (st.offers.length >= STALL_MAX) { out.msg = 'Der Stand ist voll.'; return false; }
     const price = Number.isInteger(a.price) && a.price > 0 && a.price <= 999999 ? a.price : 0, want = typeof a.want === 'string' && ITEMS[a.want] ? a.want : null;
     if (!price && !want) return false;

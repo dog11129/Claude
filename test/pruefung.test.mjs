@@ -134,3 +134,61 @@ T('Eingaben wie „toString“ oder „constructor“ richten nichts an', () => 
 T('Laternenumzug: auch wer nicht gestartet hat, kann ihn zu Ende bringen', () => {
   assert.equal((src('features/fests2.js').match(/s\.parade\.by !== me/g) || []).length, 0);
 });
+
+// ---------- Kern ----------
+const { STORY, MUSEUM_ALL, RES_SPOTS } = await import('../src/data.js');
+const questAt = ev => STORY.findIndex(q => q.ev === ev);
+T('Insel-Geschichte: schon Erreichtes zählt, sobald die Quest drankommt (kein Hängenbleiben), auch bei alten Ständen', () => {
+  const s = fresh(); s.areas = { wald: 1, wiese: 1, hoehle: 1 };
+  s.quest = { i: questAt('expand') - 1, p: 0, done: true };
+  assert.ok(S.act(s, { t: 'claim', q: 'story' }).ok);
+  assert.ok(s.quest.done, '„Neues Land“ ist sofort geschafft');
+  s.quest = { i: questAt('expand_all'), p: 0 };
+  assert.ok(S.migrate(JSON.parse(JSON.stringify(s))).quest.done, 'festhängender Stand löst sich beim Laden');
+});
+T('„Museumsfreunde“ zählt den Gesamtstand, nicht die Summe der Zwischenstände', () => {
+  const s = fresh(), give = id => { s.inv[id] = 1; assert.ok(S.act(s, { t: 'donate', id }).ok); };
+  MUSEUM_ALL.slice(0, 3).forEach(give); s.quest = { i: questAt('museum'), p: 3 }; MUSEUM_ALL.slice(3, 6).forEach(give);
+  assert.ok(!s.quest.done, '6 Stücke reichen nicht für 15');
+  MUSEUM_ALL.slice(6, 15).forEach(give);
+  assert.ok(s.quest.done); assert.equal(s.quest.p, 15);
+});
+T('„Gute Nacht“ zählt auch mit echter Uhrzeit – einmal am Tag', () => {
+  const s = fresh(); s.quest = { i: questAt('sleep'), p: 0 }; s.real = true; s.dayTime = 0.95;
+  assert.equal(S.sleepThrough(s), false); S.sleepThrough(s);
+  assert.ok(s.quest.done); assert.equal(s.quest.p, 1); assert.equal(s.day, 1);
+});
+const moved = () => { // Insel mit umgezogenem Haus
+  const s = fresh(); s.money = 1e6; Object.assign(s, { weeds: {}, digs: [], tiles: {}, ground: {}, shells: {} });
+  s.trees = { rm: Object.fromEntries(Object.keys(RES_SPOTS).filter(k => RES_SPOTS[k] !== 'rock').map(k => [k, 1])), add: {} };
+  let to; for (let x = 8; x <= 22 && !to; x++) for (let z = -10; z <= 10 && !to; z++) if (S.houseFit(s, x, z).ok) to = [x, z];
+  return [s, to];
+};
+T('Hausumzug: Deko am alten Hausplatz übersteht das Neuladen; kein Umzug auf eigenes Wasser', () => {
+  const [s, to] = moved(), f = S.houseFit(s, ...to);
+  s.terra = {}; for (const [i, j] of f.tiles) s.terra[i + ',' + j] = 'w';
+  assert.equal(S.houseFit(s, ...to).ok, false, 'nicht aufs eigene Wasser');
+  s.terra = {};
+  assert.ok(S.act(s, { t: 'movehouse', x: to[0], z: to[1] }).ok); s.inv.zwerg = 1;
+  assert.ok(S.act(s, { t: 'place', x: -9, z: -10, item: 'zwerg' }).ok);
+  const raw = JSON.parse(JSON.stringify(s)); S.applyHouse({}); // wie nach einem Neustart: Haus-Tabelle steht am Anfangsplatz
+  assert.equal(S.migrate(raw).obj['-9,-10']?.k, 'zwerg');
+  S.applyHouse({});
+});
+T('Nachbarzimmer: eigener Teppich unter dem Bett bleibt aufhebbar, das Bett bleibt', () => {
+  const s = fresh(); S.friend(s, 'mira').f = 300; s.inv.herzteppich = 1;
+  assert.ok(S.act(s, { t: 'hplace', x: -2, z: -1, item: 'herzteppich', room: 'mira' }).ok);
+  assert.ok(S.act(s, { t: 'hpick', x: -2, z: -1, room: 'mira' }).ok); assert.equal(s.inv.herzteppich, 1);
+  assert.equal(S.act(s, { t: 'hpick', x: -2, z: -1, room: 'mira' }).ok, false);
+});
+T('Die Treppe zum Dachboden lässt sich nicht verschenken oder am Tauschstand verlieren', () => {
+  const s = fresh(); s.money = 1e6; s.up.house = 3; assert.ok(S.act(s, { t: 'xroom', op: 'build', id: 'attic' }).ok);
+  assert.equal(S.act(s, { t: 'gift', id: 'mira', item: 'treppe_hoch' }).ok, false);
+  assert.equal(S.act(s, { t: 'stalladd', id: 'treppe_hoch', n: 1, price: 10 }).ok, false);
+  assert.equal(s.inv.treppe_hoch, 1);
+});
+T('Rückkehr aus den Gebieten: an jedem Tor gibt es eine freie Ankunftsstelle', async () => {
+  const { AREAS } = await import('../src/areas.js'), s = fresh(), P = [[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25], [0, 0]];
+  for (const A of Object.values(AREAS)) assert.ok([[0, 1.3], [1, 1.3], [-1, 1.3], [0, 2.3]].some(([a, b]) => !P.some(([c, d]) => S.blocked(s, A.gate[0] + a + c, A.gate[1] + b + d))));
+  assert.match(src('main.js'), /find\(\(\[a, b\]\) => freeAt\(B\.gate\[0\] \+ a, B\.gate\[1\] \+ b\)\)/);
+});

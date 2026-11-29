@@ -162,7 +162,7 @@ function newDailies(s) {
 export function questEvent(s, ev, n = 1, out) {
   const q = STORY[s.quest.i];
   if (q && !s.quest.done) {
-    if (q.ev === ev) s.quest.p = q.ev === 'level' || q.ev === 'met' ? n : s.quest.p + n;
+    if (q.ev === ev) s.quest.p = q.ev === 'level' || q.ev === 'met' || q.ev === 'museum' ? n : s.quest.p + n;
     if (s.quest.p >= q.n) { s.quest.done = true; if (out) out.quest = q.title; }
   }
   for (const d of s.daily) {
@@ -172,6 +172,22 @@ export function questEvent(s, ev, n = 1, out) {
   }
   X.weekEvent(s, ev, n, out);
   E13.plusEvent(s, ev, n, out); // Fleißkärtchen
+}
+// Manche Ziele sind ein Stand (Level, Museum) oder gehen nur ein einziges Mal (Gebiet freischalten, Steg bauen …).
+// Was davon schon geschafft ist, zählt, sobald die Quest drankommt – sonst bliebe die Insel-Geschichte für immer stehen.
+const QUEST_HAVE = {
+  level: s => s.level, met: s => Object.keys(s.met || {}).length, museum: s => Object.keys(s.museum || {}).length,
+  donate: s => (Object.keys(s.museum || {}).length >= MUSEUM_ALL.length ? 3 : 0),
+  expand: s => Object.keys(s.areas || {}).length, expand_all: s => (AREA_IDS.every(id => s.areas?.[id]) ? 1 : 0),
+  depth: s => (s.depth?.lv >= 1 ? 1 : 0), depth3: s => (s.depth?.lv >= 3 ? 1 : 0), steg: s => (s.moor?.open ? 3 : s.moor?.steg || 0),
+  stamp: s => Object.values(s.stamps || {}).reduce((n, p) => n + Object.keys(p || {}).length, 0), pirate: s => (s.pirate?.done ? 5 : s.pirate?.stage || 0),
+};
+const QUEST_ONCE = ['expand', 'expand_all', 'depth', 'depth3', 'steg', 'donate', 'stamp', 'pirate'];
+export function questCatchUp(s, onceOnly) {
+  const q = STORY[s.quest?.i], have = q && !s.quest.done && QUEST_HAVE[q.ev] && (!onceOnly || QUEST_ONCE.includes(q.ev)) ? QUEST_HAVE[q.ev](s) : 0;
+  if (!(have > (s.quest?.p || 0))) return;
+  s.quest.p = have;
+  if (have >= q.n) s.quest.done = true;
 }
 
 // Morgens: Bäume & Felsen auffüllen, neue Grabstellen, Muscheln und Unkraut verteilen
@@ -271,6 +287,9 @@ export function migrate(s) {
   s.home.walls ||= {};
   for (const [k, o] of Object.entries(s.home.items)) if (FURNITURE[o?.k]?.wall) { s.home.walls[k] = o; delete s.home.items[k]; }
   rehangWalls(s);
+  // Hausplatz zuerst: das Aufräumen unten muss wissen, wo das Haus JETZT steht (sonst verschwänden nach einem Umzug Deko und Beete am alten Platz)
+  s.housePos = s.housePos && Number.isInteger(s.housePos.dx) && Number.isInteger(s.housePos.dz) && Math.abs(s.housePos.dx) <= MAP && Math.abs(s.housePos.dz) <= MAP ? { dx: s.housePos.dx, dz: s.housePos.dz } : null;
+  applyHouse(s);
   for (const [k, o] of Object.entries(s.obj)) {
     const p = PLACE[o?.k], [x, z] = k.split(',').map(Number);
     if (p && !buildingAt(x, z) && !resAt(s, k) && grass(x, z)) continue;
@@ -288,9 +307,8 @@ export function migrate(s) {
   tr.rm = Object.fromEntries(Object.keys(tr.rm || {}).filter(k => RES_SPOTS[k] === 'tree' || RES_SPOTS[k] === 'palm').map(k => [k, 1]));
   tr.add = Object.fromEntries(Object.entries(tr.add || {}).filter(([k, v]) => /^-?\d+,-?\d+$/.test(k) && (v?.kind === 'tree' || v?.kind === 'palm') && ITEMS[v.fruit]).map(([k, v]) => [k, { kind: v.kind, fruit: v.fruit }]));
   if (Array.isArray(s.dives)) s.dives = s.dives.filter(d => !d || !Number.isFinite(d.x) || swimmable(d.x, d.z));
-  s.housePos = s.housePos && Number.isInteger(s.housePos.dx) && Number.isInteger(s.housePos.dz) && Math.abs(s.housePos.dx) <= MAP && Math.abs(s.housePos.dz) <= MAP ? { dx: s.housePos.dx, dz: s.housePos.dz } : null;
-  applyHouse(s);
   X.migrateX(s);
+  questCatchUp(s, true); // festhängende Geschichte (Ziel war schon erreicht) löst sich beim Laden
   return s;
 }
 
@@ -326,7 +344,7 @@ export function houseFit(s, tx, tz) {
   for (const [x, z] of tiles) {
     const k = key(x, z);
     if (!grass(x, z) || gateAt(x, z)) return { ok: false, why: '🏠 Hier ist kein Platz – Wasser, Strand, Klippe oder Weg zum Tor', tiles, dx, dz };
-    if (s.obj[k] || resAt(s, k) || s.tiles[k] || s.digs?.includes(k) || s.ground?.[k] || s.shells?.[k] || s.weeds?.[k]) return { ok: false, why: '🏠 Da steht noch etwas im Weg (Baum, Deko, Beet, Unkraut …)', tiles, dx, dz };
+    if (s.obj[k] || resAt(s, k) || s.tiles[k] || s.digs?.includes(k) || s.ground?.[k] || s.shells?.[k] || s.weeds?.[k] || s.terra?.[k] || s.snowmen?.[k] || s.snowpiles?.includes?.(k) || s.capsules?.some(c => c.k === k && !c.opened)) return { ok: false, why: '🏠 Da steht noch etwas im Weg (Baum, Deko, Beet, Unkraut …)', tiles, dx, dz };
   }
   return { ok: true, tiles, dx, dz };
 }
@@ -788,8 +806,8 @@ function collect(s, id, out) { // ins Sammelbuch eintragen
 
 // Alle liegen im Bett und es ist Abend? Dann beginnt gleich der nächste Morgen.
 export function sleepThrough(s) {
-  if (s.real) return false; // mit echter Uhrzeit vergeht die Nacht von selbst
   if (6 + s.dayTime * 18 < 18) return false;
+  if (s.real) { if (s.sleptDay !== s.day) { s.sleptDay = s.day; questEvent(s, 'sleep'); } return false; } // mit echter Uhrzeit vergeht die Nacht von selbst – das Schlafen zählt trotzdem
   questEvent(s, 'sleep');
   newDay(s);
   return true;
@@ -1373,6 +1391,7 @@ const ACTIONS = {
   },
   gift(s, a, out) {
     if (!has(NPC_DATA, a.id) || !has(ITEMS, a.item) || ITEMS[a.item].seed) return false;
+    if (FURNITURE[a.item]?.rare === 'xroom') { out.msg = '🪜 Die Treppe braucht ihr noch – ohne sie kommt ihr nicht mehr in euer Zimmer.'; return false; }
     const n = friend(s, a.id), d = NPC_DATA[a.id];
     if (n.gift === s.day) { out.msg = `${d.name} hat heute schon ein Geschenk bekommen.`; return false; }
     if (!takeInv(s, a.item, 1)) return false;
@@ -1407,10 +1426,11 @@ const ACTIONS = {
   hpick(s, a, out) {
     const R = actRoom(s, a, out);
     if (!R) return false;
-    const h = homeAt(s, a.x, a.z, false, R) || homeAt(s, a.x, a.z, 'walls', R) || homeAt(s, a.x, a.z, true, R);
+    // Bei Nachbarn bleiben ihr Bett und was sie sich selbst ausgesucht haben; eigenes darunter (Teppich, Wandschmuck) lässt sich trotzdem nehmen
+    const fixed = h => ROOM_IDS.includes(R.id) && ((h.key === '-2,-1' && h.o.k === 'einzelbett' && !h.o.by) || !!h.o.npc);
+    const all = [homeAt(s, a.x, a.z, false, R), homeAt(s, a.x, a.z, 'walls', R), homeAt(s, a.x, a.z, true, R)].filter(Boolean), h = all.find(q => !fixed(q)) || all[0];
     if (!h) return false;
-    if (ROOM_IDS.includes(R.id) && h.key === '-2,-1' && h.o.k === 'einzelbett' && !h.o.by) { out.msg = 'Das ist das Bett von ' + X.pname(R.id) + ' – das bleibt hier.'; return false; }
-    if (R.id && h.o.npc && ROOM_IDS.includes(R.id)) { out.msg = `${FURNITURE[h.o.k].icon} Das hat sich ${X.pname(R.id)} selbst ausgesucht – das bleibt hier.`; return false; }
+    if (fixed(h)) { out.msg = h.o.npc ? `${FURNITURE[h.o.k].icon} Das hat sich ${X.pname(R.id)} selbst ausgesucht – das bleibt hier.` : 'Das ist das Bett von ' + X.pname(R.id) + ' – das bleibt hier.'; return false; }
     delete layer(s, FURNITURE[h.o.k], R)[h.key];
     if (h.o.a) E6.tankEmpty(s, h.o); // Aquarium/Terrarium: Bewohner zurück in die Tasche
     (s.lifted ||= {})[s._who || 'host'] = { k: h.o.k, c: h.o.c || 0, day: s.day }; // Farbe merken, falls es gleich woanders hinkommt
@@ -1606,9 +1626,7 @@ const ACTIONS = {
       if (!q || !s.quest.done) return false;
       money = q.money || 0; items = q.items || {}; title = q.title;
       s.quest = { i: s.quest.i + 1, p: 0 };
-      const nx = STORY[s.quest.i]; // manche Ziele sind schon erfüllt
-      if (nx?.ev === 'level') questEvent(s, 'level', s.level);
-      if (nx?.ev === 'met') questEvent(s, 'met', Object.keys(s.met).length);
+      questCatchUp(s); // manche Ziele sind schon erfüllt
     } else {
       const d = s.daily[a.q];
       if (!d || !d.done || d.claimed) return false;
