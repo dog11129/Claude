@@ -498,8 +498,9 @@ const PANELS = {
   },
   grill(s, g) {
     const items = Object.entries(s.inv).filter(([id, n]) => n > 0 && GRILL_OF(id)), party = grillParty(s), hr = 6 + s.dayTime * 18;
+    const [gx, gz] = (g?.grillK || Object.keys(s.obj).find(k => s.obj[k]?.k === 'strandgrill') || '0,0').split(',').map(Number); // der Grill, an dem man steht (sonst irgendeiner)
     let h = hero('🔥 Strandgrill', party ? '🎶 Grillabend mit allen Nachbarn!' : 'Fisch, Mais, Kartoffeln, Gemüse, Äpfel oder Mehl für Stockbrot', party ? 'Alle sitzen um den Grill und singen. Gebt den Nachbarn etwas vom Grill – sie lieben es!' : `Ab 17:30 Uhr lockt der Duft die Nachbarn an: Grillt abends drei Sachen, dann wird es ein Grillabend.${hr >= 17.5 && s.grill?.day === s.day ? ` (heute Abend schon ${s.grill.n}/3)` : ''}`);
-    h += items.length ? `<div class="itemgrid">${items.map(([id, n]) => itemCell(id, n, btn(`➜ ${ITEMS[GRILL_OF(id)].icon}`, { t: 'grill', x: +g.grillK.split(',')[0], z: +g.grillK.split(',')[1], item: id }, 'pink'))).join('')}</div>` : '<div class="note">Nichts zum Grillen dabei. Angelt einen Fisch, erntet Mais oder Kartoffeln!</div>';
+    h += items.length ? `<div class="itemgrid">${items.map(([id, n]) => itemCell(id, n, btn(`➜ ${ITEMS[GRILL_OF(id)].icon}`, { t: 'grill', x: gx, z: gz, item: id }, 'pink'))).join('')}</div>` : '<div class="note">Nichts zum Grillen dabei. Angelt einen Fisch, erntet Mais oder Kartoffeln!</div>';
     return h;
   },
   butterfly(s) {
