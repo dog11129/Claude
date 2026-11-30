@@ -2037,12 +2037,8 @@ function resolveDeco(s, me, sel, at) {
   if (got[key + 'shake']) return { label: `${lbl} · heute schon geschüttelt – mit der Axt gibt es Holz`, tiles: [] };
   return { ...base, a: { t: 'dtree', z: zone, i, how: 'shake' }, label: T.k === 'palmfruit' ? '🥥 Schütteln' : T.k === 'pine' ? '🌰 Schütteln' : T.k === 'blossom' ? '🌸 Schütteln' : '🍃 Schütteln' };
 }
-function resolveBase(s, me, sel, at) {
-  if (inside(me)) return resolveHome(s, me, sel, at);
-  if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
-  const r6 = me.sw ? null : E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
-  if (r6) return r6;
-  if (me.x < -150 || Math.abs(me.z) > 150) { const st = W4.resolveStamp(s, me, at); if (st?.a) return st; } // Stempelrallye abseits der Hauptinsel (nur solange der Stempel fehlt)
+// Orte abseits der Hauptinsel (Gebiete, Bummelgasse, Jahrmarkt, Tropeninsel, Ausflüge, Riff, Wrack, Tiefen …)
+function resolveOff(s, me, sel, at) {
   if (me.x < -150) return resolveArea(s, me, sel, at);
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);
@@ -2054,6 +2050,17 @@ function resolveBase(s, me, sel, at) {
   if (me.z > 1000) return Y.resolveReef(s, me, sel, at);
   if (me.z > 450) return X.resolveTrip(s, me, sel, at);
   if (me.z > 150) return resolveTropic(s, me, sel, at);
+  return null;
+}
+function resolveBase(s, me, sel, at) {
+  if (inside(me)) return resolveHome(s, me, sel, at);
+  if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
+  const r6 = me.sw ? null : E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
+  if (r6) return r6;
+  if (me.x < -150 || Math.abs(me.z) > 150) { // abseits der Hauptinsel: erst was der Ort anbietet – ist dort nichts zu tun, die Stempelstelle (solange der Stempel fehlt)
+    const r = resolveOff(s, me, sel, at), st = r?.a || r?.ui || r?.go ? null : W4.resolveStamp(s, me, at);
+    return st?.a ? st : r;
+  }
   if (me.sw) { // schwimmt: tauchen
     const d = (s.dives || []).map(d => [d, Math.hypot(d.x - me.x, d.z - me.z)]).sort((a, b) => a[1] - b[1])[0];
     if (Math.hypot(me.x - Z.WRECK_BUOY[0], me.z - Z.WRECK_BUOY[1]) < 1.8) return { dive: true, wreck: true, label: s.wreck?.found ? '⚓ Zum Schiffswrack tauchen' : '⚓ Was liegt unter der gelben Boje?', tiles: [] };

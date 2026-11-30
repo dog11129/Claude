@@ -18,13 +18,14 @@ function spar(s) {
   const P = s.w16?.spar;
   if (!P) {
     let h = hero('🐷 Sparschwein', 'Worauf wollt ihr sparen?', 'Sucht euch ein Ziel und einen Betrag aus. Was ihr hineinwerft, ist sicher verwahrt – und wenn das Ziel erreicht ist, kommt alles zurück in die Inselkasse, plus Zinsen von Rosi (5 %, höchstens 5.000 Taler).');
-    for (const [id, icon, name] of E.SPAR_GOALS) h += row(icon, name, 'Betrag wählen', E.SPAR_SUMS.map(n => btn(fmt(n), { t: 'spar16', op: 'set', goal: id, sum: n }, 'white')).join(''));
+    for (const [id, icon, name] of E.SPAR_GOALS) h += `<h3>${icon} ${name}</h3><div class="pattools">${E.SPAR_SUMS.map(n => btn(fmt(n), { t: 'spar16', op: 'set', goal: id, sum: n }, 'white')).join('')}</div>`; // Knöpfe brechen am Handy um
     return h + (s.w16?.spared ? `<div class="note">🎉 Schon ${s.w16.spared} Sparziel${s.w16.spared === 1 ? '' : 'e'} geschafft!</div>` : '');
   }
   const G2 = E.SPAR_GOALS.find(g => g[0] === P.goal), left = P.sum - P.amt;
   return hero('🐷 Euer Sparziel', `${G2[1]} ${G2[2]}`, `Noch ${fmt(left)} Taler, dann ist es geschafft – und Rosi legt ${fmt(E.sparBonus(P.sum))} Taler Zinsen obendrauf.`)
     + bar(P.amt, P.sum)
-    + row('🪙', 'Einzahlen', `In der Inselkasse: ${fmt(s.money)} Taler`, [1000, 10000].map(n => btn('+' + fmt(n), { t: 'spar16', op: 'in', n }, 'pink', s.money < n)).join('') + btn('Alles', { t: 'spar16', op: 'in', n: 'all' }, 'pink', s.money < 1))
+    + row('🪙', 'Einzahlen', `In der Inselkasse: ${fmt(s.money)} Taler`)
+    + `<div class="pattools">${[1000, 10000].map(n => btn('+' + fmt(n), { t: 'spar16', op: 'in', n }, 'pink', s.money < n)).join('')}${btn('Alles', { t: 'spar16', op: 'in', n: 'all' }, 'pink', s.money < 1)}</div>`
     + row('🔨', 'Schwein leeren', 'Alles zurück in die Inselkasse – aber ohne Zinsen', btn('Leeren', { t: 'spar16', op: 'break' }, 'white'));
 }
 function tombola(s, g) {
