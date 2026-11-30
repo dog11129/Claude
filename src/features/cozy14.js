@@ -190,7 +190,7 @@ export function resolveCozy(s, me, sel, at) {
   const P = s.pet14;
   if (P?.at && rabbitAwake(s)) {
     const [rx, rz] = P.in && P.follow && rabbitHint ? rabbitHint : P.at;
-    if (Math.hypot(px - rx, pz - rz) < 1.05) {
+    if (Math.hypot(px - rx, pz - rz) < 0.8) { // unter einem Feld: der Hase drängelt sich nicht vor Grill, Bank & Co. auf dem Nachbarfeld
       if (P.in) return { ui: 'pet14', label: `🐇 ${rabbitName(s)}`, tiles: [], px: rx, pz: rz };
       if (P.fed === s.day) return { label: `🐇 Satt und zufrieden ${'💗'.repeat(Math.min(RABBIT_TAME, P.t || 0))}`, tiles: [] };
       const food = RABBIT_FOOD.find(f => s.inv?.[f] > 0);

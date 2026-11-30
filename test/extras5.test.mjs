@@ -102,6 +102,7 @@ test('Olympiade, Schnitzeljagd, Kino, Theater, Bahn', () => {
   const h = s.hunts[0];
   assert.equal(act(s, { t: 'hunt', op: 'find', id: h.id }).ok, false, 'eigenes nicht');
   s._who = 'u_mia';
+  s.weeds = {}; // zufälliges Unkraut auf dem Versteck käme zuerst dran
   assert.ok(resolve(s, { x: 3, z: 4.1, ry: 0, key: 'u_mia' }, 'hand').a?.t === 'hunt');
   assert.ok(act(s, { t: 'hunt', op: 'find', id: h.id }).ok);
   s._who = 'host';

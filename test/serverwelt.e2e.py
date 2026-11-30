@@ -41,6 +41,7 @@ async def run():
             return ctx
         async def page(ctx, name, url=BASE):
             pg = await ctx.new_page()
+            pg.set_default_timeout(90000)
             pg.on('pageerror', lambda e: errs.append(name + ': ' + str(e) + ' @ ' + str(e.stack)[:600]))
             pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
             await pg.goto(url); await pg.wait_for_selector('[data-go=farms]', state='visible', timeout=60000)

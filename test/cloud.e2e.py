@@ -12,6 +12,7 @@ async def main():
             ctx = await b.new_context(viewport=vp)
             await ctx.add_init_script("localStorage.setItem('kh.settings', JSON.stringify({quality:'low',sound:0,music:0,fullscreen:false}));localStorage.setItem('kh.profile', JSON.stringify({name:'%s'}));localStorage.setItem('ki.tutorial','true');localStorage.setItem('ki.buildTip','true')" % prof)
             pg = await ctx.new_page()
+            pg.set_default_timeout(90000)
             pg.on('pageerror', lambda e: errs.append(name + ': ' + str(e)))
             return pg
         A = await page('A', {'width': 1000, 'height': 700}, 'Shawn')

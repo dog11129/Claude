@@ -30,7 +30,7 @@ PANELS = ['oskar', 'hilde', 'grubi', 'wedding', 'duel', 'dreamshop', 'moorsteg',
           'chest', 'mayor', 'boat', 'tailor', 'garden', 'club', 'hut', 'phone', 'map', 'turnip', 'designer', 'recipes', 'shop', 'sell', 'orders', 'museum',
           'friends', 'emotes', 'settings', 'craft', 'cook', 'together', 'mail', 'contest', 'diary', 'fests',
           'plus13', 'lock14', 'pet14', 'scat14', 'deliv14', 'salon14', 'ext14', 'outfits14',
-          'advent15', 'cookie15', 'koi15', 'puzzle15', 'rally15', 'kostuem15', 'tree15', 'pola15']
+          'advent15', 'cookie15', 'koi15', 'puzzle15', 'rally15', 'kostuem15', 'tree15', 'pola15', 'w16', 'eis16']
 PLACES = ['street', 'island', 'tropic', 'pier', 'wald', 'island', 'wiese', 'island', 'hoehle', 'island', 'reef', 'reefup', 'wreck', 'wreckup', 'hoehle', 'depth:0', 'depth:1', 'depth:2', 'depthup:2', 'depthup:1', 'depthup:0', 'island', 'volcano', 'pier', 'grotto', 'grottoup', 'nroom:mira', 'xroom:attic', 'xroom:tree', 'deepsea', 'pier', 'street', 'fair', 'fairback', 'island', 'wiese', 'moor', 'moorback', 'island', 'wald', 'bambus', 'bambusback', 'island', 'dream', 'island']
 
 def chrome():
@@ -42,12 +42,14 @@ async def open_game(b, url, errs, name, **ctx):
     c = await b.new_context(**ctx)
     await c.add_init_script(INIT)
     pg = await c.new_page()
+    pg.set_default_timeout(90000)  # langsame Testrechner ohne Grafikkarte: Klicks direkt nach dem Laden brauchen manchmal länger als die üblichen 30 s
     pg.on('pageerror', lambda e: errs.append(f'{name}: {e}'))
     pg.on('console', lambda m: m.type == 'error' and not any(x in m.text for x in ('peerjs', 'PeerJS', '404', 'WebSocket', 'net::')) and errs.append(f'{name}: {m.text[:300]}'))
     await pg.goto(url)
     return pg
 
 async def new_island(pg):
+    await pg.wait_for_selector('[data-go=farms]', state='visible')
     await pg.click('[data-go=farms]'); await pg.click('#newbtn')
     await pg.wait_for_function('window.__game.G?.ready', timeout=60000)
     await pg.wait_for_timeout(800)

@@ -20,6 +20,7 @@ const act = (s, a, who = 'host') => S.act(s, a, who);
 const P2 = 'u_abc123';
 const known = id => !!(D.ITEMS[id] || FURNITURE[id] || D.PLACE[id]);
 function pond(s, n) { // Platz für n × 5 Kacheln suchen und die erste Reihe als Teich graben
+  Object.assign(s, { weeds: {}, digs: [], ground: {}, shells: {} }); // Zufälliges wegräumen – sonst ist in seltenen Fällen kein Platz frei
   for (let z = -6; z < 14; z++) for (let x = -14; x < 14; x++) {
     let ok = true;
     for (let i = 0; i < n && ok; i++) for (let j = 0; j < 5 && ok; j++) ok = E14.terraOk(s, x + i, z + j);

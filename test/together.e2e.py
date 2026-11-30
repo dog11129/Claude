@@ -46,6 +46,7 @@ async def main():
                 c = await b.new_context(**ctx)
                 await c.add_init_script(INIT % prof)
                 pg = await c.new_page()
+                pg.set_default_timeout(90000)
                 pg.on('pageerror', lambda e: errs.append(f'{name}: {e}'))
                 return pg
             A = await page('Host', 'Shawn', viewport={'width': 900, 'height': 650})
