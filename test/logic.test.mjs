@@ -280,8 +280,8 @@ test('Insel-Designer: Wege legen und entfernen', async () => {
 test('Geschenkballon: kommt tagsüber, mit der Schleuder abschießen', async () => {
   const { balloonPos } = await import('../src/state.js');
   const s = newFarm();
-  s.dayTime = 0.4;
-  for (let i = 0; i < 600 && !s.balloon; i++) tick(s, 1, true);
+  s.weather = 'sun';
+  for (let i = 0; i < 3000 && !s.balloon; i++) { s.dayTime = 0.4; tick(s, 1, true); } // mittags festhalten: sonst wird es in seltenen Fällen Abend, bevor der Ballon kommt
   assert.ok(s.balloon, 'Ballon taucht auf');
   const p = balloonPos(s.balloon, s.time);
   assert.ok(p.y > 2);
