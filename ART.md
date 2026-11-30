@@ -107,3 +107,21 @@ Die Stücke aus „Gartenzeit“, „Lieblingsplätze“ und „Winterzauber“ 
   (`zone13_*`) und ihre Tiere (`zone9_*`).
 - **Icons:** `icons2.py` für alle neuen Dinge; nur die sechs Polaroids und sechs Puzzlebilder bleiben vom Spiel gerendert
   (ihr Bild ist eine Textur).
+
+## Inselleben 16–20: wartet auf den nächsten Blender-Lauf
+
+Seit dem letzten Lauf sind rund 75 Stücke dazugekommen, die noch als Platzhalter aus dem Code kommen (Liste: `CODE_ONLY` in
+`test/remaster.test.mjs`): Badefass und Eissorten (16), Türen, Halbwand, Säule, Paravent, Raumteiler, Rundbogen, Hängelampe
+und die 13 Belohnungsmöbel (17), die Serien „Nordlicht“ und „Samt“, 16 Deko-Stücke und die vier persönlichen Stücke (18).
+Die Sonnenbucht, der Sonnenhang, die Ferienhäuschen und die Betriebe (19) sowie Bühne, Wimpel, Picknickdecke und Treibgut (20)
+sind Welt-Stücke aus `src/world-extra14.js` und `src/world-extra15.js`.
+
+Der Lauf geht nur an einem Rechner mit Blender, in dieser Reihenfolge:
+
+1. `node tools/dump-models.mjs` ➜ `art/remaster/plan.json` (enthält die neuen Stücke schon).
+2. In Blender `kit.py`, dann `remaster.py` mit diesem Bauplan ➜ die vier `*2.glb` nach `assets/models/`.
+3. `icons2.py`, dann `python3 tools/import-icons.py --rand ordner` – ersetzt die im Spiel gerenderten Icons der neuen Stücke.
+4. `CODE_ONLY` in `test/remaster.test.mjs` wieder leeren, `node tools/furni-tops.cjs http://127.0.0.1:8080` neu laufen lassen
+   (die Stellflächen werden an den Modellen gemessen) und `node --test test/*.test.mjs`.
+5. Für die Welt-Stücke: `python3 tools/capture-world.py` ➜ `remaster.py` mit `PACKS = ['world']` ➜ `world2.glb`. Die
+   persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten ihre Schrift und Farbe aus dem Spiel.
