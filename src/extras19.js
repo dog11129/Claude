@@ -9,7 +9,7 @@ import { ITEMS } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import * as S from './state.js';
 import { XROOMS, xroomOpen, xroomBlank } from './features/home2.js';
-import { AREAS } from './areas.js';
+import { AREAS, NODES, nodeToday, pathX } from './areas.js';
 import { WORKS } from './features/areas2.js';
 import { stuff, keep } from './extras17.js';
 import { note, fmt } from './features/util.js';
@@ -162,8 +162,17 @@ export const BETRIEBE = {
 export const BETRIEB_COST = [10000, 28000, 62000], BETRIEB_MATS = [{ holz: 20, stein: 10 }, { holz: 40, stein: 30, eisen: 5 }, { holz: 60, stein: 50, eisen: 15 }], BOX_DAYS = 3;
 export const betrLv = (s, id) => s.u19?.betr?.[id]?.lv | 0;
 export const betriebBlocked = (s, id, lx, lz) => betrLv(s, id) > 0 && Math.hypot(lx - WORKS[id][0], lz - WORKS[id][1]) < 1.25;
+// Tafel am Eingang jedes Gebiets: was dort heute wächst (für alle gleich, steht fest je Tag)
+export const boardAt = id => [pathX(id, AREAS[id].d - 1.2) - 2.0, AREAS[id].d - 1.4]; // links vom Weg – rechts steht die Stempelstelle
+const KIND_ICON = { pine: '🌲', mush: '🍄', berry: '🫐', hive: '🍯', bloom: '🌸', ore: '⛏️', spot: '✨' };
+export function areaToday(id, day) {
+  const n = {};
+  for (const node of NODES[id] || []) if (nodeToday(id, node, day)) n[node.kind] = (n[node.kind] || 0) + 1;
+  return Object.entries(n).map(([k, c]) => `${KIND_ICON[k] || '•'} ${c}`).join(' · ');
+}
 export function resolveBetrieb(s, id, lx, lz) {
   const B = BETRIEBE[id];
+  if (B && Math.hypot(lx - boardAt(id)[0], lz - boardAt(id)[1]) < 1.3) return { ui: 'betrieb19', label: `📋 Heute hier: ${areaToday(id, s.day)}`, tiles: [] };
   if (!B || Math.hypot(lx - WORKS[id][0], lz - WORKS[id][1]) > 2.1) return null;
   return { ui: 'betrieb19', label: betrLv(s, id) ? `${B.icon} ${B.name}` : `🏗️ Bauplatz: ${B.name}`, tiles: [] };
 }

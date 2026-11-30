@@ -40,7 +40,7 @@ function betriebe(s) {
     if (!s.areas?.[id]) { h += row(B.icon, B.name, `${A.icon} ${A.name} ist noch nicht freigeschaltet (Rathaus)`); continue; }
     const out = lvl => goods(B.out[lvl - 1]), need = mats ? Object.entries(mats).map(([k, n]) => `${n}× ${ITEMS[k].icon} (${s.inv[k] || 0})`).join(' ') : '';
     const can = mats && s.money >= next && Object.entries(mats).every(([k, n]) => (s.inv[k] || 0) >= n), box = goods(W?.box);
-    h += row(B.icon, `${B.name}${lv ? ` <span class="lv">Stufe ${lv}</span>` : ''}`, lv ? `${A.icon} ${A.name} · täglich ${out(lv)}` : `${A.icon} ${A.name} · liefert täglich ${out(1)}`);
+    h += row(B.icon, `${B.name}${lv ? ` <span class="lv">Stufe ${lv}</span>` : ''}`, (lv ? `${A.icon} ${A.name} · täglich ${out(lv)}` : `${A.icon} ${A.name} · liefert täglich ${out(1)}`) + ` · heute dort: ${E.areaToday(id, s.day)}`);
     h += `<div class="pattools">${lv ? btn(`📦 Abholen${box ? '' : ' (leer)'}`, { t: 'betrieb19', id, op: 'take' }, 'pink', !box) + btn('🪙 Verkaufen', { t: 'betrieb19', id, op: 'sell' }, 'white', !box) : ''}${mats ? btn(`${lv ? '⬆️ Ausbauen' : '🔨 Bauen'} · 🪙 ${fmt(next)} · ${need}`, { t: 'betrieb19', id, op: 'build' }, 'white', !can) : '<span class="lv">größte Stufe</span>'}</div>`;
     if (box) h += `<div class="note">In der Kiste: ${box}</div>`;
   }

@@ -148,6 +148,8 @@ test('Betriebe stehen auf freiem Grund: nichts wächst dort, kein Weg – und ge
     const s = fresh(); s.areas[id] = { open: 1 };
     assert.equal(S.blocked(s, A.x + x, A.z + z), false, 'Bauplatz ist begehbar');
     assert.equal(S.resolve(s, { x: A.x + x, z: A.z + z + 1.6, ry: Math.PI }, 'hand').ui, 'betrieb19');
+    const [bx, bz] = E.boardAt(id), board = S.resolve(s, { x: A.x + bx, z: A.z + bz + 0.9, ry: Math.PI }, 'hand');
+    assert.match(board.label, /Heute hier: .*\d/, id + ': die Tafel am Eingang zeigt, was heute wächst'); assert.equal(S.blocked(s, A.x + bx, A.z + bz + 0.9), false);
     s.u19.betr[id] = { lv: 1, box: {} };
     assert.equal(S.blocked(s, A.x + x, A.z + z), true, 'das Gebäude steht im Weg');
     assert.equal(S.blocked(s, A.x + x, A.z + z + 1.7), false, 'davor ist Platz');

@@ -188,7 +188,7 @@ function areaDeko(id) {
     if (NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) || areaBlock(id, x, z, 0.8)) continue;
     p.push(M.box(0.3, 0.07, 1.2, cave ? 0x8a8490 : 0xc89a66, x, 0.4, z), M.box(0.07, 0.5, 1.2, cave ? 0x7a7480 : 0xb08a58, x + s * 0.17, 0.62, z), ...[-0.45, 0.45].map(dz => M.box(0.26, 0.4, 0.08, cave ? 0x6a6470 : 0x8a6a4a, x, 0.2, z + dz)));
   }
-  const bx = pathX(id, A.d - 1.2) + 1.9, bz = A.d - 1.4; // Tafel am Eingang
+  const [bx, bz] = E.boardAt(id); // Tafel am Eingang
   p.push(M.cyl(0.05, 0.05, 1.3, 0x8a6a4a, bx - 0.45, 0.65, bz, 6), M.cyl(0.05, 0.05, 1.3, 0x8a6a4a, bx + 0.45, 0.65, bz, 6), M.box(1.1, 0.7, 0.06, 0xfff3e0, bx, 1.05, bz), M.box(1.2, 0.1, 0.16, 0x8a6a4a, bx, 1.45, bz, 0, 0.5), M.box(0.7, 0.06, 0.02, cave ? 0x8a7ad8 : 0x5fae7a, bx, 1.2, bz + 0.04), M.box(0.5, 0.05, 0.02, 0xd9a0a0, bx - 0.1, 1.05, bz + 0.04), M.box(0.6, 0.05, 0.02, 0xd9a0a0, bx - 0.05, 0.92, bz + 0.04));
   const m = bmv('areadeko19_' + id, p.map(q => at(q, A.x, A.z)), gl.map(q => at(q, A.x, A.z)));
   m.userData.lights = lights;
@@ -212,6 +212,7 @@ function betriebe19(zones, world, s, target) {
     B[id] = { m, lv };
   }
   for (const [k, q] of Object.entries(B)) q.m.visible = k === id;
+  if (near(target, A.x + E.boardAt(id)[0], A.z + E.boardAt(id)[1], 6)) world.tag('board19' + id, '📋', A.x + E.boardAt(id)[0], 1.9, A.z + E.boardAt(id)[1], 'bubble');
   if (near(target, x, z, 9)) world.tag('betr19' + id, lv ? `${E.BETRIEBE[id].icon} ${E.BETRIEBE[id].name}` : '🏗️ Bauplatz', x, lv ? 2.7 : 1.5, z, 'name npc');
 }
 
