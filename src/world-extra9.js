@@ -11,6 +11,7 @@ import { TROPIC, tropicBeach } from './newleaf.js';
 const ZONES = {
   island: { shade: 1, flock: 1, hop: 4, gull: 2, sea: 22, crab: 3, dolphin: 1 }, wald: { shade: 1, flock: 1, hop: 3 }, wiese: { shade: 1, flock: 1, hop: 4, dragon: 2 },
   street: { flock: 1, hop: 3 }, fair: { flock: 1 }, moor: { flock: 1, hop: 2, dragon: 4 }, bambus: { hop: 3 }, tropic: { shade: 1, gull: 3, crab: 4, dolphin: 1 }, trip: { shade: 1, gull: 2 },
+  bucht: { shade: 1, gull: 3 }, hang: { shade: 1, flock: 1, hop: 4 }, // Sonnenbucht und Sonnenhang
 };
 const COLS = { spatz: [0xa9825c, 0xe9dcc8], meise: [0x6fa8dc, 0xffe58a], rotkehlchen: [0x8a6a4a, 0xf2783c], moewe: [0xffffff, 0xd8dde4] };
 const mats = {};
