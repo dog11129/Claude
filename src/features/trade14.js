@@ -6,6 +6,7 @@ import { PLACE, ITEMS, SEASON_IDS, SEASONS } from '../data.js';
 import { FURNITURE } from '../furni-data.js';
 import { SALON, SALON_PRICE, SALON_NAME, salonKey } from '../salon-data.js';
 import * as S from '../state.js';
+import * as E21 from '../extras21.js';
 import * as X from '../extras.js';
 import { BIND } from './love.js';
 import { homeIds } from './nhomes.js';
@@ -100,6 +101,10 @@ export const EXT = {
   shut: [['', 'Wie gebaut'], ['weiss', 'Weiß', 0xfaf6ee], ['mint', 'Mint', 0x8cc7b0], ['blau', 'Blau', 0x6f9fe0], ['rosa', 'Rosa', 0xff9ab8], ['gelb', 'Gelb', 0xf2cf5a], ['rot', 'Rot', 0xd9534f], ['gruen', 'Tannengrün', 0x4f8f5a]],
   box: [['', 'Wie gebaut'], ['rosa', 'Rosa Blüten', 0xff8fab], ['rot', 'Rote Geranien', 0xe8404a], ['gelb', 'Gelbe Blüten', 0xffd23f], ['lila', 'Lavendel', 0xb39cff], ['weiss', 'Weiße Blüten', 0xffffff], ['bunt', 'Kunterbunt', 0]],
   wreath: [['', 'Ohne'], ['kranz_fruehling', 'Frühlingskranz'], ['kranz_sommer', 'Sommerkranz'], ['kranz_herbst', 'Herbstkranz'], ['kranz_winter', 'Winterkranz']],
+  // Inselleben 22 „Rund ums Haus“: die vierte Angabe ist die Stufe des Gartenhofs Rosenbogen, ab der es das gibt
+  lamp: [['', 'Ohne'], ['messing', 'Messinglaternen', 0xf0c45a, 1], ['eisen', 'Schmiedeeisen', 0x4a4a52, 1], ['lampion', 'Rosa Lampions', 0xff9ab8, 2], ['stern', 'Sternenlaternen', 0xfff0a8, 3]],
+  beet: [['', 'Ohne'], ['tulpen', 'Tulpenbeete', 0xff6b8a, 1], ['lavendel', 'Lavendelbeete', 0xb39cff, 1], ['rosen', 'Rosenbeete', 0xe8404a, 2], ['sonne', 'Sonnenblumen', 0xffd23f, 3]],
+  porch: [['', 'Ohne'], ['holz', 'Holzveranda', 0xc99260, 2], ['weiss', 'Weiße Veranda', 0xfaf6ee, 2], ['rosen', 'Rosenveranda', 0xff8fab, 3]],
 };
 export const EXT_COST = 120;
 export const extOf = s => s.home?.ext || {};
@@ -108,6 +113,7 @@ export function ext14(s, a, out) {
   if (a.k === 'nr') { const n = Math.max(0, Math.min(99, a.v | 0)); if (E.nr === n) return false; E.nr = n; out.snd = 'click'; return true; }
   const opt = Object.hasOwn(EXT, a.k) ? EXT[a.k].find(o => o[0] === a.v) : null;
   if (!opt || (E[a.k] || '') === a.v) return false;
+  if (opt[3] && E21.tierOf(s, 'garten') < opt[3]) { out.msg = `🦢 ${opt[1]} gibt es im Gartenhof Rosenbogen ab ${E21.TIER_NAME[opt[3]]}.`; return false; }
   if (a.k === 'wreath') {
     if (a.v && !S.takeInvX(s, a.v, 1)) { out.msg = '🌿 Bindet erst einen Kranz am Blumenbinde-Tisch.'; return false; }
     if (E.wreath) S.addInvX(s, E.wreath, 1); // der alte Kranz kommt zurück in die Tasche

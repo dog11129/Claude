@@ -31,9 +31,19 @@ export const XROOMS = {
   cot1: { name: 'Ferienhaus Muschel', art: 'Das', icon: '🐚', z0: -490, size: [7, 5], wall: 'karo', floor: 'dielen', cot: 45000 },
   cot2: { name: 'Ferienhaus Seestern', art: 'Das', icon: '⭐', z0: -530, size: [7, 5], wall: 'wolken', floor: 'teppich', cot: 65000 },
   cot3: { name: 'Ferienhaus Leuchtturm', art: 'Das', icon: '🗼', z0: -570, size: [7, 5], wall: 'rosa', floor: 'parkett', cot: 90000 },
+  // Inselleben 22 „Rund ums Haus“: Anbauten, die erst ab einem Insel-Level gehen (need)
+  atelier: { name: 'Atelier', art: 'Das', icon: '🎨', z0: -610, size: [7, 5], wall: 'vanille', floor: 'dielen', price: 55000, house: 3, need: 12, item: 'tuer_atelier', go: '🚪 Ins Atelier',
+    gift: ['staffelei', 'Ein Atelier braucht eine Staffelei! Malt euch gegenseitig – ich will das Bild sehen.', 'Euer Lio'] },
+  musik: { name: 'Musikzimmer', art: 'Das', icon: '🎹', z0: -650, size: [7, 5], wall: 'wolken', floor: 'parkett', price: 65000, house: 3, need: 15, item: 'tuer_musik', go: '🚪 Ins Musikzimmer',
+    gift: ['notenpult', 'Für eure Lieblingslieder – damit ihr die Noten nicht mehr auswendig lernen müsst.', 'Eure Lotte'] },
+  spa: { name: 'Wellness-Oase', art: 'Die', icon: '🧖', z0: -690, size: [7, 5], wall: 'mint', floor: 'fliesen', price: 85000, house: 4, need: 19, item: 'tuer_spa', go: '🚪 In die Wellness-Oase',
+    gift: ['badezuber', 'Ein warmes Bad nach einem langen Inseltag – ihr habt es euch verdient.', 'Eure Pippa'] },
+  sternwarte: { name: 'Sternwarte', art: 'Die', icon: '🔭', z0: -730, size: [7, 7], wall: 'sterne', floor: 'teppich', price: 120000, house: 4, need: 24, item: 'tuer_sternwarte', go: '🪜 Hinauf zur Sternwarte',
+    gift: ['sternkarte', 'Damit ihr wisst, wohin ihr schaut, wenn ihr gemeinsam die Sterne zählt.', 'Eure Wanda'] },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
-export const XGROW = [30000, 60000];
+export const XGROW = [30000, 60000, 120000];
+export const XGROW_LVL = [0, 0, 22]; // die dritte Vergrößerung erst ab Insel-Level 22 (Inselleben 22)
 export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price || XROOMS[id].cot ? h?.lv | 0 : 0)));
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
 export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];
@@ -42,6 +52,7 @@ export function xroom(s, a, out) {
   const X = XROOMS[a.id];
   if (a.op !== 'build' || !X?.price || s.xrooms[a.id]) return false;
   if (s.up.house < X.house) { out.msg = `Erst braucht ihr ein größeres Haus (Ausbau-Stufe ${X.house}).`; return false; }
+  if (X.need && (s.level | 0) < X.need) { out.msg = `${X.icon} ${X.name}: erst ab Insel-Level ${X.need}.`; return false; }
   if (s.money < X.price) { out.msg = `${X.icon} ${X.name}: ${fmt(X.price)} Taler aus der Inselkasse.`; return false; }
   s.money -= X.price;
   s.xrooms[a.id] = xroomBlank(a.id);

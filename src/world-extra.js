@@ -10,6 +10,7 @@ import { zones6, lights6 } from './world-extra3.js';
 import { zones7, lights7 } from './world-extra4.js';
 import { zones19, lights19 } from './world-extra14.js';
 import { trubel20 } from './world-extra15.js';
+import { zones22, lights22 } from './world-extra17.js';
 import { zones8, lights8 } from './world-extra5.js';
 
 const put = (g, m, x, z, ry = 0) => { m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
@@ -137,7 +138,7 @@ function updateGrotto(zones, world, s, t) {
 // Aus zones.update: true, wenn die Kamera bei Grotte oder Vulkan ist (dann sind die anderen fernen Orte aus)
 export function zonesW(zones, world, s, t, target) {
   trubel20(zones, world, s, t, target); // Treibgut, Fähnchen, Treffen (Inselleben 20)
-  const dv = zonesV(zones, world, s, t, target), fv = zones6(zones, world, s, t, target), f7 = zones7(zones, world, s, t, target), f8 = zones8(zones, world, s, t, target), f19 = zones19(zones, world, s, t, target), deep = dv || fv || f7 || f8 || f19; // Hochsee (world-extra2.js), Jahrmarkt (world-extra3.js), Moor & Bambushain (world-extra4.js)
+  const dv = zonesV(zones, world, s, t, target), fv = zones6(zones, world, s, t, target), f7 = zones7(zones, world, s, t, target), f8 = zones8(zones, world, s, t, target), f19 = zones19(zones, world, s, t, target), f22 = zones22(zones, world, s, t, target), deep = dv || fv || f7 || f8 || f19 || f22; // Hochsee (world-extra2.js), Jahrmarkt (world-extra3.js), Moor & Bambushain (world-extra4.js)
   const where = deep ? null : W.zoneW(target.z);
   if (zones.grottoW) zones.grottoW.visible = where === 'grotto';
   if (zones.volcanoW) zones.volcanoW.visible = where === 'volcano';
@@ -148,7 +149,7 @@ export function zonesW(zones, world, s, t, target) {
   else { if (!zones.volcanoW) { zones.volcanoW = buildVolcano(); zones.scene.add(zones.volcanoW); } updateVolcano(zones, world, s, t); }
   return true;
 }
-export const lightsW = (zones, target) => (target.z > 4500 ? lights8(zones) : target.z < -1350 && Math.abs(target.x) < 150 ? lights19(zones, target) : target.z < -750 && Math.abs(target.x) < 150 ? lights7(zones, target) : target.z < -450 && Math.abs(target.x) < 150 ? lights6(zones, target) : target.z > 3600 ? lightsV(zones, target) : target.z > 3000 ? zones.volcanoW?.userData.lights : target.z > 2600 ? zones.grottoW?.userData.lights : undefined);
+export const lightsW = (zones, target) => (target.z > 4500 ? lights8(zones) : target.z < -1950 && Math.abs(target.x) < 150 ? lights22(zones) : target.z < -1350 && Math.abs(target.x) < 150 ? lights19(zones, target) : target.z < -750 && Math.abs(target.x) < 150 ? lights7(zones, target) : target.z < -450 && Math.abs(target.x) < 150 ? lights6(zones, target) : target.z > 3600 ? lightsV(zones, target) : target.z > 3000 ? zones.volcanoW?.userData.lights : target.z > 2600 ? zones.grottoW?.userData.lights : undefined);
 
 // Für den Blender-Bauplan (tools/capture-world.py): Dinge, die nur unter Bedingungen auftauchen
 export function __capture() {

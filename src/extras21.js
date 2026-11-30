@@ -26,10 +26,10 @@ export const WING = { x0: -51.3, lvl: 5 };
 export const SHOPS21 = {
   moebel:   { x0: -21, x1: -16, z0: -6, z1: -4, lvl: 5, use: 'moebel21', name: 'Möbelhaus Hobelspan', who: '🦫 Biber Bruno' },
   schmiede: { x0: -27, x1: -22, z0: -6, z1: -4, lvl: 7, use: 'schmiede21', name: 'Schmiede Funkenflug', who: '🦡 Dachs Fritz' },
-  garten:   { x0: -33, x1: -28, z0: -6, z1: -4, lvl: 10, use: 'garten21', name: 'Gartenhof Rosenbogen', who: '🦢 Frau Schwan', soon: 1 },
-  farben:   { x0: -39, x1: -34, z0: -6, z1: -4, lvl: 13, use: 'farben21', name: 'Farbenladen Pinselstrich', who: '🦚 Paolo Pfau', soon: 1 },
+  garten:   { x0: -33, x1: -28, z0: -6, z1: -4, lvl: 10, use: 'garten21', name: 'Gartenhof Rosenbogen', who: '🦢 Frau Schwan' },
+  farben:   { x0: -39, x1: -34, z0: -6, z1: -4, lvl: 13, use: 'farben21', name: 'Farbenladen Pinselstrich', who: '🦚 Paolo Pfau' },
   kurios:   { x0: -45, x1: -40, z0: -6, z1: -4, lvl: 16, use: 'kurios21', name: 'Kuriositäten Glitzerstein', who: '🐦 Elster Elli' },
-  reise:    { x0: -51, x1: -46, z0: -6, z1: -4, lvl: 18, use: 'reise21', name: 'Reisebüro Fernweh', who: '🐧 Pinguin Pit', soon: 1 },
+  reise:    { x0: -51, x1: -46, z0: -6, z1: -4, lvl: 18, use: 'reise21', name: 'Reisebüro Fernweh', who: '🐧 Pinguin Pit' },
 };
 // Die drei alten Läden wachsen auch mit (nur fürs Auge): ab diesem Level Stufe I
 export const OLD_BASE = { tailor: 6, garden: 8, club: 10 };

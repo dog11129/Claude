@@ -14,6 +14,7 @@ import { FURN_15 } from './models-15.js';
 import { FURN_17 } from './models-17.js';
 import { FURN_18 } from './models-18.js';
 import { FURN_21 } from './models-21.js';
+import { FURN_22 } from './models-22.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -441,6 +442,7 @@ for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog,
 for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
 for (const [k, fn] of Object.entries(FURN_17)) MAKE[k] ||= fn; // Türen, Raumgestalter, Wohnideen-Belohnungen (models-17.js)
 for (const [k, fn] of Object.entries(FURN_18)) MAKE[k] ||= fn; // Nordlicht, Samt & Gold, kleine Deko, Persönliches (models-18.js)
+for (const [k, fn] of Object.entries(FURN_22)) MAKE[k] ||= fn; // Türen zu Atelier, Musikzimmer, Wellness-Oase, Sternwarte (models-22.js)
 for (const [k, fn] of Object.entries(FURN_21)) MAKE[k] ||= fn; // Kirschblüte, Sammlerstücke, Levelgeschenke (models-21.js)
 const cache = new Map();
 function built(k, fn) {
@@ -510,6 +512,18 @@ function floorParts(p, gl, w, d, [, , base, pat, acc]) {
     case 'tiles':
       cells(0.5, (x, z) => p.push(box(0.47, 0.06, 0.47, shade(base, (rnd() - 0.5) * 0.08), x, -0.03, z), box(0.11, 0.004, 0.11, acc, x, 0.002, z, PI / 4)));
       break;
+    case 'herring': // Fischgrät-Parkett: Holzfelder mit schrägen Fugen im Zickzack (Farbenladen, Inselleben 22); keine Lücken, sonst schattet es schwarz
+      cells(0.5, (x, z, i) => {
+        p.push(box(0.5, 0.06, 0.5, shade(base, (rnd() - 0.5) * 0.06), x, -0.03, z));
+        for (const o of [-0.17, 0, 0.17]) p.push(box(0.46, 0.004, 0.014, acc, x, 0.002, z + o, (i % 2 ? 1 : -1) * PI / 4));
+      });
+      break;
+    case 'marble': // Marmor: große Platten mit feinen Adern und hellen Fugen
+      cells(1, (x, z) => {
+        p.push(box(1, 0.06, 1, shade(base, (rnd() - 0.5) * 0.03), x, -0.03, z), box(1, 0.004, 0.014, shade(base, -0.08), x, 0.002, z - 0.5), box(0.014, 0.004, 1, shade(base, -0.08), x - 0.5, 0.002, z));
+        for (let q = 0; q < 2; q++) p.push(box(0.4 + rnd() * 0.35, 0.004, 0.012, acc, x + (rnd() - 0.5) * 0.3, 0.003, z + (rnd() - 0.5) * 0.6, rnd() * PI));
+      });
+      break;
   }
 }
 
@@ -564,6 +578,28 @@ function wallParts(p, gl, w, d, defs) { // defs: Rückwand, linke, rechte Wand
             disc(k, u, v, 0.035, 0xffe6a0, 0.04);
             disc(k, u - 0.16, v - 0.12, 0.05, 0x8fcf7a, 0.015); disc(k, u + 0.15, v - 0.13, 0.045, 0x7cc06a, 0.015);
           }
+        break;
+      case 'sakura': // Kirschblüten-Tapete: Zweige mit Blüten im Versatz (Farbenladen, Inselleben 22)
+        for (let j = 0, v = V0 + 0.5; v < ROOM_H - 0.25; j++, v += 0.72)
+          for (let u = -L / 2 + 0.45 + (j % 2) * 0.45; u < L / 2 - 0.35; u += 0.9) {
+            put(k, u, v, 0.5, 0.022, 0x8a5a48, 0.015, 0.45); put(k, u + 0.14, v + 0.1, 0.24, 0.018, 0x8a5a48, 0.015, -0.4);
+            for (const [du, dv, r] of [[-0.18, -0.1, 0.05], [0.05, 0.06, 0.06], [0.22, 0.14, 0.045], [0.17, -0.02, 0.035]]) {
+              for (let q = 0; q < 5; q++) disc(k, u + du + Math.cos(q * 1.257) * r * 0.9, v + dv + Math.sin(q * 1.257) * r * 0.9, r * 0.62, acc);
+              disc(k, u + du, v + dv, r * 0.35, 0xffe6a0, 0.03);
+            }
+          }
+        break;
+      case 'damask': // Damast: Medaillons im Versatz
+        for (let j = 0, v = V0 + 0.45; v < ROOM_H - 0.2; j++, v += 0.62)
+          for (let u = -L / 2 + 0.32 + (j % 2) * 0.32; u < L / 2 - 0.25; u += 0.64) {
+            put(k, u, v, 0.2, 0.2, acc, 0.02, PI / 4); put(k, u, v, 0.1, 0.1, base, 0.025, PI / 4);
+            for (const [du, dv] of [[0, 0.2], [0, -0.2], [0.2, 0], [-0.2, 0]]) disc(k, u + du, v + dv, 0.045, acc);
+            put(k, u, v + 0.28, 0.025, 0.1, acc); put(k, u, v - 0.28, 0.025, 0.1, acc);
+          }
+        break;
+      case 'scallop': // Meerjungfrau-Schuppen: Bögen in Reihen, jede Reihe etwas versetzt
+        for (let j = 0, v = ROOM_H - 0.22; v > V0 + 0.1; j++, v -= 0.2)
+          for (let u = -L / 2 + 0.2 + (j % 2) * 0.19; u < L / 2 - 0.18; u += 0.38) { disc(k, u, v, 0.18, acc, 0.02 + j * 0.0005); disc(k, u, v + 0.03, 0.13, j % 3 ? base : shade(acc, 0.12), 0.0205 + j * 0.0005); }
         break;
       case 'hearts': // Herzchen-Tapete: zarte Streifen und kleine Herzen im Versatz
         for (let u = -L / 2 + 0.2; u < L / 2 - 0.05; u += 0.4) put(k, u, (V0 + ROOM_H) / 2, 0.05, ROOM_H - V0, shade(base, -0.03));

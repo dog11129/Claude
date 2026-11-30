@@ -30,6 +30,7 @@ import * as E18 from './extras18.js';
 import * as E19 from './extras19.js';
 import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
+import * as E22 from './extras22.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -486,6 +487,7 @@ function actRoom(s, a, out) {
 export const swimmable = (x, z) => isSea(x, z) && !onPier(x, z) && coast(x, z) < 7.5 && Math.abs(x) < ISLAND + 6 && Math.abs(z) < ISLAND + 6;
 export function blocked(s, x, z, swim) {
   if (x > HOME_X / 2) return homeBlocked(s, x, z);
+  if (z < -1950) return E22.blocked22(s, x, z); // Blüteninsel (Inselleben 22)
   if (z < -1350) return E19.blocked19(s, x, z); // Sonnenbucht, Sonnenhang
   if (z < -750) return E7.blocked7(s, x, z); // Seerosenmoor, Bambushain
   if (z > E8.DREAM_Z) return E8.blocked8(s, x, z); // Traumwelt
@@ -1302,7 +1304,7 @@ const ACTIONS = {
     if (kind === 'money') item = { id: 'money', n: 500 + rnd(16) * 100 };
     else if (kind === 'diy') item = { id: 'diy', n: 1 };
     else if (kind === 'furn' || kind === 'deco') {
-      const list = kind === 'furn' ? Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level + 2 && !FURNITURE[id].excl) : Object.keys(PLACE).filter(id => PLACE[id].kind === 'deco' && PLACE[id].buy);
+      const list = kind === 'furn' ? Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level + 2 && !FURNITURE[id].excl) : Object.keys(PLACE).filter(id => PLACE[id].kind === 'deco' && PLACE[id].buy && !PLACE[id].excl);
       item = { id: pick(list), n: 1 };
     } else item = { id: kind, n: kind === 'holz' ? 5 : kind === 'eisen' ? 2 : 1 };
     item.box = true;
@@ -1640,7 +1642,7 @@ const ACTIONS = {
   },
   hstyle(s, a, out) {
     const list = a.kind === 'wall' ? WALLS : a.kind === 'floor' ? FLOORS : null;
-    if (!list?.some(w => w[0] === a.id)) return false;
+    if (!list?.some(w => w[0] === a.id) || !E22.styleOk(s, a.kind, a.id)) return false; // Farbenladen-Tapeten erst nach dem Kauf
     if (s.home[a.kind] === a.id) return false;
     if (s.money < STYLE_PRICE) { out.msg = 'Nicht genug Taler.'; return false; }
     s.money -= STYLE_PRICE;
@@ -1924,7 +1926,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2072,6 +2074,7 @@ function resolveDeco(s, me, sel, at) {
 // Orte abseits der Hauptinsel (Gebiete, Bummelgasse, Jahrmarkt, Tropeninsel, Ausflüge, Riff, Wrack, Tiefen …)
 function resolveOff(s, me, sel, at) {
   if (me.x < -150) return resolveArea(s, me, sel, at);
+  if (me.z < -1950) return E22.resolve22(s, me, sel, at);
   if (me.z < -1350) return E19.resolve19(s, me, sel, at);
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);

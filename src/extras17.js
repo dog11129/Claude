@@ -4,8 +4,9 @@
 // s.h17 = { ideen: { id: Tag }, mom: { day, done }, n, duo, seen, ms, welcome }, die Zimmergröße in s.xrooms[id].lv.
 import { FURNITURE, styleDef } from './furni-data.js';
 import * as S from './state.js';
+import * as E22 from './extras22.js';
 import * as X from './extras.js';
-import { XROOMS, XGROW, xsize, xroomOpen, xroom as buildRoom } from './features/home2.js';
+import { XROOMS, XGROW, XGROW_LVL, xsize, xroomOpen, xroom as buildRoom } from './features/home2.js';
 import { note, fmt, hour } from './features/util.js';
 import { addLove } from './features/love.js';
 
@@ -44,6 +45,7 @@ export function grow17(s, a, out) {
   if (!(R?.price || R?.cot) || !h) return false; // Anbauten und Ferienhäuser
   const lv = h.lv | 0, cost = XGROW[lv];
   if (!cost) { out.msg = `${R.icon} Größer geht es nicht mehr.`; return false; }
+  if ((s.level | 0) < (XGROW_LVL[lv] || 0)) { out.msg = `${R.icon} Noch größer geht es ab Insel-Level ${XGROW_LVL[lv]}.`; return false; }
   if (s.money < cost) { out.msg = `${R.icon} ${R.name} vergrößern: ${fmt(cost)} Taler aus der Inselkasse.`; return false; }
   s.money -= cost;
   h.lv = lv + 1;
@@ -59,6 +61,7 @@ export const STYLE17 = 350;
 export function style17(s, a, out) {
   const kind = a.kind === 'wall' || a.kind === 'floor' ? a.kind : null, id = a.room || null;
   if (!kind || !ownRoom(s, id) || !styleDef(kind, a.id)) return false;
+  if (!E22.styleOk(s, kind, a.id)) { out.msg = '🦚 Das gibt es im Farbenladen Pinselstrich in der Neuen Gasse.'; return false; }
   if (id) S.roomOf(s, id); // legt das Baumhaus-Zimmer an, falls noch niemand oben war
   const store = id ? s.xrooms[id] : s.home;
   // Tapete: ohne Seite alle Wände; 'n' nur die Rückwand, 'w'/'e' die linke bzw. rechte Wand (Inselleben 18)

@@ -253,7 +253,37 @@ export function houseExterior(m, ext, level) {
   }
   if (parts.length) g.add(mesh(parts));
   if (ext.nr > 0) g.add(numberPlate(ext.nr));
+  const [p22, g22] = exterior22(ext, level);
+  if (p22.length) g.add(mesh(p22, g22));
   m.add(g);
+}
+// Inselleben 22 „Rund ums Haus“ (Gartenhof Rosenbogen): Hauslaternen neben der Tür, Vorgarten-Beete, Veranda mit Vordach
+function exterior22(ext, level) {
+  const f = level >= 5 ? 1.88 : level >= 4 ? 1.78 : 1.665, p = [], gl = [], opt = k => E.EXT[k]?.find(o => o[0] === ext[k]);
+  const L = opt('lamp'), Bd = opt('beet'), Po = opt('porch');
+  if (ext.lamp && L) for (const x of [-0.66, 0.66]) {
+    p.push(M.box(0.04, 0.04, 0.16, 0x4a4a52, x, 1.62, f + 0.06));
+    if (ext.lamp === 'lampion') { p.push(M.cyl(0.004, 0.004, 0.1, 0x4a4a52, x, 1.57, f + 0.14, 4)); gl.push(M.ball(0.085, L[2], x, 1.45, f + 0.14, 1, 1.15, 1, 8)); }
+    else if (ext.lamp === 'stern') gl.push(M.cone(0.08, 0.05, L[2], x, 1.5, f + 0.14, 5, Math.PI / 2), M.cone(0.08, 0.05, L[2], x, 1.5, f + 0.14, 5, -Math.PI / 2));
+    else { p.push(M.box(0.16, 0.03, 0.16, L[2], x, 1.6, f + 0.14), M.cone(0.12, 0.08, L[2], x, 1.65, f + 0.14, 4, 0, Math.PI / 4), M.box(0.13, 0.02, 0.13, L[2], x, 1.38, f + 0.14)); gl.push(M.box(0.11, 0.18, 0.11, 0, x, 1.48, f + 0.14)); }
+  }
+  if (ext.beet && Bd) for (const x of [-1.62, 1.62]) {
+    p.push(M.box(1.0, 0.16, 0.36, 0x8f603c, x, 0.08, f + 0.22), M.box(0.94, 0.04, 0.3, 0x6a4a3a, x, 0.16, f + 0.22));
+    for (let i = 0; i < 6; i++) {
+      const dx = x - 0.4 + i * 0.16, h = ext.beet === 'sonne' ? 0.5 : 0.18;
+      p.push(M.cyl(0.01, 0.01, h, 0x4f9a52, dx, 0.18 + h / 2, f + 0.2 + (i % 2) * 0.06, 4));
+      p.push(ext.beet === 'lavendel' ? M.cone(0.025, 0.12, Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 5) : M.ball(ext.beet === 'sonne' ? 0.07 : 0.045, Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 1, ext.beet === 'sonne' ? 0.5 : 1, 1, 7));
+      if (ext.beet === 'sonne') p.push(M.ball(0.03, 0x7a5040, dx, 0.2 + h, f + 0.23 + (i % 2) * 0.06, 1, 0.6, 1, 5));
+    }
+  }
+  if (ext.porch && Po) {
+    const c = Po[2], post = ext.porch === 'holz' ? 0x8f603c : 0xffffff;
+    p.push(M.box(2.1, 0.1, 0.6, c === 0xff8fab ? 0xffffff : c, 0, 0.05, f + 0.3), M.box(2.16, 0.03, 0.64, ext.porch === 'holz' ? 0x8f603c : 0xe8e0d8, 0, 0.11, f + 0.3));
+    for (const x of [-1.0, 1.0]) p.push(M.cyl(0.045, 0.05, 1.95, post, x, 1.05, f + 0.55, 6));
+    p.push(M.box(2.3, 0.06, 0.8, ext.porch === 'holz' ? 0x8f603c : ext.porch === 'rosen' ? 0xff8fab : 0xfaf6ee, 0, 2.06, f + 0.4, 0, -0.25), M.box(2.3, 0.04, 0.04, post, 0, 1.98, f + 0.78));
+    if (ext.porch === 'rosen') for (const x of [-1.0, 1.0]) for (let i = 0; i < 5; i++) p.push(M.ball(0.06, i % 2 ? 0xff8fab : 0xe8404a, x + (i % 2 ? 0.05 : -0.05), 0.5 + i * 0.32, f + 0.6, 1, 0.85, 1, 6), M.ball(0.05, 0x6cc06a, x, 0.4 + i * 0.32, f + 0.6, 1, 0.6, 1, 5));
+  }
+  return [p, gl];
 }
 
 // Jeden Frame (nach den Gegenständen): Gelände, Schlösser, Schnee, Hase, Lichter

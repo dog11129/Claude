@@ -24,7 +24,7 @@ export const PLACES = {
   bucht: { name: 'Sonnenbucht', icon: '🏖️', x: 0, z: -1500, w: 13, d: 9, price: 60000, lvl: 6, desc: 'Eine geschützte Bucht mit drei Ferienhäusern, die ihr einrichtet – die Gäste zahlen jeden Morgen Miete.' },
   hang: { name: 'Sonnenhang', icon: '🍎', x: 0, z: -1800, w: 13, d: 9, price: 40000, lvl: 4, desc: 'Ein sonniger Obsthang: 18 Bäume tragen jeden Tag, ein Erntehelfer pflückt mit – und Hugo kauft Gesuchtes 40 % teurer an.' },
 };
-export const zone19 = z => (z < -1650 ? 'hang' : z < -1350 ? 'bucht' : null);
+export const zone19 = z => (z < -1950 ? null : z < -1650 ? 'hang' : z < -1350 ? 'bucht' : null); // noch weiter nördlich: Blüteninsel (extras22.js)
 export const open19 = (s, id) => !!s.u19?.open?.[id];
 const local = (id, x, z) => [x - PLACES[id].x, z - PLACES[id].z];
 // Sonnenbucht: Ferienhäuser (Tür nach Süden), Rezeption, Palmen, Liegen

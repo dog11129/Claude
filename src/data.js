@@ -670,6 +670,19 @@ export const PLACE = {
   schnitzkuerbis_herz: { name: 'Herz-Kürbis', icon: '🎃', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.5, sell: 400, desc: 'Selbst geschnitzt' },
   // Inselleben 16 „Wohlfühlzeit“: Badefass für zwei (der Eiswagen weiter oben macht jetzt Eis)
   badefass:    { name: 'Badefass',           icon: '♨️', buy: 4800, lvl: 3, kind: 'deco', solid: 1, desc: 'Heißes Bad für zwei unter freiem Himmel – einmal am Tag, am schönsten abends' },
+  // Inselleben 22 „Rund ums Haus“: nur im Gartenhof Rosenbogen (Neue Gasse); lvl = Ladenstufe, ab der es das Stück gibt
+  rosenpergola:    { name: 'Rosenpergola',       icon: '🌹', buy: 3600, lvl: 10, kind: 'deco', solid: 1, excl: 1, desc: 'Weißer Bogen voller Kletterrosen' },
+  gartenzwerge:    { name: 'Gartenzwerg-Paar',   icon: '🧙', buy: 1800, lvl: 10, kind: 'deco', solid: 1, excl: 1, desc: 'Zwei Zwerge, die Händchen halten' },
+  blumenkarren:    { name: 'Blumenkarren',       icon: '🛒', buy: 2600, lvl: 10, kind: 'deco', solid: 1, excl: 1, desc: 'Alter Handkarren voller Blumentöpfe' },
+  hasenpaar:       { name: 'Hasenpaar aus Stein', icon: '🐇', buy: 2200, lvl: 10, kind: 'deco', solid: 1, excl: 1, desc: 'Zwei Steinhasen mit Herz' },
+  gartenpavillon:  { name: 'Gartenpavillon',     icon: '⛩️', buy: 7800, lvl: 16, kind: 'deco', solid: 1, sit: 1, cuddle: 1, excl: 1, desc: 'Rundes Dach, Bank für zwei' },
+  laternenbaum:    { name: 'Laternenbaum',       icon: '🏮', buy: 5200, lvl: 16, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Ein Bäumchen voller kleiner Laternen – leuchtet nachts' },
+  kraeuterhochbeet: { name: 'Kräuterhochbeet',   icon: '🌿', buy: 3400, lvl: 16, kind: 'deco', solid: 1, excl: 1, desc: 'Hochbeet mit Lavendel, Salbei und Schnittlauch' },
+  schwanenteich:   { name: 'Schwanenteich',      icon: '🦢', buy: 6400, lvl: 16, kind: 'deco', solid: 1, excl: 1, desc: 'Kleiner Teich mit zwei Schwänen, die ein Herz bilden' },
+  marmorbrunnen:   { name: 'Marmorbrunnen',      icon: '⛲', buy: 12000, lvl: 22, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Dreistöckiger Brunnen – nachts beleuchtet' },
+  rosenlaube:      { name: 'Rosenlaube',         icon: '💐', buy: 9800, lvl: 22, kind: 'deco', solid: 1, sit: 1, cuddle: 1, excl: 1, desc: 'Laube mit Rosendach und Herzbank für zwei' },
+  mondschaukel:    { name: 'Mondschaukel',       icon: '🌙', buy: 8600, lvl: 22, kind: 'deco', solid: 1, sit: 1, glow: 1, excl: 1, desc: 'Schaukel in einer leuchtenden Mondsichel' },
+  sternenbogen:    { name: 'Sternenbogen',       icon: '✨', buy: 7200, lvl: 22, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Torbogen aus Lichterketten und Sternen' },
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
@@ -791,6 +804,8 @@ for (const [id, name, icon, sell] of SEA) ITEMS[id] = { name, icon, sell, cat: '
 // [id, Name, Icon, Verkaufspreis, ab Level]
 export const FUNDE = [['bernsteinherz', 'Bernsteinherz', '🧡', 350, 1], ['silbertaler', 'Alter Silbertaler', '🥈', 550, 5], ['perlmuttkamm', 'Perlmuttkamm', '🪮', 800, 9],
   ['goldring', 'Goldring mit Gravur', '💍', 1200, 13], ['meteorstein', 'Meteorstein', '☄️', 1700, 17], ['sternsaphir', 'Sternsaphir', '💠', 2400, 21], ['feenkrone', 'Feenkrone', '👑', 3600, 25]];
+ITEMS.bluetenblatt = { name: 'Kirschblütenblätter', icon: '🌸', sell: 140, cat: 'misc', xp: 1, desc: 'Von der Blüteninsel – Frau Schwan im Gartenhof tauscht sie gegen Gartenschmuck' }; // Inselleben 22
+ITEMS.goldbluete = { name: 'Goldene Blüte', icon: '🌼', sell: 1800, cat: 'misc', xp: 8, desc: 'Wächst nur im Lichtergarten der Blüteninsel' };
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
 export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
@@ -856,6 +871,10 @@ export const ACHIEVEMENTS = [
   ['schatzsucher', '🧲', 'Schatzsucher', '15 vergrabene Schätze mit dem Metalldetektor gefunden', s => (s.stats.treasure21 || 0) >= 15, 4000],
   ['elster', '🐦‍⬛', 'Glitzersammlung', 'Alle sieben Fundstücke gefunden – vom Bernstein bis zur Feenkrone', s => FUNDE.every(f => s.u21?.found?.[f[0]]), 12000],
   ['neuegasse', '🛍️', 'Stammkundschaft', 'In Möbelhaus, Schmiede und bei den Kuriositäten eingekauft', s => ['moebel', 'schmiede', 'kurios'].every(k => s.u21?.shop?.[k]), 3000],
+  ['rundumshaus', '🏡', 'Rund ums Haus', 'Veranda, Hauslaternen und Vorgarten am Haus', s => ['porch', 'lamp', 'beet'].every(k => s.home?.ext?.[k]), 4000],
+  ['farbenfroh', '🎨', 'Farbenfroh', 'Drei Schätze aus dem Farbenladen gekauft', s => Object.keys(s.u22?.own || {}).length >= 3, 3000],
+  ['zwoelfzimmer', '🏰', 'Ein Schloss für zwei', 'Atelier, Musikzimmer, Wellness-Oase und Sternwarte angebaut', s => ['atelier', 'musik', 'spa', 'sternwarte'].every(id => s.xrooms?.[id]), 15000],
+  ['bluetenzauber', '🌸', 'Blütenzauber', 'Die Blüteninsel ganz ausgebaut', s => (s.u22?.isle || 0) >= 3, 15000],
   ['ruebenprofi', '🍠', 'Rübenprofi', 'Eine Rübe für mindestens 300 Taler verkauft', s => (s.t20?.rec?.best || 0) >= 300, 3000],
   ['vermieter', '🛎️', 'Herbergseltern', 'Zehn Übernachtungen in Gästezimmer und Ferienhäusern', s => (s.u19?.pension?.nights || 0) >= 10, 2000],
   ['hotelier', '🏨', 'Hotel Kuschelinsel', '100.000 Taler Miete eingenommen', s => (s.stats.rent || 0) >= 100000, 10000],

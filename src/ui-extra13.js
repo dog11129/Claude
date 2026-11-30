@@ -1,12 +1,15 @@
 // Fenster für Inselleben 17 „Traumhaus“: die Handy-App 🛋️ Traumhaus mit Zimmern (anbauen, vergrößern), Tapete & Boden
 // für jedes Zimmer samt Musterwerkstatt, Wohnideen und gemütlichen Momenten. Die Auswahl in der Musterwerkstatt
 // (g.h17) merkt sich main.js über { ui: 'h17', … }; alles andere sind fertige Aktionen.
-import { FURNITURE, WALLS, FLOORS, WALL_PATS, FLOOR_PATS, MIX_COLORS, mixId, styleDef, WINDOWS, CURTAINS, LIGHTS } from './furni-data.js';
+import { FURNITURE, WALLS as WALLS0, FLOORS as FLOORS0, WALL_PATS as WP0, FLOOR_PATS as FP0, MIX_COLORS, mixId, styleDef, WINDOWS, CURTAINS, LIGHTS as LIGHTS0 } from './furni-data.js';
+import * as E22 from './extras22.js';
+// Was der Farbenladen Pinselstrich verkauft, erscheint erst nach dem Kauf (Inselleben 22)
+const mine = (s, kind) => ({ WALLS: WALLS0.filter(w => E22.styleOk(s, 'wall', w[0])), FLOORS: FLOORS0.filter(w => E22.styleOk(s, 'floor', w[0])), WALL_PATS: WP0.filter(p => !p[2] || E22.owns(s, p[0])), FLOOR_PATS: FP0.filter(p => !p[2] || E22.owns(s, p[0])), LIGHTS: LIGHTS0.filter(l => !l[3] || E22.owns(s, l[0])) });
 import * as S from './state.js';
 import * as E from './extras17.js';
 import * as E18 from './extras18.js';
 import { PET_KINDS, PET_COLORS } from './models-18.js';
-import { XROOMS, XGROW, xsize, xroomOpen } from './features/home2.js';
+import { XROOMS, XGROW, XGROW_LVL, xsize, xroomOpen } from './features/home2.js';
 import { itemIcon } from './icons.js';
 
 const hero = (who, title, text) => `<div class="quest-hero"><div class="qh-top"><span class="qh-chap">${who}</span><b>${title}</b></div><p>${text}</p></div>`;
@@ -25,13 +28,13 @@ function myRoom(s, g) {
 
 function zimmer(s) {
   const ids = Object.keys(XROOMS).filter(id => XROOMS[id].price), built = ids.filter(id => s.xrooms?.[id]).length, [w, d] = S.roomSize(s);
-  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich zweimal vergrößern und wie das Haus einrichten.');
+  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich dreimal vergrößern (das dritte Mal ab Level 22) und wie das Haus einrichten.');
   h += row('🏡', `Haus · Stufe ${s.up.house}`, `${w} × ${d} Felder`);
   for (const id of ids) {
     const R = XROOMS[id], x = s.xrooms?.[id];
-    if (!x) { h += row(R.icon, R.name, `${fmt(R.price)} Taler · ab Haus-Stufe ${R.house} · ${R.size[0]} × ${R.size[1]} Felder`, btn(`🪙 ${fmt(R.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < R.price || s.up.house < R.house)); continue; }
-    const [rw, rd] = xsize(id, x), cost = XGROW[x.lv | 0];
-    h += row(R.icon, `${R.name} ${done}`, `${rw} × ${rd} Felder · ${FURNITURE[R.item].name} im Haus aufstellen`, cost ? btn(`Vergrößern · 🪙 ${fmt(cost)}`, { t: 'grow17', id }, 'white', s.money < cost) : 'größte Stufe');
+    if (!x) { const lk = R.need > (s.level | 0); h += row(R.icon, R.name + (R.need ? ` <span class="lv">${lk ? '🔒 ' : ''}ab Level ${R.need}</span>` : ''), `${fmt(R.price)} Taler · ab Haus-Stufe ${R.house} · ${R.size[0]} × ${R.size[1]} Felder`, btn(`🪙 ${fmt(R.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < R.price || s.up.house < R.house || lk)); continue; }
+    const [rw, rd] = xsize(id, x), cost = XGROW[x.lv | 0], gl = XGROW_LVL[x.lv | 0] || 0;
+    h += row(R.icon, `${R.name} ${done}`, `${rw} × ${rd} Felder · ${FURNITURE[R.item].name} im Haus aufstellen`, cost ? btn(`Vergrößern · 🪙 ${fmt(cost)}${gl > (s.level | 0) ? ` · ab Level ${gl}` : ''}`, { t: 'grow17', id }, 'white', s.money < cost || gl > (s.level | 0)) : 'größte Stufe');
   }
   if (xroomOpen(s, 'tree')) h += row('🌳', `Baumhaus ${done}`, '5 × 5 Felder · draußen hinaufklettern');
   return h + row(itemIcon('farbpinsel'), 'Farbpinsel', '600 Taler · Baumodus im Haus ➜ 🎨 Lackieren', s.inv.farbpinsel > 0 ? '✓' : btn('🪙 600', { t: 'buy', id: 'farbpinsel', n: 1 }, 'pink', s.money < 600));
@@ -40,6 +43,7 @@ function zimmer(s) {
 const pick = (set, on, label) => `<button class="btn small ${on ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'h17', ...set })}'>${label}</button>`;
 const dot = (c, set, on) => `<button title="#${c}" style="background:#${c};width:34px;height:34px;border-radius:10px" class="${on ? 'on' : ''}" data-act='${JSON.stringify({ ui: 'h17', ...set })}'></button>`;
 function tapete(s, g) {
+  const { WALLS, FLOORS, WALL_PATS, FLOOR_PATS } = mine(s);
   const M = g.h17 || {}, ids = E.roomIds(s), room = ids.includes(M.room) ? M.room : ids.includes(myRoom(s, g)) ? myRoom(s, g) : null, R = S.roomOf(s, room);
   const kind = M.kind === 'floor' ? 'floor' : 'wall', pats = kind === 'wall' ? WALL_PATS : FLOOR_PATS, pat = pats.some(p => p[0] === M.pat) ? M.pat : pats[0][0];
   const a = MIX_COLORS.includes(M.a) ? M.a : MIX_COLORS[0], b = MIX_COLORS.includes(M.b) ? M.b : MIX_COLORS[3], poor = s.money < E.STYLE17;
@@ -55,7 +59,7 @@ function tapete(s, g) {
   h += `<div class="pattools">${pats.map(([id, n]) => pick({ pat: id }, id === pat, n)).join('')}</div>`;
   h += `<div class="note" style="margin-bottom:2px">Grundfarbe</div><div class="swatches">${MIX_COLORS.map(c => dot(c, { a: c }, c === a)).join('')}</div>`;
   h += `<div class="note" style="margin-bottom:2px">Musterfarbe</div><div class="swatches">${MIX_COLORS.map(c => dot(c, { b: c }, c === b)).join('')}</div>`;
-  return h + `<div class="pattools">${btn(`${kind === 'wall' ? '🖌️ Tapezieren' : '🪵 Verlegen'} · ${pats.find(p => p[0] === pat)[1]} · 🪙 ${fmt(E.STYLE17)}`, act(kind, mixId(pat, a, b)), 'pink', poor)}</div>`;
+  return h + `<div class="pattools">${btn(`${kind === 'wall' ? '🖌️ Tapezieren' : '🪵 Verlegen'} · ${pats.find(p => p[0] === pat)[1]} · 🪙 ${fmt(E.STYLE17)}`, act(kind, mixId(pat, a, b)), 'pink', poor)}</div>` + (Object.keys(s.u22?.own || {}).length < E22.FARBEN.length ? '<div class="note">🦚 Noch mehr Muster, Böden und Lichtstimmungen gibt es im Farbenladen Pinselstrich (Neue Gasse).</div>' : '');
 }
 
 function ideen(s) {
@@ -82,6 +86,7 @@ function momente(s, g) {
 
 // ---------- 🪟 Fenster, Vorhänge, Licht (Inselleben 18) ----------
 function fenster(s, g) {
+  const { LIGHTS } = mine(s);
   const M = g.h17 || {}, ids = E.roomIds(s), room = ids.includes(M.room) ? M.room : ids.includes(myRoom(s, g)) ? myRoom(s, g) : null, st = S.roomOf(s, room).st || {};
   const opt = (k, id, label, style = '') => `<button class="btn small ${(st[k] || '') === id ? 'pink' : 'white'}" ${style} data-act='${JSON.stringify({ t: 'look18', room, k, id })}' ${s.money < E18.LOOK_PRICE[k] ? 'disabled' : ''}>${label}</button>`;
   let h = hero('🪟 Fenster & Licht', E.roomName(room), `Jedes Zimmer bekommt eigene Fenster (${fmt(E18.LOOK_PRICE.win)} Taler), Vorhänge (${fmt(E18.LOOK_PRICE.cur)}) und eine Lichtstimmung (${fmt(E18.LOOK_PRICE.light)}).`);

@@ -4,6 +4,7 @@
 // Zustand: s.pers = { names, pet: { kind, col, name } }; Fenster & Co. stehen im Speicher des Zimmers (win, cur, light, wallW, wallE).
 import { FURNITURE, WINDOWS, CURTAINS, LIGHTS } from './furni-data.js';
 import * as S from './state.js';
+import * as E22 from './extras22.js';
 import { XROOMS, xroomOpen } from './features/home2.js';
 import { note, fmt } from './features/util.js';
 
@@ -17,6 +18,7 @@ const LOOKS = { win: WINDOWS, cur: CURTAINS, light: LIGHTS }, LOOK_NAME = { win:
 export function look18(s, a, out) {
   const list = typeof a.k === 'string' && Object.hasOwn(LOOKS, a.k) ? LOOKS[a.k] : null, id = a.room || null, hit = list?.find(l => l[0] === a.id);
   if (!hit || !ownRoom(s, id)) return false;
+  if (a.k === 'light' && !E22.lightOk(s, hit[0])) { out.msg = '🦚 Diese Lichtstimmung gibt es im Farbenladen Pinselstrich.'; return false; }
   const store = storeOf(s, id);
   if ((store[a.k] || '') === hit[0]) return false;
   if (s.money < LOOK_PRICE[a.k]) { out.msg = 'Nicht genug Taler.'; return false; }

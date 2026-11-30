@@ -6,6 +6,7 @@ import { itemIcon } from './icons.js';
 import * as S from './state.js';
 import * as X from './extras.js';
 import * as E from './extras14.js';
+import * as E21 from './extras21.js';
 import { outfits, outfitLabel, OUTFIT_SLOTS } from './client/fun10.js';
 import { jewelTab } from './ui-extra11.js';
 
@@ -84,10 +85,12 @@ function salon14(s, g, tab) {
 }
 
 function ext14(s) {
-  const X_ = E.extOf(s), sec = (k, title, sub) => `<h3>${title}</h3>${sub ? `<small class="sub14">${sub}</small>` : ''}<div class="swrow14">${E.EXT[k].map(([v, n, c]) => { const on = (X_[k] || '') === v, need = k === 'wreath' && v && !on && !(s.inv[v] > 0);
+  const X_ = E.extOf(s), T = E21.tierOf(s, 'garten'), sec = (k, title, sub) => `<h3>${title}</h3>${sub ? `<small class="sub14">${sub}</small>` : ''}<div class="swrow14">${E.EXT[k].map(([v, n, c, t]) => { const on = (X_[k] || '') === v, need = (k === 'wreath' && v && !on && !(s.inv[v] > 0)) || (t && T < t);
     return `<button class="btn small ${on ? 'pink' : 'white'}" ${on ? '' : act({ t: 'ext14', k, v })} ${need ? 'disabled' : ''}>${on ? '✔ ' : ''}${k === 'roof' && v ? dot(`hsl(${Math.round(c * 360)} 62% 58%)`) : typeof c === 'number' && c ? dot(c) : ''} ${n}${need ? ' 🔒' : ''}</button>`; }).join('')}</div>`;
   let h = hero('🏡 Hausfassade', 'Euer Haus von außen', `Dach, Tür, Fensterläden und Blumenkästen umgestalten – jede neue Farbe kostet ${E.EXT_COST} Taler, „Wie gebaut“ ist gratis.`);
   h += sec('roof', '🏠 Dach') + sec('door', '🚪 Haustür') + sec('shut', '🪟 Fensterläden') + sec('box', '🌸 Blumenkästen') + sec('wreath', '🌿 Türkranz', 'Kränze bindet ihr am Blumenbinde-Tisch – der Kranz aus der Tasche kommt an die Tür.');
+  const gh = `Vom Gartenhof Rosenbogen in der Neuen Gasse${T ? ` (${E21.TIER_NAME[T]} – je höher die Stufe, desto mehr)` : ` – öffnet ab Level ${E21.shopLvl('garten')}`}.`; // Inselleben 22
+  h += sec('lamp', '🏮 Hauslaternen', gh) + sec('beet', '🌷 Vorgarten', gh) + sec('porch', '🪵 Veranda', gh);
   h += row('🔢', 'Hausnummer', '0 = kein Schild', `<input id="extnr" class="tin14" type="number" min="0" max="99" value="${X_.nr || 0}" style="width:70px"> <button class="btn small white" data-ui="x:nr">Anbringen</button>`);
   return h;
 }

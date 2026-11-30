@@ -40,14 +40,20 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### ⭐ Neu: Aufstieg (Inselleben 21)
+### 🏡 Neu: Rund ums Haus (Inselleben 22)
+- **🦢 Gartenhof Rosenbogen (ab Level 10):** zwölf Stücke Gartenschmuck, die es nur hier gibt – Rosenpergola, Gartenzwerg-Paar, Blumenkarren, Steinhasen, Gartenpavillon, Laternenbaum, Kräuterhochbeet, Schwanenteich, Marmorbrunnen, Rosenlaube, Mondschaukel, Sternenbogen (je Ladenstufe mehr). Bezahlen mit Talern oder mit Kirschblütenblättern von der Blüteninsel.
+- **Euer Haus von außen:** Hauslaternen (Messing, Schmiedeeisen, Lampions, Sternenlaternen), Vorgarten-Beete (Tulpen, Lavendel, Rosen, Sonnenblumen) und eine Veranda mit Vordach (Holz, Weiß, Rosen) – unter Hausfassade, freigeschaltet mit den Stufen des Gartenhofs.
+- **🦚 Farbenladen Pinselstrich (ab Level 13):** Kirschblüten-Tapete, Rosé-Damast, Meerjungfrau-Schuppen, Fischgrät-Parkett, Weißer Marmor und die Lichtstimmungen Polarlicht, Abendrot und Sternenzelt. Einmal kaufen, dann in jedem Zimmer – auch als Muster in der Musterwerkstatt.
+- **Vier neue Zimmer:** Atelier (ab Level 12), Musikzimmer (15), Wellness-Oase (19) und Sternwarte (24) – jedes mit Einweihungsgeschenk. Jedes Zimmer lässt sich jetzt ein drittes Mal vergrößern (ab Level 22).
+- **🐧 Reisebüro Fernweh (ab Level 18) und die 🌸 Blüteninsel:** Sie wächst in drei Ausbaustufen (Level 18, 24, 30) – jede macht die Insel größer: erst ein Kirschblütenhain mit Liebesbank (setzt ihr euch beide drauf, gibt es Herzpunkte), dann Teehaus und Wunschbrunnen, zuletzt der Lichtergarten mit goldenen Blüten und dem Sternenpavillon für Sternschnuppen am Abend.
+
+### ⭐ Aufstieg (Inselleben 21)
 - **Level bis 30:** Ab Level 20 dauert jede Stufe gleich lang. Im Handy unter **⭐ Levelweg** steht, was jedes Level bringt – und an den Meilensteinen (5, 10, 15, 20, 22, 24, 26, 28, 30) wartet ein Geschenk: ein exklusives Möbelstück und Taler, bis zum Kuschelthron auf Level 30.
 - **🛍️ Neue Gasse:** Ab Level 5 geht die Bummelgasse nach Westen weiter. Sechs Läden öffnen mit eurem Level (5, 7, 10, 13, 16, 18) – vorher stehen dort Baustellen. Jeder Laden wächst in drei Stufen (alle sechs Level eine): mehr Ware und schöner – Blumenkästen, Kübelbäumchen, Hängeschild, dann Anbau, Laternen, Lichterkette und ein goldener Stern. Auch Schneiderei, Gärtnerei und Club wachsen mit.
 - **🦫 Möbelhaus Hobelspan:** die Serie **Kirschblüte** (12 Stücke, nur hier) – vom Stuhl bis zum Himmelbett, je Stufe mehr. Ab Stufe II jede Woche ein **Stück der Woche**, das es sonst nur als Traumhaus-Belohnung gibt.
 - **🦡 Schmiede Funkenflug:** Meisterwerkzeuge (Axt: mehr Holz; Schaufel: Fundstücke beim Graben, mehr Steine; Kescher: seltene Insekten öfter, golden manchmal zwei) und der **🧲 Metalldetektor**: Jeden Tag liegen auf der Insel 3 bis 6 Schätze vergraben – je näher, desto schneller piept es und der Ring um eure Figur wird rot; wo es glitzert, graben.
 - **💎 Fundstücke:** Bernsteinherz, Alter Silbertaler, Perlmuttkamm, Goldring, Meteorstein, Sternsaphir, Feenkrone – je höher das Level, desto seltenere. Aus Schätzen, Treibgut und Ausgrabungen.
 - **🐦 Kuriositäten Glitzerstein:** Elster Elli kauft Fundstücke teurer an und tauscht sie gegen acht Sammlerstücke (Bernsteinlampe, Goldener Globus, Feenspiegel, Schatztruhe …).
-- Gartenhof, Farbenladen und Reisebüro stehen schon als Baustellen in der Gasse und öffnen mit dem nächsten Inselleben.
 
 ### 🎪 Inseltrubel (Inselleben 20)
 - **Jeden Tag ist etwas los:** An den meisten Tagen gibt es ein Tagesereignis mit gemeinsamer Aufgabe – Angelfieber, Krabbeltag, Erntetag, Schlemmertag, Strandtag, Holztag, Gartentag, Schatzsuchertag. Gezählt wird, was ihr an diesem Tag zusammen schafft; die Belohnung (1.000 bis 1.500 Taler) holt ihr im Handy unter **🎪 Heute** ab. Über dem Dorfplatz hängt dann eine Wimpelkette.

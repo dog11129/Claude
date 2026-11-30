@@ -370,6 +370,7 @@ const MOODS = [
 ];
 // Eigene Stimmung je Ort (überschreibt die Tageszeit; Tonart & Melodie bleiben pro Stunde und Ort gleich)
 const PLACE_MOODS = {
+  bluete: { tempo: [70, 78], modes: ['major', 'lydian'], lead: ['mallet', 'pluck'], comp: 'arp', drums: 0, dens: 0.3 }, // Blüteninsel (Inselleben 22)
   bucht: { tempo: [84, 92], modes: ['major', 'lydian'], lead: ['mallet', 'pluck'], comp: 'arp', drums: 1, dens: 0.4 }, // Sonnenbucht
   hang: { tempo: [78, 86], modes: ['major', 'mixo'], lead: ['flute', 'pluck'], comp: 'block', drums: 1, dens: 0.4 }, // Sonnenhang
   deepsea: { tempo: [86, 94], modes: ['dorian', 'mixo'], lead: ['flute', 'pluck'], comp: 'arp', drums: 1, dens: 0.45 },

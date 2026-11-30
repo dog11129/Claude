@@ -160,6 +160,8 @@ for (const [c, cn] of WOOL_COLORS) {
   FURNITURE[`wollteppich_${c}`] = { name: `Wollteppich (${cn})`, icon: '🟫', buy: 0, lvl: 1, cat: 'teppiche', w: 2, d: 2, solid: false, rug: true, rare: 'wool' };
   FURNITURE[`strickkissen_${c}`] = { name: `Strickkissen (${cn})`, icon: '🟣', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: false, sit: true, rare: 'wool' };
 }
+// Tapeten und Böden ohne Blender-Textur (werden im Spiel aus Grundformen gebaut) – nicht vorab laden
+export const NO_TEX = new Set(['kirschbluete', 'damast', 'schuppen', 'fischgraet', 'marmor']);
 export const WALLS = [
   ['vanille',   'Vanille',         '#fff1dc', 'plain'],
   ['rosa',      'Rosa Streifen',   '#ffe6ea', 'stripes', '#ffc9d4'],
@@ -172,6 +174,10 @@ export const WALLS = [
   ['pfingstrosen', 'Pfingstrosen',  '#ffe9ef', 'peonies',  '#ff9ac4'],
   ['herzchen',  'Herzchen',        '#ffeef3', 'hearts',  '#ff9fbf'],
   ['wolken',    'Zuckerwolken',    '#d9ecff', 'clouds',  '#ffffff'],
+  // Inselleben 22: aus dem Farbenladen Pinselstrich (erst kaufen, dann überall zu haben – siehe extras22.js)
+  ['kirschbluete', 'Kirschblüten-Tapete', '#fff2f6', 'sakura', '#ffb7cc'],
+  ['damast',    'Rosé-Damast',     '#f9ece4', 'damask',  '#d9a896'],
+  ['schuppen',  'Meerjungfrau',    '#dff4f0', 'scallop', '#8fd0c4'],
 ];
 export const FLOORS = [
   ['dielen',  'Helle Dielen',  '#e6c595', 'planks'],
@@ -185,6 +191,8 @@ export const FLOORS = [
   ['rosadielen', 'Rosa Dielen', '#f4c9d2', 'planks'],
   ['rosenparkett', 'Pfingstrosen-Parkett', '#f8d6de', 'parquet', '#f0b8c6'],
   ['flieder', 'Flieder-Teppich', '#dccbf2', 'carpet', '#efe4fb'],
+  ['fischgraet', 'Fischgrät-Parkett', '#d9a46c', 'herring', '#bf8752'], // Inselleben 22: Farbenladen
+  ['marmor', 'Weißer Marmor', '#f2efea', 'marble', '#c9c0b6'],
 ];
 
 // ---------- Inselleben 17 „Traumhaus“ ----------
@@ -307,6 +315,10 @@ Object.assign(FURNITURE, {
   lv_aquarium: { name: 'Großes Aquarium', icon: '🐠', buy: 0, lvl: 1, cat: 'deko', w: 2, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
   lv_harfe: { name: 'Goldene Harfe', icon: '🎼', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'lvl21', excl: 1 },
   lv_brunnen: { name: 'Zimmerbrunnen', icon: '⛲', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'lvl21', excl: 1 },
+  tuer_atelier: { name: 'Tür zum Atelier', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_musik: { name: 'Tür zum Musikzimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_spa: { name: 'Tür zur Wellness-Oase', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_sternwarte: { name: 'Wendeltreppe zur Sternwarte', icon: '🪜', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
   lv_thron: { name: 'Kuschelthron', icon: '👑', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
 });
 
@@ -330,8 +342,10 @@ export function topAt(k, r, dx, dz) {
 // Musterwerkstatt: eigene Tapeten und Böden heißen '~muster~grundfarbe~akzent' (Farben sechsstellig hex) – sie stehen
 // wie eine Katalog-Nummer in wall/floor des Zimmers, brauchen also keinen eigenen Platz im Spielstand.
 export const WALL_PATS = [['plain', 'Uni'], ['stripes', 'Streifen'], ['hstripes', 'Ringel'], ['dots', 'Punkte'], ['diamonds', 'Rauten'], ['checker', 'Karo'], ['flowers', 'Blümchen'],
-  ['hearts', 'Herzchen'], ['stars', 'Sterne'], ['clouds', 'Wolken'], ['peonies', 'Rosen'], ['boards', 'Bretter'], ['bricks', 'Ziegel'], ['wainscot', 'Vertäfelung']];
-export const FLOOR_PATS = [['planks', 'Dielen'], ['parquet', 'Parkett'], ['checker', 'Schachbrett'], ['tiles', 'Fliesen'], ['carpet', 'Teppich'], ['stones', 'Stein'], ['moss', 'Moos']];
+  ['hearts', 'Herzchen'], ['stars', 'Sterne'], ['clouds', 'Wolken'], ['peonies', 'Rosen'], ['boards', 'Bretter'], ['bricks', 'Ziegel'], ['wainscot', 'Vertäfelung'],
+  ['sakura', 'Kirschblüten', 'f22'], ['damask', 'Damast', 'f22'], ['scallop', 'Schuppen', 'f22']]; // 'f22': aus dem Farbenladen (Inselleben 22)
+export const FLOOR_PATS = [['planks', 'Dielen'], ['parquet', 'Parkett'], ['checker', 'Schachbrett'], ['tiles', 'Fliesen'], ['carpet', 'Teppich'], ['stones', 'Stein'], ['moss', 'Moos'],
+  ['herring', 'Fischgrät', 'f22'], ['marble', 'Marmor', 'f22']];
 export const MIX_COLORS = ['fff6e8', 'ffffff', 'ffe6ea', 'ffc9d4', 'ff9fbf', 'e8505a', 'ffd9b8', 'ffb37a', 'fff0a8', 'ffd95c', 'cdeee0', '8fd9b6', '5fae7a', 'd9ecff', '94bfe8', '4f7fc4',
   '3f4b80', 'e6d9ff', 'b39cff', 'e6c595', 'c58f5b', '8a5a3c', 'cdc3b8', '6f7684', '3a3440'];
 export const mixId = (pat, a, b) => `~${pat}~${a}~${b}`;
@@ -348,4 +362,5 @@ export const WINDOWS = [['', 'Sprossenfenster'], ['bogen', 'Rundbogen'], ['rund'
 export const CURTAINS = [['', 'Rosa', 'ffc9d6'], ['weiss', 'Weiß', 'ffffff'], ['creme', 'Creme', 'f6e7c8'], ['gelb', 'Sonnengelb', 'ffe08a'], ['mint', 'Mint', 'bfe8d6'], ['blau', 'Himmelblau', 'b9d8f2'],
   ['flieder', 'Flieder', 'd9c8f5'], ['rot', 'Kirschrot', 'e8707a'], ['gruen', 'Tannengrün', '4f8f6a'], ['keine', 'Ohne Vorhang', null]];
 export const LIGHTS = [['', 'Tageslicht', null], ['warm', 'Kerzenschein', 'ffa860'], ['gold', 'Goldene Stunde', 'ffd070'], ['rosa', 'Rosenlicht', 'ff9ec4'], ['kuehl', 'Mondlicht', 'a8c8ff'],
-  ['gruen', 'Waldlicht', 'a8e8b0'], ['lila', 'Abendzauber', 'c8a8ff'], ['bunt', 'Lichterfest', 'bunt']];
+  ['gruen', 'Waldlicht', 'a8e8b0'], ['lila', 'Abendzauber', 'c8a8ff'], ['bunt', 'Lichterfest', 'bunt'],
+  ['polar', 'Polarlicht', '8ff0d8', 'f22'], ['abendrot', 'Abendrot', 'ff9a6a', 'f22'], ['sternzelt', 'Sternenzelt', '8a9aff', 'f22']]; // 'f22': Farbenladen

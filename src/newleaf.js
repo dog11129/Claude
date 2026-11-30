@@ -9,7 +9,7 @@ export { PROJECTS };
 // ---------- Orte außerhalb der Insel (wie das Zuhause bei x = 300 liegen sie weit weg) ----------
 export const STREET = { x: 0, z: -300, w: 13.3, d: 3.3 };   // Bummelgasse: begehbar |lx| ≤ w, |lz| ≤ d
 export const TROPIC = { x: 0, z: 300, r: 9.3 };             // Tropeninsel: runde Insel mit Steg nach Süden
-export const zoneOf = p => (p.x > 150 ? 'home' : p.x < -150 ? areaOf(p) : p.z < -1650 ? 'hang' : p.z < -1350 ? 'bucht' : p.z < -1050 ? 'bambus' : p.z < -750 ? 'moor' : p.z < -450 ? 'fair' : p.z < -150 ? 'street' : p.z > 4500 ? 'dream' : p.z > 3600 ? 'deepsea' : p.z > 3000 ? 'volcano' : p.z > 2600 ? 'grotto' : p.z > 1900 ? 'depths' : p.z > 1350 ? 'wreck' : p.z > 1000 ? 'reef' : p.z > 450 ? 'trip' : p.z > 150 ? 'tropic' : 'island');
+export const zoneOf = p => (p.x > 150 ? 'home' : p.x < -150 ? areaOf(p) : p.z < -1950 ? 'bluete' : p.z < -1650 ? 'hang' : p.z < -1350 ? 'bucht' : p.z < -1050 ? 'bambus' : p.z < -750 ? 'moor' : p.z < -450 ? 'fair' : p.z < -150 ? 'street' : p.z > 4500 ? 'dream' : p.z > 3600 ? 'deepsea' : p.z > 3000 ? 'volcano' : p.z > 2600 ? 'grotto' : p.z > 1900 ? 'depths' : p.z > 1350 ? 'wreck' : p.z > 1000 ? 'reef' : p.z > 450 ? 'trip' : p.z > 150 ? 'tropic' : 'island');
 
 // Läden in der Bummelgasse (lokale Kacheln, Norden = Ladenreihe)
 export const STREET_SHOPS = {
@@ -37,12 +37,13 @@ export const BOAT_PRICE = 1000;
 export function clampPos(x, z, isl) {
   const c = (v, a, b) => Math.max(a, Math.min(b, v));
   const zone = zoneOf({ x, z });
-  if (zone === 'home') return [c(x, 292, 308), c(z, -600, 520)]; // eigene Zimmer nördlich (bis zum Ferienhaus Leuchtturm bei -570), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
+  if (zone === 'home') return [c(x, 292, 308), c(z, -760, 520)]; // eigene Zimmer nördlich (bis zum Ferienhaus Leuchtturm bei -570), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
   if (zone === 'street') return [c(x, STREET.x - 54, STREET.x + 16), // Neue Gasse reicht nach Westen (Inselleben 21)
      c(z, STREET.z - 8, STREET.z + 8)];
   if (zone === 'fair') return [c(x, -14, 14), c(z, -600 - 10, -600 + 10)];
   if (zone === 'moor') return [c(x, -14, 14), c(z, -900 - 11, -900 + 11)];
   if (zone === 'bambus') return [c(x, -13, 13), c(z, -1200 - 10, -1200 + 10)];
+  if (zone === 'bluete') return [c(x, -18, 18), c(z, -2100 - 18, -2100 + 20)]; // Blüteninsel (Inselleben 22)
   if (zone === 'bucht' || zone === 'hang') { const z0 = zone === 'bucht' ? -1500 : -1800; return [c(x, -14, 14), c(z, z0 - 10, z0 + 12)]; } // Sonnenbucht, Sonnenhang (Inselleben 19)
   if (zone === 'tropic') return [c(x, TROPIC.x - 16, TROPIC.x + 16), c(z, TROPIC.z - 16, TROPIC.z + 16)];
   if (zone === 'dream') return [c(x, -30, 30), c(z, 5000 - 30, 5000 + 30)];

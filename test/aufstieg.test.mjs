@@ -58,7 +58,7 @@ test('Neue Gasse: bis Level 5 abgesperrt, dann begehbar; Läden öffnen mit dem 
   const front = (id, lvl) => { s.level = lvl; const B = E.SHOPS21[id], x = X + (B.x0 + B.x1) / 2, north = B.z0 < 0; return S.resolve(s, { x, z: Z + (north ? -3.2 : 3.2), ry: north ? Math.PI : 0 }, 'hand'); };
   assert.equal(front('moebel', 5).ui, 'moebel21'); assert.equal(front('schmiede', 6).ui, undefined); assert.match(front('schmiede', 6).label, /ab Level 7/);
   assert.equal(front('schmiede', 7).ui, 'schmiede21'); assert.equal(front('kurios', 16).ui, 'kurios21');
-  assert.match(front('garten', 30).label, /bald/, 'Gartenhof kommt im nächsten Inselleben');
+  assert.equal(front('garten', 30).ui, 'garten21'); assert.equal(front('reise', 17).ui, undefined); assert.equal(front('reise', 18).ui, 'reise21');
   assert.deepEqual([4, 5, 10, 11, 16, 17, 30].map(l => E.tierOf({ level: l }, 'moebel')), [0, 1, 1, 2, 2, 3, 3]);
   assert.deepEqual([5, 6, 12, 18].map(l => E.tierOf({ level: l }, 'tailor')), [0, 1, 2, 3], 'auch die alten Läden wachsen');
   assert.equal(E.tierLvl('kurios', 3), 28);

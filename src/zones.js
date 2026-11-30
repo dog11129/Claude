@@ -18,6 +18,7 @@ import { WRECK, WRECK_CHESTS, WRECK_PORTS, WRECK_DOOR, DEPTH, DEPTH_LV, DEPTH_UP
 import { itemModel } from './itemmodels.js';
 import { zonesW, lightsW } from './world-extra.js';
 import { street21 } from './world-extra16.js';
+import { TREES22, ISLE, stage as isleStage } from './extras22.js';
 import { BAMBUS, CLUMPS } from './features/bamboo.js';
 import { MOOR, REEDS } from './features/moor.js';
 import { decorateArea9, updateArea9, picks9 } from './world-extra6.js';
@@ -754,6 +755,7 @@ export class Zones {
     } else if (target.z < -1050) for (const [x, z] of CLUMPS) out.push([BAMBUS.x + x, BAMBUS.z + z, 0.95, 3.4]);
     else if (target.z < -750) for (const [x, z] of REEDS) out.push([MOOR.x + x, MOOR.z + z, 0.7, 1.5]);
     else if (target.z > 150 && target.z < 450) for (const [x, z] of TROPIC_TREES) out.push([TROPIC.x + x, TROPIC.z + z, 0.6, 3.2]);
+    if (target.z < -1950 && s) for (const t of TREES22) if (t.st <= isleStage(s)) out.push([ISLE.x + t.x, ISLE.z + t.z, 0.8, 3.6]); // Kirschbäume der Blüteninsel
     return out;
   }
   lights(target) {
