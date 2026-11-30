@@ -17,6 +17,7 @@ import { REEF, REEF_SLOTS, REEF_SPOTS, reefScore } from './extras2.js';
 import { WRECK, WRECK_CHESTS, WRECK_PORTS, WRECK_DOOR, DEPTH, DEPTH_LV, DEPTH_UP, DEPTH_DOOR, DEPTH_VEINS, DEPTH_RING, ECHO_STONES, DEPTH_LAKE, DEPTH_STAIRS, depthAt } from './extras3.js';
 import { itemModel } from './itemmodels.js';
 import { zonesW, lightsW } from './world-extra.js';
+import { street21 } from './world-extra16.js';
 import { BAMBUS, CLUMPS } from './features/bamboo.js';
 import { MOOR, REEDS } from './features/moor.js';
 import { decorateArea9, updateArea9, picks9 } from './world-extra6.js';
@@ -79,7 +80,28 @@ function buildStreet() {
   const cols = [0xff6b8a, 0xffd23f, 0x6cc4ff, 0x8fd694, 0xb39cff], flags = [];
   for (let i = 0; i < 26; i++) { const x = -13 + i * 1.04, y = 3.4 - Math.sin(i / 25 * Math.PI) * 0.5; flags.push(M.cone(0.13, 0.26, cols[i % 5], x, y, 0, 3, Math.PI)); }
   for (const z of [-1.2, 1.4]) { const m = model('bunting') || M.model(flags.map(f => ({ g: f.g.clone(), c: f.c })), [], false); m.position.set(X, 0, Z + z); g.add(m); }
-  g.userData.lights = [-12, -6, 6, 12].map(x => [X + x, Z + 3.9]);
+  // Neue Gasse nach Westen (Inselleben 21): Pflaster, Gehwege, Hecken, Laternen und Bänke im Süden, Wimpel.
+  // Läden (alle im Norden – die Kamera schaut von Süden), Baustellen und die Absperrung bis Level 5 setzt world-extra16.js.
+  const WX = X - 33.1, WL = 39.2, cob2 = cobble.clone();
+  cob2.repeat.set(WL / 2, 8.2 / 2); cob2.needsUpdate = true;
+  const grass2 = new THREE.Mesh(M.flat(24, 60, 2), grass.material); grass2.rotation.x = -Math.PI / 2; grass2.position.set(X - 56, -0.021, Z); grass2.receiveShadow = true; g.add(grass2);
+  const road2 = new THREE.Mesh(M.flat(WL, 8.2, 1), new THREE.MeshLambertMaterial({ map: cob2 }));
+  road2.rotation.x = -Math.PI / 2; road2.position.set(WX, 0.004, Z); road2.receiveShadow = true; g.add(road2);
+  for (const sz of [-1, 1]) {
+    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(WL, 5, 39, 5), walk.material); w2.rotation.x = -Math.PI / 2; w2.position.set(WX, 0.044, Z + sz * 5.5); w2.receiveShadow = true; g.add(w2);
+    const c2 = new THREE.Mesh(new THREE.BoxGeometry(WL, 0.12, 0.22, 39), curb.material); c2.position.set(WX, 0.06, Z + sz * 3.0); c2.receiveShadow = c2.castShadow = true; g.add(c2);
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(WL, 0.28, 0.5, 39), back.material); b2.position.set(WX, 0.14, Z + sz * 8.1); b2.receiveShadow = b2.castShadow = true; g.add(b2);
+    const s2 = new THREE.Mesh(new THREE.BoxGeometry(WL - 0.4, 0.06, 0.36, 39), soil.material); s2.position.set(WX, 0.29, Z + sz * 8.1); g.add(s2);
+    for (let x = -52.4; x <= -14.6; x += 1.15) put(g, placeable(Math.round(x * 3) % 2 ? 'buchsbaum' : 'hortensie'), X + x, Z + sz * 8.35);
+  }
+  for (const x of [-21.5, -27.5, -33.5, -39.5, -45.5]) put(g, placeable('buchsbaum'), X + x, Z - 4.5); // zwischen den Läden
+  for (const x of [-18.5, -30.5, -42.5]) put(g, placeable('laterne'), X + x, Z + 3.9);
+  for (const x of [-24.5, -36.5, -48.5]) put(g, placeable('bank'), X + x, Z + 4.1, Math.PI);
+  for (const x of [-21.5, -27.5, -33.5, -39.5, -45.5]) put(g, placeable('blumen'), X + x, Z + 4.1);
+  put(g, placeable('bank'), X - 53.4, Z - 1.2, Math.PI / 2); put(g, placeable('bank'), X - 53.4, Z + 1.2, Math.PI / 2);
+  for (const z of [-3.4, 3.4]) put(g, placeable('blumen'), X - 53.3, Z + z);
+  for (const z of [-1.2, 1.4]) for (const dx of [-26.5, -40]) { const m = model('bunting'); if (m) { m.position.set(X + dx, 0, Z + z); g.add(m); } }
+  g.userData.lights = [...[-12, -6, 6, 12, -18.5, -30.5, -42.5].map(x => [X + x, Z + 3.9])];
   return g;
 }
 
@@ -585,6 +607,7 @@ export class Zones {
         world.tag('shop' + id, `${B.who.split(' ')[0]} ${B.name}${open ? extra : ' · 🔒'}`, STREET.x + (B.x0 + B.x1) / 2, 3.5, STREET.z - 3.4, 'name npc');
       }
       world.tag('streetgate', '🏝️ Zur Insel', STREET.x, 3.4, STREET.z + 4.6, 'name npc');
+      street21(this, world, s); // Neue Gasse: Läden mit Stufen, Absperrung (Inselleben 21)
       return;
     }
     // Obstbäume: mit oder ohne Früchte

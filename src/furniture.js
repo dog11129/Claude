@@ -13,6 +13,7 @@ import { FURN_14 } from './models-14.js';
 import { FURN_15 } from './models-15.js';
 import { FURN_17 } from './models-17.js';
 import { FURN_18 } from './models-18.js';
+import { FURN_21 } from './models-21.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -440,6 +441,7 @@ for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog,
 for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
 for (const [k, fn] of Object.entries(FURN_17)) MAKE[k] ||= fn; // Türen, Raumgestalter, Wohnideen-Belohnungen (models-17.js)
 for (const [k, fn] of Object.entries(FURN_18)) MAKE[k] ||= fn; // Nordlicht, Samt & Gold, kleine Deko, Persönliches (models-18.js)
+for (const [k, fn] of Object.entries(FURN_21)) MAKE[k] ||= fn; // Kirschblüte, Sammlerstücke, Levelgeschenke (models-21.js)
 const cache = new Map();
 function built(k, fn) {
   if (!cache.has(k)) {

@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { ball, cyl, cone, box, model } from './models.js';
 import { model as asset } from './assets.js';
 import { CROPS } from './data.js';
+import { ITEMS_21 } from './models-21.js';
 
 const PI = Math.PI;
 const EYE = 0x2b2222, WHITE = 0xffffff;
@@ -324,6 +325,7 @@ const dragonfly = (body, wing, eyeC) => [ell(0.026, body, -0.16, 0.26, 0, 7.5, 1
 const hybrid = (c, blush, pear, leaf = 0x6ab83a) => [ell(0.16, c, 0, 0.16, 0, 1, 0.92, 1), ...(pear ? [ell(0.1, c, 0, 0.3, 0, 1, 1.1, 1)] : []), ell(0.12, blush, 0.06, 0.17, 0.09, 1, 0.8, 0.5),
   cyl(0.01, 0.014, 0.1, 0x6a4a2a, 0, pear ? 0.44 : 0.34, 0, 5), ell(0.05, leaf, 0.05, pear ? 0.45 : 0.35, 0, 1.4, 0.3, 0.7, 0, 0, -0.4), ball(0.025, 0xffffff, -0.06, pear ? 0.34 : 0.24, 0.1)];
 const NEW_MODELS = {
+  ...ITEMS_21, // Inselleben 21: Fundstücke und Metalldetektor (models-21.js)
   // Inselleben 9: Fundstücke aus den Gebieten
   waldmoos: () => [ell(0.24, 0x5fa84a, 0, 0.08, 0, 1.2, 0.45, 1), ell(0.16, 0x7cc85a, 0.1, 0.13, 0.05, 1, 0.5, 1), ell(0.12, 0x4f9a3c, -0.12, 0.12, -0.04, 1, 0.55, 1), ...[0, 1, 2].map(i => cyl(0.008, 0.008, 0.1, 0xc8a06a, -0.06 + i * 0.07, 0.2, 0.06 - i * 0.04, 4)), ...[0, 1, 2].map(i => ball(0.018, 0xd86a3a, -0.06 + i * 0.07, 0.25, 0.06 - i * 0.04))],
   harzperle: () => [ell(0.17, 0xffa82a, 0, 0.17, 0, 1, 1.15, 1), ell(0.07, 0xffe08a, -0.06, 0.24, 0.1, 1, 1, 0.5), ell(0.03, 0x8a5a2a, 0.03, 0.12, 0.05, 1, 0.6, 1)],

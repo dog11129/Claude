@@ -53,6 +53,7 @@ import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry } f
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
+import { detect21 } from './world-extra16.js';
 import { npcOverride20 } from './world-extra15.js';
 import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, TREE_FRUIT, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
 import { grass as onGrass } from './island.js';
@@ -2239,6 +2240,7 @@ export class World {
     this.updateSkyFx(s, info, rain);
     this.lastPlayers = players; this.lowFx = !this.Q?.shadows;
     update14(this, s, me, dt, info.night);
+    detect21(this, s, me, dt); // Metalldetektor (Inselleben 21)
     update15(this, s, me, dt, info.night);
     updateAmbient(this, s, info, dt, rain, indoors); // Wolkenschatten, Vogelschwarm, Spatzen, Möwen (world-extra9.js)
 

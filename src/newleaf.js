@@ -38,7 +38,8 @@ export function clampPos(x, z, isl) {
   const c = (v, a, b) => Math.max(a, Math.min(b, v));
   const zone = zoneOf({ x, z });
   if (zone === 'home') return [c(x, 292, 308), c(z, -600, 520)]; // eigene Zimmer nördlich (bis zum Ferienhaus Leuchtturm bei -570), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
-  if (zone === 'street') return [c(x, STREET.x - 16, STREET.x + 16), c(z, STREET.z - 8, STREET.z + 8)];
+  if (zone === 'street') return [c(x, STREET.x - 54, STREET.x + 16), // Neue Gasse reicht nach Westen (Inselleben 21)
+     c(z, STREET.z - 8, STREET.z + 8)];
   if (zone === 'fair') return [c(x, -14, 14), c(z, -600 - 10, -600 + 10)];
   if (zone === 'moor') return [c(x, -14, 14), c(z, -900 - 11, -900 + 11)];
   if (zone === 'bambus') return [c(x, -13, 13), c(z, -1200 - 10, -1200 + 10)];

@@ -230,6 +230,7 @@ export const ITEMS = {
   dublone:       { name: 'Golddublone',    icon: '🪙', sell: 1500, cat: 'misc', xp: 4 },
   drache:        { name: 'Drachen',        icon: '🪁', buy: 1800, lvl: 1, gear: true, desc: 'Steigen lassen: Böen abpassen und Höhe gewinnen' },
   // Inselleben 4 (src/extras4.js)
+  detektor:      { name: 'Metalldetektor', icon: '🧲', buy: 4800, lvl: 7, gear: true, excl: 1, desc: 'In der Leiste wählen: piept, je näher ein vergrabener Schatz ist (Schmiede Funkenflug)' },
   fernglas:      { name: 'Fernglas',       icon: '🔭', buy: 2400, lvl: 1, gear: true, desc: 'Vögel beobachten: in der Leiste wählen und Ausschau halten' },
   schlitten:     { name: 'Schlitten',      icon: '🛷', buy: 2200, lvl: 1, gear: true, desc: 'Im Winter über den Schnee sausen' },
   kanu:          { name: 'Kanu',           icon: '🛶', buy: 6800, lvl: 3, gear: true, desc: 'An der Flussmündung einsteigen und flussaufwärts paddeln' },
@@ -719,6 +720,15 @@ export const UPGRADES = {
             desc: l => `Tempo ${Math.round(SPEED[l] / SPEED[1] * 100)}%` },
   rod:    { tab: 'tools', name: 'Angel', icon: '🎣', start: 1, cost: [1200, 4800], req: [2, 5],
             desc: l => ['', 'Einfache Angel', 'Seltenere Fische, schnellerer Biss', 'Profi-Angel: Haie & Schätze!'][l] },
+  // Inselleben 21: Meisterwerkzeuge aus der Schmiede Funkenflug (Neue Gasse)
+  axe:    { tab: 'smith', name: 'Axt', icon: '🪓', start: 1, cost: [3500, 12000, 30000], req: [7, 15, 23],
+            desc: l => ['', 'Einfache Axt', 'Stahlaxt: öfter doppelt Holz', 'Meisteraxt: oft doppelt, manchmal dreifach', 'Goldene Axt: meistens doppelt, oft dreifach'][l] },
+  shovel: { tab: 'smith', name: 'Schaufel', icon: '🪏', start: 1, cost: [4000, 14000, 34000], req: [9, 17, 25],
+            desc: l => ['', 'Einfache Schaufel', 'Stahlschaufel: Ausgrabungen bringen manchmal ein Fundstück mit', 'Meisterschaufel: öfter Fundstücke, Felsen geben mehr', 'Goldene Schaufel: sehr oft Fundstücke'][l] },
+  net:    { tab: 'smith', name: 'Kescher', icon: '🦋', start: 1, cost: [3000, 11000, 28000], req: [11, 19, 27],
+            desc: l => ['', 'Einfacher Kescher', 'Feiner Kescher: seltene Insekten öfter', 'Meisterkescher: seltene Insekten viel öfter', 'Goldener Kescher: manchmal zwei auf einmal'][l] },
+  detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, cost: [16000, 42000, 80000], req: [14, 24, 29],
+            desc: l => ['', '3 Schätze am Tag', 'Feiner Detektor: 4 Schätze am Tag, reichere Funde', 'Goldsucher: 5 Schätze am Tag, seltene Funde', 'Schatzjäger: 6 Schätze am Tag, die seltensten Funde'][l] },
   q_fruit:  { tab: 'goods', name: 'Obst & Blumen', icon: '🍑', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [1, 2, 4, 6, 8], desc: l => `+${l * 20}% Verkaufspreis` },
   q_veg:    { tab: 'goods', name: 'Gemüse', icon: '🥕', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
   q_fish:   { tab: 'goods', name: 'Fischhändler', icon: '🐟', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
@@ -730,8 +740,8 @@ export const AREA_NAME = ['', '1 Feld', '3 Felder', '3×3 Felder', '5×5 Felder'
 export const SPEED = [0, 4, 5, 6, 7.2];
 export const fieldSize = () => '';
 
-export const needXp = lvl => 40 * lvl * lvl;
-export const MAX_LEVEL = 20;
+export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jede Stufe gleich lang (Inselleben 21: bis Level 30)
+export const MAX_LEVEL = 30;
 
 export const HATS = [
   ['straw', '👒 Strohhut'], ['cap', '🧢 Mütze'], ['flowers', '🌼 Blumenkranz'],
@@ -777,6 +787,11 @@ for (const [id, name, icon, sell] of BUGS) ITEMS[id] = { name, icon, sell, cat: 
 for (const [id, name, icon, sell] of FOSSILS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: Math.ceil(sell / 200) };
 for (const [id, name, icon, sell] of SHELLS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: 1 };
 for (const [id, name, icon, sell] of SEA) ITEMS[id] = { name, icon, sell, cat: 'fish', xp: Math.ceil(sell / 200) };
+// Inselleben 21: Fundstücke aus vergrabenen Schätzen (Metalldetektor), Treibgut und Ausgrabungen – je höher das Level, desto seltenere
+// [id, Name, Icon, Verkaufspreis, ab Level]
+export const FUNDE = [['bernsteinherz', 'Bernsteinherz', '🧡', 350, 1], ['silbertaler', 'Alter Silbertaler', '🥈', 550, 5], ['perlmuttkamm', 'Perlmuttkamm', '🪮', 800, 9],
+  ['goldring', 'Goldring mit Gravur', '💍', 1200, 13], ['meteorstein', 'Meteorstein', '☄️', 1700, 17], ['sternsaphir', 'Sternsaphir', '💠', 2400, 21], ['feenkrone', 'Feenkrone', '👑', 3600, 25]];
+for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
 export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
 export const MUSEUM = { fish: ALBUM.fish, sea: ALBUM.sea, bug: ALBUM.bug, fossil: ALBUM.fossil, gem: ALBUM.gem };
@@ -836,6 +851,11 @@ export const ACHIEVEMENTS = [
   ['anbau4', '🚪', 'Vier Wände mehr', 'Schlafzimmer, Wohnküche, Badezimmer und Wintergarten angebaut', s => ['bed', 'kitchen', 'bath', 'garden'].every(id => s.xrooms?.[id]), 5000],
   ['trubel10', '🎪', 'Mittendrin', 'Zehn Tagesereignisse geschafft', s => (s.stats.events || 0) >= 10, 4000],
   ['strandgut', '📦', 'Strandgut', '25 Kisten Treibgut geöffnet', s => (s.stats.drift || 0) >= 25, 2000],
+  ['aufstieg25', '🌟', 'Hoch hinaus', 'Insel-Level 25 erreicht', s => s.level >= 25, 10000],
+  ['inselstar', '👑', 'Inselstars', 'Insel-Level 30 erreicht – höher geht es nicht', s => s.level >= 30, 30000],
+  ['schatzsucher', '🧲', 'Schatzsucher', '15 vergrabene Schätze mit dem Metalldetektor gefunden', s => (s.stats.treasure21 || 0) >= 15, 4000],
+  ['elster', '🐦‍⬛', 'Glitzersammlung', 'Alle sieben Fundstücke gefunden – vom Bernstein bis zur Feenkrone', s => FUNDE.every(f => s.u21?.found?.[f[0]]), 12000],
+  ['neuegasse', '🛍️', 'Stammkundschaft', 'In Möbelhaus, Schmiede und bei den Kuriositäten eingekauft', s => ['moebel', 'schmiede', 'kurios'].every(k => s.u21?.shop?.[k]), 3000],
   ['ruebenprofi', '🍠', 'Rübenprofi', 'Eine Rübe für mindestens 300 Taler verkauft', s => (s.t20?.rec?.best || 0) >= 300, 3000],
   ['vermieter', '🛎️', 'Herbergseltern', 'Zehn Übernachtungen in Gästezimmer und Ferienhäusern', s => (s.u19?.pension?.nights || 0) >= 10, 2000],
   ['hotelier', '🏨', 'Hotel Kuschelinsel', '100.000 Taler Miete eingenommen', s => (s.stats.rent || 0) >= 100000, 10000],

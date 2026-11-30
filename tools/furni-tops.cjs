@@ -7,7 +7,7 @@
 // Nach neuen Möbeln einfach neu laufen lassen. Ausnahmen von Hand stehen unten in NO_TOP / NO_SMALL / YES_SMALL.
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const NO_TOP = ['klavier', 'plattenspieler', 'badezuber', 'spielzeugkiste', 'kaminholz', 'kraeutertoepfe', 'kakaotablett', 'spieltisch', 'puzzletisch', 'teetischchen', 'servierwagen', 'hausmodell', 'momenteglas', 'aquarium', 'terrarium', 'naehmaschine', 'schnitzbank', 'webstuhl', 'herd', 'holzherd', 'steinbackofen', 'zimtofen', 'spuelstein', 'kaffeemaschine', 'toilette', 'dusche', 'badewanne', 'waschtisch', 'kratzbaum', 'greifautomat', 'flipper', 'kakaoecke', 'shaketheke'];
+const NO_TOP = ['elstertruhe', 'klavier', 'plattenspieler', 'badezuber', 'spielzeugkiste', 'kaminholz', 'kraeutertoepfe', 'kakaotablett', 'spieltisch', 'puzzletisch', 'teetischchen', 'servierwagen', 'hausmodell', 'momenteglas', 'aquarium', 'terrarium', 'naehmaschine', 'schnitzbank', 'webstuhl', 'herd', 'holzherd', 'steinbackofen', 'zimtofen', 'spuelstein', 'kaffeemaschine', 'toilette', 'dusche', 'badewanne', 'waschtisch', 'kratzbaum', 'greifautomat', 'flipper', 'kakaoecke', 'shaketheke'];
 const NO_SMALL = ['bistrotisch', 'zimtofen', 'teetischchen', 'servierwagen', 'maltafel', 'schneiderpuppe', 'papierkorb', 'waeschekorb', 'katzenbett', 'kaminholz', 'holzschlitten', 'spielzeugkiste', 'kiste', 'seekiste', 'kapitaenstruhe', 'piratentruhe', 'apfelkiste', 'treppe_runter', 'ventilator', 'schaukelpferd', 'momenteglas', 'hausmodell'];
 const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf einem eigenen Tischchen (an Bildern geprüft)
 (async () => {

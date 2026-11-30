@@ -10,6 +10,7 @@ import { sand, MAP, PLAZA, POND } from './island.js';
 import * as S from './state.js';
 import { note, fmt, hour, who } from './features/util.js';
 import { addLove } from './features/love.js';
+import * as E21 from './extras21.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const need = s => { if (!s.t20?.rec) migrate20(s); return s.t20; }; // Inseln, die nie geladen wurden (Tests)
@@ -115,6 +116,7 @@ export function drift20(s, a, out) {
     S.addInvX(s, id, n);
     text = `${n}× ${ITEMS[id].icon} ${ITEMS[id].name}`;
   }
+  if (Math.random() < 0.15) { const f = E21.giveFind(s, E21.findPick(s)); text += ` – und ${ITEMS[f].icon} ${ITEMS[f].name}`; } // Fundstück (Inselleben 21)
   S.addXpX(s, 3, out);
   out.msg = `📦 Treibgut! Darin: ${text}.`;
   out.fx.push({ x: p[0], z: p[1], txt: '📦', k: 'dust' });

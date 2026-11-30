@@ -274,6 +274,42 @@ Object.assign(FURNITURE, {
   lieblingstier: { name: 'Lieblingstier', icon: '🧸', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'pers' },
 });
 
+// Inselleben 21 „Aufstieg“ – exklusiv, gibt es nirgends sonst (excl: auch nicht aus Bäumen, Ballons oder vom Händler):
+//  · Serie Kirschblüte aus dem Möbelhaus Hobelspan (Neue Gasse); lvl = Ladenstufe, ab der es das Stück gibt
+//  · Sammlerstücke von Elster Elli (Kuriositäten Glitzerstein) – kosten Fundstücke, siehe extras21.js
+//  · Levelgeschenke (Handy ➜ Levelweg)
+Object.assign(FURNITURE, {
+  sakura_stuhl: { name: 'Kirschblüten-Stuhl', icon: '🪑', buy: 900, lvl: 5, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_tisch: { name: 'Kirschblüten-Tisch', icon: '🌸', buy: 1400, lvl: 5, cat: 'tische', w: 1, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_lampe: { name: 'Kirschblüten-Lampion', icon: '🏮', buy: 1100, lvl: 5, cat: 'licht', w: 1, d: 1, solid: true, glow: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_teppich: { name: 'Kirschblüten-Teppich', icon: '🌸', buy: 1200, lvl: 5, cat: 'teppiche', w: 2, d: 2, solid: false, rug: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_sofa: { name: 'Kirschblüten-Sofa', icon: '🛋️', buy: 3200, lvl: 11, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_kommode: { name: 'Kirschblüten-Kommode', icon: '🗄️', buy: 2600, lvl: 11, cat: 'betten', w: 2, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_regal: { name: 'Kirschblüten-Regal', icon: '📚', buy: 2200, lvl: 11, cat: 'betten', w: 1, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_bild: { name: 'Kirschblüten-Rollbild', icon: '🖼️', buy: 1500, lvl: 11, cat: 'wand', w: 1, d: 1, solid: false, wall: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_bett: { name: 'Kirschblüten-Himmelbett', icon: '🛏️', buy: 5200, lvl: 17, cat: 'betten', w: 2, d: 2, solid: true, bed: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_schrank: { name: 'Kirschblüten-Schrank', icon: '🚪', buy: 4600, lvl: 17, cat: 'betten', w: 2, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_spiegel: { name: 'Kirschblüten-Spiegel', icon: '🪞', buy: 3400, lvl: 17, cat: 'deko', w: 1, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  sakura_baum: { name: 'Kirschbäumchen im Kübel', icon: '🌸', buy: 4800, lvl: 17, cat: 'pflanzen', w: 1, d: 1, solid: true, set: 'sakura', rare: 'm21', excl: 1 },
+  bernsteinlampe: { name: 'Bernsteinlampe', icon: '🟠', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  silberleuchter: { name: 'Silberner Kerzenleuchter', icon: '🕯️', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  perlmuttuhr: { name: 'Perlmutt-Spieluhr', icon: '🎶', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'k21', excl: 1 },
+  goldglobus: { name: 'Goldener Globus', icon: '🌍', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'k21', excl: 1 },
+  meteorvitrine: { name: 'Meteoriten-Vitrine', icon: '☄️', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  sternenkugel: { name: 'Sternenkugel', icon: '🔮', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  feenspiegel: { name: 'Feenspiegel', icon: '🪞', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  elstertruhe: { name: 'Schatztruhe der Elster', icon: '💰', buy: 0, lvl: 1, cat: 'deko', w: 2, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  lv_wolke: { name: 'Wolken-Nachtlicht', icon: '☁️', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_herzsessel: { name: 'Herzsessel', icon: '💗', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
+  lv_projektor: { name: 'Sternenprojektor', icon: '🌌', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_kristalllampe: { name: 'Kristall-Stehlampe', icon: '💎', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_schaukel: { name: 'Blumenschaukel', icon: '🌼', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
+  lv_aquarium: { name: 'Großes Aquarium', icon: '🐠', buy: 0, lvl: 1, cat: 'deko', w: 2, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_harfe: { name: 'Goldene Harfe', icon: '🎼', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'lvl21', excl: 1 },
+  lv_brunnen: { name: 'Zimmerbrunnen', icon: '⛲', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'lvl21', excl: 1 },
+  lv_thron: { name: 'Kuschelthron', icon: '👑', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
+});
+
 // Deko auf Möbeln (Inselleben 18): top = Höhe der Abstellfläche (Zahl, oder je Kachel eine Liste), small = passt darauf,
 // cut = steht auf einem eigenen Tischchen dieser Höhe (auf einer Abstellfläche wird nur der Teil darüber gezeigt).
 // Die Angaben misst tools/furni-tops.cjs an den echten Modellen aus (src/furni-tops.js).

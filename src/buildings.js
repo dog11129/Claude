@@ -903,6 +903,55 @@ const BUILD = {
 };
 BUILD.mail = (l, s, P, G) => mail(l, P, G, s);
 
+// ---------- Inselleben 21: Läden der Neuen Gasse ----------
+// Stufe (level) 0 = Baustelle (Rohbau mit Gerüst und Bauzaun), 1 = Laden, 2 = Blumenkästen, Kübelbäumchen und
+// Hängeschild, 3 = Anbau, Laternen, Lichterkette und goldener Stern. 'shopdeko' legt Stufe 2/3 vor die alten Läden.
+function scaffold(P, G, s) {
+  P.push(rb(4.9, 0.25, 2.8, STONE_D, 0, 0.125, 0, 0.05), rb(4.6, 1.95, 2.4, PLASTER, 0, 1.2, 0, 0.04), rb(4.8, 0.1, 2.6, WOODD, 0, 2.2, 0, 0.03));
+  for (const x of [-2.45, -0.8, 0.8, 2.45]) P.push(cyl(0.045, 0.045, 3.2, WOODL, x, 1.6, 1.6, 6));
+  for (const y of [1.15, 2.35]) P.push(box(5.1, 0.05, 0.42, WOOD, 0, y, 1.55), box(5.0, 0.04, 0.04, WOODL, 0, y + 0.5, 1.76));
+  for (const [x, w] of [[-1.15, 1.7], [1.3, 0.9]]) P.push(box(w, 0.12, 0.05, WOODL, x, 1.25, 1.25, 0, 0, 0.5), box(w, 0.12, 0.05, WOODL, x, 1.25, 1.25, 0, 0, -0.5));
+  for (let i = 0; i < 7; i++) P.push(box(0.68, 0.42, 0.04, i % 2 ? 0xe8505a : 0xffffff, -2.1 + i * 0.7, 0.42, 2.25));
+  for (const x of [-2.45, 2.45]) P.push(cyl(0.04, 0.04, 0.7, IRON, x, 0.35, 2.25, 6));
+  P.push(rb(1.3, 0.55, 0.06, 0xffe39a, 0, 1.0, 2.3, 0.03), cyl(0.03, 0.03, 0.8, WOODD, -0.5, 0.4, 2.27, 5), cyl(0.03, 0.03, 0.8, WOODD, 0.5, 0.4, 2.27, 5));
+  P.push(ball(0.3, vary(LEAF), -2.9, 0.25, 1.9, 1, 0.7, 1, 8), box(0.5, 0.3, 0.4, 0xc9b8a0, 2.9, 0.15, 1.8), box(0.4, 0.2, 0.36, 0xc9b8a0, 2.95, 0.4, 1.8, 0.4));
+}
+// Stufe 2 und 3 vor einem Laden (W = Breite der Front, D = Tiefe; Fenster links, Tür rechts wie bei storefront)
+function shopTier(P, G, s, tier, W = 4.8, D = 2.6, own = true) {
+  const fl = FLOWERS[s] || FLOWERS.summer, front = D / 2;
+  if (tier >= 2) {
+    if (own) { P.push(rb(1.7, 0.18, 0.24, WOODD, -1.15, 0.92, front + 0.14, 0.03)); for (let i = 0; i < 6; i++) P.push(ball(0.09, vary(LEAF), -1.9 + i * 0.3, 1.05, front + 0.16, 1, 0.8, 1, 6), ball(0.05, fl[i % fl.length], -1.88 + i * 0.3, 1.12, front + 0.24, 1, 1, 1, 5)); }
+    for (const x of [-W / 2 - 0.25, W / 2 + 0.25]) P.push(cyl(0.22, 0.17, 0.36, TERRA, x, 0.18, front + 0.55, 10), cyl(0.04, 0.05, 0.4, WOODD, x, 0.5, front + 0.55, 6), ball(0.3, vary(LEAF), x, 0.92, front + 0.55, 1, 1.05, 1, 9), ball(0.06, fl[0], x + 0.12, 1.02, front + 0.78, 1, 1, 1, 5));
+    P.push(box(0.7, 0.04, 0.04, IRON, W / 2 - 0.05, 2.0, front + 0.35, H), rb(0.5, 0.36, 0.05, CREAM, W / 2 - 0.05, 1.72, front + 0.62, 0.03, H), box(0.01, 0.2, 0.01, IRON, W / 2 - 0.05, 1.92, front + 0.48), box(0.01, 0.2, 0.01, IRON, W / 2 - 0.05, 1.92, front + 0.76));
+  }
+  if (tier >= 3) {
+    if (own) { // schmaler Anbau links mit eigenem Dach und rundem Fenster (passt in die Lücke zum Nachbarladen)
+      P.push(rb(1.0, 0.2, 2.0, STONE_D, -W / 2 - 0.45, 0.1, -0.2, 0.04), rb(0.9, 1.6, 1.9, PLASTER, -W / 2 - 0.45, 0.98, -0.2, 0.04), cone(0.85, 0.7, WOODD, -W / 2 - 0.45, 2.13, -0.2, 4, 0, PI / 4));
+      at(P, G, -W / 2 - 0.45, 1.1, 0.76, 0, (p, g) => roundWin(p, g, 0.22));
+    }
+    for (const x of [-W / 2 - 0.25, W / 2 + 0.25]) { P.push(cyl(0.05, 0.06, 1.9, IRON, x, 0.95, front + 1.05, 6), cone(0.16, 0.16, IRON, x, 2.18, front + 1.05, 4, 0, PI / 4)); G.push(box(0.2, 0.24, 0.2, 0, x, 1.98, front + 1.05)); }
+    for (let i = 0; i < 12; i++) { const x = -W / 2 + 0.2 + i * (W - 0.4) / 11, y = 1.86 - Math.sin(i / 11 * PI) * 0.14; G.push(ball(0.05, 0, x, y, front + 0.86, 1, 1, 1, 5)); }
+    P.push(cyl(0.03, 0.03, 0.5, BRASS, 0, 3.3, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.62, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.5, front + 0.3, 5, PI));
+  }
+}
+// Laden der Neuen Gasse: Farben und ein Wahrzeichen am Schild (emblem)
+function shop21(P, G, s, tier, o, emblem) {
+  if (!tier) return scaffold(P, G, s);
+  storefront(P, G, s, o);
+  emblem(P, G);
+  shopTier(P, G, s, tier);
+}
+const SHOP21 = {
+  moebel21: [{ wall: 0xfff0e6, roof: 0xb8735a, door: 0x8a5a3c, awn: [CREAM, 0xffb7c8] }, P => P.push(rb(0.3, 0.05, 0.3, WOODD, 0, 2.66, 1.72, 0.02), cyl(0.02, 0.02, 0.22, WOODD, -0.1, 2.52, 1.72, 4), cyl(0.02, 0.02, 0.22, WOODD, 0.1, 2.52, 1.72, 4), rb(0.3, 0.3, 0.04, WOODD, 0, 2.84, 1.6, 0.02))],
+  schmiede21: [{ wall: 0xe8e0d8, roof: 0x6a5a62, door: 0x5d5862, awn: [CREAM, 0xff8a3d] }, (P, G) => { P.push(rb(0.36, 0.14, 0.18, IRON, 0, 2.62, 1.72, 0.03), cone(0.07, 0.16, IRON, 0.25, 2.66, 1.72, 6, 0, 0, -H), rb(0.14, 0.12, 0.12, IRON, 0, 2.5, 1.72, 0.02), rb(0.5, 1.0, 0.5, STONE, 1.6, 3.2, -0.6, 0.05)); G.push(ball(0.12, 0, 1.6, 3.75, -0.6, 1, 0.5, 1, 6)); }],
+  garten21: [{ wall: 0xeaf6e0, roof: 0x5aa84a, door: 0xc9884f, awn: [CREAM, 0xff8fab] }, P => P.push(arc(0.24, 0.035, 0x5aa84a, 0, 2.6, 1.72), ...[-0.2, 0, 0.2].map((x, i) => ball(0.06, [0xff6b8a, 0xffffff, 0xff8fab][i], x, 2.6 + (i === 1 ? 0.25 : 0.15), 1.75, 1, 1, 1, 6)))],
+  farben21: [{ wall: 0xf0e8ff, roof: 0x7b5cd6, door: 0x4f7fc4, awn: [CREAM, 0x6cc4ff] }, P => P.push(ball(0.26, 0xf2d6a8, 0, 2.75, 1.68, 1.3, 1, 0.25, 12), ...[[-0.15, 0.08, 0xff6b8a], [0, 0.15, 0xffd23f], [0.15, 0.06, 0x6cc4ff], [0.1, -0.08, 0x8fd694]].map(([x, y, c]) => ball(0.05, c, x, 2.75 + y, 1.74, 1, 1, 0.5, 6)))],
+  kurios21: [{ wall: 0xe8e4f4, roof: 0x3f4b80, door: 0x6c63a8, awn: [CREAM, 0xb39cff] }, (P, G) => { P.push(ball(0.12, 0x2a2a32, 0, 2.72, 1.7, 1.3, 1, 0.6, 8), ball(0.07, 0x2a2a32, 0.16, 2.8, 1.7, 1, 1, 1, 6), cone(0.035, 0.08, BRASS, 0.24, 2.79, 1.7, 5, 0, 0, -H), box(0.24, 0.05, 0.03, 0x2a2a32, -0.2, 2.68, 1.7, 0, 0, 0.3)); G.push(ball(0.05, 0, -0.05, 2.62, 1.78, 1, 1, 1, 6)); }],
+  reise21: [{ wall: 0xe6f4ff, roof: 0x4f7fc4, door: 0xff8a3d, awn: [CREAM, 0x6cc4ff] }, P => P.push(ball(0.2, 0x6cc4ff, 0, 2.76, 1.72, 1, 1, 0.5, 12), ball(0.08, LEAF, -0.06, 2.8, 1.8, 1.3, 1, 0.3, 6), arc(0.24, 0.02, BRASS, 0, 2.76, 1.72, PI * 2))],
+};
+for (const [id, [o, emblem]] of Object.entries(SHOP21)) BUILD[id] = (l, s, P, G) => shop21(P, G, s, l, o, emblem);
+BUILD.shopdeko = (l, s, P, G) => shopTier(P, G, s, l, 4.8, 2.6, false);
+
 const cache = new Map();
 // Neue Blender-Modelle (assets/models/buildings.glb) haben Vorrang
 function assetName(id, level, season) {

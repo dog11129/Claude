@@ -29,6 +29,7 @@ import * as E17 from './extras17.js';
 import * as E18 from './extras18.js';
 import * as E19 from './extras19.js';
 import * as E20 from './extras20.js';
+import * as E21 from './extras21.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -491,7 +492,7 @@ export function blocked(s, x, z, swim) {
   if (z < -450) return E6.blocked6(s, x, z); // Jahrmarkt
   if (z < -150) { // Bummelgasse (nach Süden geht's durchs Tor zurück)
     const lx = x - STREET.x, lz = z - STREET.z;
-    return !(streetWalk(lx, lz) || (Math.abs(lx) <= 1.1 && lz > 0 && lz <= STREET.d + 0.9));
+    return !(streetWalk(lx, lz) || E21.wingWalk(s, lx, lz) || (Math.abs(lx) <= 1.1 && lz > 0 && lz <= STREET.d + 0.9)); // Neue Gasse ab Level 5
   }
   if (z > 3600) return V.blockedV(s, x, z); // Hochsee-Boot
   if (z > 2600) return W4.blockedW(s, x, z); // Grotte hinter dem Wasserfall, Vulkaninsel
@@ -1111,8 +1112,9 @@ const ACTIONS = {
     if (!pool.length) { out.msg = 'Gerade sind keine Insekten unterwegs.'; return false; }
     const saph = s.inv.saphirkescher > 0; // Saphirkescher: seltene Krabbeltiere öfter
     const lk = E15.lucky(s, 'bug') ? 1.7 : 1; // Tagesglück aus dem Glückskeks
-    const [id, , icon] = weighted(pool, b => b[6] * (saph && b[3] >= 1000 ? 1.8 : 1) * (b[3] >= 1000 ? lk : 1) * (b[7] ? 2 : 1) * (b[5] === 'garden' ? 3 : 1));
+    const [id, , icon] = weighted(pool, b => b[6] * (saph && b[3] >= 1000 ? 1.8 : 1) * (b[3] >= 1000 ? lk * E21.netRare(s) : 1) * (b[7] ? 2 : 1) * (b[5] === 'garden' ? 3 : 1));
     addInv(s, id, 1);
+    if (E21.netDouble(s)) { addInv(s, id, 1); out.msg = `🦋 Goldener Kescher: zwei ${ITEMS[id].name} auf einmal!`; }
     collect(s, id, out);
     s.stats.bugs = (s.stats.bugs || 0) + 1;
     questEvent(s, 'bug', 1, out);
@@ -1129,7 +1131,7 @@ const ACTIONS = {
     if (!(s.res[k] > 0)) { out.msg = 'Der Baum braucht eine Pause – morgen wieder!'; return false; }
     const crystal = s.inv.kristallaxt > 0; // Kristallaxt: oft doppelt, Baum wird seltener müde
     if (!crystal || Math.random() < 0.6) s.res[k]--;
-    const n = Math.random() < (crystal ? 0.55 : 0.3) ? 2 : 1;
+    const n = E21.chopN(s, crystal); // Meisteraxt aus der Schmiede (Inselleben 21)
     drop(s, a.x, a.z, { id: 'holz', n }, out, Number.isFinite(a.px) ? [a.px, a.pz] : null);
     s.stats.wood = (s.stats.wood || 0) + n;
     questEvent(s, 'chop', n, out);
@@ -1187,6 +1189,7 @@ const ACTIONS = {
     }
     const r = Math.random(), id = r < 0.15 ? 'eisen' : r < 0.4 ? 'lehm' : 'stein';
     drop(s, a.x, a.z, { id, n: 1 }, out); // Felsen spucken Material aus
+    if (E21.shovelRock(s)) drop(s, a.x, a.z, { id: 'stein', n: 1 }, out); // Meisterschaufel: ein Stein mehr
     if (s.inv.rubinschaufel > 0 && Math.random() < 0.1) { const g = Math.random() < 0.6 ? 'amethyst' : Math.random() < 0.5 ? 'rubin' : 'saphir'; drop(s, a.x, a.z, { id: g, n: 1 }, out); out.msg = `💎 Die Rubinschaufel hat ${ITEMS[g].icon} ${ITEMS[g].name} freigelegt!`; }
     fx(out, a.x, a.z, '', 'dust');
     return true;
@@ -1210,7 +1213,7 @@ const ACTIONS = {
     if (r < 0.06) { out.msg = '🐝 Autsch, ein Wespennest! Schnell weg hier!'; out.snd = 'fail'; fx(out, a.x, a.z, '🐝🐝🐝', 'leaf'); out.sting = true; return true; }
     if (r < 0.14) { drop(s, a.x, a.z, { id: 'money', n: 100 + rnd(5) * 100 }, out, me); out.snd = 'coin'; return true; }
     if (r < 0.19) {
-      const list = Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level && !FURNITURE[id].wall), id = pick(list);
+      const list = Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level && !FURNITURE[id].wall && !FURNITURE[id].excl), id = pick(list);
       if (id) { drop(s, a.x, a.z, { id, n: 1 }, out, me); out.snd = 'love'; return true; }
     }
     if (r < 0.6) { drop(s, a.x, a.z, { id: 'ast', n: 1 }, out, me); out.snd = 'water'; return true; }
@@ -1237,6 +1240,7 @@ const ACTIONS = {
   dig(s, a, out) {
     const k = key(a.x, a.z), i = s.digs.indexOf(k), t = s.tiles[k];
     if (s.tmap?.spot === k) return X.digTreasure(s, a, out);
+    if (E21.treAt(s, a.x, a.z) >= 0) return E21.digTre(s, a, out); // vergrabener Schatz (Metalldetektor)
     if (i >= 0) {
       s.digs.splice(i, 1);
       const [id, , icon] = weighted(FOSSILS, f => f[4]);
@@ -1248,6 +1252,7 @@ const ACTIONS = {
       fx(out, a.x, a.z, `+1 ${icon}`, 'dirt');
       out.caught = id;
       out.snd = 'harvest';
+      E21.shovelFind(s, out); // Meisterschaufel: manchmal ein Fundstück dazu
       return true;
     }
     if (t) { // Pflanze ausgraben (Samen zurück, solange sie noch nicht blüht)
@@ -1297,7 +1302,7 @@ const ACTIONS = {
     if (kind === 'money') item = { id: 'money', n: 500 + rnd(16) * 100 };
     else if (kind === 'diy') item = { id: 'diy', n: 1 };
     else if (kind === 'furn' || kind === 'deco') {
-      const list = kind === 'furn' ? Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level + 2) : Object.keys(PLACE).filter(id => PLACE[id].kind === 'deco' && PLACE[id].buy);
+      const list = kind === 'furn' ? Object.keys(FURNITURE).filter(id => (FURNITURE[id].lvl || 1) <= s.level + 2 && !FURNITURE[id].excl) : Object.keys(PLACE).filter(id => PLACE[id].kind === 'deco' && PLACE[id].buy);
       item = { id: pick(list), n: 1 };
     } else item = { id: kind, n: kind === 'holz' ? 5 : kind === 'eisen' ? 2 : 1 };
     item.box = true;
@@ -1679,6 +1684,7 @@ const ACTIONS = {
     if (s.money < cost) { out.msg = 'Nicht genug Taler.'; return false; }
     s.money -= cost;
     addInv(s, a.id, a.n);
+    E21.bought(s, a.id);
     out.snd = 'coin';
     return true;
   },
@@ -1723,6 +1729,7 @@ const ACTIONS = {
       s.money -= u.cost;
     }
     s.up[a.id]++;
+    E21.bought(s, a.id);
     if (a.id === 'house') rehangWalls(s);
     addXp(s, 10, out);
     out.msg = `${UPGRADES[a.id].icon} ${UPGRADES[a.id].name}: ${UPGRADES[a.id].desc(s.up[a.id])}`;
@@ -1917,7 +1924,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2183,7 +2190,9 @@ function resolveBase(s, me, sel, at) {
   const t = s.tiles[k];
   const cr = Y.castleResolve(s, x, z, sel);
   if (cr) return cr;
+  if (sel === 'detect') return E21.resolveDetect(s, me, x, z, one); // Metalldetektor (Inselleben 21)
   if (sel === 'shovel') {
+    if (E21.treAt(s, x, z) >= 0) return { a: { t: 'dig', x, z }, label: '🧲 Hier hat es gepiept – graben!', tiles: one };
     if (s.tmap?.spot === k) return { a: { t: 'dig', x, z }, label: '🏴‍☠️ Hier ist das Kreuz! Graben!', tiles: one };
     if (s.digs.includes(k)) return { a: { t: 'dig', x, z }, label: '✨ Ausgraben', tiles: one };
     if (t) return { a: { t: 'dig', x, z }, label: '🌱 Ausgraben', tiles: one };
@@ -2237,6 +2246,8 @@ function resolveArea(s, me, sel, at) {
 function resolveStreet(s, me, sel, at) {
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
   const lx = Math.round(px - STREET.x), lz = Math.round(pz - STREET.z), tiles = [[lx + STREET.x, lz + STREET.z]];
+  const r21 = E21.resolveStreet21(s, lx, lz, tiles); // Neue Gasse: Absperrung, Baustellen, neue Läden
+  if (r21) return r21;
   const b = streetShopAt(lx, lz);
   if (b) { const B = STREET_SHOPS[b]; return { ui: B.use, label: `${B.who.split(' ')[0]} ${B.name}`, tiles }; }
   if (lz >= 4 && Math.abs(lx) <= 1) return { go: 'island', label: '🏝️ Zurück zur Insel', tiles };
@@ -2271,5 +2282,6 @@ export function unlocksAt(l) {
   for (const c of Object.values(CROPS)) if (c.lvl === l) out.push(c.icon + ' ' + c.name);
   for (const p of Object.values(PLACE)) if (p.lvl === l) out.push(p.icon + ' ' + p.name);
   for (const [, u] of Object.entries(UPGRADES)) if (u.req.includes(l)) out.push(u.icon + ' ' + u.name);
+  out.push(...E21.perks(l)); // Neue Gasse, Ladenstufen, Fundstücke, Levelgeschenke (Inselleben 21)
   return [...new Set(out)];
 }

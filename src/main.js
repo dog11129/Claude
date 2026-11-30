@@ -19,6 +19,8 @@ import * as cloud from './cloud.js';
 import * as SW from './serverwelt.js';
 import * as E19 from './extras19.js';
 import * as E20 from './extras20.js';
+import * as E21 from './extras21.js';
+import { needXp } from './data.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
 import * as PAT from './patterns.js';
@@ -2955,7 +2957,7 @@ function gameFrame(dt, now) {
   if (s.starNight && hour >= 19 && G.starToast !== s.day) { G.starToast = s.day; toast('🌠 Heute Nacht fallen Sternschnuppen! Tippe auf 🔭 (PC: K) und schau in den Himmel.', true); }
   if (hud.lvl && hud.lvl !== String(s.level)) bump('lvlpill');
   setText('lvl', String(s.level));
-  const pct = Math.min(100, s.xp / (40 * s.level * s.level) * 100) + '%';
+  const pct = Math.min(100, s.xp / needXp(s.level) * 100) + '%';
   if (hud.pct !== pct) { hud.pct = pct; document.querySelector('#lvlbar i').style.width = pct; }
   const ready = s.orders.filter(o => (s.inv[o.item] || 0) >= o.n).length + (s.quest.done ? 1 : 0) + s.daily.filter(d => d.done && !d.claimed).length;
   // Quest-Anzeige: aktuelles Kapitel der Insel-Geschichte
@@ -2974,6 +2976,11 @@ function gameFrame(dt, now) {
 
   const items = hotbarItems(s);
   if (!items.includes(G.sel)) G.sel = 'hand';
+  world.sel21 = G.sel; // Metalldetektor: Ring und Piepen (Inselleben 21)
+  if (G.sel === 'detect' && !panels.open && G.players[G.me] && zoneOf(G.players[G.me]) === 'island') {
+    const p = G.players[G.me], d = E21.treNear(s, p.x, p.z).d, gap = d < 2.6 ? 180 : d < 6 ? 450 : d < 13 ? 900 : 1700, now = performance.now();
+    if (d < Infinity && now - (G.beep21 || 0) > gap) { G.beep21 = now; play('click'); }
+  }
   const sig = items.map(i => i + (s.inv[i] || '')).join() + G.sel;
   if (sig !== G.hotSig && !uiPress) {
     G.hotSig = sig;
