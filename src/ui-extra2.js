@@ -14,17 +14,11 @@ const npc = id => `${NPC_DATA[id]?.icon || ''} ${NPC_DATA[id]?.name || id}`;
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const hour = s => 6 + s.dayTime * 18;
 
-export const TITLES_V = { xbuild: '🏠 Mehr Zimmer', compost: '🟫 Komposter', pottery: '🏺 Töpferscheibe', florist: '💐 Blumenladen', pony: '🐴 Ponyhof', petschool: '🐾 Haustierschule', olympia: '🏅 Inselolympiade', hunt: '🔍 Schnitzeljagd', cinema: '🎬 Freiluftkino', theater: '🎭 Inselbühne', train: '🚂 Bimmelbahn', lighthouse: '🗼 Leuchtturm', penpal: '📮 Brieffreunde', party: '🎉 Geburtstagsparty' };
+export const TITLES_V = { compost: '🟫 Komposter', pottery: '🏺 Töpferscheibe', florist: '💐 Blumenladen', pony: '🐴 Ponyhof', petschool: '🐾 Haustierschule', olympia: '🏅 Inselolympiade', hunt: '🔍 Schnitzeljagd', cinema: '🎬 Freiluftkino', theater: '🎭 Inselbühne', train: '🚂 Bimmelbahn', lighthouse: '🗼 Leuchtturm', penpal: '📮 Brieffreunde', party: '🎉 Geburtstagsparty' };
 export const APPS_V = [['florist', '💐', 'Blumen', '#ffc8e0'], ['petschool', '🐾', 'Tierschule', '#f0d8b0'], ['olympia', '🏅', 'Olympiade', '#c8e0ff'], ['hunt', '🔍', 'Suche', '#d8f0c0'], ['penpal', '📮', 'Post', '#ffd8a8'], ['party', '🎉', 'Party', '#ffd0f0']];
-export const APP_PANELS_V = { rooms: ['xbuild'], florist: ['florist'], petschool: ['petschool'], olympia: ['olympia'], hunt: ['hunt'], penpal: ['penpal'], party: ['party'] };
+export const APP_PANELS_V = { florist: ['florist'], petschool: ['petschool'], olympia: ['olympia'], hunt: ['hunt'], penpal: ['penpal'], party: ['party'] };
 
 export const PANELS_V = {
-  xbuild(s) {
-    let h = hero('🪜 Mehr Platz im Haus', 'Dachboden & Keller', 'Ab Ausbaustufe 3 könnt ihr einen Dachboden und einen Keller einrichten. Danach liegt eine Treppe in der Tasche – im Haus aufstellen, antippen und hinauf bzw. hinunter. Mit dem 🖌️ Farbpinsel (Krämerladen) könnt ihr im Baumodus Möbel umlackieren.');
-    for (const id of Object.keys(V.XROOMS).filter(k => V.XROOMS[k].price)) { const X = V.XROOMS[id], has = !!s.xrooms?.[id]; h += row(X.icon, X.name + (has ? ' <span class="lv">✓ gebaut</span>' : ''), has ? 'Treppe oder Tür im Haus aufstellen, um hinzukommen' : `${fmt(X.price)} Taler aus der Inselkasse`, has ? '' : btn(`🪙 ${fmt(X.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < X.price || s.up.house < X.house)); }
-    h += row(itemIcon('farbpinsel'), 'Farbpinsel', '600 Taler · Baumodus im Haus ➜ 🎨 Lackieren', s.inv.farbpinsel > 0 ? '✓' : btn('🪙 600', { t: 'buy', id: 'farbpinsel', n: 1 }, 'pink', s.money < 600));
-    return h;
-  },
   compost(s) {
     const C = s.compost || {}, inv = Object.entries(s.inv || {}).filter(([id, n]) => n > 0 && V.COMPOST_IN(id));
     let h = hero('🟫 Komposter', `${C.pts || 0} Teile drin · ${C.ready || 0}× Kompost fertig`, 'Unkraut, Äste und übriges Obst oder Gemüse hinein – je 4 Teile werden über Nacht zu Kompost, dabei kriechen Regenwürmer heraus. Kompost in der Leiste wählen und auf ein wachsendes Beet streuen, Würmer machen das Angeln besser.');

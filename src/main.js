@@ -18,6 +18,7 @@ import * as backup from './backup.js';
 import * as cloud from './cloud.js';
 import * as SW from './serverwelt.js';
 import * as E19 from './extras19.js';
+import * as E20 from './extras20.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
 import * as PAT from './patterns.js';
@@ -2919,6 +2920,10 @@ function gameFrame(dt, now) {
   });
   if (panels.open === 'map' || panels.open === 'pirate') drawMap();
   if (panels.open === 'stars') drawStars();
+  // Inselleben 20: Ereignis des Tages ankündigen, Bescheid sagen, wenn es geschafft ist, Rübenkurs melden (wer Rüben hat)
+  if (G.ev20 !== s.day) { G.ev20 = s.day; G.ev20done = false; const e = E20.eventOf(s.day); if (e) setTimeout(() => toast(`${e[1]} Heute: ${e[2]} – schau im Handy unter 🎪 Heute.`), 2500); }
+  if (!G.ev20done && E20.eventDone(s) && !E20.eventPaid(s)) { G.ev20done = true; toast('🎪 Tagesereignis geschafft! Belohnung im Handy unter 🎪 Heute abholen.'); play('ach'); }
+  if (S.inside(me) === false && s.turnip?.p && (s.inv.ruebe || 0) > 0) { const hd = s.day * 2 + (6 + s.dayTime * 18 >= 12 ? 1 : 0), p = S.turnipPrice(s); if (G.turnip20 !== hd) { if (G.turnip20 !== undefined && p) toast(`🍠 Neuer Rübenkurs: ${p} Taler (Einkauf ${s.turnip.buy})${p >= s.turnip.buy * 1.3 ? ' – das lohnt sich!' : ''}`); G.turnip20 = hd; } }
   if (s.balloon && G.balloonSeen !== s.balloon.id) { G.balloonSeen = s.balloon.id; toast('🎈 Ein Geschenkballon schwebt über die Insel! Schnapp dir die Schleuder.'); play('chat'); }
   const zone = zoneOf(me), fireD = zone === 'island' ? Math.min(...Object.entries(s.obj || {}).filter(([, o]) => o?.k === 'strandgrill' || o?.k === 'lagerfeuer').map(([k]) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - me.x, z - me.z); }), 99) : 99;
   ambience({ day: info.day, night: info.night, rain: XS.isRainy(s) && !S.inside(me), storm: s.weather === 'storm', fog: s.weather === 'fog', walking: me.m && !me.rh, area: me.x < -150 ? S.areaOf(me) : zone === 'depths' ? 'hoehle' : null, underwater: zone === 'reef' || zone === 'wreck', fire: fireD < 6 ? 1 - fireD / 6 : 0 });
@@ -2932,7 +2937,7 @@ function gameFrame(dt, now) {
   if (now > (G.nextChatter || 0) && !G.talk && !s.wedding) { // (bei der Hochzeit sind alle still)
     G.nextChatter = now + 14000 + Math.random() * 12000;
     const near = [...(world.npcM || [])].filter(([, e]) => e.awake && Math.hypot(e.x - me.x, e.z - me.z) < 7);
-    if (near.length) { const [id] = near[Math.floor(Math.random() * near.length)]; world.npcBubble(id, npcLine(id, talkCtx(id))); }
+    if (near.length) { const [id] = near[Math.floor(Math.random() * near.length)]; world.npcBubble(id, (Math.random() < 0.4 && E20.gossip(s)) || npcLine(id, talkCtx(id))); } // ab und zu Inselklatsch: Ereignis, Rübenkurs, Treibgut
   }
 
   // HUD

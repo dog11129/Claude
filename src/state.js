@@ -28,6 +28,7 @@ import * as E16 from './extras16.js';
 import * as E17 from './extras17.js';
 import * as E18 from './extras18.js';
 import * as E19 from './extras19.js';
+import * as E20 from './extras20.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -1323,6 +1324,7 @@ const ACTIONS = {
     s.stats.turnipSpent = (s.stats.turnipSpent || 0) + cost;
     addInv(s, 'ruebe', a.n);
     out.msg = `🍠 ${a.n} Rüben gekauft – verkauft sie diese Woche im Krämerladen, bevor sie faulen!`;
+    E20.turnipBought(s, out); // Hoppels Treuekarte
     out.snd = 'coin';
     return true;
   },
@@ -1683,7 +1685,7 @@ const ACTIONS = {
   sell(s, a, out) {
     if (!has(ITEMS, a.id) || !(price(s, a.id) > 0) || !isCount(a.n) || !takeInv(s, a.id, a.n)) return false;
     const m = price(s, a.id) * a.n;
-    if (ITEMS[a.id].turnip) s.stats.turnipProfit = (s.stats.turnipProfit || 0) + m - (s.turnip?.buy || 0) * a.n;
+    if (ITEMS[a.id].turnip) { s.stats.turnipProfit = (s.stats.turnipProfit || 0) + m - (s.turnip?.buy || 0) * a.n; E20.turnipSold(s, Math.round(m / a.n), a.n); } // Rüben-Rekorde
     s.money += m;
     s.stats.earned += m;
     out.msg = `+${m} Taler`;
@@ -1915,7 +1917,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2143,7 +2145,7 @@ function resolveBase(s, me, sel, at) {
     if (b && Math.hypot(b.x - me.x, b.z - me.z) < 5) return { a: { t: 'pop', id: s.balloon.id }, label: '🎯 Schießen!', tiles: [] };
     return { label: s.balloon ? '🎈 Lauf unter den Ballon!' : '🎈 Kein Ballon in Sicht', tiles: [] };
   }
-  const wr = V.resolveIslandV(s, me, sel, at, x, z) || W4.resolveIslandW(s, me, sel, at, x, z);
+  const wr = V.resolveIslandV(s, me, sel, at, x, z) || W4.resolveIslandW(s, me, sel, at, x, z) || E20.resolveIsland20(s, me, sel, at, x, z); // … Treibgut, Treffen der Nachbarn
   if (wr) return wr;
   if (sel.startsWith('pave:')) {
     const type = sel.slice(5);
@@ -2198,7 +2200,7 @@ function resolveBase(s, me, sel, at) {
   if (sel === 'spade') return { label: '🪏 Vor einen Baum oder eine Palme stellen', tiles: one };
   if (ITEMS[sel]?.seed) return canPlace(s, x, z) ? { a: { t: 'plant', x, z, item: sel }, label: `${ITEMS[sel].icon} Pflanzen`, tiles: one } : { label: 'Hier kann man nichts pflanzen', tiles: one };
   if (PLACE[sel]) return { label: '🔨 Aufstellen geht im Baumodus', tiles: one };
-  return { label: '', tiles: one };
+  return E20.resolveDrift20(s, x, z) || { label: '', tiles: one }; // Treibgut am Strand (Inselleben 20) – nur, wenn hier sonst nichts ist
 }
 
 // Insel-Erweiterungen: Kiefern, Pilze, Beeren, Bienenstöcke, Blumen, Erzadern; im Süden geht es zurück

@@ -40,7 +40,16 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### ⛵ Neu: Neue Ufer (Inselleben 19)
+### 🎪 Neu: Inseltrubel (Inselleben 20)
+- **Jeden Tag ist etwas los:** An den meisten Tagen gibt es ein Tagesereignis mit gemeinsamer Aufgabe – Angelfieber, Krabbeltag, Erntetag, Schlemmertag, Strandtag, Holztag, Gartentag, Schatzsuchertag. Gezählt wird, was ihr an diesem Tag zusammen schafft; die Belohnung (1.000 bis 1.500 Taler) holt ihr im Handy unter **🎪 Heute** ab. Über dem Dorfplatz hängt dann eine Wimpelkette.
+- **Treffen der Nachbarn:** Bei der Straßenmusik (16–19 Uhr rund um den Dorfbaum) und beim Inselpicknick (12–14 Uhr am Teich) kommen alle Nachbarn zusammen. Wer dazukommt, macht mit – seid ihr beide dabei, gibt es Herzpunkte.
+- **Treibgut:** Jeden Morgen spült das Meer zwei Kisten an den Strand (am Strandtag vier) – darin Taler, Holz, Muscheln, Eisen, Sternsplitter oder kleine Deko.
+- **Rübenbörse:** Jeden Tag kursiert ein Gerücht zum Kurs (vier von fünf stimmen), der beste Verkaufspreis steht als Rekord im Rüben-Fenster, Hoppels Treuekarte bringt an jedem vierten Einkaufssonntag 20 Rüben geschenkt, und wer Rüben hat, bekommt bei jedem neuen Kurs Bescheid. Faule Rüben taugen jetzt als Kompost.
+- **Inselklatsch:** Die Nachbarn reden über das, was gerade los ist – das Ereignis des Tages, den Rübenkurs, den Nachtmarkt, Treibgut am Strand.
+- **App 🎪 Heute:** das Ereignis des Tages mit Fortschritt, Treibgut, Rübenkurs mit Gerücht und die nächsten fünf Tage auf einen Blick (Hoppel, Tombola, Nachtmarkt, Wohnwert-Verein, Feste).
+- Behoben: Steht etwas Aufgestelltes direkt neben einer Stempelstelle, drängelt sich die Stempelstelle nicht mehr vor.
+
+### ⛵ Neue Ufer (Inselleben 19)
 - **Pension:** Ein Gästezimmer mit Bett bringt jeden Morgen Miete – je wohnlicher eingerichtet, desto mehr Sterne und Taler (etwa 550 bis 2.200 je Nacht). Jeder Gast hat einen Wunsch (viel Grün, Bilder an der Wand, Kuscheltiere …); ist er erfüllt, zahlt er die Hälfte obendrauf. Kasse und Gästebuch: Handy ➜ 💰 Einnahmen.
 - **🏖️ Sonnenbucht (neuer Ort):** Seekarte bei Käpt'n Flossi am Steg (60.000 Taler, danach fährt das Boot kostenlos). Eine Bucht mit Bohlenweg, Palmen, Rezeption und drei Bauplätzen für Ferienhäuser (45.000 / 65.000 / 90.000 Taler). Jedes Ferienhaus ist ein eigenes Zimmer zum Einrichten – mit Tapeten, Fenstern, Licht und Vergrößern wie im Haus – und bringt Miete wie das Gästezimmer.
 - **🍎 Sonnenhang (neuer Ort):** Seekarte 40.000 Taler. 18 Obstbäume auf Terrassen tragen jeden Tag je zwei Früchte; was hängen bleibt, pflückt der Erntehelfer am nächsten Morgen in die Kiste. **Hugos Ankauf** sucht jeden Tag zwei Warengruppen (Obst, Gemüse & Pilze, Fisch, Käfer, Gekochtes) und zahlt dafür 40 % mehr – bis zu 60 Stück am Tag.

@@ -53,6 +53,7 @@ import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry } f
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
+import { npcOverride20 } from './world-extra15.js';
 import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, TREE_FRUIT, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
 import { grass as onGrass } from './island.js';
 import { nightOpen, NIGHT_AT } from './extras.js';
@@ -1430,7 +1431,7 @@ export class World {
     const visit = (id, t) => ({ x: 2.6 + Math.sin(t * 0.07) * 0.6, z: 4.3 + Math.sin(t * 0.05) * 0.25, walking: Math.abs(Math.cos(t * 0.07)) > 0.6 });
     const party = grillParty(s), gp = party ? party.split(',').map(Number) : null;
     const partyPos = (id, t) => { const a = NPC_IDS.indexOf(id) / NPC_IDS.length * Math.PI * 2 + 0.3, r = 2 + Math.sin(t * 0.2 + a) * 0.15; return { x: gp[0] + Math.cos(a) * r, z: gp[1] + Math.sin(a) * r, walking: false }; };
-    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
+    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcOverride20(this, s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
     if (gp && this.time > (this.singT || 0)) {
       this.singT = this.time + 4 + Math.random() * 4;
       const id = NPC_IDS[Math.floor(Math.random() * NPC_IDS.length)];

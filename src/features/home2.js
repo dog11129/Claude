@@ -83,7 +83,7 @@ export function kilnMorning(s) {
 }
 
 // ---------- Kompost: Unkraut & Ernte-Reste hinein, morgens Kompost und Regenwürmer ----------
-export const COMPOST_IN = id => id === 'unkraut' || id === 'ast' || ITEMS[id]?.cat === 'fruit' || !!CROPS[id];
+export const COMPOST_IN = id => id === 'unkraut' || id === 'ast' || id === 'faule_ruebe' || ITEMS[id]?.cat === 'fruit' || !!CROPS[id];
 export function compost(s, a, out) {
   const C = s.compost;
   if (!Object.values(s.obj || {}).some(o => o?.k === 'komposter')) return false;
