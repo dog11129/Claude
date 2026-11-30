@@ -5,7 +5,7 @@
 import { FURNITURE, styleDef } from './furni-data.js';
 import * as S from './state.js';
 import * as X from './extras.js';
-import { XROOMS, XGROW, xsize, xroomOpen } from './features/home2.js';
+import { XROOMS, XGROW, xsize, xroomOpen, xroom as buildRoom } from './features/home2.js';
 import { note, fmt, hour } from './features/util.js';
 import { addLove } from './features/love.js';
 
@@ -16,6 +16,27 @@ export const roomIds = s => [null, ...Object.keys(XROOMS).filter(id => xroomOpen
 export const roomName = id => (id ? `${XROOMS[id].icon} ${XROOMS[id].name}` : '🏡 Haus');
 // alles, was in einem Zimmer steht, liegt und hängt
 export const stuff = R => [R.items, R.rugs, R.walls].flatMap(m => Object.values(m || {})).filter(o => FURNITURE[o?.k]);
+
+// ---------- Schutz vor älteren Spielfassungen ----------
+// Wer die Seite seit Tagen offen hat, spielt noch mit altem Code – der kennt die Anbauten nicht und räumt sie beim Laden aus
+// s.xrooms. Deshalb hängt jeder Anbau zusätzlich in s.h17.safe (dasselbe Objekt, also immer aktuell; h17 lässt alter Code in
+// Ruhe). Fehlt ein Anbau in s.xrooms, kommt er samt Einrichtung von dort zurück.
+const ANBAU = ['bed', 'kitchen', 'bath', 'garden'];
+function keep(s) {
+  const safe = s.h17.safe = obj(s.h17.safe), rooms = s.xrooms = obj(s.xrooms);
+  for (const id of ANBAU) {
+    const isRoom = h => !!h && typeof h === 'object' && !!h.items && typeof h.items === 'object', h = isRoom(rooms[id]) ? rooms[id] : isRoom(safe[id]) ? safe[id] : null;
+    if (!h) { delete safe[id]; continue; }
+    for (const m of ['items', 'rugs', 'walls']) h[m] = obj(h[m]);
+    h.wall ||= XROOMS[id].wall; h.floor ||= XROOMS[id].floor;
+    rooms[id] = safe[id] = h;
+  }
+}
+function xroom(s, a, out) { // Zimmer bauen (features/home2.js) – und den Anbau gleich sichern
+  if (!buildRoom(s, a, out)) return false;
+  need(s); keep(s);
+  return true;
+}
 
 // ---------- Zimmer vergrößern ----------
 export function grow17(s, a, out) {
@@ -142,6 +163,7 @@ export function moment17(s, a, out) {
 export function migrate17(s) {
   const H = s.h17 = obj(s.h17);
   H.ideen = obj(H.ideen); H.mom = obj(H.mom); H.mom.done = obj(H.mom.done); H.seen = obj(H.seen); H.ms = obj(H.ms);
+  keep(s);
   for (const h of Object.values(obj(s.xrooms))) if (h && typeof h === 'object') h.lv = Math.min(XGROW.length, Math.max(0, h.lv | 0));
 }
 // nur beim Gastgeber (tickX): der Brief kommt genau einmal
@@ -152,4 +174,4 @@ export function tick17(s) {
   note(s, '🏡 Neu: Traumhaus', 'Ihr Lieben,\nder Zimmermann war da! Ab jetzt könnt ihr anbauen: Schlafzimmer, Wohnküche, Badezimmer und Wintergarten – und jedes Zimmer lässt sich vergrößern, neu tapezieren und mit eigenen Mustern gestalten.\nSchaut im Inselhandy unter 🏡 Traumhaus: Dort warten auch zwölf Wohnideen und gemütliche Momente für euch zwei.\nZum Start schenke ich euch einen Paravent.\n\nEure Rosi', 'paravent');
   return true;
 }
-export const E17_ACTIONS = { grow17, style17, idee17, moment17 };
+export const E17_ACTIONS = { xroom, grow17, style17, idee17, moment17 };

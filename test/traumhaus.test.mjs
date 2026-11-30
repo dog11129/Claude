@@ -18,7 +18,7 @@ const build = (s, id) => { assert.equal(act(s, { t: 'xroom', op: 'build', id }).
 test('Alte Spielstände: neue Felder kommen dazu, Laden verteilt nichts, zweimal Laden ändert nichts', () => {
   const old = S.newFarm('Alt'); delete old.h17; old.money = 777; old.xrooms = { attic: { wall: 'holz', floor: 'dielen', items: {}, rugs: {}, walls: {} } };
   const s = S.migrate(JSON.parse(JSON.stringify(old)));
-  assert.deepEqual(Object.keys(s.h17).sort(), ['ideen', 'mom', 'ms', 'seen']);
+  assert.deepEqual(Object.keys(s.h17).sort(), ['ideen', 'mom', 'ms', 'safe', 'seen']);
   assert.equal(s.xrooms.attic.lv, 0);
   assert.equal(s.money, 777);
   const once = JSON.stringify([s.h17, s.xrooms]), mails = s.mail.length;
@@ -28,6 +28,27 @@ test('Alte Spielstände: neue Felder kommen dazu, Laden verteilt nichts, zweimal
   s.h17 = { ideen: 'kaputt', mom: 7, ms: [1] }; s.xrooms.attic.lv = 99;
   S.migrate(s);
   assert.deepEqual(s.h17.ideen, {}); assert.deepEqual(s.h17.mom.done, {}); assert.equal(s.xrooms.attic.lv, V.XGROW.length);
+});
+
+test('Ältere Spielfassung als Gastgeber: ein Anbau, den sie beim Laden wegräumt, kommt samt Einrichtung zurück', () => {
+  const s = fresh(), h = build(s, 'bed');
+  h.items['1,1'] = { k: 'sessel', r: 0 };
+  assert.equal(s.h17.safe.bed, s.xrooms.bed, 'dasselbe Objekt – die Sicherung ist immer aktuell');
+  const old = JSON.parse(JSON.stringify(s));
+  delete old.xrooms.bed; // das macht eine Fassung, die das Schlafzimmer nicht kennt
+  const t = S.migrate(old);
+  assert.equal(t.xrooms.bed.items['1,1'].k, 'sessel');
+  assert.equal(t.h17.safe.bed, t.xrooms.bed);
+  // nach normalem Laden hängen beide wieder am selben Objekt; Dachboden und Keller brauchen das nicht
+  const u = S.migrate(JSON.parse(JSON.stringify(s)));
+  u.xrooms.bed.items['2,2'] = { k: 'stuhl', r: 0 };
+  assert.equal(u.h17.safe.bed.items['2,2'].k, 'stuhl');
+  build(u, 'attic');
+  assert.deepEqual(Object.keys(u.h17.safe), ['bed']);
+  u.h17.safe = { bed: 'kaputt', kitchen: { items: 5 }, toString: 1 };
+  delete u.xrooms.bed;
+  S.migrate(u);
+  assert.equal(u.xrooms.bed, undefined); assert.equal(u.xrooms.kitchen, undefined);
 });
 
 test('Begrüßungsbrief mit Paravent kommt genau einmal (nur beim Gastgeber)', () => {
