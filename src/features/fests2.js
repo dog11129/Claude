@@ -20,6 +20,7 @@ const near = (me, at, px, pz, r = 1.3) => Math.hypot(px - at[0], pz - at[1]) < r
 export function resolveFests(s, me, at) {
   if (S.zoneOf(me) !== 'island') return null;
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
+  if (s.obj?.[`${Math.round(px)},${Math.round(pz)}`]) return null; // wer direkt auf etwas Aufgestelltes zeigt, meint das – nicht das Fest daneben
   if (paradeTime(s) && near(me, PARADE_AT, px, pz) && s.parade?.done !== s.day) return { ui: 'parade', label: '🏮 Laternenumzug beginnen', tiles: [] };
   if (fwTime(s) && near(me, FW_AT, px, pz) && s.newyear?.day !== s.day) return { ui: 'fireworks', label: '🎆 Countdown starten!', tiles: [] };
   if (gymTime(s) && near(me, GYM_AT, px, pz)) return s.gym?.[who(s)]?.last === s.day ? { label: '🤸 Für heute geturnt – bis morgen früh!', tiles: [] } : { ui: 'gym', label: '🤸 Morgengymnastik mitmachen', tiles: [] };

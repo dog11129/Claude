@@ -192,3 +192,11 @@ T('Rückkehr aus den Gebieten: an jedem Tor gibt es eine freie Ankunftsstelle', 
   for (const A of Object.values(AREAS)) assert.ok([[0, 1.3], [1, 1.3], [-1, 1.3], [0, 2.3]].some(([a, b]) => !P.some(([c, d]) => S.blocked(s, A.gate[0] + a + c, A.gate[1] + b + d))));
   assert.match(src('main.js'), /find\(\(\[a, b\]\) => freeAt\(B\.gate\[0\] \+ a, B\.gate\[1\] \+ b\)\)/);
 });
+T('Aufgestelltes neben einer Stempelstelle: wer darauf zeigt, bekommt das Aufgestellte – die Stempelstelle bleibt daneben erreichbar', async () => {
+  const { STAMPS } = await import('../src/features/stamps.js'), s = fresh(), P = STAMPS.find(p => p[0] === 'dorf'), x = Math.round(P[3]), z = Math.round(P[4]);
+  assert.match(S.resolve(s, { x, z: z + 1, ry: Math.PI }, 'hand', { x: P[3], z: P[4] }).label, /Stempel/);
+  s.obj[`${x},${z}`] = { k: 'huehnerstall', r: 0, t: 0 }; s.inv.weizen = 2;
+  assert.equal(S.resolve(s, { x, z: z + 1, ry: Math.PI }, 'hand', { x, z }).a?.op, 'feed', 'der Stall, nicht der Stempel');
+  const side = [[x - 1, z], [x + 1, z], [x, z - 1], [x, z + 1]].find(([a, b]) => Math.hypot(a - P[3], b - P[4]) < 1.2);
+  assert.match(S.resolve(s, { x: side[0], z: side[1] + 1, ry: Math.PI }, 'hand', { x: side[0], z: side[1] }).label, /Stempel/, 'vom Nachbarfeld aus geht der Stempel weiter');
+});

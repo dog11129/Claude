@@ -60,7 +60,7 @@ export function resolveIslandW(s, me, sel, at, x, z) {
   }
   if (cap) return s.day >= cap.open ? (sel === 'shovel' ? { a: { t: 'capsule', op: 'open', x, z }, label: '⏳ Zeitkapsel ausgraben!', tiles: one } : { label: '⏳ Zeitkapsel – mit der Schaufel ausgraben!', tiles: one }) : { label: `⏳ Zeitkapsel von ${cap.by} – noch ${cap.open - s.day} Tage`, tiles: one };
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
-  const st = resolveStamp(s, me, at);
+  const st = s.obj?.[`${x},${z}`] ? null : resolveStamp(s, me, at); // wer direkt auf etwas Aufgestelltes zeigt, meint das – nicht die Stempelstelle daneben
   if (st) return st;
   const tp = tidePoolAt(px, pz);
   if (tp >= 0) return !tideLow(s) ? { label: '🌊 Felsbecken – bei Flut unter Wasser (Ebbe: 6–9 & 15–18 Uhr)', tiles: [] } : s.tidepool[tp] === s.day ? { label: '🌊 Heute schon leer', tiles: [] } : { a: { t: 'tide', op: 'pick', i: tp }, label: '🌊 Im Felsbecken suchen', tiles: [] };
