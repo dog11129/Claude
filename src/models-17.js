@@ -31,7 +31,7 @@ const WOOD = 0xd9a86c, WOODD = 0xa87449, WOODL = 0xeac894, CREAM = 0xfff3e0, WHI
 const BOOK = [ROSE, SKY, BUTTER, MINT, LILA, RED, 0x7fb0e0, 0xf2a65a, CREAM, DLEAF];
 
 // Tür im Rahmen: Türblatt in der Zimmerfarbe, zwei Kassetten, Messingknauf und ein kleines Zeichen, wohin es geht
-const door = (col, panel, sign) => () => [
+export const door = (col, panel, sign) => () => [
   X(0.94, 0.05, 0.34, WOODD, 0, 0.025, 0), X(0.1, 1.92, 0.18, CREAM, -0.42, 0.96, 0), X(0.1, 1.92, 0.18, CREAM, 0.42, 0.96, 0), X(0.94, 0.1, 0.18, CREAM, 0, 1.97, 0),
   X(0.74, 1.87, 0.07, col, 0, 0.985, 0), X(0.54, 0.62, 0.09, panel, 0, 0.5, 0), X(0.54, 0.74, 0.09, panel, 0, 1.36, 0),
   B(0.045, BRASS, 0.28, 0.95, 0.06), B(0.045, BRASS, 0.28, 0.95, -0.06), ...sign,

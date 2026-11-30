@@ -93,7 +93,7 @@ export function sceneScore(theme) {
   if (theme === 'tiere') base = Math.min(70, Object.values(C.G.players).filter(p => p.look?.pet && near(p.x, p.z)).length * 15 + objs.filter(k => PLACE[k]?.farm).length * 20 + objs.filter(k => k === 'schmetterlingshaus').length * 15 + (C.world.bfM?.size || 0) * 5);
   if (theme === 'strand') { let n = 0; for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) if (S.sandX(Math.round(cx) + x, Math.round(cz) + z)) n++; base = n > 8 ? Math.min(70, 30 + Object.keys(s.castles || {}).filter(k => near(...k.split(',').map(Number))).length * 12 + Object.keys(s.shells || {}).filter(k => near(...k.split(',').map(Number))).length * 4 + objs.filter(k => ['strandkorb', 'sonnenschirm', 'liegestuhl', 'surfbrett', 'strandgrill'].includes(k)).length * 8) : 0; }
   if (theme === 'wetter') base = !S.inside(me) ? { rain: 55, snow: 60, storm: 70, fog: 60 }[s.weather] || (s.rainbow ? 50 : 8) : 0;
-  if (theme === 'zuhause' && S.inside(me)) { const R = S.roomOf(s, S.roomIdAt(me.z)), all = [...Object.values(R.items), ...Object.values(R.rugs), ...Object.values(R.walls)]; base = Math.min(70, all.length * 4 + new Set(all.map(o => FURNITURE[o.k]?.cat)).size * 4); }
+  if (theme === 'zuhause' && S.inside(me)) { const R = S.roomOf(s, S.roomIdAt(me.z)), all = [...Object.values(R.items), ...Object.values(R.rugs), ...Object.values(R.walls), ...Object.values(R.tops || {})]; base = Math.min(70, all.length * 4 + new Set(all.map(o => FURNITURE[o.k]?.cat)).size * 4); }
   const bonus = Math.min(15, (Object.values(C.G.players).filter(p => p.emoteUntil > performance.now()).length) * 8) + Math.floor(Math.random() * 15);
   return Math.max(0, Math.min(100, Math.round(base + bonus)));
 }

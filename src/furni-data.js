@@ -1,6 +1,7 @@
 // Möbel-, Tapeten- und Bodenkatalog als reine Daten (ohne three.js, damit die Spiellogik in Node-Tests läuft).
 // cat: sitzen | tische | betten | licht | deko | pflanzen | teppiche | kueche | bad | wand
 import { FURN2, RARE10 } from './furni-data2.js';
+import { FURN_TOP, FURN_SMALL, FURN_CUT } from './furni-tops.js';
 export const FURNITURE = {
   stuhl:          { name: 'Holzstuhl',       icon: '🪑', buy: 140,  lvl: 1, cat: 'sitzen',   w: 1, d: 1, solid: true, sit: true, craft: { holz: 6 } },
   hocker:         { name: 'Pilzhocker',      icon: '🍄', buy: 80,   lvl: 1, cat: 'sitzen',   w: 1, d: 1, solid: true, sit: true, craft: { holz: 3 } },
@@ -216,6 +217,80 @@ Object.assign(FURNITURE, {
   sternprojektor: { name: 'Sternprojektor',    icon: '🌌', buy: 0, lvl: 1, cat: 'licht',  w: 1, d: 1, solid: true, glow: true, rare: 'h17' },
 });
 
+// ---------- Inselleben 18 „Wohnglück“ ----------
+Object.assign(FURNITURE, {
+  // Türen zu den vier weiteren Zimmern
+  tuer_bibliothek: { name: 'Tür zur Bibliothek', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_ankleide: { name: 'Tür zum Ankleidezimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_spielzimmer: { name: 'Tür zum Spielzimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_gaestezimmer: { name: 'Tür zum Gästezimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  // 🤍 Serie Nordlicht: helles Holz, Weiß, ein bisschen Nebelblau
+  nord_sofa: { name: 'Nordlicht-Sofa', icon: '🛋️', buy: 1400, lvl: 3, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, set: 'nord' },
+  nord_sessel: { name: 'Nordlicht-Sessel', icon: '💺', buy: 620, lvl: 2, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, set: 'nord' },
+  nord_stuhl: { name: 'Nordlicht-Stuhl', icon: '🪑', buy: 220, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, set: 'nord' },
+  nord_couchtisch: { name: 'Nordlicht-Couchtisch', icon: '☕', buy: 380, lvl: 2, cat: 'tische', w: 1, d: 1, solid: true, set: 'nord' },
+  nord_esstisch: { name: 'Nordlicht-Esstisch', icon: '🍽️', buy: 760, lvl: 2, cat: 'tische', w: 2, d: 1, solid: true, set: 'nord' },
+  nord_nachttisch: { name: 'Nordlicht-Nachttisch', icon: '🕯️', buy: 320, lvl: 2, cat: 'tische', w: 1, d: 1, solid: true, set: 'nord' },
+  nord_sideboard: { name: 'Nordlicht-Sideboard', icon: '🗄️', buy: 980, lvl: 3, cat: 'betten', w: 2, d: 1, solid: true, set: 'nord' },
+  nord_regal: { name: 'Nordlicht-Regal', icon: '📚', buy: 720, lvl: 3, cat: 'betten', w: 1, d: 1, solid: true, set: 'nord' },
+  nord_bett: { name: 'Nordlicht-Bett', icon: '🛏️', buy: 1900, lvl: 3, cat: 'betten', w: 2, d: 2, solid: true, bed: true, set: 'nord' },
+  nord_stehlampe: { name: 'Nordlicht-Bogenlampe', icon: '💡', buy: 540, lvl: 2, cat: 'licht', w: 1, d: 1, solid: true, glow: true, set: 'nord' },
+  nord_teppich: { name: 'Nordlicht-Teppich', icon: '⬜', buy: 460, lvl: 2, cat: 'teppiche', w: 2, d: 2, solid: false, rug: true, set: 'nord' },
+  nord_bild: { name: 'Nordlicht-Bild', icon: '🖼️', buy: 260, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, set: 'nord' },
+  // 👑 Serie Samt & Gold: Smaragdgrün, Altrosa, Marmor und Messing
+  samt_sofa: { name: 'Samtsofa', icon: '🛋️', buy: 2600, lvl: 5, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, set: 'samt' },
+  samt_sessel: { name: 'Samtsessel', icon: '💺', buy: 1200, lvl: 4, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, set: 'samt' },
+  samt_hocker: { name: 'Samthocker', icon: '🟢', buy: 420, lvl: 3, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, set: 'samt' },
+  samt_tisch: { name: 'Marmortisch', icon: '⚪', buy: 980, lvl: 4, cat: 'tische', w: 1, d: 1, solid: true, set: 'samt' },
+  samt_konsole: { name: 'Konsolentisch', icon: '🪞', buy: 1500, lvl: 5, cat: 'tische', w: 2, d: 1, solid: true, set: 'samt' },
+  samt_bett: { name: 'Samtbett', icon: '🛏️', buy: 3800, lvl: 6, cat: 'betten', w: 2, d: 2, solid: true, bed: true, set: 'samt' },
+  samt_schrank: { name: 'Goldschrank', icon: '🚪', buy: 2200, lvl: 5, cat: 'betten', w: 1, d: 1, solid: true, set: 'samt' },
+  samt_lampe: { name: 'Messinglampe', icon: '💡', buy: 880, lvl: 4, cat: 'licht', w: 1, d: 1, solid: true, glow: true, set: 'samt' },
+  samt_spiegel: { name: 'Sonnenspiegel', icon: '🪞', buy: 940, lvl: 4, cat: 'wand', w: 1, d: 1, solid: false, wall: true, set: 'samt' },
+  samt_teppich: { name: 'Samtteppich', icon: '🟩', buy: 1100, lvl: 4, cat: 'teppiche', w: 2, d: 2, solid: false, rug: true, set: 'samt' },
+  samt_vitrine: { name: 'Glasvitrine', icon: '🏺', buy: 1900, lvl: 5, cat: 'deko', w: 1, d: 1, solid: true, set: 'samt' },
+  samt_barwagen: { name: 'Barwagen', icon: '🥂', buy: 1300, lvl: 4, cat: 'kueche', w: 1, d: 1, solid: true, set: 'samt' },
+  // Kleine Deko – wie gemacht, um sie auf Tische, Kommoden und Regale zu stellen
+  buecherstapel: { name: 'Bücherstapel', icon: '📚', buy: 120, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  zeitschriften: { name: 'Zeitschriften', icon: '📰', buy: 90, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  bilderrahmen: { name: 'Bilderrahmen', icon: '🖼️', buy: 160, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  wecker: { name: 'Wecker', icon: '⏰', buy: 140, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  obstschale: { name: 'Obstschale', icon: '🍎', buy: 180, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  schmuckkaestchen: { name: 'Schmuckkästchen', icon: '💍', buy: 320, lvl: 2, cat: 'deko', w: 1, d: 1, solid: true },
+  laptop: { name: 'Laptop', icon: '💻', buy: 900, lvl: 3, cat: 'deko', w: 1, d: 1, solid: true },
+  spardose: { name: 'Sparschwein', icon: '🐷', buy: 260, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true },
+  glasglocke: { name: 'Rose unter Glas', icon: '🌹', buy: 480, lvl: 3, cat: 'deko', w: 1, d: 1, solid: true },
+  fruehstueckstablett: { name: 'Frühstückstablett', icon: '🥐', buy: 240, lvl: 2, cat: 'kueche', w: 1, d: 1, solid: true },
+  kakteentrio: { name: 'Kakteen-Trio', icon: '🌵', buy: 150, lvl: 1, cat: 'pflanzen', w: 1, d: 1, solid: true },
+  kristallvase: { name: 'Kristallvase', icon: '💐', buy: 340, lvl: 2, cat: 'pflanzen', w: 1, d: 1, solid: true },
+  kerzenleuchter: { name: 'Kerzenleuchter', icon: '🕯️', buy: 300, lvl: 2, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
+  duftkerze: { name: 'Duftkerze', icon: '🕯️', buy: 110, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
+  windlicht: { name: 'Windlicht', icon: '🏮', buy: 170, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
+  mondlicht: { name: 'Mond-Nachtlicht', icon: '🌙', buy: 280, lvl: 2, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
+  // 💞 Persönliches (Handy ➜ Traumhaus ➜ Persönliches): tragen eure Namen, euren Jahrestag, euer Lieblingstier
+  namensmatte: { name: 'Fußmatte mit euren Namen', icon: '🚪', buy: 0, lvl: 1, cat: 'teppiche', w: 1, d: 1, solid: false, rug: true, rare: 'pers' },
+  namensschild: { name: 'Namensschild', icon: '🪧', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'pers' },
+  jahrestagskalender: { name: 'Jahrestags-Kalender', icon: '📅', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'pers' },
+  lieblingstier: { name: 'Lieblingstier', icon: '🧸', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'pers' },
+});
+
+// Deko auf Möbeln (Inselleben 18): top = Höhe der Abstellfläche (Zahl, oder je Kachel eine Liste), small = passt darauf,
+// cut = steht auf einem eigenen Tischchen dieser Höhe (auf einer Abstellfläche wird nur der Teil darüber gezeigt).
+// Die Angaben misst tools/furni-tops.cjs an den echten Modellen aus (src/furni-tops.js).
+for (const [k, h] of Object.entries(FURN_TOP)) if (FURNITURE[k]) FURNITURE[k].top = h;
+for (const k of FURN_SMALL) if (FURNITURE[k]) FURNITURE[k].small = true;
+for (const [k, h] of Object.entries(FURN_CUT)) if (FURNITURE[k]?.small) FURNITURE[k].cut = h;
+// Höhe der Abstellfläche an einer Kachel des Möbels (dx, dz ab seiner Nordwest-Kachel, r = Drehung); -1 = dort geht nichts
+export function topAt(k, r, dx, dz) {
+  const f = FURNITURE[k], t = f?.top;
+  if (t === undefined) return -1;
+  if (typeof t === 'number') return t;
+  const [fw, fd] = r % 2 ? [f.d, f.w] : [f.w, f.d];
+  let cx = dx - (fw - 1) / 2, cz = dz - (fd - 1) / 2;
+  for (let i = 0; i < ((r % 4) + 4) % 4; i++) [cx, cz] = [-cz, cx]; // von der Welt zurück ins ungedrehte Modell
+  return t[Math.round(cx + (f.w - 1) / 2) * f.d + Math.round(cz + (f.d - 1) / 2)] ?? -1;
+}
+
 // Musterwerkstatt: eigene Tapeten und Böden heißen '~muster~grundfarbe~akzent' (Farben sechsstellig hex) – sie stehen
 // wie eine Katalog-Nummer in wall/floor des Zimmers, brauchen also keinen eigenen Platz im Spielstand.
 export const WALL_PATS = [['plain', 'Uni'], ['stripes', 'Streifen'], ['hstripes', 'Ringel'], ['dots', 'Punkte'], ['diamonds', 'Rauten'], ['checker', 'Karo'], ['flowers', 'Blümchen'],
@@ -231,3 +306,10 @@ export function styleDef(kind, id) {
   const m = /^~([a-z]+)~([0-9a-f]{6})~([0-9a-f]{6})$/.exec(typeof id === 'string' ? id : ''), pat = m && (kind === 'wall' ? WALL_PATS : kind === 'floor' ? FLOOR_PATS : []).find(p => p[0] === m[1]);
   return pat ? [id, 'Eigenes Muster: ' + pat[1], '#' + m[2], pat[0], '#' + m[3]] : null;
 }
+
+// ---------- Inselleben 18: Fenster, Vorhänge und Lichtstimmung je Zimmer ('' = wie bisher) ----------
+export const WINDOWS = [['', 'Sprossenfenster'], ['bogen', 'Rundbogen'], ['rund', 'Bullauge'], ['gitter', 'Rautengitter'], ['gross', 'Panoramafenster'], ['keins', 'Ohne Fenster']];
+export const CURTAINS = [['', 'Rosa', 'ffc9d6'], ['weiss', 'Weiß', 'ffffff'], ['creme', 'Creme', 'f6e7c8'], ['gelb', 'Sonnengelb', 'ffe08a'], ['mint', 'Mint', 'bfe8d6'], ['blau', 'Himmelblau', 'b9d8f2'],
+  ['flieder', 'Flieder', 'd9c8f5'], ['rot', 'Kirschrot', 'e8707a'], ['gruen', 'Tannengrün', '4f8f6a'], ['keine', 'Ohne Vorhang', null]];
+export const LIGHTS = [['', 'Tageslicht', null], ['warm', 'Kerzenschein', 'ffa860'], ['gold', 'Goldene Stunde', 'ffd070'], ['rosa', 'Rosenlicht', 'ff9ec4'], ['kuehl', 'Mondlicht', 'a8c8ff'],
+  ['gruen', 'Waldlicht', 'a8e8b0'], ['lila', 'Abendzauber', 'c8a8ff'], ['bunt', 'Lichterfest', 'bunt']];

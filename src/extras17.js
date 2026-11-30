@@ -15,13 +15,13 @@ const ownRoom = (s, id) => id === null || (typeof id === 'string' && Object.hasO
 export const roomIds = s => [null, ...Object.keys(XROOMS).filter(id => xroomOpen(s, id))];
 export const roomName = id => (id ? `${XROOMS[id].icon} ${XROOMS[id].name}` : '🏡 Haus');
 // alles, was in einem Zimmer steht, liegt und hängt
-export const stuff = R => [R.items, R.rugs, R.walls].flatMap(m => Object.values(m || {})).filter(o => FURNITURE[o?.k]);
+export const stuff = R => [R.items, R.rugs, R.walls, R.tops].flatMap(m => Object.values(m || {})).filter(o => FURNITURE[o?.k]);
 
 // ---------- Schutz vor älteren Spielfassungen ----------
 // Wer die Seite seit Tagen offen hat, spielt noch mit altem Code – der kennt die Anbauten nicht und räumt sie beim Laden aus
 // s.xrooms. Deshalb hängt jeder Anbau zusätzlich in s.h17.safe (dasselbe Objekt, also immer aktuell; h17 lässt alter Code in
 // Ruhe). Fehlt ein Anbau in s.xrooms, kommt er samt Einrichtung von dort zurück.
-const ANBAU = ['bed', 'kitchen', 'bath', 'garden'];
+const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree'].includes(id)); // die kennt eine alte Fassung nicht
 function keep(s) {
   const safe = s.h17.safe = obj(s.h17.safe), rooms = s.xrooms = obj(s.xrooms);
   for (const id of ANBAU) {
@@ -61,10 +61,15 @@ export function style17(s, a, out) {
   if (!kind || !ownRoom(s, id) || !styleDef(kind, a.id)) return false;
   if (id) S.roomOf(s, id); // legt das Baumhaus-Zimmer an, falls noch niemand oben war
   const store = id ? s.xrooms[id] : s.home;
-  if (store[kind] === a.id) return false;
+  // Tapete: ohne Seite alle Wände; 'n' nur die Rückwand, 'w'/'e' die linke bzw. rechte Wand (Inselleben 18)
+  const side = kind === 'wall' && ['n', 'w', 'e'].includes(a.side) ? a.side : null, field = side === 'w' ? 'wallW' : side === 'e' ? 'wallE' : kind;
+  if ((kind === 'floor' ? store.floor : store[field] || store.wall) === a.id && (side || kind !== 'wall' || (!store.wallW && !store.wallE))) return false;
   if (s.money < STYLE17) { out.msg = 'Nicht genug Taler.'; return false; }
   s.money -= STYLE17;
-  store[kind] = a.id;
+  if (side === 'n') { store.wallW ||= store.wall; store.wallE ||= store.wall; } // die Seitenwände behalten, was sie hatten
+  store[field] = a.id;
+  if (kind === 'wall' && !side) { delete store.wallW; delete store.wallE; }
+  for (const k of ['wallW', 'wallE']) if (store[k] === store.wall) delete store[k];
   if (a.id[0] === '~') s.stats.mixes = (s.stats.mixes || 0) + 1;
   out.msg = `${kind === 'wall' ? '🖌️ Neue Tapete' : '🪵 Neuer Boden'} – ${roomName(id)}!`;
   out.snd = 'coin';

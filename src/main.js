@@ -13,7 +13,7 @@ import { NPCS, npcLine, giftReply, festLine } from './npc.js';
 import { isWater, isSea, isBeach, walkable, coast, cliffZ, inRiver, onBridge, inPond, onPier, PATHS, PLAZA } from './island.js';
 import { zoneOf, clampPos, STREET, TROPIC, TOURS, BOAT_PRICE, shopOpen, concertNow } from './newleaf.js';
 import { loadAssets, loadTextures } from './assets.js';
-import { FLOORS, WALLS, FURNITURE } from './furni-data.js';
+import { FLOORS, WALLS, FURNITURE, topAt } from './furni-data.js';
 import * as backup from './backup.js';
 import * as cloud from './cloud.js';
 import * as SW from './serverwelt.js';
@@ -1459,6 +1459,7 @@ const panels = new Panels({
   act: a => send(a),
   async ui(kind, d) {
     if (kind === 'h17') { const { ui, ...set } = d; G.h17 = { ...G.h17, ...set }; panels.sig = null; return; } // Inselleben 17: Auswahl in der Musterwerkstatt
+    if (kind === 'p18') { send({ t: 'pers18', op: 'set', names: $('p18names')?.value, pet: { ...d.pet, name: $('p18pet')?.value } }); return; } // Inselleben 18: Persönliches – Eingabefelder immer mitspeichern
     if (kind.startsWith('w:')) { uiW(kind.slice(2), d); return; } // Inselleben 4 (client/fun2.js)
     if (kind.startsWith('v:')) { uiV(kind.slice(2), d); return; } // Inselleben 5 (client/fun3.js)
     if (kind.startsWith('e:')) { uiE(kind.slice(2), d); return; } // Inselleben 6 (client/fun4.js)
@@ -1946,7 +1947,7 @@ function buildCtx(at) {
     return { a: f.ok && money ? { t: 'movehouse', x, z } : null, label: !f.ok ? f.why : money ? `🏠 Haus hierher · ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler` : `🏠 Zu wenig Taler in der Inselkasse (${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")})`, tiles: f.tiles || [[x, z]], bx: x, bz: z, house: f };
   }
   if (b.mode === 'paint') { // Möbel lackieren (Farbpinsel)
-    const R = S.roomOf(G.s, b.room || null), h = S.homeAt(G.s, x, z, false, R) || S.homeAt(G.s, x, z, true, R), one = [[x + S.HOME_X, z + R.z0]];
+    const R = S.roomOf(G.s, b.room || null), h = S.homeAt(G.s, x, z, 'tops', R) || S.homeAt(G.s, x, z, false, R) || S.homeAt(G.s, x, z, true, R), one = [[x + S.HOME_X, z + R.z0]];
     if (!(G.s.inv.farbpinsel > 0)) return { label: '🖌️ Erst einen Farbpinsel kaufen', tiles: one, bx: x, bz: z };
     if (!h) return { label: '🖌️ Auf ein Möbelstück tippen', tiles: one, bx: x, bz: z };
     const c = ((h.o.c || 0) + 1) % V.TINTS.length;
@@ -1955,8 +1956,26 @@ function buildCtx(at) {
   const r = S.resolveBuild(G.s, b, x, z);
   return { ...r, bx: x, bz: z };
 }
+// Deko auf Möbeln: Wer mit etwas Kleinem (oder zum Aufheben) auf eine Tischplatte zeigt, meint den Tisch – nicht das Feld
+// dahinter, das der Blick auf dem Boden träfe. Liefert die Mitte der getroffenen Kachel mit Abstellfläche.
+function pickTop(cx, cy) {
+  const b = G.build;
+  if (!b?.inside || !(b.mode === 'remove' || (b.mode === 'place' && FURNITURE[b.item]?.small))) return null;
+  const R = S.roomOf(G.s, b.room || null);
+  let best = null;
+  for (const [k, o] of Object.entries(R.items)) {
+    if (!FURNITURE[o.k]?.top) continue;
+    const [ax, az] = k.split(',').map(Number);
+    for (const [i, j] of S.footprint(o.k, ax, az, o.r)) {
+      const h = topAt(o.k, o.r | 0, i - ax, j - az), p = h > 0 ? world.pick(cx, cy, h) : null;
+      if (p && Math.round(p.x - S.HOME_X) === i && Math.round(p.z - R.z0) === j && (!best || h > best.h)) best = { x: S.HOME_X + i, z: R.z0 + j, h };
+    }
+  }
+  return best;
+}
+const pickAt = (cx, cy) => pickTop(cx, cy) || world.pick(cx, cy);
 function buildTap(cx, cy) {
-  const p = world.pick(cx, cy);
+  const p = pickAt(cx, cy);
   if (!p) return;
   pickBuild(p);
 }
@@ -1990,7 +2009,7 @@ function updateBuild() {
   const me = G.players[G.me], zone = zoneOf(me);
   if ((b.inside && (zone !== 'home' || S.roomIdAt(me.z) !== b.room)) || (!b.inside && zone !== 'island')) { closeBuild(); return null; }
   renderBuild();
-  const r = buildCtx(b.pend || (G.hover ? world.pick(G.hover.cx, G.hover.cy) : null));
+  const r = buildCtx(b.pend || (G.hover ? pickAt(G.hover.cx, G.hover.cy) : null));
   $('bhint').textContent = b.mode === 'remove' && !G.hover ? 'Tippe auf etwas zum Aufheben' : r.pick && !b.pend ? r.label : b.pend ? (b.mode === 'house' ? 'Passt es? Dann ✔ bestätigen' : 'Drehen mit 🔄 (R), dann ✔ bestätigen') : (b.mode === 'place' && b.item) || b.mode === 'house' ? 'Aufs Feld tippen – dort erscheint die Vorschau' : r.label || '';
   const pendOn = !!(b.pend && ((b.mode === 'place' && b.item) || b.mode === 'house'));
   $('bcrot').classList.toggle('hidden', b.mode === 'house');
@@ -2004,7 +2023,7 @@ function updateBuild() {
     const f = FURNITURE[b.item], rr = r.r ?? b.r;
     if (b.inside && f) {
       const [fw, fd] = rr % 2 ? [f.d, f.w] : [f.w, f.d];
-      world.setGhost({ kind: 'furn', id: b.item, x: S.HOME_X + r.bx + (fw - 1) / 2, z: b.z0 + r.bz + (fd - 1) / 2, y: f.rug ? 0.005 : 0, r: rr, ok: !!r.a, hold: !!b.pend });
+      world.setGhost({ kind: 'furn', id: b.item, x: S.HOME_X + r.bx + (fw - 1) / 2, z: b.z0 + r.bz + (fd - 1) / 2, y: f.rug ? 0.005 : r.lift ? r.lift - (f.cut || 0) : 0, r: rr, ok: !!r.a, hold: !!b.pend }); // r.lift: Kleines kommt auf die Abstellfläche
     } else world.setGhost({ kind: 'place', id: b.item, x: r.bx, z: r.bz, r: b.r, ok: !!r.a, hold: !!b.pend });
   } else world.setGhost(null);
   return { label: r.label, tiles: r.tiles, a: r.a, build: true, bad: !r.a };
@@ -2038,7 +2057,7 @@ function context(me, at) {
 }
 
 function pressAction() {
-  if (G?.build) { if (G.build.pend) confirmBuild(); else pickBuild(G.hover ? world.pick(G.hover.cx, G.hover.cy) || buildFront() : buildFront()); return; }
+  if (G?.build) { if (G.build.pend) confirmBuild(); else pickBuild(G.hover ? pickAt(G.hover.cx, G.hover.cy) || buildFront() : buildFront()); return; }
   if (G?.kite) { kitePull(); return; }
   if (G?.train) { endTrain(); return; }
   if (G?.fride || busy7() || busy8()) return;

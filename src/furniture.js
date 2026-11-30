@@ -4,7 +4,7 @@
 // Jedes Modell wird einmal gebaut und zwischengespeichert; Kopien teilen sich die Geometrie.
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, GLOW, merge, box, ball, cyl, cone, flat } from './models.js';
-import { FURNITURE, WALLS, FLOORS, styleDef } from './furni-data.js';
+import { FURNITURE, WALLS, FLOORS, styleDef, CURTAINS } from './furni-data.js';
 import { tex, model } from './assets.js';
 import { FURN_X } from './models-extra.js';
 import { FURN_2 } from './models-furn2.js';
@@ -12,6 +12,7 @@ import { FURN_12 } from './models-12.js';
 import { FURN_14 } from './models-14.js';
 import { FURN_15 } from './models-15.js';
 import { FURN_17 } from './models-17.js';
+import { FURN_18 } from './models-18.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -438,6 +439,7 @@ for (const [k, fn] of Object.entries(FURN_12)) MAKE[k] ||= fn; // Wintergarten (
 for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog, Sträuße, Kränze (models-14.js)
 for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
 for (const [k, fn] of Object.entries(FURN_17)) MAKE[k] ||= fn; // Türen, Raumgestalter, Wohnideen-Belohnungen (models-17.js)
+for (const [k, fn] of Object.entries(FURN_18)) MAKE[k] ||= fn; // Nordlicht, Samt & Gold, kleine Deko, Persönliches (models-18.js)
 const cache = new Map();
 function built(k, fn) {
   if (!cache.has(k)) {
@@ -509,7 +511,7 @@ function floorParts(p, gl, w, d, [, , base, pat, acc]) {
   }
 }
 
-function wallParts(p, gl, w, d, [, , base, pat, acc]) {
+function wallParts(p, gl, w, d, defs) { // defs: Rückwand, linke, rechte Wand
   const hw = w / 2, hd = d / 2;
   // k: 0 = Rückwand (Nord), 1 = West, 2 = Ost; u = Position entlang der Wand, v = Höhe, dz = Abstand von der Wand
   const put = (k, u, v, sw, sh, c, dz = 0.02, rot = 0, list = p) => list.push(
@@ -518,7 +520,7 @@ function wallParts(p, gl, w, d, [, , base, pat, acc]) {
     place(new THREE.CircleGeometry(r, 10), c, k === 0 ? u : k === 1 ? -hw + dz : hw - dz, v, k === 0 ? -hd + dz : u, 0, k === 0 ? 0 : k === 1 ? H : -H));
   const span = (k, a, b, v, sh, c, dz) => { const L = (k ? d : w) / 2; a = Math.max(a, -L); b = Math.min(b, L); if (b - a > 0.04) put(k, (a + b) / 2, v, b - a, sh, c, dz); };
   for (const k of [0, 1, 2]) {
-    const L = k ? d : w;
+    const L = k ? d : w, [, , base, pat, acc] = defs[k];
     switch (pat) {
       case 'hstripes': for (let v = V0 + 0.2; v < ROOM_H - 0.08; v += 0.34) put(k, 0, v, L, 0.15, acc); break;
       case 'dots':
@@ -584,20 +586,54 @@ function wallParts(p, gl, w, d, [, , base, pat, acc]) {
   }
 }
 
-function window_(p, gl, u, hd, flowers) {
+function window_(p, gl, u, hd, flowers, cur = CURTAIN) { // cur: Vorhangfarbe, null = ohne Vorhang
   const z = -hd;
   p.push(box(1.16, 0.68, 0.04, WHITE, u, 1.31, z + 0.02), C(0.58, 0.58, 0.04, WHITE, u, 1.65, z + 0.02, 24, H));
   gl.push(box(1.0, 0.6, 0.02, 0, u, 1.35, z + 0.05), C(0.5, 0.5, 0.02, 0, u, 1.65, z + 0.05, 24, H));
   p.push(box(0.05, 1.1, 0.03, WHITE, u, 1.6, z + 0.07), box(1.0, 0.05, 0.03, WHITE, u, 1.65, z + 0.07), box(0.5, 0.04, 0.03, WHITE, u, 1.35, z + 0.07));
   p.push(soft(1.3, 0.07, 0.18, WHITE, u, 0.97, z + 0.09, 0.3));
-  for (const s of [-1, 1]) p.push(soft(0.24, 1.32, 0.07, CURTAIN, u + s * 0.68, 1.5, z + 0.1, 0.45), B(0.04, ROSE, u + s * 0.66, 1.22, z + 0.15));
-  p.push(soft(1.62, 0.16, 0.09, CURTAIN, u, 2.24, z + 0.11, 0.5));
-  for (let i = 0; i < 5; i++) p.push(B(0.035, WHITE, u - 0.64 + i * 0.32, 2.15, z + 0.15, 1, 0.7, 0.6));
+  drapes(p, u, z, 0.68, 2.24, 1.5, 1.32, cur);
   if (flowers) p.push(C(0.07, 0.055, 0.1, TERRA, u + 0.35, 1.06, z + 0.09, 12), B(0.07, LEAF, u + 0.35, 1.15, z + 0.09), B(0.025, ROSE, u + 0.38, 1.2, z + 0.13), B(0.025, BUTTER, u + 0.31, 1.18, z + 0.14));
 }
+// Vorhänge: zwei Schals (Mitte bei y, Länge len) im Abstand half und ein Volant auf Höhe top
+function drapes(p, u, z, half, top, y, len, cur) {
+  if (cur === null) return;
+  for (const s of [-1, 1]) p.push(soft(0.24, len, 0.07, cur, u + s * half, y, z + 0.1, 0.45), B(0.04, ROSE, u + s * (half - 0.02), y - len * 0.21, z + 0.15));
+  p.push(soft(half * 2 + 0.26, 0.16, 0.09, cur, u, top, z + 0.11, 0.5));
+  for (let i = 0; i < 5; i++) p.push(B(0.035, WHITE, u - half + 0.04 + i * (half * 2 - 0.08) / 4, top - 0.09, z + 0.15, 1, 0.7, 0.6));
+}
+// Weitere Fensterformen (Inselleben 18)
+function window2(p, gl, u, hd, style, cur) {
+  const z = -hd;
+  if (style === 'rund') { // Bullauge
+    p.push(C(0.52, 0.52, 0.05, WHITE, u, 1.5, z + 0.025, 28, H), box(0.04, 0.86, 0.03, WHITE, u, 1.5, z + 0.07), box(0.86, 0.04, 0.03, WHITE, u, 1.5, z + 0.07));
+    gl.push(C(0.44, 0.44, 0.03, 0, u, 1.5, z + 0.05, 28, H));
+    if (cur !== null) { p.push(soft(1.36, 0.16, 0.09, cur, u, 2.18, z + 0.11, 0.5)); for (const s of [-1, 1]) p.push(soft(0.2, 0.5, 0.07, cur, u + s * 0.62, 1.92, z + 0.1, 0.5), B(0.04, ROSE, u + s * 0.6, 1.7, z + 0.15)); }
+  } else if (style === 'bogen') { // schmales, hohes Rundbogenfenster
+    p.push(box(0.84, 1.06, 0.04, WHITE, u, 1.23, z + 0.02), C(0.42, 0.42, 0.04, WHITE, u, 1.76, z + 0.02, 24, H), box(0.04, 1.4, 0.03, WHITE, u, 1.4, z + 0.07), box(0.7, 0.04, 0.03, WHITE, u, 1.76, z + 0.07), box(0.7, 0.04, 0.03, WHITE, u, 1.25, z + 0.07));
+    gl.push(box(0.7, 1.0, 0.02, 0, u, 1.26, z + 0.05), C(0.35, 0.35, 0.02, 0, u, 1.76, z + 0.05, 24, H));
+    p.push(soft(0.98, 0.07, 0.18, WHITE, u, 0.7, z + 0.09, 0.3));
+    drapes(p, u, z, 0.56, 2.25, 1.32, 1.72, cur);
+  } else if (style === 'gitter') { // quadratisch mit Rautengitter
+    p.push(box(1.14, 1.14, 0.04, WHITE, u, 1.5, z + 0.02), soft(1.28, 0.07, 0.18, WHITE, u, 0.92, z + 0.09, 0.3));
+    gl.push(box(1.0, 1.0, 0.02, 0, u, 1.5, z + 0.05));
+    for (const o of [-0.5, 0, 0.5]) for (const s of [-1, 1]) p.push(box(0.03, (1 - Math.abs(o)) * 1.41, 0.02, WHITE, u + o / 2, 1.5 + s * o / 2, z + 0.07, 0, 0, s * PI / 4)); // Diagonalen durch (o, 0), auf das Quadrat gekürzt
+    drapes(p, u, z, 0.7, 2.24, 1.5, 1.32, cur);
+  } else if (style === 'gross') { // Panoramafenster
+    p.push(box(1.9, 1.06, 0.04, WHITE, u, 1.5, z + 0.02), soft(2.04, 0.07, 0.18, WHITE, u, 0.95, z + 0.09, 0.3), ...[-0.45, 0.45].map(o => box(0.04, 0.94, 0.03, WHITE, u + o, 1.5, z + 0.07)));
+    gl.push(box(1.78, 0.94, 0.02, 0, u, 1.5, z + 0.05));
+    drapes(p, u, z, 1.06, 2.2, 1.5, 1.3, cur);
+  }
+}
+// alle Fenster eines Zimmers: an der Rückwand zwei (schmale Zimmer: eins)
+function windows(p, gl, w, d, style, cur) {
+  if (style === 'keins') return;
+  (w >= 6 ? [-w / 4, w / 4] : [0]).forEach((u, i) => (style ? window2(p, gl, u, d / 2, style, cur) : window_(p, gl, u, d / 2, i === 0, cur)));
+}
+const curtainOf = id => { const c = CURTAINS.find(x => x[0] === (id || '')) || CURTAINS[0]; return c[2] === null ? null : parseInt(c[2], 16); };
 
-function buildRoom(w, d, wallId, floorId, textured = false) {
-  const Wd = styleDef('wall', wallId) || WALLS[0], Fl = styleDef('floor', floorId) || FLOORS[0]; // Katalog oder eigenes Muster (Inselleben 17)
+function buildRoom(w, d, wallIds, floorId, textured = false, win = '', cur = '') {
+  const defs = wallIds.map(id => styleDef('wall', id) || WALLS[0]), Wd = defs[0], Fl = styleDef('floor', floorId) || FLOORS[0]; // Katalog oder eigenes Muster (Inselleben 17), je Wand eines (18)
   const p = [], gl = [], hw = w / 2, hd = d / 2, wh = ROOM_H + 0.1, wy = ROOM_H / 2 - 0.05, base = Wd[2];
   seed = 1234;
   if (textured) p.push(box(w, 0.1, d, shade(Fl[2], -0.12), 0, -0.06, 0)); // Muster kommt als Textur aus Blender
@@ -605,7 +641,7 @@ function buildRoom(w, d, wallId, floorId, textured = false) {
   // Wände: Rückwand und Seitenwände in voller Höhe, vorne nur ein niedriges Mäuerchen mit Türöffnung
   p.push(box(w + 2 * T, wh, T, base, 0, wy, -hd - T / 2));
   for (const s of [-1, 1]) {
-    p.push(box(T, wh, d + 2 * T, base, s * (hw + T / 2), wy, 0));
+    p.push(box(T, wh, d + 2 * T, defs[s < 0 ? 1 : 2][2], s * (hw + T / 2), wy, 0));
     p.push(box(T + 0.04, 0.07, d + 2 * T + 0.04, TRIM, s * (hw + T / 2), ROOM_H + 0.035, 0), box(T + 0.04, wh, 0.04, TRIM, s * (hw + T / 2), wy, hd + T + 0.02));
     const a = s * 0.65, b = s * hw;
     p.push(box(Math.abs(b - a), 0.5, T, base, (a + b) / 2, 0.2, hd + T / 2), box(Math.abs(b - a) + 0.04, 0.06, T + 0.04, TRIM, (a + b) / 2, 0.48, hd + T / 2));
@@ -615,25 +651,31 @@ function buildRoom(w, d, wallId, floorId, textured = false) {
   // Türschwelle und Fußmatte
   p.push(box(1.3, 0.1, T, TRIM, 0, -0.04, hd + T / 2), soft(1.0, 0.03, 0.46, 0xc98d55, 0, 0.025, hd + T / 2, 0.2), soft(0.84, 0.032, 0.32, 0xe8b27a, 0, 0.027, hd + T / 2, 0.2), ...flatHeart(0.25, ROSE, 0.04, 0.012).map(q => (q.g.translate(0, 0, hd + T / 2), q)));
   if (textured) return [p, gl]; // Tapete und Fenster kommen aus Blender
-  wallParts(p, gl, w, d, Wd);
-  (w >= 6 ? [-w / 4, w / 4] : [0]).forEach((u, i) => window_(p, gl, u, hd, i === 0));
+  wallParts(p, gl, w, d, defs);
+  windows(p, gl, w, d, win, curtainOf(cur));
   return [p, gl];
 }
 
-export function makeRoom(w, d, wallId, floorId) {
-  const fl = tex('floor_' + floorId, w / 2, d / 2), wl = tex('wall_' + wallId);
-  if (!fl || !wl) return instance(built(['room', w, d, wallId, floorId].join(), () => buildRoom(w, d, wallId, floorId)), false);
+// opt (Inselleben 18): west/east = eigene Tapete der linken/rechten Wand, win = Fensterform, cur = Vorhangfarbe
+export function makeRoom(w, d, wallId, floorId, opt = {}) {
+  const ids = [wallId, opt.west || wallId, opt.east || wallId], win = opt.win || '', cur = opt.cur || '';
+  const fl = tex('floor_' + floorId, w / 2, d / 2);
+  if (!fl || ids.some(id => !tex('wall_' + id))) return instance(built(['room', w, d, ids, floorId, win, cur].join(), () => buildRoom(w, d, ids, floorId, false, win, cur)), false);
   // Raum-Hülle (Wände, Leisten, Schwelle) + Boden und Tapete als Blender-Texturen (2×2 Felder bzw. 2 breit × Raumhöhe)
-  const g = instance(built(['roomshell', w, d, wallId, floorId].join(), () => buildRoom(w, d, wallId, floorId, true)), false), hw = w / 2, hd = d / 2;
+  const g = instance(built(['roomshell', w, d, ids, floorId].join(), () => buildRoom(w, d, ids, floorId, true)), false), hw = w / 2, hd = d / 2;
   const floor = new THREE.Mesh(flat(w, d, 1), new THREE.MeshLambertMaterial({ map: fl }));
   floor.rotation.x = -PI / 2; floor.position.y = 0.002; floor.receiveShadow = true;
   g.add(floor);
-  const wall = (L, x, z, ry) => {
-    const t = tex('wall_' + wallId, L / 2, 1), m = new THREE.Mesh(new THREE.PlaneGeometry(L, ROOM_H, Math.ceil(L), 1), new THREE.MeshLambertMaterial({ map: t }));
+  const wall = (L, x, z, ry, id) => {
+    const t = tex('wall_' + id, L / 2, 1), m = new THREE.Mesh(new THREE.PlaneGeometry(L, ROOM_H, Math.ceil(L), 1), new THREE.MeshLambertMaterial({ map: t }));
     m.position.set(x, ROOM_H / 2, z); m.rotation.y = ry; m.receiveShadow = true;
     g.add(m);
   };
-  wall(w, 0, -hd + 0.004, 0); wall(d, -hw + 0.004, 0, H); wall(d, hw - 0.004, 0, -H);
+  wall(w, 0, -hd + 0.004, 0, ids[0]); wall(d, -hw + 0.004, 0, H, ids[1]); wall(d, hw - 0.004, 0, -H, ids[2]);
+  if (win || cur) { // andere Fensterform oder Vorhangfarbe: aus dem Code statt aus Blender
+    if (win !== 'keins') g.add(instance(built(['win', w, d, win, cur].join(), () => { const p = [], gl = []; windows(p, gl, w, d, win, curtainOf(cur)); return [p, gl]; }), false));
+    return g;
+  }
   (w >= 6 ? [-w / 4, w / 4] : [0]).forEach((u, i) => {
     for (const n of i === 0 ? ['room_window_f', 'room_window_f__glow'] : ['room_window', 'room_window__glow']) {
       const m = model(n);

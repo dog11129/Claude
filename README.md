@@ -40,7 +40,18 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### 🛋️ Neu: Traumhaus (Inselleben 17)
+### 🪴 Neu: Wohnglück (Inselleben 18)
+- **Deko auf Möbeln:** Kleine Deko (Vasen, Lampen, Bücher, Kuscheltiere, Geschirr … 109 Stücke) lässt sich auf Tische, Kommoden, Regale, Schränke und Betten stellen – im Baumodus einfach auf das Möbelstück tippen. 46 Möbel haben eine Abstellfläche, eins je Feld; ein Tisch mit zwei Feldern trägt also zwei Stücke. Wer den Tisch aufhebt, bekommt alles mit in die Tasche. Die Maße stammen aus den echten 3D-Modellen (`tools/furni-tops.cjs`); ältere Stücke mit eigenem Tischchen (Nachttischlampe, Tulpenvase, Schreibmaschine) zeigen auf einer Abstellfläche nur den Teil darüber.
+- **Teppiche unter Möbeln:** Teppich wählen und auf das Feld des Möbelstücks tippen – er liegt darunter. Möbel und Deko lassen sich umgekehrt auch auf Teppiche stellen.
+- **Jede Wand ihre Tapete:** Rückwand, linke und rechte Wand lassen sich einzeln tapezieren (Handy ➜ Traumhaus ➜ Tapete & Boden).
+- **Fenster, Vorhänge, Licht:** sechs Fensterformen (Sprossenfenster, Rundbogen, Bullauge, Rautengitter, Panorama, ohne), zehn Vorhangfarben und acht Lichtstimmungen (Kerzenschein, Goldene Stunde, Rosenlicht, Mondlicht …) – für jedes Zimmer einzeln. Das Zimmerlicht brennt jetzt auch nachts in allen Extra-Zimmern.
+- **Persönliches:** Fußmatte und Holzschild mit euren Namen, ein Wandkalender mit eurem Jahrestag und euer Lieblingstier als Kuscheltier (Hund, Katze, Hase, Meerschweinchen oder Vogel in acht Fellfarben, mit Namen).
+- **Vier weitere Zimmer:** Bibliothek, Ankleidezimmer, Spielzimmer und Gästezimmer – zusammen mit dem Haus sind es jetzt zwölf Räume.
+- **48 neue Möbel:** die Serien „Nordlicht“ (helles Holz, Weiß, Nebelblau) und „Samt & Gold“ (Smaragd, Altrosa, Marmor, Messing) mit je zwölf Stücken, 16 kleine Dekostücke zum Abstellen (Bücherstapel, Obstschale, Wecker, Kerzenleuchter, Rose unter Glas …), vier Türen und die vier persönlichen Stücke. Im Laden gibt es die Filter „🪴 Zum Abstellen“ und „🗄️ Mit Abstellfläche“.
+- **Wohnwert zählt das ganze Haus:** Auch was in den Extra-Zimmern steht und was auf Möbeln steht, bringt jetzt Punkte beim Wohnwert-Verein.
+- Die neuen Modelle sind vorerst Platzhalter aus dem Code (siehe `ART.md`).
+
+### 🛋️ Traumhaus (Inselleben 17)
 - **Vier neue Zimmer:** Schlafzimmer und Wohnküche (ab Haus-Stufe 2), Badezimmer (Stufe 3) und Wintergarten (Stufe 4). Nach dem Bau liegt eine Tür in der Tasche – im Haus (oder in einem anderen eigenen Zimmer, z. B. die Badtür im Schlafzimmer) aufstellen, antippen, drin. Zur Einweihung schickt ein Nachbar ein passendes Geschenk. Zusammen mit Dachboden, Keller und Baumhaus sind das jetzt acht Räume zum Einrichten.
 - **Zimmer vergrößern:** Jedes Extra-Zimmer (auch Dachboden und Keller) wächst in zwei Stufen rundherum um ein Feld – von 7 × 5 auf 11 × 9, der Wintergarten bis 13 × 11. Wandschmuck rückt automatisch an die neue Wand.
 - **Tapete & Boden in jedem Zimmer:** Bisher ging das nur im Haus selbst, jetzt für jeden eigenen Raum einzeln.

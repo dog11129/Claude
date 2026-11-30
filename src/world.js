@@ -51,6 +51,8 @@ import { building } from './buildings.js';
 import { Zones } from './zones.js';
 import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry } from './assets.js';
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
+import { LIGHTS } from './furni-data.js';
+import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
 import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, TREE_FRUIT, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
 import { grass as onGrass } from './island.js';
 import { nightOpen, NIGHT_AT } from './extras.js';
@@ -60,7 +62,7 @@ import { itemModel } from './itemmodels.js';
 import { AREAS } from './areas.js';
 import { patMesh, patTexture } from './patterns.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT } from './newleaf.js';
-import { FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, nroomZ, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
+import { topHeight, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, nroomZ, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
 import { bridgeY, coast, cliffZ, CLIFF_H, riverX, RIVER_W, BRIDGES, BRIDGE_W, POND, inPond, PIER, PATHS, onPath, PLAZA, onPlaza, grass, rng, COAST_GLSL } from './island.js';
 
 const C = h => new THREE.Color(h);
@@ -926,13 +928,13 @@ export class World {
     this.ghostMat.opacity = (g.ok ? 0.62 : 0.4) + (g.hold ? 0.15 : -0.12); // festgehaltene Vorschau kräftiger
   }
 
-  pick(cx, cy) {
+  pick(cx, cy, h = 0) { // h: Höhe über dem Boden (z. B. eine Tischplatte)
     this.ray.setFromCamera(new THREE.Vector2(cx / this.w * 2 - 1, -(cy / this.h) * 2 + 1), this.camera);
     const { origin: o, direction: d } = this.ray.ray;
-    let t = -o.y / d.y;
+    let t = (h - o.y) / d.y;
     if (!(t > 0)) return null;
     for (let i = 0; i < 6; i++) { // Boden ist in der Ferne nach unten gekrümmt
-      const y = -M.curveDrop(this.camera, o.x + d.x * t, o.z + d.z * t);
+      const y = h - M.curveDrop(this.camera, o.x + d.x * t, o.z + d.z * t);
       t = (y - o.y) / d.y;
     }
     return t > 0 ? { x: o.x + d.x * t, z: o.z + d.z * t } : null;
@@ -1126,12 +1128,12 @@ export class World {
   // Unser Zuhause: Zimmer + Möbel (liegt weit weg bei x = HOME_X)
   syncHome(s) {
     const h = s.home || { wall: 'vanille', floor: 'dielen', items: {}, rugs: {} }, [w, d] = roomSize(s);
-    const sig = `${w}|${d}|${h.wall}|${h.floor}`;
+    const sig = `${w}|${d}|${h.wall}|${h.floor}|${h.wallW}|${h.wallE}|${h.win}|${h.cur}`;
     if (this.roomSig !== sig) {
       this.roomSig = sig;
       if (this.room) this.scene.remove(this.room);
       this.room = new THREE.Group();
-      const r = makeRoom(w, d, h.wall, h.floor);
+      const r = makeRoom(w, d, h.wall, h.floor, { west: h.wallW, east: h.wallE, win: h.win, cur: h.cur });
       const base = new THREE.Mesh(M.flat(80, 80, 3), new THREE.MeshBasicMaterial({ color: 0x2b2238 }));
       base.rotation.x = -Math.PI / 2;
       base.position.y = -0.02;
@@ -1146,7 +1148,7 @@ export class World {
   }
   // Zimmer eines Nachbarn (nur das, in dem gerade jemand steht)
   syncNroom(s) {
-    const id = this.target.x > HOME_X / 2 ? roomIdAt(this.target.z) : null, R = id ? roomOf(s, id) : null, hs = id && NPCS[id] ? nhomeState(s, id) : '', sig = id ? `${id}|${R.wall}|${R.floor}|${R.size}|${hs}` : '';
+    const id = this.target.x > HOME_X / 2 ? roomIdAt(this.target.z) : null, R = id ? roomOf(s, id) : null, hs = id && NPCS[id] ? nhomeState(s, id) : '', st = R?.st || {}, sig = id ? `${id}|${R.wall}|${R.floor}|${R.size}|${hs}|${st.wallW}|${st.wallE}|${st.win}|${st.cur}` : '';
     if (this.nroomSig !== sig) {
       this.nroomSig = sig;
       if (this.nroom) this.scene.remove(this.nroom);
@@ -1158,7 +1160,7 @@ export class World {
       if (id) {
         const [w, d] = R.size || NROOM_SIZE, g = new THREE.Group(), base = new THREE.Mesh(M.flat(40, 40, 3), new THREE.MeshBasicMaterial({ color: 0x2b2238 }));
         base.rotation.x = -Math.PI / 2; base.position.y = -0.02;
-        g.add(makeRoom(w, d, R.wall, R.floor), base);
+        g.add(makeRoom(w, d, R.wall, R.floor, { west: st.wallW, east: st.wallE, win: st.win, cur: st.cur }), base);
         g.position.set(HOME_X, 0, R.z0);
         g.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
         this.scene.add(g);
@@ -1186,13 +1188,15 @@ export class World {
   // Möbel eines Zimmers aufstellen (eigenes Haus: z0 = 0)
   furnSync(s, store, h, z0) {
     const seen = new Set();
-    for (const [map, tag] of [[h.items, 'i'], [h.rugs, 'r'], [h.walls || {}, 'w']]) for (const [k, o] of Object.entries(map)) {
-      const f = FURNITURE[o.k], px = f?.pattern ? s.patterns?.[o.p]?.px || '' : '', id = tag + k + o.k + o.r + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k);
+    for (const [map, tag] of [[h.items, 'i'], [h.rugs, 'r'], [h.walls || {}, 'w'], [h.tops || {}, 't']]) for (const [k, o] of Object.entries(map)) {
+      const f = FURNITURE[o.k], px = f?.pattern ? s.patterns?.[o.p]?.px || '' : '', [x, z] = k.split(',').map(Number);
       if (!f) continue;
+      const ty = tag === 't' ? topHeight(s, x, z, h) : 0; // Deko auf einem Möbel: so hoch ist dessen Abstellfläche (0 = steht auf dem Boden)
+      const id = tag + k + o.k + o.r + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k) + furnSig18(s, o.k) + (ty ? 'y' + ty : '');
       seen.add(id);
       if (store.has(id)) continue;
-      const [x, z] = k.split(',').map(Number), [fw, fd] = o.r % 2 ? [f.d, f.w] : [f.w, f.d];
-      const m = model(o.k) || makeFurniture(o.k);
+      const [fw, fd] = o.r % 2 ? [f.d, f.w] : [f.w, f.d];
+      const m = furnModel18(s, o.k) || model(o.k) || makeFurniture(o.k);
       if (f.solid && !FURN_HIT[o.k]) { // echte Form für die Kollision (ungedreht, Mitte = Modellursprung)
         const b = new THREE.Box3().setFromObject(m), pad = 0.04;
         if (Number.isFinite(b.min.x)) FURN_HIT[o.k] = [Math.max(0.12, (b.max.x - b.min.x) / 2 - pad), Math.max(0.12, (b.max.z - b.min.z) / 2 - pad), (b.max.x + b.min.x) / 2, (b.max.z + b.min.z) / 2];
@@ -1205,8 +1209,10 @@ export class World {
       }
       tintFurniture(m, o.c); // lackiert (Farbpinsel)
       furnPic15(m, s, o.k); // Polaroid-Foto, fertiges Puzzlebild (world-extra12.js) – bleibt unlackiert
+      furnPic18(m, s, o.k); // eure Namen, euer Jahrestag (world-extra13.js)
+      if (ty && f.cut) { this.renderer.localClippingEnabled = true; clipAbove(m, ty); } // das eigene Tischchen bleibt unsichtbar unter der Abstellfläche
       const anim = decorFurniture(m, o, f); // Aquarium & Terrarium: Bewohner
-      m.position.set(HOME_X + x + (fw - 1) / 2, f.rug ? 0.005 : 0, z0 + z + (fd - 1) / 2);
+      m.position.set(HOME_X + x + (fw - 1) / 2, f.rug ? 0.005 : ty ? ty - (f.cut || 0) : 0, z0 + z + (fd - 1) / 2);
       m.rotation.y = o.r * Math.PI / 2;
       m.traverse(c => { if (c.isMesh) { c.castShadow = !f.rug; c.receiveShadow = true; } });
       this.scene.add(m);
@@ -2194,8 +2200,12 @@ export class World {
     }
     this.lamp.position.set(this.target.x, 3.2, this.target.z + 1.2);
     const indoor = this.target.x > HOME_X / 2;
-    this.roomLight.intensity = indoor ? 3 + info.night * 9 : 0;
-    this.roomLight.position.set(HOME_X, 2.3, 0.5);
+    // Zimmerlicht folgt ins jeweilige Zimmer; eine gewählte Lichtstimmung (Inselleben 18) färbt Lampe und Raumlicht
+    const RL = indoor ? roomOf(s, roomIdAt(this.target.z)) : null, mood = RL?.st?.light ? LIGHTS.find(l => l[0] === RL.st.light)?.[2] : null;
+    this.roomLight.intensity = indoor ? (mood ? 8 : 3) + info.night * 9 : 0;
+    this.roomLight.position.set(HOME_X, 2.3, (RL?.z0 || 0) + 0.5);
+    if (mood === 'bunt') this.roomLight.color.setHSL((this.time * 0.08) % 1, 0.85, 0.7); else this.roomLight.color.set(mood ? parseInt(mood, 16) : 0xffd9a8);
+    if (mood) { this.hemi.color.lerp(this.roomLight.color, 0.5); this.hemi.groundColor.lerp(this.roomLight.color, 0.3); this.hemi.intensity *= 0.85; }
 
     // Laternen beleuchten nachts ihre Umgebung (nur die nächsten, Grafik "Hoch")
     if (this.lanternLights.length) {

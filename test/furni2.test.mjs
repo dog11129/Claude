@@ -13,12 +13,13 @@ import { ITEMS } from '../src/data.js';
 import { newFarm, migrate, act } from '../src/state.js';
 import { homeScore } from '../src/newleaf.js';
 
-test('120 neue Möbel, zwölf Serien, nichts Altes überschrieben', () => {
+test('120 neue Möbel, zwölf Serien, nichts Altes überschrieben', async () => {
   const ids = Object.keys(FURN2);
   assert.ok(ids.length >= 100, `${ids.length} Möbel`);
-  assert.equal(Object.keys(FURN_SETS).length, 15);
+  assert.equal(Object.keys(FURN_SETS).length, 17);
   assert.ok(ids.filter(id => FURN2[id].set === 'pfingstrose').length >= 12, 'Pfingstrosen-Serie');
-  for (const [k, n] of Object.entries(FURN_SETS)) assert.ok(ids.filter(id => FURN2[id].set === k).length >= SET_MIN, `${n[1]} hat genug Stücke`);
+  const { FURNITURE: ALL } = await import('../src/furni-data.js'); // die Serien aus Inselleben 18 stehen in furni-data.js
+  for (const [k, n] of Object.entries(FURN_SETS)) assert.ok(Object.keys(ALL).filter(id => ALL[id].set === k).length >= SET_MIN, `${n[1]} hat genug Stücke`);
   const snap = JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json', import.meta.url), 'utf8'));
   const old = snap.F;
   assert.ok(old && Object.keys(old).length > 50, 'Schnappschuss der alten Möbel');

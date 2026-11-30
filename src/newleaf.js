@@ -37,7 +37,7 @@ export const BOAT_PRICE = 1000;
 export function clampPos(x, z, isl) {
   const c = (v, a, b) => Math.max(a, Math.min(b, v));
   const zone = zoneOf({ x, z });
-  if (zone === 'home') return [c(x, 292, 308), c(z, -310, 520)]; // eigene Zimmer nördlich (bis zum Wintergarten bei -290), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
+  if (zone === 'home') return [c(x, 292, 308), c(z, -480, 520)]; // eigene Zimmer nördlich (bis zum Gästezimmer bei -450), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
   if (zone === 'street') return [c(x, STREET.x - 16, STREET.x + 16), c(z, STREET.z - 8, STREET.z + 8)];
   if (zone === 'fair') return [c(x, -14, 14), c(z, -600 - 10, -600 + 10)];
   if (zone === 'moor') return [c(x, -14, 14), c(z, -900 - 11, -900 + 11)];
@@ -127,7 +127,7 @@ export const MEDAL_SHOP = ['bananenbaum', 'mangobaum', 'tikifackel', 'haengematt
 
 // ---------- Wohnwert-Verein: Punkte fürs Zuhause ----------
 export function homeScore(s) {
-  const h = s.home || {}, all = [...Object.values(h.items || {}), ...Object.values(h.rugs || {}), ...Object.values(h.walls || {})];
+  const h = s.home || {}, all = [h, ...Object.values(s.xrooms || {})].flatMap(h => [h?.items, h?.rugs, h?.walls, h?.tops].flatMap(m => Object.values(m || {}))); // das Haus und alle eigenen Zimmer, auch was auf Möbeln steht
   let pts = 0;
   const kinds = new Set();
   for (const o of all) {

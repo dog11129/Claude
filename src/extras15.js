@@ -40,7 +40,7 @@ export function owns15(s, id) {
   if ([s.inv, s.box, ...Object.values(s.pinv || {})].some(b => b && b[id] > 0)) return true;
   if ((s.mail || []).some(m => m && m.item === id)) return true;
   if (Object.values(s.obj || {}).some(o => o?.k === id)) return true;
-  return [s.home, ...Object.values(s.nhome || {}), ...Object.values(s.xrooms || {})].some(R => R && [R.items, R.rugs, R.walls].some(m => m && typeof m === 'object' && Object.values(m).some(o => o?.k === id)));
+  return [s.home, ...Object.values(s.nhome || {}), ...Object.values(s.xrooms || {})].some(R => R && [R.items, R.rugs, R.walls, R.tops].some(m => m && typeof m === 'object' && Object.values(m).some(o => o?.k === id)));
 }
 export function migrate15(s) { migrateAdvent(s); migrateKoi(s); migratePuzzle(s); migrateRally(s); migrateTree(s); migratePola(s); }
 export function morning15(s) { morningKoi(s); }

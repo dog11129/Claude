@@ -18,6 +18,15 @@ export const XROOMS = {
     gift: ['badvorleger', 'Damit ihr nach dem Baden keine kalten Füße bekommt. Ich weiß, wovon ich rede – ich stehe ja ständig im Wasser.', 'Eure Pippa'] },
   garden: { name: 'Wintergarten', art: 'Der', icon: '🌿', z0: -290, size: [9, 7], wall: 'vanille', floor: 'moos', price: 80000, house: 4, item: 'tuer_wintergarten', go: '🚪 In den Wintergarten',
     gift: ['farntopf', 'Ein Wintergarten will grün sein! Dieser Farn mag es hell und freut sich über einen Schluck Wasser am Morgen.', 'Euer Kalle'] },
+  // Inselleben 18 „Wohnglück“
+  library: { name: 'Bibliothek', art: 'Die', icon: '📚', z0: -330, size: [7, 5], wall: 'holz', floor: 'parkett', price: 45000, house: 3, item: 'tuer_bibliothek', go: '🚪 In die Bibliothek',
+    gift: ['leselampe', 'Zu jedem guten Buch gehört gutes Licht. Die Lampe hat mir schon durch viele Malnächte geholfen.', 'Euer Lio'] },
+  dress: { name: 'Ankleidezimmer', art: 'Das', icon: '👗', z0: -370, size: [7, 5], wall: 'herzchen', floor: 'flieder', price: 30000, house: 2, item: 'tuer_ankleide', go: '🚪 Ins Ankleidezimmer',
+    gift: ['standspiegel', 'Ohne Spiegel ist ein Ankleidezimmer nur ein Zimmer mit Schränken. Dreht euch ruhig einmal davor!', 'Eure Mira'] },
+  play: { name: 'Spielzimmer', art: 'Das', icon: '🎲', z0: -410, size: [7, 5], wall: 'wolken', floor: 'teppich', price: 40000, house: 3, item: 'tuer_spielzimmer', go: '🚪 Ins Spielzimmer',
+    gift: ['spielzeugkiste', 'Die Kiste habe ich selbst gezimmert – es passt mehr hinein, als man denkt.', 'Euer Bruno'] },
+  guest: { name: 'Gästezimmer', art: 'Das', icon: '🛎️', z0: -450, size: [7, 5], wall: 'bluemchen', floor: 'dielen', price: 50000, house: 3, item: 'tuer_gaestezimmer', go: '🚪 Ins Gästezimmer',
+    gift: ['blumenvase', 'Frische Blumen im Zimmer – dann fühlt sich jeder Gast gleich willkommen.', 'Eure Pippa'] },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
 export const XGROW = [30000, 60000];
@@ -43,7 +52,7 @@ export function xroom(s, a, out) {
 export const TINTS = ['#ffffff', '#ffc4d0', '#c4dcff', '#cdf0c4', '#fff0a8', '#e0ccff', '#b8b8c0', '#ffd0a8'];
 export function hpaint(s, a, out) {
   if (!(s.inv.farbpinsel > 0) || !Number.isInteger(a.x) || !Number.isInteger(a.z) || !Number.isInteger(a.c) || a.c < 0 || a.c >= TINTS.length) return false;
-  const R = a.room ? S.roomOf(s, a.room) : S.roomOf(s), h = S.homeAt(s, a.x, a.z, false, R) || S.homeAt(s, a.x, a.z, true, R);
+  const R = a.room ? S.roomOf(s, a.room) : S.roomOf(s), h = S.homeAt(s, a.x, a.z, 'tops', R) || S.homeAt(s, a.x, a.z, false, R) || S.homeAt(s, a.x, a.z, true, R); // zuerst, was obenauf steht
   if (!h) return false;
   if (a.c) h.o.c = a.c; else delete h.o.c;
   out.snd = 'plopp';

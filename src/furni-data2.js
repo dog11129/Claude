@@ -7,6 +7,7 @@ export const FURN_SETS = {
   sterne: ['🚀', 'Sternenreise'], kinder: ['🧸', 'Kinderzimmer'], musik: ['🎻', 'Musikzimmer'], atelier: ['🎨', 'Atelier & Büro'],
   bad: ['🛁', 'Badezimmer'], winter: ['❄️', 'Winterhütte'], cafe: ['☕', 'Café & Bäckerei'], garten: ['🌻', 'Gartenzimmer'],
   herzchen: ['💗', 'Herzchen & Wolken'], wintergarten: ['🪴', 'Wintergarten'],
+  nord: ['🤍', 'Nordlicht'], samt: ['👑', 'Samt & Gold'], // Inselleben 18 (Stücke in furni-data.js)
 };
 export const SET_MIN = 4, SET_BONUS = 1500;
 // [id, Name, Icon, Preis, Level, Kategorie, Breite, Tiefe, Extras]

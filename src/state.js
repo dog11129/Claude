@@ -7,7 +7,7 @@ import {
   FESTS, BIRTHDAYS, CONTEST_SECS, CONTEST_AT, FEST_DECO, HYBRIDS,
 } from './data.js';
 import { walkable, grass, sand, isWater, isSea, coast, inPond as pondAt, inRiver, onBridge, bridgeRail, onPier, onPlaza, rng, riverX, BRIDGES, MAP as ISLAND, PIER } from './island.js';
-import { FURNITURE, WALLS, FLOORS } from './furni-data.js';
+import { FURNITURE, WALLS, FLOORS, topAt } from './furni-data.js';
 import { FURN_SETS } from './furni-data2.js';
 import * as X from './extras.js';
 import * as Y from './extras2.js';
@@ -26,6 +26,7 @@ import * as E14 from './extras14.js';
 import * as E15 from './extras15.js';
 import * as E16 from './extras16.js';
 import * as E17 from './extras17.js';
+import * as E18 from './extras18.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -287,6 +288,7 @@ export function migrate(s) {
   for (const k of ['money', 'xp', 'time', 'dayTime']) if (!Number.isFinite(s[k])) s[k] = 0;
   for (const k of ['level', 'day']) if (!Number.isInteger(s[k]) || s[k] < 1) s[k] = 1;
   s.home.walls ||= {};
+  if (!s.home.tops || typeof s.home.tops !== 'object' || Array.isArray(s.home.tops)) s.home.tops = {}; // Deko auf Möbeln (Inselleben 18)
   for (const [k, o] of Object.entries(s.home.items)) if (FURNITURE[o?.k]?.wall) { s.home.walls[k] = o; delete s.home.items[k]; }
   rehangWalls(s);
   // Hausplatz zuerst: das Aufräumen unten muss wissen, wo das Haus JETZT steht (sonst verschwänden nach einem Umzug Deko und Beete am alten Platz)
@@ -384,7 +386,7 @@ const blankRooms = {};
 export function roomOf(s, id) {
   if (id && typeof id !== 'string') id = null; // nur Zimmernamen – alles andere ist das eigene Zuhause
   if (id && Object.hasOwn(V.XROOMS, id)) return V.xroomOf(s, id); // Dachboden, Keller, Baumhaus
-  if (!id) return { id: null, z0: 0, size: roomSize(s), items: s.home.items, rugs: s.home.rugs, walls: s.home.walls || {}, wall: s.home.wall, floor: s.home.floor };
+  if (!id) return { id: null, z0: 0, size: roomSize(s), items: s.home.items, rugs: s.home.rugs, walls: s.home.walls || {}, tops: s.home.tops ||= {}, wall: s.home.wall, floor: s.home.floor, st: s.home }; // tops: Deko auf Möbeln, st: der Speicher des Zimmers (Fenster, Licht …)
   const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : null); // kein Griff in die Prototypen-Kette (id kommt von außen)
   const h = own(s.nhome, id) || own(blankRooms, id) || (blankRooms[id] = nroomBlank(id));
   return { id, z0: nroomZ(id), size: NROOM_SIZE, items: h.items, rugs: h.rugs, walls: h.walls, wall: h.wall, floor: h.floor };
@@ -396,7 +398,16 @@ export function footprint(k, x, z, r) {
   return out;
 }
 const layer = (s, f, R = roomOf(s)) => f.rug ? R.rugs : f.wall ? R.walls : R.items;
-export function homeAt(s, x, z, kind, R = roomOf(s)) { // welches Möbel liegt auf dieser Kachel? kind: true/'rugs' = Teppiche, 'walls' = Wandschmuck
+// Deko auf Möbeln: Kleines (small) kommt auf die Abstellfläche (top) eines Möbels – eins je Kachel, nur in den eigenen Zimmern.
+// Liefert das Möbel darunter samt Höhe, wenn k auf Kachel (x, z) abgestellt werden kann.
+export function topSpot(s, k, x, z, R = roomOf(s)) {
+  const u = R.tops && FURNITURE[k]?.small && !R.tops[key(x, z)] ? homeAt(s, x, z, false, R) : null, h = u ? topAt(u.o.k, u.o.r | 0, x - u.x, z - u.z) : -1;
+  return h > 0 ? { ...u, h } : null;
+}
+// Höhe, auf der die Deko einer Kachel steht (0 = das Möbel darunter ist weg: sie steht dann auf dem Boden)
+export function topHeight(s, x, z, R = roomOf(s)) { const u = homeAt(s, x, z, false, R); return u ? Math.max(0, topAt(u.o.k, u.o.r | 0, x - u.x, z - u.z)) : 0; }
+export function homeAt(s, x, z, kind, R = roomOf(s)) { // welches Möbel liegt auf dieser Kachel? kind: true/'rugs' = Teppiche, 'walls' = Wandschmuck, 'tops' = Deko auf einem Möbel
+  if (kind === 'tops') { const o = R.tops?.[key(x, z)]; return FURNITURE[o?.k] ? { key: key(x, z), o, x, z, top: true } : null; }
   const map = kind === 'walls' ? R.walls : kind ? R.rugs : R.items;
   for (const [k, o] of Object.entries(map)) {
     const [ax, az] = k.split(',').map(Number);
@@ -1416,12 +1427,14 @@ const ACTIONS = {
     const R = actRoom(s, a, out);
     if (!R) return false;
     const f = FURNITURE[a.item], r = f.wall ? wallRot(s, a.x, a.z, R) : [0, 1, 2, 3].includes(a.r) ? a.r : 0;
-    if (!canFurnish(s, a.item, a.x, a.z, r, R)) { out.msg = 'Hier ist kein Platz.'; return false; }
-    if (layer(s, f, R)[key(a.x, a.z)]) return false;
+    const on = Number.isInteger(a.x) && Number.isInteger(a.z) ? topSpot(s, a.item, a.x, a.z, R) : null, to = on ? R.tops : layer(s, f, R); // steht dort ein Möbel mit Abstellfläche, kommt Kleines obendrauf
+    if (!on && !canFurnish(s, a.item, a.x, a.z, r, R)) { out.msg = 'Hier ist kein Platz.'; return false; }
+    if (to[key(a.x, a.z)]) return false;
     takeInv(s, a.item, 1);
-    layer(s, f, R)[key(a.x, a.z)] = { k: a.item, r };
+    to[key(a.x, a.z)] = { k: a.item, r };
+    if (on) s.stats.tops = (s.stats.tops || 0) + 1;
     const T = s.lifted?.[s._who || 'host']; // gerade aufgehobenes Möbelstück behält beim Umstellen seine Farbe
-    if (T?.k === a.item && T.day === s.day) { if (T.c) layer(s, f, R)[key(a.x, a.z)].c = T.c; delete s.lifted[s._who || 'host']; }
+    if (T?.k === a.item && T.day === s.day) { if (T.c) to[key(a.x, a.z)].c = T.c; delete s.lifted[s._who || 'host']; }
     questEvent(s, 'furnish', 1, out);
     out.snd = 'place';
     return true;
@@ -1431,10 +1444,14 @@ const ACTIONS = {
     if (!R) return false;
     // Bei Nachbarn bleiben ihr Bett und was sie sich selbst ausgesucht haben; eigenes darunter (Teppich, Wandschmuck) lässt sich trotzdem nehmen
     const fixed = h => ROOM_IDS.includes(R.id) && ((h.key === '-2,-1' && h.o.k === 'einzelbett' && !h.o.by) || !!h.o.npc);
-    const all = [homeAt(s, a.x, a.z, false, R), homeAt(s, a.x, a.z, 'walls', R), homeAt(s, a.x, a.z, true, R)].filter(Boolean), h = all.find(q => !fixed(q)) || all[0];
+    const all = [homeAt(s, a.x, a.z, 'tops', R), homeAt(s, a.x, a.z, false, R), homeAt(s, a.x, a.z, 'walls', R), homeAt(s, a.x, a.z, true, R)].filter(Boolean), h = all.find(q => !fixed(q)) || all[0]; // zuerst, was obenauf steht
     if (!h) return false;
     if (fixed(h)) { out.msg = h.o.npc ? `${FURNITURE[h.o.k].icon} Das hat sich ${X.pname(R.id)} selbst ausgesucht – das bleibt hier.` : 'Das ist das Bett von ' + X.pname(R.id) + ' – das bleibt hier.'; return false; }
-    delete layer(s, FURNITURE[h.o.k], R)[h.key];
+    delete (h.top ? R.tops : layer(s, FURNITURE[h.o.k], R))[h.key];
+    if (!h.top && R.tops && !FURNITURE[h.o.k].rug && !FURNITURE[h.o.k].wall) for (const [i, j] of footprint(h.o.k, h.x, h.z, h.o.r)) { // was darauf stand, kommt mit in die Tasche
+      const t = R.tops[key(i, j)];
+      if (t) { delete R.tops[key(i, j)]; if (FURNITURE[t.k]) addInv(s, t.k, 1); }
+    }
     if (h.o.a) E6.tankEmpty(s, h.o); // Aquarium/Terrarium: Bewohner zurück in die Tasche
     (s.lifted ||= {})[s._who || 'host'] = { k: h.o.k, c: h.o.c || 0, day: s.day }; // Farbe merken, falls es gleich woanders hinkommt
     out.lifted = h.o.k;
@@ -1895,7 +1912,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -1969,16 +1986,18 @@ export function resolveBuild(s, b, x, z) {
   if (b.inside) {
     const W = ([i, j]) => [i + HOME_X, j + R.z0], room = b.room ? { room: b.room } : {};
     if (b.mode === 'remove') {
-      const h = homeAt(s, x, z, false, R) || homeAt(s, x, z, 'walls', R) || homeAt(s, x, z, true, R);
+      const h = homeAt(s, x, z, 'tops', R) || homeAt(s, x, z, false, R) || homeAt(s, x, z, 'walls', R) || homeAt(s, x, z, true, R);
       if (!h) return { label: 'Hier steht nichts', tiles: one, bad: true };
       const f = FURNITURE[h.o.k];
       return { a: { t: 'hpick', x, z, ...room }, label: `✋ ${f.icon} ${f.name} aufheben`, tiles: footprint(h.o.k, h.x, h.z, h.o.r).map(W) };
     }
     const f = FURNITURE[b.item];
     // Auf ein Möbelstück tippen hebt es auf (wenn das gewählte Möbel dort nicht hinpasst) – danach kann man es woanders hinstellen
-    const lift = () => { const h = homeAt(s, x, z, false, R) || homeAt(s, x, z, 'walls', R) || homeAt(s, x, z, true, R), g = h && FURNITURE[h.o.k]; return g ? { a: { t: 'hpick', x, z, ...room }, pick: { id: h.o.k, r: h.o.r | 0 }, label: `✋ ${g.icon} ${g.name} aufheben`, tiles: footprint(h.o.k, h.x, h.z, h.o.r).map(W) } : null; };
+    const lift = () => { const h = homeAt(s, x, z, 'tops', R) || homeAt(s, x, z, false, R) || homeAt(s, x, z, 'walls', R) || homeAt(s, x, z, true, R), g = h && FURNITURE[h.o.k]; return g ? { a: { t: 'hpick', x, z, ...room }, pick: { id: h.o.k, r: h.o.r | 0 }, label: `✋ ${g.icon} ${g.name} aufheben`, tiles: footprint(h.o.k, h.x, h.z, h.o.r).map(W) } : null; };
     if (!f || !(s.inv[b.item] > 0)) return lift() || { label: 'Wähle unten ein Möbelstück', tiles: one, bad: true };
     const r = f.wall ? wallRot(s, x, z, R) : (((b.r | 0) % 4) + 4) % 4;
+    const on = topSpot(s, b.item, x, z, R); // Kleines auf ein Möbel mit Abstellfläche
+    if (on) return { a: { t: 'hplace', x, z, item: b.item, r, ...room }, label: `📍 ${f.icon} ${f.name} auf ${FURNITURE[on.o.k].name} stellen`, tiles: one, r, lift: on.h };
     const ok = r >= 0 && canFurnish(s, b.item, x, z, r, R) && !layer(s, f, R)[key(x, z)];
     if (!ok) { const l = lift(); if (l) return l; }
     return { ...(ok ? { a: { t: 'hplace', x, z, item: b.item, r, ...room }, label: `📍 ${f.icon} ${f.name} hinstellen` } : { label: f.wall ? 'Nur an eine Wand' : 'Hier ist kein Platz', bad: true }), tiles: r >= 0 ? footprint(b.item, x, z, r).map(W) : one, r };

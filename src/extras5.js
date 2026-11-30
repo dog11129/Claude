@@ -36,13 +36,13 @@ export { deepBlocked as blockedV, resolveDeep as resolveV };
 // Extra-Zimmer: wie die Nachbarzimmer, aber eigene
 export function xroomOf(s, id) {
   const X = XROOMS[id], h = s.xrooms?.[id] || (s.xrooms ||= {})[id] || (id === 'tree' ? (s.xrooms.tree = xroomBlank('tree')) : xroomBlank(id));
-  return { id, z0: X.z0, size: xsize(id, h), items: h.items, rugs: h.rugs, walls: h.walls, wall: h.wall, floor: h.floor, x: true };
+  return { id, z0: X.z0, size: xsize(id, h), items: h.items, rugs: h.rugs, walls: h.walls, tops: h.tops ||= {}, wall: h.wall, floor: h.floor, x: true, st: h };
 }
 
 const objOr = (v, d = {}) => (v && typeof v === 'object' && !Array.isArray(v) ? v : d);
 export function migrateV(s) {
   s.xrooms = objOr(s.xrooms);
-  for (const [id, h] of Object.entries(s.xrooms)) { if (!XROOMS[id] || !h || typeof h !== 'object') { delete s.xrooms[id]; continue; } for (const m of ['items', 'rugs', 'walls']) h[m] = objOr(h[m]); h.wall ||= XROOMS[id].wall; h.floor ||= XROOMS[id].floor; }
+  for (const [id, h] of Object.entries(s.xrooms)) { if (!XROOMS[id] || !h || typeof h !== 'object') { delete s.xrooms[id]; continue; } for (const m of ['items', 'rugs', 'walls', 'tops']) h[m] = objOr(h[m]); h.wall ||= XROOMS[id].wall; h.floor ||= XROOMS[id].floor; }
   s.kiln = Array.isArray(s.kiln) ? s.kiln.filter(k => k && typeof k.id === 'string').slice(0, 12) : [];
   s.compost = objOr(s.compost);
   s.florist = objOr(s.florist); s.florist.done = objOr(s.florist.done);

@@ -201,7 +201,7 @@ test('Gemütliche Momente: einmal am Tag, zur richtigen Zeit, mit den passenden 
 });
 
 test('Neue Möbel: jedes hat Modell und Icon; Hängelampen stehen niemandem im Weg', () => {
-  const ids = Object.keys(FURNITURE).filter(k => FURNITURE[k].rare === 'h17' || k.startsWith('tuer_') || ['halbwand', 'saeule', 'paravent', 'raumteiler', 'rundbogen', 'haengelampe'].includes(k));
+  const ids = Object.keys(FURNITURE).filter(k => FURNITURE[k].rare === 'h17' || (k.startsWith('tuer_') && FURN_17[k]) || ['halbwand', 'saeule', 'paravent', 'raumteiler', 'rundbogen', 'haengelampe'].includes(k));
   assert.equal(ids.length, 23);
   for (const k of ids) { assert.equal(typeof FURN_17[k], 'function', k); assert.ok(existsSync(new URL(`../assets/icons/${k}.webp`, import.meta.url)), k); }
   for (const k of Object.keys(FURN_17)) assert.ok(FURNITURE[k], k);
