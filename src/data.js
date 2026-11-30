@@ -833,6 +833,10 @@ export const ACHIEVEMENTS = [
   ['rekord10', '🏆', 'Petri Heil', 'Zehn Fischarten im Rekordbuch', s => Object.keys(s.w16?.rec || {}).length >= 10, 2000],
   ['bad10', '♨️', 'Wasserratte', 'Zehnmal im Badefass entspannt', s => (s.stats.baths || 0) >= 10, 1000],
   ['sparziel', '🐷', 'Sparfuchs', 'Ein gemeinsames Sparziel erreicht', s => (s.w16?.spared || 0) >= 1, 1500],
+  ['anbau4', '🚪', 'Vier Wände mehr', 'Schlafzimmer, Wohnküche, Badezimmer und Wintergarten angebaut', s => ['bed', 'kitchen', 'bath', 'garden'].every(id => s.xrooms?.[id]), 5000],
+  ['muster', '🎨', 'Musterwerkstatt', 'Eine eigene Tapete oder einen eigenen Boden entworfen', s => (s.stats.mixes || 0) >= 1, 800],
+  ['wohnideen', '💡', 'Wohnberatung', 'Alle zwölf Wohnideen umgesetzt', s => Object.keys(s.h17?.ideen || {}).length >= 12, 10000],
+  ['daheim30', '🏡', 'Am schönsten ist es daheim', '30 gemütliche Momente zu Hause erlebt', s => (s.stats.homemoments || 0) >= 30, 3000],
   ['tierfund', '🐾', 'Fleißiges Pfötchen', 'Das Haustier war zehnmal auf Entdeckungstour', s => (s.stats.pettours || 0) >= 10, 1200],
 ].map(([id, icon, name, desc, test, reward]) => ({ id, icon, name, desc, test, reward }));
 

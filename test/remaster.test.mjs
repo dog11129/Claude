@@ -14,7 +14,8 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const CODE_ONLY = new Set(['badefass', ...D.ICES.map(i => 'eis_' + i[0])]); // Inselleben 16: noch Platzhalter aus dem Code, bis zum nächsten Blender-Lauf
+const CODE_ONLY = new Set(['badefass', ...D.ICES.map(i => 'eis_' + i[0]), // Inselleben 16 und 17: noch Platzhalter aus dem Code, bis zum nächsten Blender-Lauf
+  ...Object.keys(FURNITURE).filter(k => FURNITURE[k].rare === 'h17' || k.startsWith('tuer_')), 'halbwand', 'saeule', 'paravent', 'raumteiler', 'rundbogen', 'haengelampe']);
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));

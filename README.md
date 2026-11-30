@@ -40,7 +40,17 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### 🌿 Neu: Wohlfühlzeit (Inselleben 16)
+### 🛋️ Neu: Traumhaus (Inselleben 17)
+- **Vier neue Zimmer:** Schlafzimmer und Wohnküche (ab Haus-Stufe 2), Badezimmer (Stufe 3) und Wintergarten (Stufe 4). Nach dem Bau liegt eine Tür in der Tasche – im Haus (oder in einem anderen eigenen Zimmer, z. B. die Badtür im Schlafzimmer) aufstellen, antippen, drin. Zur Einweihung schickt ein Nachbar ein passendes Geschenk. Zusammen mit Dachboden, Keller und Baumhaus sind das jetzt acht Räume zum Einrichten.
+- **Zimmer vergrößern:** Jedes Extra-Zimmer (auch Dachboden und Keller) wächst in zwei Stufen rundherum um ein Feld – von 7 × 5 auf 11 × 9, der Wintergarten bis 13 × 11. Wandschmuck rückt automatisch an die neue Wand.
+- **Tapete & Boden in jedem Zimmer:** Bisher ging das nur im Haus selbst, jetzt für jeden eigenen Raum einzeln.
+- **Musterwerkstatt:** Eigene Tapeten und Böden mischen – 14 Tapetenmuster (neu: Punkte, Rauten, Ringel) und 7 Bodenarten, jeweils mit zwei von 25 Farben.
+- **Raumgestalter im Möbelkatalog:** Halbwand, Säule, Paravent, Regal-Raumteiler und Rundbogen zum Unterteilen großer Zimmer, dazu eine Hängelampe – die erste Lampe an der Decke, man läuft darunter durch.
+- **Wohnideen:** Zwölf Einrichtungsziele (Leseecke, Esszimmer, Schlafgemach, Kuschelecke, Traumküche, Wellness-Bad, Grüne Oase, Galerie …). Stehen die passenden Möbel in einem Zimmer, gibt es Taler und ein Möbelstück, das es nur dort gibt: Bücherwand, Kücheninsel, Waschmaschine, Standuhr, Grüne Wand, Gemälde im Goldrahmen, Deckenburg, Servierwagen, Kristall-Lüster, Traumhaus-Modell.
+- **Gemütliche Momente:** Zehn kleine Erlebnisse für zu Hause, jedes einmal am Tag – Frühstück, Pflanzen pflegen, Lesestunde, Hauskonzert, Teestunde, Schaumbad, Kaminabend, Filmabend, Tanzabend, Sternegucken. Sie brauchen die passenden Möbel im Zimmer und teils die richtige Tageszeit. Steht ihr zu zweit im Zimmer, gibt es Herzpunkte und eine Seite im Fotobuch; nach 5, 15 und 30 Momenten schickt Rosi ein Geschenk.
+- Alles liegt in der Handy-App **🛋️ Traumhaus** (sie ersetzt die App „Zimmer“). Dazu vier neue Erfolge. Die 23 neuen Möbel sind vorerst Platzhalter-Modelle aus dem Code (siehe `ART.md`).
+
+### 🌿 Wohlfühlzeit (Inselleben 16)
 - **Badefass für zwei:** Im Krämerladen gibt es ein Holzfass mit heißem Wasser für den Garten. Jede:r kann einmal am Tag hinein – steigt ihr am selben Tag beide ins Fass, gibt es Herzpunkte und eine Seite im Fotobuch; abends unterm Sternenhimmel zählt es mehr.
 - **Eiswagen:** Der Eiswagen ist nicht mehr nur Deko: Aus Obst, Milch und Zucker mischt ihr zwölf Sorten Eis (Rosi schickt euch einen Wagen). Von der Sorte des Tages gibt es zwei Kugeln; das Sortenbuch belohnt sechs und zwölf Sorten. Die Nachbarn mögen jedes Eis – und jede:r hat eine Lieblingssorte.
 - **Fang-Rekorde:** Jeder Fisch hat jetzt eine Länge. Der längste jeder Art steht mit Namen im Rekordbuch – wer von euch hält den Hecht-Rekord?

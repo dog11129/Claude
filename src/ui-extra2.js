@@ -15,13 +15,13 @@ const fmt = n => Math.round(n).toLocaleString('de-DE');
 const hour = s => 6 + s.dayTime * 18;
 
 export const TITLES_V = { xbuild: '🏠 Mehr Zimmer', compost: '🟫 Komposter', pottery: '🏺 Töpferscheibe', florist: '💐 Blumenladen', pony: '🐴 Ponyhof', petschool: '🐾 Haustierschule', olympia: '🏅 Inselolympiade', hunt: '🔍 Schnitzeljagd', cinema: '🎬 Freiluftkino', theater: '🎭 Inselbühne', train: '🚂 Bimmelbahn', lighthouse: '🗼 Leuchtturm', penpal: '📮 Brieffreunde', party: '🎉 Geburtstagsparty' };
-export const APPS_V = [['rooms', '🪜', 'Zimmer', '#e8c8a8'], ['florist', '💐', 'Blumen', '#ffc8e0'], ['petschool', '🐾', 'Tierschule', '#f0d8b0'], ['olympia', '🏅', 'Olympiade', '#c8e0ff'], ['hunt', '🔍', 'Suche', '#d8f0c0'], ['penpal', '📮', 'Post', '#ffd8a8'], ['party', '🎉', 'Party', '#ffd0f0']];
+export const APPS_V = [['florist', '💐', 'Blumen', '#ffc8e0'], ['petschool', '🐾', 'Tierschule', '#f0d8b0'], ['olympia', '🏅', 'Olympiade', '#c8e0ff'], ['hunt', '🔍', 'Suche', '#d8f0c0'], ['penpal', '📮', 'Post', '#ffd8a8'], ['party', '🎉', 'Party', '#ffd0f0']];
 export const APP_PANELS_V = { rooms: ['xbuild'], florist: ['florist'], petschool: ['petschool'], olympia: ['olympia'], hunt: ['hunt'], penpal: ['penpal'], party: ['party'] };
 
 export const PANELS_V = {
   xbuild(s) {
     let h = hero('🪜 Mehr Platz im Haus', 'Dachboden & Keller', 'Ab Ausbaustufe 3 könnt ihr einen Dachboden und einen Keller einrichten. Danach liegt eine Treppe in der Tasche – im Haus aufstellen, antippen und hinauf bzw. hinunter. Mit dem 🖌️ Farbpinsel (Krämerladen) könnt ihr im Baumodus Möbel umlackieren.');
-    for (const id of ['attic', 'cellar']) { const X = V.XROOMS[id], has = !!s.xrooms?.[id]; h += row(X.icon, X.name + (has ? ' <span class="lv">✓ gebaut</span>' : ''), has ? 'Treppe im Haus aufstellen, um hinzukommen' : `${fmt(X.price)} Taler aus der Inselkasse`, has ? '' : btn(`🪙 ${fmt(X.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < X.price || s.up.house < 3)); }
+    for (const id of Object.keys(V.XROOMS).filter(k => V.XROOMS[k].price)) { const X = V.XROOMS[id], has = !!s.xrooms?.[id]; h += row(X.icon, X.name + (has ? ' <span class="lv">✓ gebaut</span>' : ''), has ? 'Treppe oder Tür im Haus aufstellen, um hinzukommen' : `${fmt(X.price)} Taler aus der Inselkasse`, has ? '' : btn(`🪙 ${fmt(X.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < X.price || s.up.house < X.house)); }
     h += row(itemIcon('farbpinsel'), 'Farbpinsel', '600 Taler · Baumodus im Haus ➜ 🎨 Lackieren', s.inv.farbpinsel > 0 ? '✓' : btn('🪙 600', { t: 'buy', id: 'farbpinsel', n: 1 }, 'pink', s.money < 600));
     return h;
   },

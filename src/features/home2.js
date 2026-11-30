@@ -6,22 +6,35 @@ import { who, note, fmt } from './util.js';
 
 // Extra-Zimmer liegen wie das Haus bei x = 300, aber nördlich (z < -30)
 export const XROOMS = {
-  attic: { name: 'Dachboden', icon: '🪜', z0: -50, size: [7, 5], wall: 'holz', floor: 'dielen', price: 60000, lvl: 5, item: 'treppe_hoch' },
-  cellar: { name: 'Keller', icon: '🕯️', z0: -90, size: [7, 5], wall: 'ziegel', floor: 'stein', price: 60000, lvl: 5, item: 'treppe_runter' },
+  attic: { name: 'Dachboden', art: 'Der', icon: '🪜', z0: -50, size: [7, 5], wall: 'holz', floor: 'dielen', price: 60000, house: 3, lvl: 5, item: 'treppe_hoch', go: '🪜 Hinauf zum Dachboden' },
+  cellar: { name: 'Keller', art: 'Der', icon: '🕯️', z0: -90, size: [7, 5], wall: 'ziegel', floor: 'stein', price: 60000, house: 3, lvl: 5, item: 'treppe_runter', go: '🪜 Hinab in den Keller' },
   tree: { name: 'Baumhaus', icon: '🌳', z0: -130, size: [5, 5], wall: 'holz', floor: 'parkett' },
+  // Inselleben 17 „Traumhaus“: Anbauten, erreichbar durch eine Tür im Haus
+  bed: { name: 'Schlafzimmer', art: 'Das', icon: '🛏️', z0: -170, size: [7, 5], wall: 'rosa', floor: 'teppich', price: 25000, house: 2, item: 'tuer_schlafzimmer', go: '🚪 Ins Schlafzimmer',
+    gift: ['nachttisch', 'Neben jedes Bett gehört ein Plätzchen für das Buch vor dem Einschlafen – und für ein Glas Wasser, falls man nachts die Sterne zählt.', 'Eure Wanda'] },
+  kitchen: { name: 'Wohnküche', art: 'Die', icon: '🍳', z0: -210, size: [7, 5], wall: 'karo', floor: 'schach', price: 35000, house: 2, item: 'tuer_kueche', go: '🚪 In die Wohnküche',
+    gift: ['kraeutertoepfe', 'Eine Küche ohne frische Kräuter ist nur ein halbes Vergnügen. Die hier habe ich selbst gezogen!', 'Eure Mira'] },
+  bath: { name: 'Badezimmer', art: 'Das', icon: '🛁', z0: -250, size: [7, 5], wall: 'mint', floor: 'fliesen', price: 30000, house: 3, item: 'tuer_bad', go: '🚪 Ins Badezimmer',
+    gift: ['badvorleger', 'Damit ihr nach dem Baden keine kalten Füße bekommt. Ich weiß, wovon ich rede – ich stehe ja ständig im Wasser.', 'Eure Pippa'] },
+  garden: { name: 'Wintergarten', art: 'Der', icon: '🌿', z0: -290, size: [9, 7], wall: 'vanille', floor: 'moos', price: 80000, house: 4, item: 'tuer_wintergarten', go: '🚪 In den Wintergarten',
+    gift: ['farntopf', 'Ein Wintergarten will grün sein! Dieser Farn mag es hell und freut sich über einen Schluck Wasser am Morgen.', 'Euer Kalle'] },
 };
+// Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
+export const XGROW = [30000, 60000];
+export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price ? h?.lv | 0 : 0)));
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
 export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];
 export const xroomBlank = id => ({ wall: XROOMS[id].wall, floor: XROOMS[id].floor, items: {}, rugs: {}, walls: {} });
 export function xroom(s, a, out) {
   const X = XROOMS[a.id];
   if (a.op !== 'build' || !X?.price || s.xrooms[a.id]) return false;
-  if (s.up.house < 3) { out.msg = 'Erst braucht ihr ein größeres Haus (Ausbau-Stufe 3).'; return false; }
+  if (s.up.house < X.house) { out.msg = `Erst braucht ihr ein größeres Haus (Ausbau-Stufe ${X.house}).`; return false; }
   if (s.money < X.price) { out.msg = `${X.icon} ${X.name}: ${fmt(X.price)} Taler aus der Inselkasse.`; return false; }
   s.money -= X.price;
   s.xrooms[a.id] = xroomBlank(a.id);
   S.addInvX(s, X.item, 1);
-  out.msg = `${X.icon} Der ${X.name} ist fertig! Stellt die Treppe (in eurer Tasche) im Haus auf – dann geht es ${a.id === 'attic' ? 'hinauf' : 'hinunter'}.`;
+  out.msg = `${X.icon} ${X.art} ${X.name} ist fertig! Stellt die ${FURNITURE[X.item].name} (in eurer Tasche) im Haus auf – dann geht es hinein.`;
+  if (X.gift) note(s, `🎁 Zur Einweihung: ${X.name}`, `Ihr Lieben,\nes hat sich herumgesprochen: Ihr habt angebaut! ${X.gift[1]}\n\n${X.gift[2]}`, X.gift[0]); // die Nachbarn schenken etwas zum neuen Zimmer
   out.snd = 'level';
   return true;
 }

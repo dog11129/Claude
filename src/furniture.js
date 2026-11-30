@@ -4,13 +4,14 @@
 // Jedes Modell wird einmal gebaut und zwischengespeichert; Kopien teilen sich die Geometrie.
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, GLOW, merge, box, ball, cyl, cone, flat } from './models.js';
-import { FURNITURE, WALLS, FLOORS } from './furni-data.js';
+import { FURNITURE, WALLS, FLOORS, styleDef } from './furni-data.js';
 import { tex, model } from './assets.js';
 import { FURN_X } from './models-extra.js';
 import { FURN_2 } from './models-furn2.js';
 import { FURN_12 } from './models-12.js';
 import { FURN_14 } from './models-14.js';
 import { FURN_15 } from './models-15.js';
+import { FURN_17 } from './models-17.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -436,6 +437,7 @@ for (const [k, fn] of Object.entries(FURN_2)) MAKE[k] ||= fn; // 120 Möbel in S
 for (const [k, fn] of Object.entries(FURN_12)) MAKE[k] ||= fn; // Wintergarten (models-12.js)
 for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog, Sträuße, Kränze (models-14.js)
 for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
+for (const [k, fn] of Object.entries(FURN_17)) MAKE[k] ||= fn; // Türen, Raumgestalter, Wohnideen-Belohnungen (models-17.js)
 const cache = new Map();
 function built(k, fn) {
   if (!cache.has(k)) {
@@ -518,6 +520,15 @@ function wallParts(p, gl, w, d, [, , base, pat, acc]) {
   for (const k of [0, 1, 2]) {
     const L = k ? d : w;
     switch (pat) {
+      case 'hstripes': for (let v = V0 + 0.2; v < ROOM_H - 0.08; v += 0.34) put(k, 0, v, L, 0.15, acc); break;
+      case 'dots':
+        for (let j = 0, v = V0 + 0.22; v < ROOM_H - 0.1; j++, v += 0.3)
+          for (let u = -L / 2 + 0.2 + (j % 2) * 0.17; u < L / 2 - 0.08; u += 0.34) disc(k, u, v, 0.055, acc);
+        break;
+      case 'diamonds':
+        for (let j = 0, v = V0 + 0.25; v < ROOM_H - 0.14; j++, v += 0.3)
+          for (let u = -L / 2 + 0.22 + (j % 2) * 0.2; u < L / 2 - 0.14; u += 0.4) put(k, u, v, 0.2, 0.2, acc, 0.02, PI / 4);
+        break;
       case 'stripes': for (let u = -L / 2 + 0.16; u < L / 2 - 0.05; u += 0.34) put(k, u, (V0 + ROOM_H) / 2, 0.15, ROOM_H - V0, acc); break;
       case 'boards': for (let u = -L / 2; u < L / 2 - 0.02; u += 0.25) span(k, u + 0.006, u + 0.244, (V0 + ROOM_H) / 2, ROOM_H - V0, shade(rnd() < 0.5 ? base : acc, (rnd() - 0.5) * 0.06)); break;
       case 'bricks':
@@ -586,7 +597,7 @@ function window_(p, gl, u, hd, flowers) {
 }
 
 function buildRoom(w, d, wallId, floorId, textured = false) {
-  const Wd = WALLS.find(x => x[0] === wallId) || WALLS[0], Fl = FLOORS.find(x => x[0] === floorId) || FLOORS[0];
+  const Wd = styleDef('wall', wallId) || WALLS[0], Fl = styleDef('floor', floorId) || FLOORS[0]; // Katalog oder eigenes Muster (Inselleben 17)
   const p = [], gl = [], hw = w / 2, hd = d / 2, wh = ROOM_H + 0.1, wy = ROOM_H / 2 - 0.05, base = Wd[2];
   seed = 1234;
   if (textured) p.push(box(w, 0.1, d, shade(Fl[2], -0.12), 0, -0.06, 0)); // Muster kommt als Textur aus Blender

@@ -1146,7 +1146,7 @@ export class World {
   }
   // Zimmer eines Nachbarn (nur das, in dem gerade jemand steht)
   syncNroom(s) {
-    const id = this.target.x > HOME_X / 2 ? roomIdAt(this.target.z) : null, R = id ? roomOf(s, id) : null, hs = id && NPCS[id] ? nhomeState(s, id) : '', sig = id ? `${id}|${R.wall}|${R.floor}|${hs}` : '';
+    const id = this.target.x > HOME_X / 2 ? roomIdAt(this.target.z) : null, R = id ? roomOf(s, id) : null, hs = id && NPCS[id] ? nhomeState(s, id) : '', sig = id ? `${id}|${R.wall}|${R.floor}|${R.size}|${hs}` : '';
     if (this.nroomSig !== sig) {
       this.nroomSig = sig;
       if (this.nroom) this.scene.remove(this.nroom);

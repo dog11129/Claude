@@ -25,6 +25,7 @@ import * as E13 from './extras13.js';
 import * as E14 from './extras14.js';
 import * as E15 from './extras15.js';
 import * as E16 from './extras16.js';
+import * as E17 from './extras17.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -410,15 +411,15 @@ export function wallRot(s, x, z, R = roomOf(s)) { // Wandschmuck: Rückwand, son
 }
 // Wandschmuck hängt an Rückwand (r 0), linker (1) oder rechter Wand (3). Nach einem Ausbau – und bei Ständen, deren Zimmer
 // durch einen alten Fehler zu klein war – rückt er an die jetzige Wand; passt er dort nicht, kommt er zurück in die Tasche.
-function rehangWalls(s) {
-  const [w, d] = roomSize(s), old = Object.entries(s.home.walls);
-  s.home.walls = {};
+export function rehangWalls(s, id = null) { // id: ein Extra-Zimmer (nach dem Vergrößern), sonst das Haus
+  const store = id ? s.xrooms[id] : s.home, [w, d] = roomOf(s, id).size, old = Object.entries(store.walls);
+  store.walls = {};
   for (const [k, o] of old) {
-    if (!FURNITURE[o?.k]) { s.home.walls[k] = o; continue; } // unbekannt (neuere Spielfassung): nicht anfassen
+    if (!FURNITURE[o?.k]) { store.walls[k] = o; continue; } // unbekannt (neuere Spielfassung): nicht anfassen
     let [x, z] = k.split(',').map(Number);
     if (o.r === 0) z = -(d - 1) / 2; else if (o.r === 1 || o.r === 3) x = (o.r === 1 ? -1 : 1) * (w - 1) / 2;
-    const r = wallRot(s, x, z);
-    if (r >= 0 && canFurnish(s, o.k, x, z, r)) s.home.walls[key(x, z)] = o.r === r ? o : { ...o, r }; else addInv(s, o.k, 1);
+    const R = roomOf(s, id), r = wallRot(s, x, z, R);
+    if (r >= 0 && canFurnish(s, o.k, x, z, r, R)) store.walls[key(x, z)] = o.r === r ? o : { ...o, r }; else addInv(s, o.k, 1);
   }
 }
 export function canFurnish(s, k, x, z, r, R = roomOf(s)) {
@@ -1894,7 +1895,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -1949,7 +1950,7 @@ function resolveHome(s, me, sel, at) {
     if (h.o.k === 'klavier') return { ...base, ui: 'piano', label: '🎹 Klavier spielen', tiles };
     if (h.o.k === 'spieltisch') return { ...base, ui: 'games', label: '🎲 Spieleabend', tiles };
     if (E6.FURN_UI6[h.o.k]) return { ...base, ui: E6.FURN_UI6[h.o.k][0], uid: { x: h.x, z: h.z, room: R.id || null }, label: E6.FURN_UI6[h.o.k][1], tiles };
-    if (V.FURN_GO5[h.o.k] && !R.id) return { ...base, go: V.FURN_GO5[h.o.k][0], label: V.FURN_GO5[h.o.k][1], tiles };
+    if (V.FURN_GO5[h.o.k] && V.FURN_GO5[h.o.k][0] !== 'xroom:' + R.id) return { ...base, go: V.FURN_GO5[h.o.k][0], label: V.FURN_GO5[h.o.k][1], tiles }; // Türen und Treppen gehen auch von Zimmer zu Zimmer
     if (W4.FURN_UI[h.o.k]) return { ...base, ui: W4.FURN_UI[h.o.k][0], label: W4.FURN_UI[h.o.k][1], tiles };
     const r10 = E10.resolveFurn10(s, h, R, base, tiles) || E11.resolveFurn11(s, h, R, base, tiles) || E15.resolveFurn15(s, h, R, base, tiles); // Schminktisch, Blumenbinde-Tisch, Mieze, Greifautomat, Dinnertisch
     if (r10) return r10;

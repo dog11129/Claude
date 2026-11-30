@@ -1,7 +1,7 @@
 # Zwei-Spieler-Test über den lokalen Nachbau des Verbindungsservers (cloud/dev-server.mjs).
 #   npm run together        (braucht Node, pip install playwright und Chrome wie beim Smoke-Test)
 # Host (PC) und Gast (Handy) spielen zusammen: Bewegung, Sandburg, Riff, Vier gewinnt, Sternbild, Foto-Wettbewerb,
-# Nachbarzimmer einrichten, Fahrrad & Drachen, Polaroid, Glückskeks, Advent, Federball und Mühle (Inselleben 15). Statt fester Wartezeiten wird auf das Ergebnis gewartet (bis 15 s),
+# Nachbarzimmer einrichten, Fahrrad & Drachen, Polaroid, Glückskeks, Advent, Federball und Mühle (Inselleben 15), Anbau und gemütlicher Moment zu zweit (Inselleben 17). Statt fester Wartezeiten wird auf das Ergebnis gewartet (bis 15 s),
 # und Chrome drosselt Hintergrund-Tabs nicht – so ist der Test auch auf langsamen Rechnern stabil.
 import asyncio, os, socket, subprocess, sys, json
 from playwright.async_api import async_playwright
@@ -191,6 +191,21 @@ async def main():
             r = await until(B if first == 0 else A, f"window.__game.G.s.game.b[4] === {first} && window.__game.G.s.game.turn === {1 - first}")
             ok(r is True, 'Mühle zu zweit: Der gesetzte Stein kommt drüben an')
             await A.evaluate("window.__game.send({ t: 'game', op: 'quit' })")
+            # Inselleben 17: Anbau, beide stehen im Schlafzimmer, der Gast löst eine Teestunde aus – der Gastgeber zählt, wer im Zimmer ist
+            await A.evaluate("(() => { const { G, S } = window.__game, s = G.s; s.money = 1e6; s.up.house = 3; s.dayTime = 0.5; S.act(s, { t: 'xroom', op: 'build', id: 'bed' }, 'host'); S.act(s, { t: 'grow17', id: 'bed' }, 'host');"
+                             " Object.assign(s.xrooms.bed.items, { '-3,-2': { k: 'esstisch', r: 0 }, '-3,-1': { k: 'stuhl', r: 0 }, '-2,-1': { k: 'stuhl', r: 0 } }); const me = G.players[G.me]; me.x = S.HOME_X + 1; me.z = -170; G.dirty = true; })()")
+            r = await until(B, "String(window.__game.S.roomOf(window.__game.G.s, 'bed').size) === '9,7' && window.__game.G.s.xrooms.bed.items['-3,-2']?.k === 'esstisch'")
+            ok(r is True, 'Traumhaus: Der Gast sieht das neue, vergrößerte Schlafzimmer samt Möbeln')
+            await B.evaluate("(() => { const { G, S } = window.__game, me = G.players[G.me]; me.x = S.HOME_X - 1; me.z = -170; })()")
+            await until(A, f"(() => {{ const g = {mia}; return g && g.z < -160 && g.x > 290 }})()")
+            await B.evaluate("window.__game.send({ t: 'moment17', id: 'tee' })")
+            r = await until(A, "window.__game.G.s.h17?.duo === 1 && window.__game.G.s.h17.n === 1")
+            ok(r is True, f'Traumhaus: Teestunde zu zweit zählt beim Gastgeber ({r})')
+            r = await until(B, "window.__game.G.s.h17?.n === 1 && window.__game.G.s.h17.mom.done.tee === 1")
+            ok(r is True, 'Traumhaus: Der Moment kommt beim Gast an')
+            await B.evaluate("window.__game.send({ t: 'style17', room: 'bed', kind: 'wall', id: '~hearts~ffe6ea~e8505a' })")
+            r = await until(A, "window.__game.G.s.xrooms.bed.wall === '~hearts~ffe6ea~e8505a'")
+            ok(r is True, 'Traumhaus: Der Gast tapeziert mit einem eigenen Muster')
             await asyncio.sleep(17)  # länger als der Abstand zwischen zwei Vollabgleichen (15 s)
             r = await B.evaluate("[window.__game.G.s.pola?.img?.[3]?.length, window.__game.G.sRaw?.pola?.img?.[3]?.length]")
             ok(r == [2023, 2023], f'Polaroid bleibt beim Gast auch nach dem Vollabgleich ({r})')

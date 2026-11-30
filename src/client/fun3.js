@@ -51,7 +51,7 @@ export function uiV(kind, d) {
 
 // ---------- Orte: Extra-Zimmer, Hochsee ----------
 export function travelV(where) {
-  if (where.startsWith('xroom:')) { const X = V.XROOMS[where.slice(6)]; if (!X) return null; return [S.HOME_X, X.z0 + X.size[1] / 2 - 0.8, Math.PI, `${X.icon} ${X.name}`, 'door']; }
+  if (where.startsWith('xroom:')) { const X = V.XROOMS[where.slice(6)]; if (!X) return null; return [S.HOME_X, X.z0 + S.roomOf(C.G.s, where.slice(6)).size[1] / 2 - 0.8, Math.PI, `${X.icon} ${X.name}`, 'door']; }
   if (where === 'deepsea') return [V.DEEPSEA.x, V.DEEPSEA.z + 2.6, Math.PI, '🎣 Auf hoher See! An die Reling gehen und die Angel auswerfen.', 'splash'];
   return null;
 }
@@ -59,10 +59,12 @@ export function travelV(where) {
 export function exitV(room) {
   if (!V.XROOMS[room]) return null;
   if (room === 'tree') { const t = Object.entries(C.G.s.obj || {}).find(([, o]) => o?.k === 'baumhaus'); if (!t) return null; const [x, z] = t[0].split(',').map(Number); return [x, z + 1.6]; }
-  const st = Object.entries(C.G.s.home.items || {}).find(([, o]) => o?.k === V.XROOMS[room].item);
-  if (!st) return [S.HOME_X, 1];
-  const [x, z] = st[0].split(',').map(Number);
-  return [S.HOME_X + x, z + 1.1];
+  for (const id of [null, ...Object.keys(V.XROOMS)]) { // die Tür kann im Haus oder in einem anderen eigenen Zimmer stehen
+    if (id === room || (id && !V.xroomOpen(C.G.s, id))) continue;
+    const R = S.roomOf(C.G.s, id), st = Object.keys(R.items || {}).find(k => R.items[k]?.k === V.XROOMS[room].item);
+    if (st) { const [x, z] = st.split(',').map(Number); return [S.HOME_X + x, R.z0 + z + 1.1]; }
+  }
+  return [S.HOME_X, 1];
 }
 
 // ---------- Aktionen ----------

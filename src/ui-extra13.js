@@ -1,0 +1,87 @@
+// Fenster für Inselleben 17 „Traumhaus“: die Handy-App 🛋️ Traumhaus mit Zimmern (anbauen, vergrößern), Tapete & Boden
+// für jedes Zimmer samt Musterwerkstatt, Wohnideen und gemütlichen Momenten. Die Auswahl in der Musterwerkstatt
+// (g.h17) merkt sich main.js über { ui: 'h17', … }; alles andere sind fertige Aktionen.
+import { FURNITURE, WALLS, FLOORS, WALL_PATS, FLOOR_PATS, MIX_COLORS, mixId, styleDef } from './furni-data.js';
+import * as S from './state.js';
+import * as E from './extras17.js';
+import { XROOMS, XGROW, xsize, xroomOpen } from './features/home2.js';
+import { itemIcon } from './icons.js';
+
+const hero = (who, title, text) => `<div class="quest-hero"><div class="qh-top"><span class="qh-chap">${who}</span><b>${title}</b></div><p>${text}</p></div>`;
+const btn = (label, a, cls = 'pink', dis = false) => `<button class="btn small ${cls}" data-act='${JSON.stringify(a)}' ${dis ? 'disabled' : ''}>${label}</button>`;
+const row = (icon, title, sub, right = '') => `<div class="row"><div class="ic">${icon}</div><div class="tx"><b>${title}</b><small>${sub}</small></div><div class="bt">${right}</div></div>`;
+const fmt = n => Math.round(n).toLocaleString('de-DE');
+const hourOf = s => 6 + s.dayTime * 18;
+const done = '<span class="lv">✓</span>';
+// das eigene Zimmer, in dem die Figur gerade steht (undefined = draußen oder bei Nachbarn)
+function myRoom(s, g) {
+  const me = g.players?.[g.me];
+  if (!me || !S.inside(me)) return undefined;
+  const id = S.roomIdAt(me.z);
+  return id === null || (Object.hasOwn(XROOMS, id) && xroomOpen(s, id)) ? id : undefined;
+}
+
+function zimmer(s) {
+  const ids = Object.keys(XROOMS).filter(id => XROOMS[id].price), built = ids.filter(id => s.xrooms?.[id]).length, [w, d] = S.roomSize(s);
+  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich zweimal vergrößern und wie das Haus einrichten.');
+  h += row('🏡', `Haus · Stufe ${s.up.house}`, `${w} × ${d} Felder`);
+  for (const id of ids) {
+    const R = XROOMS[id], x = s.xrooms?.[id];
+    if (!x) { h += row(R.icon, R.name, `${fmt(R.price)} Taler · ab Haus-Stufe ${R.house} · ${R.size[0]} × ${R.size[1]} Felder`, btn(`🪙 ${fmt(R.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < R.price || s.up.house < R.house)); continue; }
+    const [rw, rd] = xsize(id, x), cost = XGROW[x.lv | 0];
+    h += row(R.icon, `${R.name} ${done}`, `${rw} × ${rd} Felder · ${FURNITURE[R.item].name} im Haus aufstellen`, cost ? btn(`Vergrößern · 🪙 ${fmt(cost)}`, { t: 'grow17', id }, 'white', s.money < cost) : 'größte Stufe');
+  }
+  if (xroomOpen(s, 'tree')) h += row('🌳', `Baumhaus ${done}`, '5 × 5 Felder · draußen hinaufklettern');
+  return h + row(itemIcon('farbpinsel'), 'Farbpinsel', '600 Taler · Baumodus im Haus ➜ 🎨 Lackieren', s.inv.farbpinsel > 0 ? '✓' : btn('🪙 600', { t: 'buy', id: 'farbpinsel', n: 1 }, 'pink', s.money < 600));
+}
+
+const pick = (set, on, label) => `<button class="btn small ${on ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'h17', ...set })}'>${label}</button>`;
+const dot = (c, set, on) => `<button title="#${c}" style="background:#${c};width:34px;height:34px;border-radius:10px" class="${on ? 'on' : ''}" data-act='${JSON.stringify({ ui: 'h17', ...set })}'></button>`;
+function tapete(s, g) {
+  const M = g.h17 || {}, ids = E.roomIds(s), room = ids.includes(M.room) ? M.room : ids.includes(myRoom(s, g)) ? myRoom(s, g) : null, R = S.roomOf(s, room);
+  const kind = M.kind === 'floor' ? 'floor' : 'wall', pats = kind === 'wall' ? WALL_PATS : FLOOR_PATS, pat = pats.some(p => p[0] === M.pat) ? M.pat : pats[0][0];
+  const a = MIX_COLORS.includes(M.a) ? M.a : MIX_COLORS[0], b = MIX_COLORS.includes(M.b) ? M.b : MIX_COLORS[3], poor = s.money < E.STYLE17;
+  const sw = (k, list) => `<div class="swatches">${list.map(([id, l, c]) => `<button title="${l}" style="background:${c};width:44px;height:44px;border-radius:12px" data-act='${JSON.stringify({ t: 'style17', room, kind: k, id })}' class="${R[k] === id ? 'on' : ''}"></button>`).join('')}</div>`;
+  let h = hero('🖌️ Tapete & Boden', E.roomName(room), `Jedes Zimmer bekommt seine eigene Tapete und seinen eigenen Boden – je ${fmt(E.STYLE17)} Taler. In der Musterwerkstatt mischt ihr Muster und Farben selbst.`);
+  h += `<div class="pattools">${ids.map(id => pick({ room: id }, id === room, E.roomName(id))).join('')}</div>`; // umbrechen: alle Zimmer auf einen Blick
+  h += `<div class="row"><div class="ic">🖌️</div><div class="tx"><b>Tapete · ${styleDef('wall', R.wall)?.[1] || ''}</b>${sw('wall', WALLS)}</div></div>`;
+  h += `<div class="row"><div class="ic">🪵</div><div class="tx"><b>Boden · ${styleDef('floor', R.floor)?.[1] || ''}</b>${sw('floor', FLOORS)}</div></div>`;
+  h += `<h3>🎨 Musterwerkstatt</h3><div class="pattools chips">${pick({ kind: 'wall' }, kind === 'wall', '🖌️ Tapete')}${pick({ kind: 'floor' }, kind === 'floor', '🪵 Boden')}</div>`;
+  h += `<div class="pattools">${pats.map(([id, n]) => pick({ pat: id }, id === pat, n)).join('')}</div>`;
+  h += `<div class="note" style="margin-bottom:2px">Grundfarbe</div><div class="swatches">${MIX_COLORS.map(c => dot(c, { a: c }, c === a)).join('')}</div>`;
+  h += `<div class="note" style="margin-bottom:2px">Musterfarbe</div><div class="swatches">${MIX_COLORS.map(c => dot(c, { b: c }, c === b)).join('')}</div>`;
+  return h + `<div class="pattools">${btn(`${kind === 'wall' ? '🖌️ Tapezieren' : '🪵 Verlegen'} · ${pats.find(p => p[0] === pat)[1]} · 🪙 ${fmt(E.STYLE17)}`, { t: 'style17', room, kind, id: mixId(pat, a, b) }, 'pink', poor || R[kind] === mixId(pat, a, b))}</div>`;
+}
+
+function ideen(s) {
+  const got = s.h17?.ideen || {}, n = Object.keys(got).length;
+  let h = hero('💡 Wohnideen', `${n} von ${E.IDEEN.length} umgesetzt`, 'Zwölf Ideen für euer Zuhause. Stehen die passenden Möbel im Zimmer, holt ihr euch die Belohnung – Taler und Möbelstücke, die es nur hier gibt.');
+  for (const [id, icon, name, text, , money, item] of E.IDEEN) {
+    const prize = `🪙 ${fmt(money)}${item ? ` + ${FURNITURE[item].icon} ${FURNITURE[item].name}` : ''}`;
+    h += row(icon, `${name}${got[id] ? ' ' + done : ''}`, got[id] ? `Umgesetzt an Tag ${got[id]}` : `${text} · ${prize}`, got[id] ? '' : btn('Abholen', { t: 'idee17', id }, 'pink', !E.ideeOk(s, id)));
+  }
+  return h;
+}
+
+function momente(s, g) {
+  const H = s.h17 || {}, room = myRoom(s, g), hr = hourOf(s), next = [5, 15, 30].find(n => (H.n || 0) < n), me = g.players?.[g.me];
+  let h = hero('🕯️ Gemütliche Momente', `${H.n || 0} erlebt · ${H.duo || 0} davon zu zweit`, `Jeden Tag einmal, in dem Zimmer mit den passenden Möbeln. Steht ihr zu zweit im Zimmer, gibt es Herzpunkte dazu.${next ? ` Beim ${next}. Moment schickt Rosi ein Geschenk.` : ''}`);
+  if (room === undefined) h += '<div class="note">🚪 Geht in euer Haus oder in eines eurer Zimmer – dann könnt ihr hier einen Moment erleben.</div>';
+  for (const [id, icon, name, needs, , from, to] of E.MOMENTE) {
+    const today = E.momentToday(s, id), fits = room !== undefined && E.momentFits(s, room, id), time = hr >= from && hr < to;
+    h += row(icon, `${name}${today ? ' ' + done : ''}`, today ? 'Heute schon genossen' : `${needs}${room !== undefined && !fits ? ' · fehlt in diesem Zimmer' : !time ? ' · gerade nicht die Zeit dafür' : ''}`,
+      today ? '' : btn('Erleben', { t: 'moment17', id, room: room || null, x: me?.x, z: me?.z }, 'pink', !fits || !time));
+  }
+  return h;
+}
+
+const haus17 = (s, g, tab) => (tab === 'tapete' ? tapete(s, g) : tab === 'ideen' ? ideen(s) : tab === 'momente' ? momente(s, g) : zimmer(s));
+const stamp = s => [s.home, ...Object.values(s.xrooms || {})].map(h => [h?.wall, h?.floor, h?.lv, JSON.stringify([h?.items, h?.rugs, h?.walls]).length]);
+
+export const PANELS_17 = { haus17 };
+export const TITLES_17 = { haus17: '🛋️ Traumhaus' };
+export const TABS_17 = { haus17: [['zimmer', '🚪 Zimmer'], ['tapete', '🖌️ Tapete & Boden'], ['ideen', '💡 Wohnideen'], ['momente', '🕯️ Momente']] };
+export const KIND_17 = { love: ['haus17'] };
+export const sig17 = (s, g, open) => (open === 'haus17' ? [s.h17, stamp(s), s.money, s.up.house, g.h17, myRoom(s, g), Math.floor(hourOf(s)), s.inv.farbpinsel] : 0);
+// Handy: das Pünktchen zählt Wohnideen, die fertig eingerichtet sind und nur noch abgeholt werden wollen
+export const apps17 = s => [['haus17', '🛋️', 'Traumhaus', '#ffe0d0', E.IDEEN.filter(i => !s.h17?.ideen?.[i[0]] && E.ideeOk(s, i[0])).length || 0]];

@@ -1,7 +1,7 @@
 // Inselleben 5: Dachboden & Keller, Möbel lackieren, Baumhaus, Töpferei, Kompost, Einmachen (Rezepte), Blumenladen,
 // Glühwürmchen (Käfer), Ponyhof, Haustierschule, Olympiade, Schnitzeljagd, Kino, Theater, Bimmelbahn, Hochsee-Angeln,
 // Leuchtturm-Nächte, Brieffreunde, Geburtstagsparty. Teile in src/features/, hier zusammengesteckt.
-import { xroom, hpaint, pottery, compost, feedCompost, kilnMorning, compostMorning, XROOMS, xroomBlank } from './features/home2.js';
+import { xroom, hpaint, pottery, compost, feedCompost, kilnMorning, compostMorning, XROOMS, xroomBlank, xsize } from './features/home2.js';
 import { bouquet } from './features/florist.js';
 import { pony, petschool } from './features/animals.js';
 import { olymp, hunt, cinema, theater, train, huntAt } from './features/play.js';
@@ -22,7 +22,7 @@ export const DAILY_OK_V = { bouquet: () => true, ride_pony: s => obj(s, 'ponysta
 export const OBJ_UI5 = { komposter: ['compost', '🟫 Komposter'], toepferscheibe: ['pottery', '🏺 Töpfern'], ponystall: ['pony', '🐴 Zum Pony'], freiluftkino: ['cinema', '🎬 Freiluftkino'], buehne: ['theater', '🎭 Inselbühne'], bahnhof: ['train', '🚂 Bimmelbahn'], leuchtturm: ['lighthouse', '🗼 Leuchtturm'] };
 export const OBJ_GO5 = { baumhaus: ['xroom:tree', '🌳 Ins Baumhaus klettern'] };
 // Im Haus: Treppen in die Extra-Zimmer
-export const FURN_GO5 = { treppe_hoch: ['xroom:attic', '🪜 Hinauf zum Dachboden'], treppe_runter: ['xroom:cellar', '🪜 Hinab in den Keller'] };
+export const FURN_GO5 = Object.fromEntries(Object.entries(XROOMS).filter(([, X]) => X.item).map(([id, X]) => [X.item, ['xroom:' + id, X.go]]));
 // Insel: Kompost aufs Beet, versteckte Schätze
 export function resolveIslandV(s, me, sel, at, x, z) {
   if (sel === 'kompost') { const t = s.tiles[`${x},${z}`]; return t?.c && S.stage(t.c) < 3 ? { a: { t: 'compostfeed', x, z }, label: '🟫 Kompost aufs Beet', tiles: [[x, z]] } : { label: '🟫 Kompost: auf ein wachsendes Beet', tiles: [[x, z]] }; }
@@ -36,7 +36,7 @@ export { deepBlocked as blockedV, resolveDeep as resolveV };
 // Extra-Zimmer: wie die Nachbarzimmer, aber eigene
 export function xroomOf(s, id) {
   const X = XROOMS[id], h = s.xrooms?.[id] || (s.xrooms ||= {})[id] || (id === 'tree' ? (s.xrooms.tree = xroomBlank('tree')) : xroomBlank(id));
-  return { id, z0: X.z0, size: X.size, items: h.items, rugs: h.rugs, walls: h.walls, wall: h.wall, floor: h.floor, x: true };
+  return { id, z0: X.z0, size: xsize(id, h), items: h.items, rugs: h.rugs, walls: h.walls, wall: h.wall, floor: h.floor, x: true };
 }
 
 const objOr = (v, d = {}) => (v && typeof v === 'object' && !Array.isArray(v) ? v : d);

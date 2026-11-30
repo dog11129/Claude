@@ -185,3 +185,49 @@ export const FLOORS = [
   ['rosenparkett', 'Pfingstrosen-Parkett', '#f8d6de', 'parquet', '#f0b8c6'],
   ['flieder', 'Flieder-Teppich', '#dccbf2', 'carpet', '#efe4fb'],
 ];
+
+// ---------- Inselleben 17 „Traumhaus“ ----------
+Object.assign(FURNITURE, {
+  // Türen zu den Anbauten (liegen nach dem Bau in der Tasche, wie die Treppen)
+  tuer_schlafzimmer: { name: 'Tür zum Schlafzimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_kueche:       { name: 'Tür zur Wohnküche',    icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_bad:          { name: 'Tür zum Badezimmer',   icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_wintergarten: { name: 'Tür zum Wintergarten', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  // Raumgestalter: große Zimmer unterteilen
+  halbwand:    { name: 'Halbwand',          icon: '🧱', buy: 380,  lvl: 2, cat: 'deko', w: 1, d: 1, solid: true },
+  saeule:      { name: 'Säule',             icon: '🏛️', buy: 520,  lvl: 3, cat: 'deko', w: 1, d: 1, solid: true },
+  paravent:    { name: 'Paravent',          icon: '🪭', buy: 640,  lvl: 2, cat: 'deko', w: 2, d: 1, solid: true },
+  raumteiler:  { name: 'Regal-Raumteiler',  icon: '🗄️', buy: 950,  lvl: 3, cat: 'deko', w: 2, d: 1, solid: true },
+  rundbogen:   { name: 'Rundbogen',         icon: '🌈', buy: 1400, lvl: 4, cat: 'deko', w: 2, d: 1, solid: false },
+  haengelampe: { name: 'Hängelampe',        icon: '💡', buy: 480,  lvl: 2, cat: 'licht', w: 1, d: 1, solid: false, glow: true },
+  // Belohnungen für Wohnideen und gemütliche Momente (nur dort)
+  buecherwand:    { name: 'Bücherwand',        icon: '📚', buy: 0, lvl: 1, cat: 'deko',   w: 2, d: 1, solid: true, rare: 'h17' },
+  kuecheninsel:   { name: 'Kücheninsel',       icon: '🍲', buy: 0, lvl: 1, cat: 'kueche', w: 2, d: 1, solid: true, rare: 'h17' },
+  waschmaschine:  { name: 'Waschmaschine',     icon: '🫧', buy: 0, lvl: 1, cat: 'bad',    w: 1, d: 1, solid: true, rare: 'h17' },
+  standuhr:       { name: 'Standuhr',          icon: '🕰️', buy: 0, lvl: 1, cat: 'deko',   w: 1, d: 1, solid: true, rare: 'h17' },
+  gruenewand:     { name: 'Grüne Wand',        icon: '🌿', buy: 0, lvl: 1, cat: 'wand',   w: 1, d: 1, solid: false, wall: true, rare: 'h17' },
+  goldrahmen:     { name: 'Gemälde im Goldrahmen', icon: '🖼️', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'h17' },
+  deckenburg:     { name: 'Deckenburg',        icon: '⛺', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 2, solid: true, sit: true, rare: 'h17' },
+  servierwagen:   { name: 'Servierwagen',      icon: '🍰', buy: 0, lvl: 1, cat: 'kueche', w: 1, d: 1, solid: true, rare: 'h17' },
+  kristallluester: { name: 'Kristall-Lüster',  icon: '💎', buy: 0, lvl: 1, cat: 'licht',  w: 1, d: 1, solid: false, glow: true, rare: 'h17' }, // hängt von der Decke: man läuft darunter durch
+  hausmodell:     { name: 'Traumhaus-Modell',  icon: '🏡', buy: 0, lvl: 1, cat: 'deko',   w: 1, d: 1, solid: true, rare: 'h17' },
+  momenteglas:    { name: 'Glas voller Momente', icon: '🫙', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'h17' },
+  luemmelsofa:    { name: 'Lümmelsofa',        icon: '🛋️', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, rare: 'h17' },
+  sternprojektor: { name: 'Sternprojektor',    icon: '🌌', buy: 0, lvl: 1, cat: 'licht',  w: 1, d: 1, solid: true, glow: true, rare: 'h17' },
+});
+
+// Musterwerkstatt: eigene Tapeten und Böden heißen '~muster~grundfarbe~akzent' (Farben sechsstellig hex) – sie stehen
+// wie eine Katalog-Nummer in wall/floor des Zimmers, brauchen also keinen eigenen Platz im Spielstand.
+export const WALL_PATS = [['plain', 'Uni'], ['stripes', 'Streifen'], ['hstripes', 'Ringel'], ['dots', 'Punkte'], ['diamonds', 'Rauten'], ['checker', 'Karo'], ['flowers', 'Blümchen'],
+  ['hearts', 'Herzchen'], ['stars', 'Sterne'], ['clouds', 'Wolken'], ['peonies', 'Rosen'], ['boards', 'Bretter'], ['bricks', 'Ziegel'], ['wainscot', 'Vertäfelung']];
+export const FLOOR_PATS = [['planks', 'Dielen'], ['parquet', 'Parkett'], ['checker', 'Schachbrett'], ['tiles', 'Fliesen'], ['carpet', 'Teppich'], ['stones', 'Stein'], ['moss', 'Moos']];
+export const MIX_COLORS = ['fff6e8', 'ffffff', 'ffe6ea', 'ffc9d4', 'ff9fbf', 'e8505a', 'ffd9b8', 'ffb37a', 'fff0a8', 'ffd95c', 'cdeee0', '8fd9b6', '5fae7a', 'd9ecff', '94bfe8', '4f7fc4',
+  '3f4b80', 'e6d9ff', 'b39cff', 'e6c595', 'c58f5b', '8a5a3c', 'cdc3b8', '6f7684', '3a3440'];
+export const mixId = (pat, a, b) => `~${pat}~${a}~${b}`;
+// Katalog-Eintrag oder eigenes Muster als [id, Name, Grundfarbe, Muster, Akzent]; null = gibt es nicht
+export function styleDef(kind, id) {
+  const list = kind === 'wall' ? WALLS : kind === 'floor' ? FLOORS : [], hit = list.find(w => w[0] === id);
+  if (hit) return hit;
+  const m = /^~([a-z]+)~([0-9a-f]{6})~([0-9a-f]{6})$/.exec(typeof id === 'string' ? id : ''), pat = m && (kind === 'wall' ? WALL_PATS : kind === 'floor' ? FLOOR_PATS : []).find(p => p[0] === m[1]);
+  return pat ? [id, 'Eigenes Muster: ' + pat[1], '#' + m[2], pat[0], '#' + m[3]] : null;
+}

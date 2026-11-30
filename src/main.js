@@ -422,6 +422,11 @@ function handleAct(id, a) {
     const pl = G.players[id];
     a = { ...a, names: pl ? [pl.name, ...Object.values(G.players).filter(p => p !== pl && Math.hypot(p.x - pl.x, p.z - pl.z) < 3.2).map(p => p.name)] : [] };
   }
+  if (a?.t === 'moment17') { // Gemütlicher Moment: der Gastgeber schaut, wer mit im Zimmer steht
+    const pl = G.players[id], room = pl && S.inside(pl) ? S.roomIdAt(pl.z) : undefined;
+    if (room === undefined) return;
+    a = { ...a, room, x: pl.x, z: pl.z, names: [pl.name, ...Object.values(G.players).filter(p => p !== pl && S.inside(p) && S.roomIdAt(p.z) === room).map(p => p.name)] };
+  }
   if (a?.t === 'give') { // Empfänger muss gerade da sein
     const to = G.players[a.to];
     if (!to || a.to === id) return;
@@ -1453,6 +1458,7 @@ updOrient();
 const panels = new Panels({
   act: a => send(a),
   async ui(kind, d) {
+    if (kind === 'h17') { const { ui, ...set } = d; G.h17 = { ...G.h17, ...set }; panels.sig = null; return; } // Inselleben 17: Auswahl in der Musterwerkstatt
     if (kind.startsWith('w:')) { uiW(kind.slice(2), d); return; } // Inselleben 4 (client/fun2.js)
     if (kind.startsWith('v:')) { uiV(kind.slice(2), d); return; } // Inselleben 5 (client/fun3.js)
     if (kind.startsWith('e:')) { uiE(kind.slice(2), d); return; } // Inselleben 6 (client/fun4.js)
