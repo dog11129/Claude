@@ -27,6 +27,7 @@ import * as E15 from './extras15.js';
 import * as E16 from './extras16.js';
 import * as E17 from './extras17.js';
 import * as E18 from './extras18.js';
+import * as E19 from './extras19.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -483,6 +484,7 @@ function actRoom(s, a, out) {
 export const swimmable = (x, z) => isSea(x, z) && !onPier(x, z) && coast(x, z) < 7.5 && Math.abs(x) < ISLAND + 6 && Math.abs(z) < ISLAND + 6;
 export function blocked(s, x, z, swim) {
   if (x > HOME_X / 2) return homeBlocked(s, x, z);
+  if (z < -1350) return E19.blocked19(s, x, z); // Sonnenbucht, Sonnenhang
   if (z < -750) return E7.blocked7(s, x, z); // Seerosenmoor, Bambushain
   if (z > E8.DREAM_Z) return E8.blocked8(s, x, z); // Traumwelt
   if (z < -450) return E6.blocked6(s, x, z); // Jahrmarkt
@@ -511,6 +513,7 @@ export function blocked(s, x, z, swim) {
     if (E9.blockedArea9(id, Math.round(lx), Math.round(lz))) return true; // Bewohner, Kristalle
     if (areaTreeBlock(id, lx, lz)) return true; // Randbäume in den Ecken
     if (areaBlock(id, lx, lz)) return true; // Teich, Mühle, See, Lagerfeuer (Inselleben 13)
+    if (E19.betriebBlocked(s, id, lx, lz)) return true; // Sägewerk, Imkerei, Schmelzhütte (Inselleben 19)
     return !!(n && SOLID.includes(n.kind));
   }
   if (gateAt(Math.round(x), Math.round(z))) return true;
@@ -1912,7 +1915,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2060,6 +2063,7 @@ function resolveDeco(s, me, sel, at) {
 // Orte abseits der Hauptinsel (Gebiete, Bummelgasse, Jahrmarkt, Tropeninsel, Ausflüge, Riff, Wrack, Tiefen …)
 function resolveOff(s, me, sel, at) {
   if (me.x < -150) return resolveArea(s, me, sel, at);
+  if (me.z < -1350) return E19.resolve19(s, me, sel, at);
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);
   if (me.z < -150) return resolveStreet(s, me, sel, at);
@@ -2207,6 +2211,8 @@ function resolveArea(s, me, sel, at) {
   if (id === 'hoehle' && Math.hypot(px - Z.DEPTH_STAIRS[0], pz - Z.DEPTH_STAIRS[1]) < 1.3) { // Treppe in die Höhlen-Tiefen
     return s.inv.grubenlaterne > 0 ? { go: 'depth:0', label: '🏮 In die Höhlen-Tiefen hinabsteigen', tiles } : { label: '🌑 Eine Treppe ins Dunkle … ohne Grubenlaterne (Werkbank) geht es nicht hinab', tiles };
   }
+  const rb = E19.resolveBetrieb(s, id, px - A.x, pz - A.z); // Sägewerk, Imkerei, Schmelzhütte bzw. ihr Bauplatz
+  if (rb) return rb;
   const r9 = E9.resolveArea9(s, id, sel, px, pz, me); // Bewohner, Fundstücke, Hirsch, Pilzkreis, Schmetterlinge, Kristallklang
   if (r9) return r9;
   const n = nodeAt(id, lx, lz);

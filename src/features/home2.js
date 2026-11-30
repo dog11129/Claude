@@ -27,10 +27,14 @@ export const XROOMS = {
     gift: ['spielzeugkiste', 'Die Kiste habe ich selbst gezimmert – es passt mehr hinein, als man denkt.', 'Euer Bruno'] },
   guest: { name: 'Gästezimmer', art: 'Das', icon: '🛎️', z0: -450, size: [7, 5], wall: 'bluemchen', floor: 'dielen', price: 50000, house: 3, item: 'tuer_gaestezimmer', go: '🚪 Ins Gästezimmer',
     gift: ['blumenvase', 'Frische Blumen im Zimmer – dann fühlt sich jeder Gast gleich willkommen.', 'Eure Pippa'] },
+  // Inselleben 19: Ferienhäuser in der Sonnenbucht (cot = Baupreis; betreten wird von dort, nicht durch eine Tür im Haus)
+  cot1: { name: 'Ferienhaus Muschel', art: 'Das', icon: '🐚', z0: -490, size: [7, 5], wall: 'karo', floor: 'dielen', cot: 45000 },
+  cot2: { name: 'Ferienhaus Seestern', art: 'Das', icon: '⭐', z0: -530, size: [7, 5], wall: 'wolken', floor: 'teppich', cot: 65000 },
+  cot3: { name: 'Ferienhaus Leuchtturm', art: 'Das', icon: '🗼', z0: -570, size: [7, 5], wall: 'rosa', floor: 'parkett', cot: 90000 },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
 export const XGROW = [30000, 60000];
-export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price ? h?.lv | 0 : 0)));
+export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price || XROOMS[id].cot ? h?.lv | 0 : 0)));
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
 export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];
 export const xroomBlank = id => ({ wall: XROOMS[id].wall, floor: XROOMS[id].floor, items: {}, rugs: {}, walls: {} });

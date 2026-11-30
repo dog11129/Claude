@@ -20,7 +20,7 @@ export * from './features/market.js';
 export * from './features/calendar.js';
 
 export const DAILY_OK_7 = { moor: s => !!s.moor?.open, bamboo: s => !!s.bambus?.open, gym: () => true, market: s => Object.values(s.obj || {}).some(o => o?.k === 'marktstand') && weekday(s.day) === 6 };
-export const zone7 = z => (z < -1050 ? 'bambus' : z < -750 ? 'moor' : null);
+export const zone7 = z => (z < -1350 ? null : z < -1050 ? 'bambus' : z < -750 ? 'moor' : null); // noch weiter nördlich: Sonnenbucht und Sonnenhang (extras19.js)
 export const blocked7 = (s, x, z) => (z < -1050 ? blockedBambus(s, x, z) : blockedMoor(s, x, z));
 export const resolveZone7 = (s, me, sel, at) => (me.z < -1050 ? resolveBambus(s, me, sel, at) : resolveMoor(s, me, sel, at));
 // Vor-Prüfung (alle Orte draußen): Wege ins Moor/in den Bambushain, Umzugskartons, Wetter, Feste

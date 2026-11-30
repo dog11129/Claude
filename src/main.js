@@ -17,6 +17,7 @@ import { FLOORS, WALLS, FURNITURE, topAt } from './furni-data.js';
 import * as backup from './backup.js';
 import * as cloud from './cloud.js';
 import * as SW from './serverwelt.js';
+import * as E19 from './extras19.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
 import * as PAT from './patterns.js';
@@ -1458,6 +1459,7 @@ updOrient();
 const panels = new Panels({
   act: a => send(a),
   async ui(kind, d) {
+    if (kind === 'go19') { if (E19.open19(G.s, d.to)) travel(d.to); return; } // Inselleben 19: mit dem Boot zur Sonnenbucht / zum Sonnenhang
     if (kind === 'h17') { const { ui, ...set } = d; G.h17 = { ...G.h17, ...set }; panels.sig = null; return; } // Inselleben 17: Auswahl in der Musterwerkstatt
     if (kind === 'p18') { send({ t: 'pers18', op: 'set', names: $('p18names')?.value, pet: { ...d.pet, name: $('p18pet')?.value } }); return; } // Inselleben 18: Persönliches – Eingabefelder immer mitspeichern
     if (kind.startsWith('w:')) { uiW(kind.slice(2), d); return; } // Inselleben 4 (client/fun2.js)
@@ -2281,6 +2283,8 @@ function travel(where) {
   fade();
   const to = travel8(where) || travel7(where) || travel6(where) || travelV(where) || travelW(where) || (where.startsWith('depth') ? depthTravel(where) : where.startsWith('nroom:') ? nroomTravel(where.slice(6)) : where.startsWith('cable:') ? cableTravel(where.slice(6)) : me.x < -150 && where === 'island' ? areaTravel(where, me) : {
     street: [STREET.x, STREET.z + STREET.d - 0.4, Math.PI, '🛍️ Willkommen in der Bummelgasse!', 'door'],
+    bucht: [E19.PLACES.bucht.x, E19.PLACES.bucht.z + E19.PLACES.bucht.d + 1.4, Math.PI, '🏖️ Die Sonnenbucht! Richtet die Ferienhäuser ein – an der Rezeption liegt die Miete.', 'splash'],
+    hang: [E19.PLACES.hang.x, E19.PLACES.hang.z + E19.PLACES.hang.d + 1.4, Math.PI, '🍎 Der Sonnenhang! Jeder Baum trägt jeden Tag – und Hugo kauft Gesuchtes teurer an.', 'splash'],
     island: [BUILDINGS.gate.cx, BUILDINGS.gate.z1 + 1.3, 0, '', 'door'],
     tropic: [TROPIC.x, TROPIC.z + 11.6, Math.PI, '🏝️ Willkommen auf der Tropeninsel! Kiki in der Hütte hat Touren für euch.', 'splash'],
     pier: [-9, 22.6, Math.PI, '⛵ Zurück auf eurer Insel.', 'splash'],
@@ -2829,6 +2833,7 @@ function gameFrame(dt, now) {
     if (S.inside(me)) { const R = S.roomOf(s, S.roomIdAt(me.z)); if (me.z - R.z0 > R.size[1] / 2 + 0.25) execute({ exit: true, room: R.id }, true); } // durch die Tür hinaus
     if (zoneOf(me) === 'street' && me.z - STREET.z > STREET.d + 0.5) travel('island'); // durchs Tor zurück
     if (zoneOf(me) === 'fair' && me.z - E6.FAIR.z > E6.FAIR.d + 0.5) travel('fairback'); // Jahrmarkt: durchs Tor zurück
+    if (E19.PLACES[zoneOf(me)] && me.z - E19.PLACES[zoneOf(me)].z > E19.PLACES[zoneOf(me)].d + 2.2) travel('pier'); // Sonnenbucht/Sonnenhang: vom Steg zurück zur Insel
     if (me.x < -150) { const A = S.AREAS[S.areaOf(me)]; if (me.z - A.z > A.d + 0.7) travel('island'); }
   } else me.run = false;
   const wasSw = me.sw;

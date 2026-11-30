@@ -40,7 +40,15 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### 🪴 Neu: Wohnglück (Inselleben 18)
+### ⛵ Neu: Neue Ufer (Inselleben 19)
+- **Pension:** Ein Gästezimmer mit Bett bringt jeden Morgen Miete – je wohnlicher eingerichtet, desto mehr Sterne und Taler (etwa 550 bis 2.200 je Nacht). Jeder Gast hat einen Wunsch (viel Grün, Bilder an der Wand, Kuscheltiere …); ist er erfüllt, zahlt er die Hälfte obendrauf. Kasse und Gästebuch: Handy ➜ 💰 Einnahmen.
+- **🏖️ Sonnenbucht (neuer Ort):** Seekarte bei Käpt'n Flossi am Steg (60.000 Taler, danach fährt das Boot kostenlos). Eine Bucht mit Bohlenweg, Palmen, Rezeption und drei Bauplätzen für Ferienhäuser (45.000 / 65.000 / 90.000 Taler). Jedes Ferienhaus ist ein eigenes Zimmer zum Einrichten – mit Tapeten, Fenstern, Licht und Vergrößern wie im Haus – und bringt Miete wie das Gästezimmer.
+- **🍎 Sonnenhang (neuer Ort):** Seekarte 40.000 Taler. 18 Obstbäume auf Terrassen tragen jeden Tag je zwei Früchte; was hängen bleibt, pflückt der Erntehelfer am nächsten Morgen in die Kiste. **Hugos Ankauf** sucht jeden Tag zwei Warengruppen (Obst, Gemüse & Pilze, Fisch, Käfer, Gekochtes) und zahlt dafür 40 % mehr – bis zu 60 Stück am Tag.
+- **🏭 Betriebe in den bestehenden Gebieten:** Sägewerk im Kiefernwald (Holz, Harz), Imkerei auf der Blütenwiese (Honig), Schmelzhütte in der Kristallhöhle (Stein, Eisen). Am Bauplatz bauen, zweimal ausbauen; der Ertrag wartet bis zu drei Tage in der Kiste und lässt sich von überall abholen oder gleich verkaufen.
+- **Gebiete verschönert:** Laternen entlang der Wege (in der Höhle Kristall-Leuchten) leuchten nachts, dazu Bänke am Weg und eine Tafel am Eingang.
+- Alles zusammen steht in der Handy-App **💰 Einnahmen**. Dazu fünf neue Erfolge. Landschaft und Gebäude der neuen Orte sind vorerst aus dem Code gebaut (siehe `ART.md`).
+
+### 🪴 Wohnglück (Inselleben 18)
 - **Deko auf Möbeln:** Kleine Deko (Vasen, Lampen, Bücher, Kuscheltiere, Geschirr … 109 Stücke) lässt sich auf Tische, Kommoden, Regale, Schränke und Betten stellen – im Baumodus einfach auf das Möbelstück tippen. 46 Möbel haben eine Abstellfläche, eins je Feld; ein Tisch mit zwei Feldern trägt also zwei Stücke. Wer den Tisch aufhebt, bekommt alles mit in die Tasche. Die Maße stammen aus den echten 3D-Modellen (`tools/furni-tops.cjs`); ältere Stücke mit eigenem Tischchen (Nachttischlampe, Tulpenvase, Schreibmaschine) zeigen auf einer Abstellfläche nur den Teil darüber.
 - **Teppiche unter Möbeln:** Teppich wählen und auf das Feld des Möbelstücks tippen – er liegt darunter. Möbel und Deko lassen sich umgekehrt auch auf Teppiche stellen.
 - **Jede Wand ihre Tapete:** Rückwand, linke und rechte Wand lassen sich einzeln tapezieren (Handy ➜ Traumhaus ➜ Tapete & Boden).

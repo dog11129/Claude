@@ -36,7 +36,7 @@ export const AREA_BLOCK = {
 };
 export const areaBlock = (id, lx, lz, pad = 0) => !!AREA_BLOCK[id]?.some(([x, z, r]) => Math.hypot(lx - x, lz - z) < r + pad);
 // Plätze, die frei bleiben (Lichtung, Bewohner, Ereignisse aus Inselleben 9)
-const KEEP = {
+export const KEEP = {
   wald: [[0, 0, 2.6], [1.6, -1.4, 2.2], [-7, -1, 2.2], [4, 4, 1.8], [-4, 3, 1.3], [7, -2, 1.3]],
   wiese: [[0, 0, 2.2], [4, -4.6, 2], [-6, 6, 1.8], [5, 4.5, 1.6], [-2, -3, 1.3], [6, 1, 1.3]],
   hoehle: [[0, 0, 2], [-5, 2, 1.8], [-7, 3, 1.3], [-5, 5, 1.3], [-3, 3, 1.3], [6, 5, 1.8], [3, -1, 1.3], [-2, 5, 1.3]],

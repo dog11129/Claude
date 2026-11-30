@@ -22,7 +22,7 @@ export const stuff = R => [R.items, R.rugs, R.walls, R.tops].flatMap(m => Object
 // s.xrooms. Deshalb hängt jeder Anbau zusätzlich in s.h17.safe (dasselbe Objekt, also immer aktuell; h17 lässt alter Code in
 // Ruhe). Fehlt ein Anbau in s.xrooms, kommt er samt Einrichtung von dort zurück.
 const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree'].includes(id)); // die kennt eine alte Fassung nicht
-function keep(s) {
+export function keep(s) {
   const safe = s.h17.safe = obj(s.h17.safe), rooms = s.xrooms = obj(s.xrooms);
   for (const id of ANBAU) {
     const isRoom = h => !!h && typeof h === 'object' && !!h.items && typeof h.items === 'object', h = isRoom(rooms[id]) ? rooms[id] : isRoom(safe[id]) ? safe[id] : null;
@@ -41,7 +41,7 @@ function xroom(s, a, out) { // Zimmer bauen (features/home2.js) – und den Anba
 // ---------- Zimmer vergrößern ----------
 export function grow17(s, a, out) {
   const R = typeof a.id === 'string' && Object.hasOwn(XROOMS, a.id) ? XROOMS[a.id] : null, h = s.xrooms?.[a.id];
-  if (!R?.price || !h) return false;
+  if (!(R?.price || R?.cot) || !h) return false; // Anbauten und Ferienhäuser
   const lv = h.lv | 0, cost = XGROW[lv];
   if (!cost) { out.msg = `${R.icon} Größer geht es nicht mehr.`; return false; }
   if (s.money < cost) { out.msg = `${R.icon} ${R.name} vergrößern: ${fmt(cost)} Taler aus der Inselkasse.`; return false; }

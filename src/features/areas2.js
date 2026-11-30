@@ -2,7 +2,7 @@
 // die es nur dort gibt. Ein Bewohner pro Gebiet (Eule Oskar, Hummel Hilde, Maulwurf Grubi) tauscht sie gegen eigene
 // Möbel und Deko. Dazu Ereignisse: weißer Hirsch am Morgen, Pilzkreis in der Nacht, Schmetterlingstanz, Kristallklang.
 import { ITEMS } from '../data.js';
-import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE } from '../areas.js';
+import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z } from '../areas.js';
 import * as X from '../extras.js';
 import { hour } from './util.js';
 import { areaTreesInside } from '../decotrees.js';
@@ -51,9 +51,22 @@ function cableAt(id) {
   return [-A.w + 2, A.d - 2];
 }
 // Freie Kacheln für Fundstücke (keine Knoten, kein Weg, nicht am Ausgang, nicht bei Bewohnern & Ereignissen)
+// was in einem Gebiet fest steht: Bewohner, Ereignisse, Seilbahn, Zierbäume
+const busyOf = (id, A) => [...(SOLID9[id] || []), cableAt(id), ...areaTreesInside(id), ...(id === 'wald' ? [STAG_AT, RING_AT, ...LOGS9] : id === 'wiese' ? [SWARM_AT, SWING9] : [[0, -(A.d - 1)], [-2, -(A.d - 1)], [2, -(A.d - 1)], CAVE_LAKE])];
+// Inselleben 19: Bauplatz für den Betrieb jedes Gebiets (Sägewerk, Imkerei, Schmelzhütte) – der erste freie Fleck von Südosten
+// her, an dem nichts wächst, kein Weg, kein Bach, kein Baum und kein Bewohner ist (fest je Gebiet, weil alles oben fest ist)
+export const WORKS = {};
+for (const [id, A] of Object.entries(AREAS)) {
+  const busy = busyOf(id, A), ok = (x, z) => Math.abs(x - pathX(id, z)) > 2.6 && !(id === 'wald' && Math.abs(z - BROOK_Z(x)) < 2.8) && !areaBlock(id, x, z, 2.2)
+    && !KEEP[id].some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8) && !busy.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 2.7)
+    && !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < (['pine', 'ore', 'hive'].includes(n.kind) ? 2.4 : 1.9));
+  const x1 = A.cave ? A.w - 6 : A.w - 3, z1 = A.cave ? A.d - 6 : A.d - 3; // in der Höhle weiter innen: am Rand verdecken die Wandfelsen die Sicht
+  search: for (let z = z1; z >= -A.d + 3; z--) for (let x = x1; x >= -x1; x--) if (ok(x, z)) { WORKS[id] = [x, z]; break search; }
+  WORKS[id] ||= [A.w - 3, A.d - 3];
+}
 export const SPOTS9 = {};
 for (const [id, A] of Object.entries(AREAS)) {
-  const busy = [...(SOLID9[id] || []), cableAt(id), ...areaTreesInside(id), ...(id === 'wald' ? [STAG_AT, RING_AT, ...LOGS9] : id === 'wiese' ? [SWARM_AT, SWING9] : [[0, -(A.d - 1)], [-2, -(A.d - 1)], [2, -(A.d - 1)], CAVE_LAKE])];
+  const busy = [...busyOf(id, A), WORKS[id]];
   const out = [];
   for (let z = -A.d + 1; z <= A.d - 2; z++) for (let x = -A.w + 1; x <= A.w - 1; x++) {
     if (Math.abs(x - pathX(id, z)) <= 1.2 || areaBlock(id, x, z, 0.7) || NODES[id].some(n => Math.abs(n.x - x) <= 1 && Math.abs(n.z - z) <= 1 && (n.x === x && n.z === z || ['pine', 'ore', 'hive'].includes(n.kind)))) continue;

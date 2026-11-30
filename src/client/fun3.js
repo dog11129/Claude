@@ -2,6 +2,7 @@
 // Schnitzeljagd, Brieffreunde (Post über den Verbindungsserver), Zimmer-Wege. Logik beim Host: src/extras5.js.
 import * as S from '../state.js';
 import * as V from '../extras5.js';
+import * as E19 from '../extras19.js';
 import { CLOUD } from '../cloud.js';
 import { zoneOf } from '../newleaf.js';
 import { openGame, endGame } from './fun2.js';
@@ -58,6 +59,7 @@ export function travelV(where) {
 // Aus einem Extra-Zimmer hinaus: vor die Treppe im Haus bzw. vors Baumhaus
 export function exitV(room) {
   if (!V.XROOMS[room]) return null;
+  if (V.XROOMS[room].cot) { const c = E19.COTS.find(q => q.id === room); return [E19.PLACES.bucht.x + c.x, E19.PLACES.bucht.z + c.z + E19.COT_D + 0.8]; } // Ferienhaus: vor die Tür in der Sonnenbucht
   if (room === 'tree') { const t = Object.entries(C.G.s.obj || {}).find(([, o]) => o?.k === 'baumhaus'); if (!t) return null; const [x, z] = t[0].split(',').map(Number); return [x, z + 1.6]; }
   for (const id of [null, ...Object.keys(V.XROOMS)]) { // die Tür kann im Haus oder in einem anderen eigenen Zimmer stehen
     if (id === room || (id && !V.xroomOpen(C.G.s, id))) continue;
