@@ -173,6 +173,8 @@ test('Flaschenpost, Vogelscheuche (mehr Obst am Hang), Wunschlaternen zu zweit',
   act(s, { t: 'hang19', op: 'pick', i: 1 });
   assert.equal((s.inv.apfel || 0) - b2, plain + 1, 'ein Apfel mehr');
   assert.equal(act(s, { t: 'werk24', op: 'scare', k: 'klassisch' }).ok, false, 'schon gebaut');
+  for (const k of ['__proto__', 'constructor', 'toString', 'kuerbis']) assert.equal(act(s, { t: 'werk24', op: 'set', k }, GAST).ok, false, 'kein Umstellen auf ' + k);
+  assert.equal(E.scareOn(s), 'klassisch');
   // Wunschlaternen (Stufe 2, Level 24, nachts)
   s.level = 24; s.inv.bluetenblatt = 20; s.u22.isle = 1;
   assert.equal(act(s, { t: 'werk24', op: 'craft', k: 'kirsch' }).ok, false, 'Laternenstand ab Ausbaustufe 2');
@@ -196,6 +198,8 @@ test('Alte und kaputte Spielstände: migrate24 räumt auf', () => {
   const s = fresh();
   s.u24 = { found: { mondpilz: 3, quatsch: 2, harzherz: 'x' }, set: { wald: 4, mond: 1 }, cam: { set: 'gestern' }, photos: { fuchs: 2, drache: 1 }, larva: { k: 'nix', day: 1 },
     crys: [{ k: 'amethyst', day: 2 }, { k: 'bloed' }, 5, 9], post: [{ back: 3 }, null, { back: 'x' }, { back: 4 }, { back: 5 }, { back: 6 }], fern: { tikifigur: 1, quatsch: 3 }, scare: { built: { klassisch: 1, x: 1 }, on: 'x' }, fly: 7 };
+  E.migrate24(structuredClone(s)); // auch zweimal stabil
+  const t = { u24: { scare: { built: { klassisch: 1 }, on: '__proto__' } } }; E.migrate24(t); assert.equal(t.u24.scare.on, null, '__proto__ wird nicht übernommen');
   E.migrate24(s);
   assert.deepEqual(s.u24.found, { mondpilz: 3 });
   assert.deepEqual(s.u24.set, { wald: 4 });

@@ -267,7 +267,7 @@ function werk24(s, a, out) {
       return true;
     }
     case 'set': {
-      if (!workOk(s, 'hang') || !U.scare.built[a.k] || U.scare.on === a.k) return false;
+      if (!workOk(s, 'hang') || !SCARES.some(c => c[0] === a.k) || !Object.hasOwn(U.scare.built, a.k) || U.scare.on === a.k) return false;
       U.scare.on = a.k;
       out.msg = `🌾 ${ITEMS['scheuche_' + a.k].name} bewacht jetzt den Hang.`;
       return true;
@@ -385,7 +385,7 @@ export function migrate24(s) {
   U.post = (Array.isArray(U.post) ? U.post : []).filter(p => p && Number.isInteger(p.back)).slice(0, POST_MAX).map(p => ({ back: p.back }));
   U.fern = counts(U.fern, k => FERNWEH.some(f => f[0] === k));
   const sc = obj(U.scare), built = Object.fromEntries(Object.keys(obj(sc.built)).filter(k => SCARES.some(c => c[0] === k)).map(k => [k, 1]));
-  U.scare = { built, on: built[sc.on] ? sc.on : null };
+  U.scare = { built, on: typeof sc.on === 'string' && Object.hasOwn(built, sc.on) ? sc.on : null };
   if (U.fly && !(Number.isInteger(U.fly.day) && U.fly.who && typeof U.fly.who === 'object')) delete U.fly;
 }
 // nur beim Gastgeber (tickX): einmal der Begrüßungsbrief
