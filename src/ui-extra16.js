@@ -61,7 +61,7 @@ function upRow(s, id) {
 }
 function schmiede(s) {
   let h = shopHead(s, 'schmiede', 'Tach! Hier wird geschmiedet, was eure Arbeit leichter macht: Meisterwerkzeuge und mein ganzer Stolz – der Metalldetektor. Jeden Tag liegen auf eurer Insel Schätze vergraben.',
-    [, 'Stahlschaufel, feiner Kescher, Meisteraxt', 'Goldene Werkzeuge und der Goldsucher-Detektor', 'Diamantwerkzeuge – die ersten ab Level 33', 'der Sternensucher-Detektor (ab Level 39)']);
+    [, 'Meisteraxt (Level 15) und Meisterschaufel (17)', 'Meisterkescher (19) und die goldenen Werkzeuge (23–27)', 'Goldsucher-Detektor (29) und die ersten Diamantwerkzeuge (33)', 'Diamantschaufel und -kescher (35, 37) und der Sternensucher-Detektor (39)']);
   if (!shopOpen(s, 'schmiede')) return h + closed(s, 'schmiede');
   const own = s.inv.detektor > 0, it = ITEMS.detektor, p = buyPrice(s, it.buy);
   h += '<h3>🧲 Metalldetektor</h3>' + row(itemIcon('detektor'), it.name + (own ? ' <span class="lv">✓ habt ihr</span>' : ''), own ? `In der Leiste wählen und über die Insel laufen: je näher, desto schneller piept es. Wo es glitzert, graben! Heute noch <b>${E.treLeft(s)}</b> von ${E.treN(s)} Schätzen.` : 'Findet jeden Tag vergrabene Schätze: Taler und Fundstücke – je höher euer Level, desto seltenere.',

@@ -2840,8 +2840,9 @@ function gameFrame(dt, now) {
     if (S.inside(me)) { const R = S.roomOf(s, S.roomIdAt(me.z)); if (me.z - R.z0 > R.size[1] / 2 + 0.25) execute({ exit: true, room: R.id }, true); } // durch die Tür hinaus
     if (zoneOf(me) === 'street' && me.z - STREET.z > STREET.d + 0.5) travel('island'); // durchs Tor zurück
     if (zoneOf(me) === 'fair' && me.z - E6.FAIR.z > E6.FAIR.d + 0.5) travel('fairback'); // Jahrmarkt: durchs Tor zurück
-    if (E19.PLACES[zoneOf(me)] && me.z - E19.PLACES[zoneOf(me)].z > E19.PLACES[zoneOf(me)].d + 2.2) travel('pier');
-    if (zoneOf(me) === 'bluete' && me.z - E22.ISLE.z > E22.isleR(G.s) + 2.2) travel('pier'); // Blüteninsel: vom Steg zurück // Sonnenbucht/Sonnenhang: vom Steg zurück zur Insel
+    // vom Stegende zurück zur Insel (Sonnenbucht, Sonnenhang, Blüteninsel); der Steg reicht bis +2,4, die Figur mit ihrem Radius 0,25 nur bis +2,15
+    if (E19.PLACES[zoneOf(me)] && me.z - E19.PLACES[zoneOf(me)].z > E19.PLACES[zoneOf(me)].d + 1.9) travel('pier');
+    if (zoneOf(me) === 'bluete' && me.z - E22.ISLE.z > E22.isleR(G.s) + 1.9) travel('pier');
     if (me.x < -150) { const A = S.AREAS[S.areaOf(me)]; if (me.z - A.z > A.d + 0.7) travel('island'); }
   } else me.run = false;
   const wasSw = me.sw;

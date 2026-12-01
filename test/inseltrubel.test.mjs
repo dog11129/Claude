@@ -74,6 +74,7 @@ test('Treffen: zur Uhrzeit stehen die Nachbarn im Kreis; wer dazukommt, macht ei
     for (const p of spots) { assert.ok(Math.abs(Math.hypot(p.x - cx, p.z - cz) - 1.9) < 0.01); assert.equal(S.blocked(s, p.x, p.z), false, `${id}: Nachbar steht frei bei ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }
     assert.equal(new Set(spots.map(p => p.x.toFixed(2) + p.z.toFixed(2))).size, NPC_IDS.length, 'niemand steht auf dem anderen');
     assert.equal(S.blocked(s, cx, cz + 2.4), false, 'man kommt zum Treffpunkt');
+    s.weeds = {}; delete s.pet14; // zufälliges Unkraut oder der Hase genau davor kämen zuerst dran (dann zupft man eben erst)
     const r = S.resolve(s, { x: cx, z: cz + 2.4, ry: Math.PI }, 'hand');
     assert.deepEqual(r.a, { t: 'event20', op: 'join' }, r.label);
     const love = s.love?.pts || 0;

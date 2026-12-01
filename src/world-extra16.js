@@ -1,4 +1,4 @@
-// Welt für Inselleben 21 „Aufstieg“: die Läden der Neuen Gasse (Baustelle, dann drei Stufen), Stufen-Deko vor den alten
+// Welt für Inselleben 21 „Aufstieg“: die Läden der Neuen Gasse (Baustelle, dann fünf Stufen), Stufen-Deko vor den alten
 // Läden, die Absperrung bis Level 5 und der Metalldetektor (Ring um die Figur, der schneller pulsiert, je näher ein Schatz ist).
 // Den Boden der Neuen Gasse baut zones.js (buildStreet) gleich mit.
 import * as THREE from '../vendor/three.module.min.js';

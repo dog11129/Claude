@@ -142,7 +142,7 @@ function annivCheck(s, out) {
 export const fireworksTonight = s => !!annivToday(s) || s.fw?.day === s.day;
 
 // ---------- Möbelkatalog ----------
-export const catalogOk = id => !!(FURNITURE[id] || (PLACE[id] && PLACE[id].kind !== 'project'));
+export const catalogOk = id => !!((FURNITURE[id] && !FURNITURE[id].excl) || (PLACE[id] && PLACE[id].kind !== 'project' && !PLACE[id].excl)); // Exklusives (Levelgeschenke, Sammlerstücke, Ladenserien) gibt es nur an seiner Quelle
 export function catalogPrice(id) {
   const f = FURNITURE[id], p = PLACE[id];
   const base = (f?.buy || p?.buy || 0);

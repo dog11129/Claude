@@ -28,7 +28,7 @@ function myRoom(s, g) {
 
 function zimmer(s) {
   const ids = Object.keys(XROOMS).filter(id => XROOMS[id].price), built = ids.filter(id => s.xrooms?.[id]).length, [w, d] = S.roomSize(s);
-  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich dreimal vergrößern (das dritte Mal ab Level 22) und wie das Haus einrichten.');
+  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich viermal vergrößern (das dritte Mal ab Level 22, das vierte ab Level 43) und wie das Haus einrichten.');
   h += row('🏡', `Haus · Stufe ${s.up.house}`, `${w} × ${d} Felder`);
   for (const id of ids) {
     const R = XROOMS[id], x = s.xrooms?.[id];

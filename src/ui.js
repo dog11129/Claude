@@ -34,7 +34,7 @@ import { guideList } from './guide.js';
 import { grouped } from './groups.js';
 import { RIDE_PRICE, SKY_GIFTS, GARDEN_BUGS, GRILL_OF, grillParty, C4_W, C4_H, PHOTO_THEMES, photoTheme, BRIGHT, NWISH, ECHO_SYMS } from './extras3.js';
 import { REEF_DECO, reefScore, castleScore, CASTLE_MAX, SHELL_IDS, beachKind, beachOpen, cableBuilt, TALES } from './extras2.js';
-import { VISITORS, vhearts, MEL_NOTES, MEL_DEFAULT, WEATHER, WEEK_GOALS, catalogPrice, annivToday, cookDay, cookOpen, nightOpen, STALL_MAX } from './extras.js';
+import { VISITORS, vhearts, MEL_NOTES, MEL_DEFAULT, WEATHER, WEEK_GOALS, catalogPrice, catalogOk, annivToday, cookDay, cookOpen, nightOpen, STALL_MAX } from './extras.js';
 import {
   PROJECTS, ORDS, ORD_PRICE, ord, WARDROBE, SONGS, TOURS, MEDAL_SHOP, BOAT_PRICE, STREET_SHOPS, TROPIC_HUT, shopHours, shopOpen, concertNow,
   homeScore, hhaRank, HHA_RANKS, islandScore, buyPrice, fmt, hourOf,
@@ -481,7 +481,7 @@ const PANELS = {
     return `<div class="note">📸 ${pages.length} Seite${pages.length === 1 ? '' : 'n'} voller Erinnerungen. Neue Seiten kommen von ganz allein dazu.</div><div class="bookgrid">${pages.map(p => `<div class="bpage" data-bk="${esc(p.k)}"><div class="bpic" data-bpic="${esc(p.k)}"><span>${p.icon}</span></div><b>${esc(p.title)}</b><small>Tag ${p.day}</small><p>${esc(p.text)}</p></div>`).join('')}</div>`;
   },
   catalog(s) {
-    const ids = Object.keys(s.catalog || {}).filter(id => ITEMS[id]);
+    const ids = Object.keys(s.catalog || {}).filter(id => ITEMS[id] && catalogOk(id));
     if (!ids.length) return '<div class="note">📦 Alles, was ihr je an Möbeln und Deko besessen habt, landet hier – und kann jederzeit nachbestellt werden.</div>';
     const furn = ids.filter(id => FURNITURE[id]), deco = ids.filter(id => !FURNITURE[id]);
     const list = arr => arr.sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name)).map(id => { const c = catalogPrice(id); return row(itemIcon(id), ITEMS[id].name, `${s.inv[id] ? `${s.inv[id]}× in der Tasche · ` : ''}sofort nachbestellbar`, btn(`🪙 ${c.toLocaleString('de-DE')}`, { t: 'catbuy', id }, '', s.money < c)); }).join('');

@@ -885,7 +885,7 @@ export const ACHIEVEMENTS = [
   ['rundumshaus', '🏡', 'Rund ums Haus', 'Veranda, Hauslaternen und Vorgarten am Haus', s => ['porch', 'lamp', 'beet'].every(k => s.home?.ext?.[k]), 4000],
   ['farbenfroh', '🎨', 'Farbenfroh', 'Drei Schätze aus dem Farbenladen gekauft', s => Object.keys(s.u22?.own || {}).length >= 3, 3000],
   ['zwoelfzimmer', '🏰', 'Ein Schloss für zwei', 'Atelier, Musikzimmer, Wellness-Oase und Sternwarte angebaut', s => ['atelier', 'musik', 'spa', 'sternwarte'].every(id => s.xrooms?.[id]), 15000],
-  ['bluetenzauber', '🌸', 'Blütenzauber', 'Die Blüteninsel ganz ausgebaut', s => (s.u22?.isle || 0) >= 3, 15000],
+  ['bluetenzauber', '🌸', 'Blütenzauber', 'Die Blüteninsel bis zum Lichtergarten ausgebaut (dritte Stufe)', s => (s.u22?.isle || 0) >= 3, 15000],
   ['ruebenprofi', '🍠', 'Rübenprofi', 'Eine Rübe für mindestens 300 Taler verkauft', s => (s.t20?.rec?.best || 0) >= 300, 3000],
   ['vermieter', '🛎️', 'Herbergseltern', 'Zehn Übernachtungen in Gästezimmer und Ferienhäusern', s => (s.u19?.pension?.nights || 0) >= 10, 2000],
   ['hotelier', '🏨', 'Hotel Kuschelinsel', '100.000 Taler Miete eingenommen', s => (s.stats.rent || 0) >= 100000, 10000],

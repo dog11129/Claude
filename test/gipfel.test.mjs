@@ -47,7 +47,11 @@ test('Werkzeuge: Diamantstufe, Detektor mit 7 Schätzen, Gießkanne 7×7, schnel
   const R = Math.random; let n;
   try { Math.random = () => 0.5; n = E21.chopN(s, false); } finally { Math.random = R; }
   assert.equal(n, 3, 'Diamantaxt: meistens dreifach');
-  s.up.detect = 5; s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 7);
+  s.up.detect = 4; s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 6);
+  const [tx, tz] = s.u21.tre.list[0]; assert.equal(act(s, { t: 'dig', x: tx, z: tz }).ok, true);
+  assert.equal(S.act(s, { t: 'upgrade', id: 'detect', lvl: 4 }, 'host').ok, true); // mit echtem Zufall: der neue Schatz sucht sich eine freie Stelle
+  assert.equal(s.u21.tre.list.length, 7, 'nach dem Ausbau liegt der zusätzliche Schatz sofort da'); assert.equal(E21.treAt(s, tx, tz), -1, 'der schon gefundene bleibt gefunden');
+  s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 7);
   s.up.can = 4; assert.equal(act(s, { t: 'upgrade', id: 'can', lvl: 4 }).ok, true); assert.equal(S.area(5, 0, 0, 0, 1).length, 49);
   assert.equal(S.area(4, 0, 0, 0, 1).length, 25, '5×5 wie bisher'); assert.equal(S.area(3, 0, 0, 0, 1).length, 9);
   s.up.boots = 4; assert.equal(act(s, { t: 'upgrade', id: 'boots', lvl: 4 }).ok, true); assert.ok(SPEED[s.up.boots] > SPEED[4]);
@@ -96,4 +100,17 @@ test('Blüteninsel Stufe 4 und 5: größer, Koi füttern, Wunschbänder am Mutte
   assert.ok(ACHIEVEMENTS.find(a => a.id === 'bluetenparadies').test(s));
   // nichts Neues blockiert den Weg vom Steg zur Liebesbank
   for (let z = E22.isleR(s) - 0.8; z > -1.4; z -= 0.5) assert.equal(S.blocked(s, X, Z + z), false, `Weg bei z=${z}`);
+});
+
+test('Prüfung: Exklusives nicht aus dem Katalog nachbestellen; Schätze nie auf Steg, Brücke oder Dorfplatz', async () => {
+  const { onPier, onBridge, onPlaza } = await import('../src/island.js');
+  const s = fresh(50);
+  assert.equal(act(s, { t: 'lvl21', l: 50 }).ok, true);
+  assert.equal(s.catalog?.lv_statue, undefined, 'Levelgeschenk landet nicht im Katalog');
+  (s.catalog ||= {}).lv_statue = 1; s.catalog.sammlervitrine = 1; s.catalog.sakura_stuhl = 1; // so stand es bei älteren Spielständen schon drin
+  for (const id of ['lv_statue', 'sammlervitrine', 'sakura_stuhl', 'feenschloss']) assert.equal(act(s, { t: 'catbuy', id }).ok, false, id);
+  s.catalog.bett = 1; assert.equal(act(s, { t: 'catbuy', id: 'bett' }).ok, true, 'normale Möbel weiter nachbestellbar');
+  let bad = 0;
+  for (let d = 0; d < 150; d++) { s.day++; E21.morning21(s); for (const [x, z] of s.u21.tre.list) if (onPier(x, z) || onBridge(x, z) || onPlaza(x, z)) bad++; }
+  assert.equal(bad, 0);
 });

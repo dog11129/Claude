@@ -921,7 +921,7 @@ function shopTier(P, G, s, tier, W = 4.8, D = 2.6, own = true) {
   const fl = FLOWERS[s] || FLOWERS.summer, front = D / 2;
   if (tier >= 2) {
     if (own) { P.push(rb(1.7, 0.18, 0.24, WOODD, -1.15, 0.92, front + 0.14, 0.03)); for (let i = 0; i < 6; i++) P.push(ball(0.09, vary(LEAF), -1.9 + i * 0.3, 1.05, front + 0.16, 1, 0.8, 1, 6), ball(0.05, fl[i % fl.length], -1.88 + i * 0.3, 1.12, front + 0.24, 1, 1, 1, 5)); }
-    for (const x of [-W / 2 - 0.25, W / 2 + 0.25]) P.push(cyl(0.22, 0.17, 0.36, TERRA, x, 0.18, front + 0.55, 10), cyl(0.04, 0.05, 0.4, WOODD, x, 0.5, front + 0.55, 6), ball(0.3, vary(LEAF), x, 0.92, front + 0.55, 1, 1.05, 1, 9), ball(0.06, fl[0], x + 0.12, 1.02, front + 0.78, 1, 1, 1, 5));
+    for (const x of [-W / 2 - 0.25, W / 2 + 0.25]) P.push(cyl(0.22, 0.17, 0.36, TERRA, x, 0.18, front + 0.3, 10), cyl(0.04, 0.05, 0.4, WOODD, x, 0.5, front + 0.3, 6), ball(0.3, vary(LEAF), x, 0.92, front + 0.3, 1, 1.05, 1, 9), ball(0.06, fl[0], x + 0.12, 1.02, front + 0.53, 1, 1, 1, 5));
     P.push(box(0.7, 0.04, 0.04, IRON, W / 2 - 0.05, 2.0, front + 0.35, H), rb(0.5, 0.36, 0.05, CREAM, W / 2 - 0.05, 1.72, front + 0.62, 0.03, H), box(0.01, 0.2, 0.01, IRON, W / 2 - 0.05, 1.92, front + 0.48), box(0.01, 0.2, 0.01, IRON, W / 2 - 0.05, 1.92, front + 0.76));
   }
   if (tier >= 3) {
@@ -929,7 +929,7 @@ function shopTier(P, G, s, tier, W = 4.8, D = 2.6, own = true) {
       P.push(rb(1.0, 0.2, 2.0, STONE_D, -W / 2 - 0.45, 0.1, -0.2, 0.04), rb(0.9, 1.6, 1.9, PLASTER, -W / 2 - 0.45, 0.98, -0.2, 0.04), cone(0.85, 0.7, WOODD, -W / 2 - 0.45, 2.13, -0.2, 4, 0, PI / 4));
       at(P, G, -W / 2 - 0.45, 1.1, 0.76, 0, (p, g) => roundWin(p, g, 0.22));
     }
-    for (const x of [-W / 2 - 0.25, W / 2 + 0.25]) { P.push(cyl(0.05, 0.06, 1.9, IRON, x, 0.95, front + 1.05, 6), cone(0.16, 0.16, IRON, x, 2.18, front + 1.05, 4, 0, PI / 4)); G.push(box(0.2, 0.24, 0.2, 0, x, 1.98, front + 1.05)); }
+    for (const x of [-W / 2 + 0.15, W / 2 - 0.15]) { P.push(cyl(0.05, 0.06, 1.9, IRON, x, 0.95, front + 0.45, 6), cone(0.16, 0.16, IRON, x, 2.18, front + 0.45, 4, 0, PI / 4)); G.push(box(0.2, 0.24, 0.2, 0, x, 1.98, front + 0.45)); } // vor der Fassade, nicht im Gehweg
     for (let i = 0; i < 12; i++) { const x = -W / 2 + 0.2 + i * (W - 0.4) / 11, y = 1.86 - Math.sin(i / 11 * PI) * 0.14; G.push(ball(0.05, 0, x, y, front + 0.86, 1, 1, 1, 5)); }
     P.push(cyl(0.03, 0.03, 0.5, BRASS, 0, 3.3, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.62, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.5, front + 0.3, 5, PI));
   }

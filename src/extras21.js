@@ -1,6 +1,6 @@
 // Inselleben 21 „Aufstieg“: Das Insel-Level bestimmt jetzt viel mehr.
 //  · Level 21–30 (data.js) und der Levelweg im Handy: was jedes Level bringt, Geschenke an Meilensteinen
-//  · Neue Gasse: die Bummelgasse wächst ab Level 5 nach Westen – sechs Läden, die mit dem Level öffnen und in drei Stufen
+//  · Neue Gasse: die Bummelgasse wächst ab Level 5 nach Westen – sechs Läden, die mit dem Level öffnen und in fünf Stufen
 //    wachsen (mehr Ware, schöner). Auch die drei alten Läden bekommen Stufen (nur fürs Auge).
 //  · Schmiede Funkenflug: Meisterwerkzeuge (Axt, Schaufel, Kescher – UPGRADES tab 'smith') und der Metalldetektor;
 //    jeden Tag liegen auf der Insel vergrabene Schätze
@@ -11,9 +11,9 @@
 import { ITEMS, FUNDE, UPGRADES } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import { STREET_SHOPS } from './newleaf.js';
-import { MAP } from './island.js';
-import { XROOMS, XGROW_LVL } from './features/home2.js';
+import { MAP, onPier, onBridge, onPlaza } from './island.js';
 import * as S from './state.js';
+import { XROOMS, XGROW_LVL } from './features/home2.js'; // nach state.js: sonst liest extras5.js XROOMS, bevor home2.js fertig ist
 import { note, fmt } from './features/util.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -113,16 +113,16 @@ const findTxt = id => `${ITEMS[id].icon} ${ITEMS[id].name}`;
 // ---------- 🧲 Vergrabene Schätze (Metalldetektor) ----------
 export const treN = s => 2 + Math.max(1, s.up?.detect | 0); // 3, 4, 5 je nach Detektor
 const key = (x, z) => `${x},${z}`;
-function treMorning(s) {
-  const U = need(s), n = treN(s), list = [];
+function treMorning(s, keep = false) { // keep: heutige Schätze behalten und nur auffüllen (nach einem Detektor-Ausbau)
+  const U = need(s), n = treN(s), old = keep && U.tre?.day === s.day ? U.tre : null, list = old ? [...old.list] : [];
   for (let t = 0; list.length < n && t < 900; t++) {
     const x = Math.floor(Math.random() * (2 * MAP + 1)) - MAP, z = Math.floor(Math.random() * (2 * MAP + 1)) - MAP, k = key(x, z);
-    if (S.blocked(s, x, z) || s.obj?.[k] || s.tiles?.[k] || s.paths?.[k] || s.digs?.includes(k) || s.tmap?.spot === k || list.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
+    if (S.blocked(s, x, z) || onPier(x, z) || onBridge(x, z) || onPlaza(x, z, 1) || s.obj?.[k] || s.tiles?.[k] || s.paths?.[k] || s.digs?.includes(k) || s.tmap?.spot === k || list.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
     let r; // nur wo die Schaufel sonst nichts tut (kein Unkraut, kein Sand für Burgen, kein Treibgut …)
     try { r = S.resolve(s, { x, z: z + 1, ry: Math.PI }, 'shovel', { x, z }); } catch { continue; } // der Tagesbeginn darf daran nie scheitern
     if (r && !r.a && !r.ui && !r.go && !r.fish) list.push([x, z]);
   }
-  U.tre = { day: s.day, list, got: {} };
+  U.tre = { day: s.day, list, got: old ? old.got : {} };
 }
 export const treAt = (s, x, z) => { const T = s.u21?.tre; return T?.day === s.day ? T.list.findIndex((p, i) => !T.got[i] && p[0] === x && p[1] === z) : -1; };
 export const treLeft = s => { const T = s.u21?.tre; return T?.day === s.day ? T.list.filter((_, i) => !T.got[i]).length : 0; };
@@ -200,6 +200,7 @@ export function bought(s, id) {
   const U = need(s);
   if (FURNITURE[id]?.rare === 'm21') U.shop.moebel = 1;
   if (id === 'detektor' || UPGRADES[id]?.tab === 'smith') U.shop.schmiede = 1;
+  if (id === 'detect') treMorning(s, true); // besserer Detektor: die zusätzlichen Schätze liegen sofort da
 }
 
 // ---------- 🐦 Kuriositäten: Sammlerstücke gegen Fundstücke ----------
@@ -258,7 +259,7 @@ export function tick21(s) {
   if (U.tre?.day !== s.day) { treMorning(s); changed = true; }
   if (!U.hello) {
     U.hello = 1; U.told = s.level | 0; changed = true;
-    note(s, '⭐ Neu: Aufstieg', `Ihr Lieben,\neuer Insel-Level zählt jetzt viel mehr – und es geht bis Level 30!\n🛍️ Die Bummelgasse wächst: In der Neuen Gasse (ab Level ${WING.lvl}) öffnen nach und nach sechs Läden, und jeder Laden wächst mit eurem Level in drei Stufen.\n🧲 In der Schmiede gibt es Meisterwerkzeuge und einen Metalldetektor – jeden Tag liegen Schätze auf der Insel vergraben.\n🎁 Im Handy unter ⭐ Levelweg seht ihr, was jedes Level bringt, und holt eure Levelgeschenke ab.${giftsReady(s).length ? `\n${giftsReady(s).length} Geschenk${giftsReady(s).length === 1 ? ' wartet' : 'e warten'} schon auf euch!` : ''}\nEure Rosi`);
+    note(s, '⭐ Neu: Aufstieg', `Ihr Lieben,\neuer Insel-Level zählt jetzt viel mehr – und es geht bis Level 50!\n🛍️ Die Bummelgasse wächst: In der Neuen Gasse (ab Level ${WING.lvl}) öffnen nach und nach sechs Läden, und jeder Laden wächst mit eurem Level in fünf Stufen.\n🧲 In der Schmiede gibt es Meisterwerkzeuge und einen Metalldetektor – jeden Tag liegen Schätze auf der Insel vergraben.\n🎁 Im Handy unter ⭐ Levelweg seht ihr, was jedes Level bringt, und holt eure Levelgeschenke ab.${giftsReady(s).length ? `\n${giftsReady(s).length} Geschenk${giftsReady(s).length === 1 ? ' wartet' : 'e warten'} schon auf euch!` : ''}\nEure Rosi`);
   } else if ((s.level | 0) > (U.told | 0)) {
     const news = [];
     for (let l = (U.told | 0) + 1; l <= (s.level | 0); l++) { const p = [...S.unlocksAt(l)]; if (p.length) news.push(`Level ${l}: ${p.join(', ')}`); }

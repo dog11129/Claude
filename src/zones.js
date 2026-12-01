@@ -95,7 +95,6 @@ function buildStreet() {
     const s2 = new THREE.Mesh(new THREE.BoxGeometry(WL - 0.4, 0.06, 0.36, 39), soil.material); s2.position.set(WX, 0.29, Z + sz * 8.1); g.add(s2);
     for (let x = -52.4; x <= -14.6; x += 1.15) put(g, placeable(Math.round(x * 3) % 2 ? 'buchsbaum' : 'hortensie'), X + x, Z + sz * 8.35);
   }
-  for (const x of [-21.5, -27.5, -33.5, -39.5, -45.5]) put(g, placeable('buchsbaum'), X + x, Z - 4.5); // zwischen den Läden
   for (const x of [-18.5, -30.5, -42.5]) put(g, placeable('laterne'), X + x, Z + 3.9);
   for (const x of [-24.5, -36.5, -48.5]) put(g, placeable('bank'), X + x, Z + 4.1, Math.PI);
   for (const x of [-21.5, -27.5, -33.5, -39.5, -45.5]) put(g, placeable('blumen'), X + x, Z + 4.1);
