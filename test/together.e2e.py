@@ -84,7 +84,7 @@ async def main():
                 await until(A, f'(n => (window.__game.G.s.game?.b || []).filter(v => v >= 0).length >= n)', i)
                 turn_host = await A.evaluate("(() => { const g = window.__game.G.s.game; return g.p[g.turn].name === 'Shawn' })()")
                 pg = A if turn_host else B
-                await until(pg, f'(n => (window.__game.G.s.game?.b || []).filter(v => v >= 0).length >= n)', i)
+                await until(pg, f'(n => {{ const g = window.__game.G.s.game; return !!g && g.k === "c4" && g.b.filter(v => v >= 0).length >= n }})', i)  # erst ziehen, wenn das Spiel auch bei diesem Spieler angekommen ist
                 await pg.evaluate("(() => { const g = window.__game.G.s.game; const c = [3, 3, 3, 3, 2, 4, 1].find(c => g.b[c] < 0); window.__game.send({ t: 'game', op: 'move', col: c }); })()")
             r = await until(A, "(() => { const g = window.__game.G.s.game; return g && g.b.filter(v => v >= 0).length >= 6 && [g.p.map(p => p.name), g.b.filter(v => v >= 0).length] })()")
             ok(isinstance(r, list) and r[0] == ['Mia', 'Shawn'], f'Vier gewinnt Gast gegen Host {r}')
