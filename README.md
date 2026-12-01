@@ -42,7 +42,20 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
-### 🏔️ Neu: Gipfelglück (Inselleben 23) – bis Level 50
+### 🧭 Neu: Inselzauber (Inselleben 24) – mehr zu entdecken auf den Insel-Erweiterungen
+Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blüteninsel bekommen je:
+- **Fünf versteckte Entdeckungen** (30 insgesamt): Sie glitzern nur, wenn die Zeit stimmt – manche nachts, morgens, abends, bei Sonne oder bei Regen; die vierte ab Level 20, die fünfte ab Level 35 (auf der Blüteninsel je Ausbaustufe). Hinweise stehen im Handy unter **🧭 Entdecker**. Wer an einem Ort alle fünf findet, bekommt eine Belohnung, die es nur dort gibt (Eulenbaum-Regal, Blütenbank, Geodenbrunnen, Muschelsessel, Obstlaube, Mondtor) und 5.000 Taler.
+- **Einen Andenkenstand** mit vier Stücken (ab Level 1, 15, 28 und 40), bezahlt mit dem, was es dort gibt: Kiefernzapfen, Pusteblumen, Leuchtmoos, Sanddollar, Äpfel oder Blütenblätter.
+- **Etwas, das es nur dort gibt:**
+  - 📷 **Wildkamera** im Kiefernwald (Level 10): abends aufstellen, am nächsten Tag zeigt ein gerahmtes Foto, wer nachts da war – Fuchs, Reh, Dachs, Wildschweine, Uhu (Level 15) und Luchs (Level 25).
+  - 🐛 **Raupenkasten** auf der Blütenwiese (Level 12): Blüten hineinlegen, nach zwei Tagen schlüpft ein Falter – sechs Arten, jede wird ein Mobile.
+  - 💠 **Kristallbecken** in der Kristallhöhle (Level 14): Edelstein und Leuchtmoos ins leuchtende Wasser, nach drei Tagen ist eine Kristalllampe gewachsen (Bergkristall, Amethyst, Rubin, Saphir, Opal, Gold).
+  - 🍾 **Flaschenpost** in der Sonnenbucht (Level 16): eine Flasche aufs Meer schicken – nach zwei Tagen spült eine Antwort mit Brief und Andenken von weit her an (acht Absender).
+  - 🌾 **Vogelscheuchen** am Sonnenhang (Level 8): sechs Arten bauen; solange eine am Hang steht, gibt jeder Obstbaum ein Stück mehr.
+  - 🏮 **Wunschlaternen** auf der Blüteninsel (ab Ausbaustufe 2): aus Blütenblättern falten und nachts steigen lassen – zu zweit wird ein Lichterhimmel daraus.
+- 98 neue Modelle mit Icons, neun neue Erfolge, ein Begrüßungsbrief und acht Einträge im Inselführer.
+
+### 🏔️ Gipfelglück (Inselleben 23) – bis Level 50
 - **Level bis 50:** Jedes Level von 21 bis 50 bringt etwas Neues (steht im Handy unter ⭐ Levelweg). Geschenke jetzt alle zwei Level bis 50 – vom Wolkenbett über das Sternenhimmel-Bett und den Goldenen Flügel bis zur **Goldenen Statue von euch beiden** (Level 50, dazu 100.000 Taler).
 - **Alle Läden der Neuen Gasse (und die alten) haben jetzt fünf Stufen:** Stufe IV mit Fahnen auf dem Dach und Blumengirlande, Stufe V mit rotem Teppich und goldener Lichterkrone.
   - 🦫 Möbelhaus: neue Serie **Sternenglanz** (8 Stücke, Stufe IV/V).

@@ -137,6 +137,15 @@ alle Varianten einmal baut; `python3 tools/capture-world.py` ruft es auf ➜ `ar
 Die persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten im Spiel ihre Schrift und Farbe aus dem
 Code; das Blender-Modell zeigt nur das Icon.
 
+## Inselleben 24 „Inselzauber“: gleich aus Blender (01.12.2026)
+
+Die 98 neuen Stücke (30 Entdeckungen, 24 Andenken, sechs Belohnungen, Tierfotos, Falter-Mobiles, Kristalllampen, Grüße aus der
+Ferne, Vogelscheuchen, Wunschlaternen – Vorlagen in `src/models-24.js`) sind im selben Lauf wie das Spiel entstanden:
+`dump-models.mjs` (dafür die `*4.glb` kurz aus `assets/models/` nehmen, sonst gelten sie als vorhanden) ➜ `remaster.py` mit
+`ONLY_MODELS` und `SUFFIX = '4'` ➜ `place4.glb`, `furniture4.glb`, `items4.glb`; Icons mit `icons2.py`. Die Welt-Stücke
+(sechs Andenkenstände `stand24_<ort>`, `cam24`, `raupe24`, `becken24`, `post24`, `scare24`, `laterne24`, `flasche24`) baut
+`src/world-extra18.js` (`__capture()`), über `capture-world.py` und `remaster.py` mit `PACKS = ['world']` ➜ `world4.glb`.
+
 **Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
 `ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in
 `packs.json` hinten eintragen).

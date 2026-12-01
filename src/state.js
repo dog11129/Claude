@@ -31,6 +31,7 @@ import * as E19 from './extras19.js';
 import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
+import * as E24 from './extras24.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -487,6 +488,7 @@ function actRoom(s, a, out) {
 export const swimmable = (x, z) => isSea(x, z) && !onPier(x, z) && coast(x, z) < 7.5 && Math.abs(x) < ISLAND + 6 && Math.abs(z) < ISLAND + 6;
 export function blocked(s, x, z, swim) {
   if (x > HOME_X / 2) return homeBlocked(s, x, z);
+  if (z < -1350 && Math.abs(x) < 150) { const p = E24.placeAt(x, z); if (p && E24.blocked24(s, p.id, p.lx, p.lz)) return true; } // Andenkenstand & Werkstück (Inselleben 24)
   if (z < -1950) return E22.blocked22(s, x, z); // Blüteninsel (Inselleben 22)
   if (z < -1350) return E19.blocked19(s, x, z); // Sonnenbucht, Sonnenhang
   if (z < -750) return E7.blocked7(s, x, z); // Seerosenmoor, Bambushain
@@ -512,6 +514,7 @@ export function blocked(s, x, z, swim) {
     const id = areaOf({ x, z }), A = AREAS[id], lx = x - A.x, lz = z - A.z;
     if (areaExit(id, lx, lz) && lz <= A.d + 1.2) return false;
     if (!inArea(id, lx, lz)) return true;
+    if (E24.blocked24(s, id, lx, lz)) return true; // Andenkenstand & Werkstück (Inselleben 24)
     const n = nodeAt(id, Math.round(lx), Math.round(lz));
     if (Y.cableBuilt(s)) { const [cx, cz] = Y.cableStop(id); if (Math.hypot(x - cx, z - cz) < 0.7) return true; }
     if (E9.blockedArea9(id, Math.round(lx), Math.round(lz))) return true; // Bewohner, Kristalle
@@ -1928,7 +1931,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2076,8 +2079,8 @@ function resolveDeco(s, me, sel, at) {
 // Orte abseits der Hauptinsel (Gebiete, Bummelgasse, Jahrmarkt, Tropeninsel, Ausflüge, Riff, Wrack, Tiefen …)
 function resolveOff(s, me, sel, at) {
   if (me.x < -150) return resolveArea(s, me, sel, at);
-  if (me.z < -1950) return E22.resolve22(s, me, sel, at);
-  if (me.z < -1350) return E19.resolve19(s, me, sel, at);
+  if (me.z < -1950) return E24.resolveOff24(s, me, at) || E22.resolve22(s, me, sel, at); // Entdeckungen, Andenkenstand, Laternen (Inselleben 24)
+  if (me.z < -1350) return E24.resolveOff24(s, me, at) || E19.resolve19(s, me, sel, at);
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);
   if (me.z < -150) return resolveStreet(s, me, sel, at);
@@ -2231,6 +2234,8 @@ function resolveArea(s, me, sel, at) {
   if (rb) return rb;
   const r9 = E9.resolveArea9(s, id, sel, px, pz, me); // Bewohner, Fundstücke, Hirsch, Pilzkreis, Schmetterlinge, Kristallklang
   if (r9) return r9;
+  const r24 = E24.resolve24(s, id, px - A.x, pz - A.z); // Entdeckungen, Andenkenstand, Wildkamera, Raupenkasten, Kristallbecken (Inselleben 24)
+  if (r24) return r24;
   const n = nodeAt(id, lx, lz);
   if (!n) return { label: '', tiles: [] };
   const today = nodeToday(id, n, s.day), st = s.anode[id + ':' + n.i], used = st?.d === s.day ? st : null, a = how => ({ t: 'aact', area: id, i: n.i, how, x: lx, z: lz }), shake = [A.x + n.x, A.z + n.z];
@@ -2287,6 +2292,7 @@ export function unlocksAt(l) {
   for (const c of Object.values(CROPS)) if (c.lvl === l) out.push(c.icon + ' ' + c.name);
   for (const p of Object.values(PLACE)) if (p.lvl === l) out.push(p.icon + ' ' + p.name);
   for (const [, u] of Object.entries(UPGRADES)) if (u.req.includes(l)) out.push(u.icon + ' ' + u.name);
-  out.push(...E21.perks(l)); // Neue Gasse, Ladenstufen, Fundstücke, Levelgeschenke (Inselleben 21)
+  out.push(...E21.perks(l));
+  out.push(...E24.perks24(l)); // Inselzauber: Werkstücke, Andenken, Entdeckungen (Inselleben 24) // Neue Gasse, Ladenstufen, Fundstücke, Levelgeschenke (Inselleben 21)
   return [...new Set(out)];
 }

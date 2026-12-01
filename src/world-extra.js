@@ -11,6 +11,7 @@ import { zones7, lights7 } from './world-extra4.js';
 import { zones19, lights19 } from './world-extra14.js';
 import { trubel20 } from './world-extra15.js';
 import { zones22, lights22 } from './world-extra17.js';
+import { zones24 } from './world-extra18.js';
 import { zones8, lights8 } from './world-extra5.js';
 
 const put = (g, m, x, z, ry = 0) => { m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
@@ -138,6 +139,7 @@ function updateGrotto(zones, world, s, t) {
 // Aus zones.update: true, wenn die Kamera bei Grotte oder Vulkan ist (dann sind die anderen fernen Orte aus)
 export function zonesW(zones, world, s, t, target) {
   trubel20(zones, world, s, t, target); // Treibgut, Fähnchen, Treffen (Inselleben 20)
+  zones24(zones, world, s, t, target); // Andenkenstände, Werkstücke, Entdeckungen auf den Insel-Erweiterungen (Inselleben 24)
   const dv = zonesV(zones, world, s, t, target), fv = zones6(zones, world, s, t, target), f7 = zones7(zones, world, s, t, target), f8 = zones8(zones, world, s, t, target), f19 = zones19(zones, world, s, t, target), f22 = zones22(zones, world, s, t, target), deep = dv || fv || f7 || f8 || f19 || f22; // Hochsee (world-extra2.js), Jahrmarkt (world-extra3.js), Moor & Bambushain (world-extra4.js)
   const where = deep ? null : W.zoneW(target.z);
   if (zones.grottoW) zones.grottoW.visible = where === 'grotto';

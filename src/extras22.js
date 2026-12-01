@@ -46,7 +46,7 @@ function farben22(s, a, out) {
 }
 
 // ---------- 🦢 Gartenhof Rosenbogen ----------
-export const GARTEN = Object.keys(PLACE).filter(k => PLACE[k].excl);
+export const GARTEN = Object.keys(PLACE).filter(k => PLACE[k].excl && !PLACE[k].i24); // i24: Andenken & Belohnungen von den Insel-Erweiterungen
 export const BLATT = [25, 45, 70, 100, 140]; // so viele Blütenblätter kostet ein Stück je nach seiner Stufe (statt Taler)
 export const blattPrice = id => BLATT[[1, 2, 3, 4, 5].map(t => E21.tierLvl('garten', t)).indexOf(PLACE[id]?.lvl)] || 0;
 function garten22(s, a, out) {

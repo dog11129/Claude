@@ -34,6 +34,8 @@ export const AREA_BLOCK = {
   wiese: [POND, MILL, ...MEADOW_FENCE.map(([x, z]) => [x, z, 0.42])],
   hoehle: [CAVE_LAKE, [CART[0], CART[1], 0.8]],
 };
+// Inselleben 24: Andenkenstand und Werkstück in jedem Gebiet (lokal) – dort liegen keine Fundstücke (features/areas2.js)
+export const OBJ24 = { wald: { stand: [4, 9], work: [2, -9] }, wiese: { stand: [7, 9], work: [-4, -8] }, hoehle: { stand: [9, -3], work: [6, -1] } };
 export const areaBlock = (id, lx, lz, pad = 0) => !!AREA_BLOCK[id]?.some(([x, z, r]) => Math.hypot(lx - x, lz - z) < r + pad);
 // Plätze, die frei bleiben (Lichtung, Bewohner, Ereignisse aus Inselleben 9)
 export const KEEP = {

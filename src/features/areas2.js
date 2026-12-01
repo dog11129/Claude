@@ -2,7 +2,7 @@
 // die es nur dort gibt. Ein Bewohner pro Gebiet (Eule Oskar, Hummel Hilde, Maulwurf Grubi) tauscht sie gegen eigene
 // Möbel und Deko. Dazu Ereignisse: weißer Hirsch am Morgen, Pilzkreis in der Nacht, Schmetterlingstanz, Kristallklang.
 import { ITEMS } from '../data.js';
-import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z } from '../areas.js';
+import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z, OBJ24 } from '../areas.js';
 import * as X from '../extras.js';
 import { hour } from './util.js';
 import { areaTreesInside } from '../decotrees.js';
@@ -66,7 +66,7 @@ for (const [id, A] of Object.entries(AREAS)) {
 }
 export const SPOTS9 = {};
 for (const [id, A] of Object.entries(AREAS)) {
-  const busy = [...busyOf(id, A), WORKS[id]];
+  const busy = [...busyOf(id, A), WORKS[id], OBJ24[id].stand, OBJ24[id].work]; // Andenkenstand und Werkstück (Inselleben 24)
   const out = [];
   for (let z = -A.d + 1; z <= A.d - 2; z++) for (let x = -A.w + 1; x <= A.w - 1; x++) {
     if (Math.abs(x - pathX(id, z)) <= 1.2 || areaBlock(id, x, z, 0.7) || NODES[id].some(n => Math.abs(n.x - x) <= 1 && Math.abs(n.z - z) <= 1 && (n.x === x && n.z === z || ['pine', 'ore', 'hive'].includes(n.kind)))) continue;

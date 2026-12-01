@@ -689,6 +689,22 @@ export const PLACE = {
   regenbogenbogen: { name: 'Regenbogenbogen',    icon: '🌈', buy: 18000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Ein Bogen in allen Farben – leuchtet nachts' },
   feenschloss:     { name: 'Feenschloss',        icon: '🏰', buy: 22000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Ein winziges Schloss mit leuchtenden Fenstern' },
   kristallbrunnen: { name: 'Kristallbrunnen',    icon: '💎', buy: 26000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Brunnen aus Kristall, dessen Wasser schimmert' },
+  // Inselleben 24 „Inselzauber“: Andenken von den Ständen, Belohnungen aus dem Entdeckerbuch, Vogelscheuchen vom Sonnenhang
+  holzreh:            { name: 'Holzreh',                 icon: '🦌', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 2400, desc: 'Ein geschnitztes Reh aus dem Kiefernwald' },
+  blumenleiter:       { name: 'Blumenleiter',            icon: '🪜', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 2400, desc: 'Eine alte Leiter voller Blumentöpfe von der Blütenwiese' },
+  erzlore:            { name: 'Erzlore mit Blumen',      icon: '⛏️', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 2400, desc: 'Eine ausgediente Lore aus der Kristallhöhle, jetzt ein Blumenbeet' },
+  treibholzbank:      { name: 'Treibholzbank',           icon: '🪵', lvl: 1, kind: 'deco', solid: 1, sit: 1, excl: 1, i24: 1, sell: 2400, desc: 'Aus angeschwemmtem Holz der Sonnenbucht' },
+  apfelschaukel:      { name: 'Apfelbaum-Schaukel',      icon: '🍎', lvl: 1, kind: 'deco', solid: 1, sit: 1, excl: 1, i24: 1, sell: 2400, desc: 'Ein kleiner Apfelbaum mit Schaukel vom Sonnenhang' },
+  pagodenlaterne:     { name: 'Pagodenlaterne',          icon: '🏮', lvl: 1, kind: 'deco', solid: 1, glow: 1, excl: 1, i24: 1, sell: 2400, desc: 'Steinlaterne von der Blüteninsel – leuchtet nachts' },
+  bluetenbank:        { name: 'Blütenbank',              icon: '💐', lvl: 1, kind: 'deco', solid: 1, sit: 1, cuddle: 1, excl: 1, i24: 1, sell: 5000, desc: 'Belohnung aus dem Entdeckerbuch: alle Entdeckungen der Blütenwiese' },
+  obstlaube:          { name: 'Obstlaube',               icon: '🍇', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 5000, desc: 'Belohnung aus dem Entdeckerbuch: alle Entdeckungen am Sonnenhang' },
+  mondtor:            { name: 'Mondtor',                 icon: '🌕', lvl: 1, kind: 'deco', solid: 1, glow: 1, excl: 1, i24: 1, sell: 5000, desc: 'Belohnung aus dem Entdeckerbuch: alle Entdeckungen der Blüteninsel' },
+  scheuche_klassisch: { name: 'Klassische Vogelscheuche', icon: '🌾', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 400, desc: 'Selbst gebaut am Sonnenhang' },
+  scheuche_kuerbis:   { name: 'Kürbis-Vogelscheuche',    icon: '🎃', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 700, desc: 'Selbst gebaut am Sonnenhang' },
+  scheuche_blume:     { name: 'Blumen-Vogelscheuche',    icon: '🌸', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 1000, desc: 'Selbst gebaut am Sonnenhang' },
+  scheuche_pirat:     { name: 'Piraten-Vogelscheuche',   icon: '🏴‍☠️', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 1600, desc: 'Selbst gebaut am Sonnenhang' },
+  scheuche_koenig:    { name: 'Königliche Vogelscheuche', icon: '👑', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 3000, desc: 'Selbst gebaut am Sonnenhang' },
+  scheuche_regenbogen: { name: 'Regenbogen-Vogelscheuche', icon: '🌈', lvl: 1, kind: 'deco', solid: 1, excl: 1, i24: 1, sell: 5000, desc: 'Selbst gebaut am Sonnenhang' },
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
@@ -813,6 +829,41 @@ export const FUNDE = [['bernsteinherz', 'Bernsteinherz', '🧡', 350, 1], ['silb
   ['mondperle', 'Mondperle', '🌕', 5000, 33], ['phoenixfeder', 'Phönixfeder', '🪶', 7000, 39], ['sternenherz', 'Sternenherz', '💖', 10000, 45]]; // Inselleben 23
 ITEMS.bluetenblatt = { name: 'Kirschblütenblätter', icon: '🌸', sell: 140, cat: 'misc', xp: 1, desc: 'Von der Blüteninsel – Frau Schwan im Gartenhof tauscht sie gegen Gartenschmuck' }; // Inselleben 22
 ITEMS.goldbluete = { name: 'Goldene Blüte', icon: '🌼', sell: 1800, cat: 'misc', xp: 8, desc: 'Wächst nur im Lichtergarten der Blüteninsel' };
+// Inselleben 24 „Inselzauber“: je Insel-Erweiterung fünf versteckte Entdeckungen (Entdeckerbuch, extras24.js)
+// [id, Name, Icon, Verkaufspreis, Ort, x, z (lokal), wann (any|night|morning|evening|sun|rain), ab Level (Blüteninsel: ab Ausbaustufe), Hinweis]
+export const DISC24 = [
+  ['mondpilz', 'Mondpilz', '🍄', 450, 'wald', -12, -8, 'night', 1, 'Leuchtet nur nachts – ganz hinten links zwischen alten Wurzeln.'],
+  ['hufeisen', 'Altes Hufeisen', '🧲', 380, 'wald', -4, -7, 'any', 1, 'Am Bach hat vor langer Zeit jemand etwas verloren.'],
+  ['harzherz', 'Harz-Herz', '🧡', 520, 'wald', 13, 6, 'sun', 1, 'Wenn die Sonne warm auf die Rinde scheint, tropft am rechten Waldrand etwas Goldenes.'],
+  ['feenglocke', 'Feenglöckchen', '🔔', 1500, 'wald', -9, 4, 'morning', 20, 'Am frühen Morgen klingelt es leise links neben dem Weg.'],
+  ['liebesbrief', 'Alter Liebesbrief', '💌', 3000, 'wald', 6, -9, 'evening', 35, 'Am Abend, ganz hinten im Wald, in einem hohlen Stamm.'],
+  ['regenbogenfeder', 'Regenbogenfeder', '🪶', 500, 'wiese', -13, -9, 'rain', 1, 'Nur bei Regen oder Schnee – hinten links, weit hinter dem Teich.'],
+  ['tauperle', 'Tauperle', '💧', 420, 'wiese', -6, -3, 'morning', 1, 'Morgens glitzert es zwischen Teich und Weg.'],
+  ['muehlenmuenze', 'Mühlenmünze', '🪙', 380, 'wiese', 13, -9, 'any', 1, 'Der Müller hat hinter seiner Mühle einmal etwas fallen lassen.'],
+  ['goldklee', 'Goldenes Kleeblatt', '🍀', 1500, 'wiese', 12, 9, 'sun', 20, 'Bei Sonnenschein, vorne rechts in der Ecke der Wiese.'],
+  ['gluehglas', 'Glühwürmchenglas', '🫙', 3000, 'wiese', -12, 2, 'night', 35, 'Nachts leuchtet es links mitten in der Wiese.'],
+  ['kristallschnecke', 'Kristallschnecke', '🐌', 450, 'hoehle', 11, -7, 'any', 1, 'Ganz hinten rechts kriecht etwas Funkelndes die Wand hinauf.'],
+  ['hoehlenbild', 'Höhlenbild-Scherbe', '🖼️', 420, 'hoehle', -11, 0, 'morning', 1, 'Morgens fällt Licht durch eine Spalte links an der Wand.'],
+  ['echostein', 'Echostein', '🔮', 520, 'hoehle', 2, 4, 'night', 1, 'Nachts summt ein Stein ganz in der Nähe der Mitte.'],
+  ['bergmannshelm', 'Alter Bergmannshelm', '⛑️', 1500, 'hoehle', -9, 7, 'any', 20, 'Vorne links hat ein Bergmann vor hundert Jahren Pause gemacht.'],
+  ['drachenei', 'Kristall-Drachenei', '🥚', 3000, 'hoehle', -4, -3, 'evening', 35, 'Am Abend wird es links von der Mitte der Höhle ganz warm.'],
+  ['perlmuschel', 'Muschel mit Perle', '🦪', 450, 'bucht', -7, -7, 'morning', 1, 'Morgens bei Ebbe, ganz oben am Wasser links.'],
+  ['kompass', 'Alter Kompass', '🧭', 400, 'bucht', 5, 0, 'any', 1, 'Rechts neben dem Bohlenweg zeigt etwas immer nach Norden.'],
+  ['meerglas', 'Meerglas', '🔹', 520, 'bucht', -11, 7, 'rain', 1, 'Nur bei Regen oder Schnee – vorne links im nassen Sand.'],
+  ['piratenmuenze', 'Piratenmünze', '🪙', 1500, 'bucht', 4, 8, 'sun', 20, 'Bei Sonnenschein blitzt es rechts vom Steg.'],
+  ['sternschnecke', 'Sternschnecke', '🐚', 3000, 'bucht', -3, 1, 'night', 35, 'Nachts leuchtet links vom Weg ein kleiner Stern im Sand.'],
+  ['goldapfel', 'Goldener Apfel', '🍏', 520, 'hang', -12, -8, 'sun', 1, 'Bei Sonnenschein glänzt es ganz oben links am Hang.'],
+  ['gartenschere', 'Alte Gartenschere', '✂️', 380, 'hang', 12, -8, 'any', 1, 'Ganz oben rechts hat ein Gärtner sie liegen lassen.'],
+  ['meisennest', 'Meisennest', '🪺', 450, 'hang', 5.5, -3.6, 'morning', 1, 'Am Morgen piept es zwischen den Bäumen rechts vom Weg.'],
+  ['wunschkern', 'Wunschkern', '🌰', 1500, 'hang', -5.5, 0, 'night', 20, 'Nachts schimmert links in der Mitte ein Kern.'],
+  ['erntekrone', 'Erntekrone', '👑', 3000, 'hang', 11, 4, 'evening', 35, 'Am Abend, rechts unten beim Marktwagen.'],
+  ['haarnadel', 'Kirschblüten-Haarnadel', '🌸', 420, 'bluete', 3.5, 7, 'any', 1, 'Nahe beim Steg hat jemand beim Tanzen etwas verloren.'],
+  ['origami', 'Origami-Kranich', '🕊️', 450, 'bluete', -7, -3, 'morning', 1, 'Morgens hockt links unter den Kirschbäumen ein Vogel aus Papier.'],
+  ['mondtropfen', 'Mondtropfen', '🌙', 1500, 'bluete', 7, -11, 'night', 3, 'Nachts im Lichtergarten, rechts hinter dem Pavillon.'],
+  ['koischuppe', 'Goldene Koi-Schuppe', '✨', 2200, 'bluete', 9.5, 9, 'sun', 4, 'Bei Sonnenschein glitzert es vorne zwischen Koi-Teich und Steg.'],
+  ['windglocke', 'Windglöckchen', '🎐', 3000, 'bluete', -4, -18, 'evening', 5, 'Am Abend klingt es links vor dem Mutterbaum.'],
+];
+for (const [id, name, icon, sell, place] of DISC24) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 3 + Math.round(sell / 500), disc: place, desc: 'Entdeckung – steht im Entdeckerbuch (Handy ➜ 🧭 Entdecker)' };
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
 export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
@@ -878,6 +929,16 @@ export const ACHIEVEMENTS = [
   ['level40', '🏔️', 'Fast am Gipfel', 'Insel-Level 40 erreicht', s => s.level >= 40, 40000],
   ['level50', '🌈', 'Gipfelglück', 'Insel-Level 50 erreicht – höher geht es nicht', s => s.level >= 50, 100000],
   ['bluetenparadies', '🌸', 'Blütenparadies', 'Die Blüteninsel bis zur fünften Stufe ausgebaut', s => (s.u22?.isle || 0) >= 5, 30000],
+  // Inselleben 24 „Inselzauber“
+  ['entdecker5', '🧭', 'Kleine Entdecker', '5 Entdeckungen ins Entdeckerbuch eingetragen', s => Object.keys(s.u24?.found || {}).length >= 5, 2000],
+  ['entdecker30', '🗺️', 'Große Entdecker', 'Alle 30 Entdeckungen auf den Insel-Erweiterungen gefunden', s => Object.keys(s.u24?.found || {}).length >= 30, 30000],
+  ['wildkamera', '📷', 'Auf der Lauer', 'Alle sechs Waldtiere mit der Wildkamera fotografiert', s => Object.keys(s.u24?.photos || {}).length >= 6, 8000],
+  ['falter6', '🦋', 'Schmetterlingsfreunde', 'Alle sechs Falter im Raupenkasten schlüpfen lassen', s => Object.keys(s.u24?.butter || {}).length >= 6, 8000],
+  ['kristall6', '💎', 'Kristallzüchter', 'Sechs Kristalle im Kristallbecken gezüchtet', s => Object.values(s.u24?.lamps || {}).reduce((a, b) => a + b, 0) >= 6, 8000],
+  ['fernweh', '🍾', 'Fernweh', 'Von allen acht Fernen eine Antwort auf eure Flaschenpost bekommen', s => Object.keys(s.u24?.fern || {}).length >= 8, 10000],
+  ['scheuchen', '🌾', 'Vogelscheuchen-Bauer', 'Drei verschiedene Vogelscheuchen gebaut', s => Object.keys(s.u24?.scare?.built || {}).length >= 3, 4000],
+  ['lichterhimmel', '🏮', 'Lichterhimmel', 'Zu zweit Wunschlaternen über der Blüteninsel steigen lassen', s => (s.stats?.sky24 || 0) >= 1, 6000],
+  ['andenken', '🎁', 'Andenkensammler', 'An allen sechs Andenkenständen etwas gekauft', s => Object.keys(s.u24?.buy || {}).length >= 6, 6000],
   ['schatzsucher', '🧲', 'Schatzsucher', '15 vergrabene Schätze mit dem Metalldetektor gefunden', s => (s.stats.treasure21 || 0) >= 15, 4000],
   ['elster', '🐦‍⬛', 'Glitzersammlung', 'Die ersten sieben Fundstücke gefunden – vom Bernsteinherz bis zur Feenkrone', s => FUNDE.slice(0, 7).every(f => s.u21?.found?.[f[0]]), 12000],
   ['elster10', '💖', 'Schatzkammer', 'Alle zehn Fundstücke gefunden – bis zum Sternenherz', s => FUNDE.every(f => s.u21?.found?.[f[0]]), 40000],

@@ -224,10 +224,11 @@ export function hang19(s, a, out) {
     const T = Number.isInteger(a.i) ? TREES[a.i] : null;
     if (!T || H.pick[a.i] === s.day) return false;
     H.pick[a.i] = s.day;
-    S.addInvX(s, T.fruit, PICK_N);
-    s.stats.hangfruit = (s.stats.hangfruit || 0) + PICK_N;
+    const n = PICK_N + (s.u24?.scare?.on ? 1 : 0); // eine Vogelscheuche am Hang hält die Vögel fern (Inselleben 24)
+    S.addInvX(s, T.fruit, n);
+    s.stats.hangfruit = (s.stats.hangfruit || 0) + n;
     S.addXpX(s, 2, out);
-    out.fx.push({ x: PLACES.hang.x + T.x, z: PLACES.hang.z + T.z, txt: `+${PICK_N} ${ITEMS[T.fruit].icon}`, k: 'leaf' });
+    out.fx.push({ x: PLACES.hang.x + T.x, z: PLACES.hang.z + T.z, txt: `+${n} ${ITEMS[T.fruit].icon}`, k: 'leaf' });
     out.snd = 'harvest';
     return true;
   }
