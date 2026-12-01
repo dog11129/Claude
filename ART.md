@@ -129,11 +129,13 @@ Zwei Dinge kann das Python-Modul nicht selbst: **Draco** (danach `npx @gltf-tran
 --quantize-position 12 --quantize-normal 8 --quantize-color 8`) und **Eevee ohne Grafikkarte** (dafür Mesa installieren:
 `apt-get install libegl1 libgl1-mesa-dri`).
 
-**Bleibt aus dem Code:** die Welt-Stücke von Sonnenbucht, Sonnenhang, Ferienhäuschen und Betrieben (`src/world-extra14.js`),
-Bühne, Wimpel, Picknickdecke und Treibgut (`src/world-extra15.js`) und die Blüteninsel (`src/world-extra17.js`). Sie werden
-noch nicht über `bm('name', teile)` gebaut; dafür müssten sie erst Namen bekommen, dann gehen sie mit `capture-world.py` wie
-die übrigen Welt-Stücke. Die persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten im Spiel ihre
-Schrift und Farbe aus dem Code; das Blender-Modell zeigt nur das Icon.
+**Welt-Stücke:** Sonnenbucht, Sonnenhang mit Früchten, Ferienhäuschen (Bauplatz und fertig), die Betriebe auf jeder Stufe und die
+Verschönerung der Gebiete (`src/world-extra14.js`), Treibgut, Wimpel, Picknickdecke und Notenständer (`src/world-extra15.js`) und
+die Blüteninsel je Stufe als ein Stück `bluete22_<stufe>` (`src/world-extra17.js`). Jede dieser Dateien hat ein `__capture()`, das
+alle Varianten einmal baut; `python3 tools/capture-world.py` ruft es auf ➜ `art/remaster/world.json`, dann `remaster.py` mit
+`PACKS = ['world']`, `ONLY_MODELS` = die neuen Namen und `SUFFIX = '3'` ➜ `world3.glb`.
+Die persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten im Spiel ihre Schrift und Farbe aus dem
+Code; das Blender-Modell zeigt nur das Icon.
 
 **Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
 `ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in

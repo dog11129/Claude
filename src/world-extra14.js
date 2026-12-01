@@ -229,3 +229,11 @@ export function zones19(zones, world, s, t, target) {
   return true;
 }
 export const lights19 = (zones, target) => (target.z < -1650 ? zones.hang19 : zones.bucht19)?.userData.lights || null;
+
+// Bauplan für Blender (tools/capture-world.py): jede Variante einmal bauen – Bucht, Hang (mit Früchten), Häuschen als Bauplatz
+// und fertig, Betriebe auf jeder Stufe und die Verschönerung jedes Gebiets
+export function __capture() {
+  buildBucht(); buildHang();
+  for (const c of E.COTS) for (const built of [false, true]) bmv(`cot19_${c.id}_${built ? 1 : 0}`, ...cottage(c.id, built));
+  for (const id of Object.keys(WORKS)) { areaDeko(id); for (let lv = 0; lv <= E.BETRIEB_COST.length; lv++) bmv(`betrieb19_${id}_${lv}`, ...betrieb(id, lv)); }
+}

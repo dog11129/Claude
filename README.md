@@ -40,7 +40,7 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-**Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
+**Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
 ### 🏔️ Neu: Gipfelglück (Inselleben 23) – bis Level 50
 - **Level bis 50:** Jedes Level von 21 bis 50 bringt etwas Neues (steht im Handy unter ⭐ Levelweg). Geschenke jetzt alle zwei Level bis 50 – vom Wolkenbett über das Sternenhimmel-Bett und den Goldenen Flügel bis zur **Goldenen Statue von euch beiden** (Level 50, dazu 100.000 Taler).

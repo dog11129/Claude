@@ -90,6 +90,15 @@ test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => 
   for (const n of names) assert.ok(pre.some(p => n.startsWith(p)), n);
 });
 
+test('Welt-Stücke aus Inselleben 19–23 (world3.glb): Bucht, Hang, Häuschen, Betriebe, Inseltrubel, alle Stufen der Blüteninsel', async () => {
+  const names = new Set(roots(glb('world3'))), E19 = await import('../src/extras19.js'), E22 = await import('../src/extras22.js');
+  assert.ok(JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')).includes('world3'));
+  for (const n of ['zone_bucht19', 'zone_hang19', 'drift20', 'bunting20', 'picknick20', 'musik20', 'areadeko19_wald']) assert.ok(names.has(n), n);
+  for (const c of E19.COTS) for (const b of [0, 1]) assert.ok(names.has(`cot19_${c.id}_${b}`), c.id + b);
+  for (let lv = 0; lv <= E19.BETRIEB_COST.length; lv++) assert.ok(names.has('betrieb19_wald_' + lv), 'wald' + lv);
+  for (let st = 1; st <= E22.STAGES.length; st++) assert.ok(names.has('bluete22_' + st), 'Blüteninsel ' + st);
+});
+
 test('Figuren: alle Nachbarn, Besucher und Hüte haben Blender-Teile', async () => {
   const N = await import('../src/npc.js'), A = await import('../src/avatar.js');
   const names = new Set(roots(glb('characters')));

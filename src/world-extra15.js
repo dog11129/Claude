@@ -45,3 +45,6 @@ export function trubel20(zones, world, s, t, target) {
   }
   if (G && Math.random() < 0.06) world.burst(G[2] + (Math.random() - 0.5) * 2.4, G[3] + (Math.random() - 0.5) * 2.4, kind === 'musik' ? 'sparkle' : 'heart', 1.4);
 }
+
+// Bauplan für Blender (tools/capture-world.py)
+export function __capture() { crate(); bunting(); blanket(); stage(); }

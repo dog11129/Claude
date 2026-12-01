@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import * as M from './models.js';
 import { placeable } from './nature.js';
 import * as E from './extras22.js';
+import { bmv } from './blend.js';
 
 const PI = Math.PI;
 function plane(g, w, d, col, y, x, z, opt = {}) {
@@ -76,7 +77,7 @@ function build(st) {
     for (const [x, z] of E.LAMPS22B) { lantern(X + x, Z + z, p, gl); lights.push([X + x, Z + z]); }
     lights.push([mx, mz + 2]);
   }
-  g.add(M.model(p, gl, false));
+  g.add(bmv('bluete22_' + st, p, gl, false)); // je Stufe ein Stück (world3.glb aus Blender, sonst Grundformen)
   g.userData = { st, lights };
   return g;
 }
@@ -99,3 +100,6 @@ export function zones22(zones, world, s, t, target) {
   return true;
 }
 export const lights22 = zones => zones.bluete22?.userData.lights || null;
+
+// Bauplan für Blender (tools/capture-world.py): alle fünf Stufen einmal bauen, blend.js merkt sich die Teile
+export function __capture() { for (let st = 1; st <= E.STAGES.length; st++) build(st); }

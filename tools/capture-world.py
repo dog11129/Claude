@@ -47,7 +47,7 @@ async def main():
           G.s.areas = Object.fromEntries(Object.keys(AREAS).map(k => [k, true])); window.__game.travel('island'); })()""")
         await pg.wait_for_timeout(1500)
         plan = await pg.evaluate("""(async () => {
-          for (const f of ['zones', 'world-extra', 'world-extra2', 'world-extra3', 'world-extra4']) (await import(`/src/${f}.js`)).__capture?.();
+          for (const f of ['zones', 'world-extra', 'world-extra2', 'world-extra3', 'world-extra4', 'world-extra14', 'world-extra15', 'world-extra17']) (await import(`/src/${f}.js`)).__capture?.();
           (await import('/src/nature.js')).placeable('eiernest');
           const { REG } = await import('/src/blend.js'), P = await import('/tools/partplan.mjs');
           const models = [];
