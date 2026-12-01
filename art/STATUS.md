@@ -4,11 +4,11 @@ Automatisch erzeugt mit `npm run export-models` – nicht von Hand ändern. Anle
 
 | Bereich | Modelle | davon aus Blender | noch Platzhalter |
 |---|---|---|---|
-| place | 208 | 208 | 0 |
-| furniture | 390 | 390 | 0 |
-| items | 238 | 238 | 0 |
+| place | 227 | 227 | 0 |
+| furniture | 518 | 518 | 0 |
+| items | 263 | 263 | 0 |
 | crops | 177 | 177 | 0 |
-| Icons | 915 | 915 eigene Bilder | 0 gerendert |
+| Icons | 1087 | 1087 eigene Bilder | 0 gerendert |
 
 ## place – noch Platzhalter (0)
 
