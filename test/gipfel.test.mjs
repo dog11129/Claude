@@ -49,6 +49,8 @@ test('Werkzeuge: Diamantstufe, Detektor mit 7 Schätzen, Gießkanne 7×7, schnel
   assert.equal(n, 3, 'Diamantaxt: meistens dreifach');
   s.up.detect = 4; s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 6);
   const [tx, tz] = s.u21.tre.list[0]; assert.equal(act(s, { t: 'dig', x: tx, z: tz }).ok, true);
+  assert.equal(S.act(s, { t: 'upgrade', id: 'detect', lvl: 4 }, 'host').ok, false, 'ohne eigenen Detektor kein Detektor-Ausbau');
+  s.inv.detektor = 1;
   assert.equal(S.act(s, { t: 'upgrade', id: 'detect', lvl: 4 }, 'host').ok, true); // mit echtem Zufall: der neue Schatz sucht sich eine freie Stelle
   assert.equal(s.u21.tre.list.length, 7, 'nach dem Ausbau liegt der zusätzliche Schatz sofort da'); assert.equal(E21.treAt(s, tx, tz), -1, 'der schon gefundene bleibt gefunden');
   s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 7);
@@ -82,7 +84,11 @@ test('Blüteninsel Stufe 4 und 5: größer, Koi füttern, Wunschbänder am Mutte
   for (let i = 0; i < 3; i++) assert.equal(act(s, { t: 'isle22', op: 'stage' }).ok, true);
   assert.equal(act(s, { t: 'isle22', op: 'stage' }).ok, false, 'Koi-Teich erst ab Level 36');
   s.level = 36; assert.equal(act(s, { t: 'isle22', op: 'stage' }).ok, true); assert.equal(E22.isleR(s), 21);
-  assert.equal(S.blocked(s, X, Z + 19), false, 'die Insel ist größer geworden'); assert.equal(S.blocked(s, X + E22.KOI.x, Z + E22.KOI.z), true, 'im Teich steht man nicht');
+  assert.equal(S.blocked(s, X, Z + 19), false, 'die Insel ist größer geworden'); assert.equal(S.blocked(s, X + E22.KOI.x, Z + E22.KOI.z + 1.3), true, 'im Teich steht man nicht');
+  // über die rote Brücke: von Ufer zu Ufer begehbar, in der Mitte oben auf dem Bogen
+  for (let dx = -2.9; dx <= 2.9; dx += 0.25) assert.equal(S.blocked(s, X + E22.KOI.x + dx, Z + E22.KOI.z), false, `Brücke bei dx=${dx.toFixed(2)}`);
+  assert.ok(E22.koiBridgeY(s, X + E22.KOI.x, Z + E22.KOI.z) > 0.5, 'oben auf dem Bogen'); assert.equal(E22.koiBridgeY(s, X + E22.KOI.x, Z + E22.KOI.z + 1.3), 0);
+  assert.equal(E22.koiBridgeY({ u22: { isle: 3 } }, X + E22.KOI.x, Z + E22.KOI.z), 0, 'vor Stufe 4 gibt es keine Brücke');
   const r = S.resolve(s, { x: X + E22.KOI.x - 3, z: Z + E22.KOI.z, ry: Math.PI / 2 }, 'hand');
   assert.deepEqual(r.a, { t: 'isle22', op: 'koi' });
   assert.equal(act(s, r.a, 'host', 0.9).ok, true); assert.equal(act(s, r.a).ok, false, 'einmal am Tag');

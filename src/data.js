@@ -746,7 +746,7 @@ export const UPGRADES = {
             desc: l => ['', 'Einfache Schaufel', 'Stahlschaufel: Ausgrabungen bringen manchmal ein Fundstück mit', 'Meisterschaufel: öfter Fundstücke, Felsen geben mehr', 'Goldene Schaufel: sehr oft Fundstücke', 'Diamantschaufel: fast immer Fundstücke, und seltenere'][l] },
   net:    { tab: 'smith', name: 'Kescher', icon: '🦋', start: 1, cost: [3000, 11000, 28000, 70000], req: [11, 19, 27, 37],
             desc: l => ['', 'Einfacher Kescher', 'Feiner Kescher: seltene Insekten öfter', 'Meisterkescher: seltene Insekten viel öfter', 'Goldener Kescher: manchmal zwei auf einmal', 'Diamantkescher: oft zwei auf einmal'][l] },
-  detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, cost: [16000, 42000, 80000, 150000], req: [14, 24, 29, 39],
+  detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, needs: 'detektor', cost: [16000, 42000, 80000, 150000], req: [14, 24, 29, 39],
             desc: l => ['', '3 Schätze am Tag', 'Feiner Detektor: 4 Schätze am Tag, reichere Funde', 'Goldsucher: 5 Schätze am Tag, seltene Funde', 'Schatzjäger: 6 Schätze am Tag, die seltensten Funde', 'Sternensucher: 7 Schätze am Tag'][l] },
   q_fruit:  { tab: 'goods', name: 'Obst & Blumen', icon: '🍑', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [1, 2, 4, 6, 8], desc: l => `+${l * 20}% Verkaufspreis` },
   q_veg:    { tab: 'goods', name: 'Gemüse', icon: '🥕', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },

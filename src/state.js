@@ -1723,6 +1723,8 @@ const ACTIONS = {
     const u = upgradeInfo(s, a.id);
     if (u.done || (a.lvl !== undefined && a.lvl !== u.level)) return false;
     if (u.req > s.level) { out.msg = `Erst ab Level ${u.req}.`; return false; }
+    const need = UPGRADES[a.id].needs; // z. B. Detektor-Ausbau nur mit eigenem Detektor
+    if (need && !(s.inv[need] > 0)) { out.msg = `Dafür braucht ihr erst: ${ITEMS[need].icon} ${ITEMS[need].name}.`; return false; }
     if (UPGRADES[a.id].loan) { // Haus: wird sofort ausgebaut, der Preis kommt auf den Kredit
       if (s.loan > 0) { out.msg = `Erst den Hauskredit abbezahlen (noch ${fmt(s.loan)} Taler).`; return false; }
       s.loan = u.cost;

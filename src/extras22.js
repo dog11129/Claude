@@ -80,6 +80,14 @@ export const BENCH = { x: 0, z: -2.2 }, TEA = { x: 9.4, z: -4.2, w: 1.6, d: 1.3 
 export const GOLD = [[-2.2, -13.2], [0, -13.8], [2.2, -13.2]], PAVILION = { x: 0, z: -11, r: 1.6 };
 export const LAMPS22 = ring(10, 15, 0.3).filter(([x, z]) => !(z > 13 && Math.abs(x) < 3));
 export const KOI = { x: 11, z: 5, r: 2.2 }, MOTHER = { x: 0, z: -20, r: 1.6 }; // Stufe 4 und 5 (Inselleben 23)
+// Rote Brücke über den Koi-Teich (von West nach Ost): begehbar, Figuren laufen über den Bogen (wie bridgeY in island.js)
+export const KOI_BRIDGE = { half: 2.6, w: 0.42 };
+const onKoiBridge = (lx, lz) => Math.abs(lz - KOI.z) < KOI_BRIDGE.w && Math.abs(lx - KOI.x) <= KOI_BRIDGE.half + 0.1;
+export function koiBridgeY(s, x, z) {
+  const lx = x - ISLE.x, lz = z - ISLE.z;
+  if (stage(s) < 4 || !onKoiBridge(lx, lz)) return 0;
+  return 0.11 + Math.sin(Math.max(0, Math.min(1, (lx - KOI.x + KOI_BRIDGE.half) / (2 * KOI_BRIDGE.half))) * Math.PI) * 0.45;
+}
 export const LAMPS22B = ring(8, 22, Math.PI / 8).filter(([x, z]) => !(z > 20 && Math.abs(x) < 3));
 const treeOn = (s, t) => t.st <= stage(s);
 const local = (x, z) => [x - ISLE.x, z - ISLE.z];
@@ -93,7 +101,7 @@ export function blocked22(s, x, z) {
   if (Math.abs(lx - BENCH.x) < 0.9 && Math.abs(lz - BENCH.z) < 0.35) return true;
   if (stage(s) >= 2 && (Math.abs(lx - TEA.x) < TEA.w && Math.abs(lz - TEA.z) < TEA.d || Math.hypot(lx - WELL.x, lz - WELL.z) < WELL.r)) return true;
   if (stage(s) >= 3 && (Math.hypot(lx - PAVILION.x, lz - PAVILION.z) < PAVILION.r - 0.3 || LAMPS22.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.3))) return true;
-  if (stage(s) >= 4 && Math.hypot(lx - KOI.x, lz - KOI.z) < KOI.r) return true;
+  if (stage(s) >= 4 && Math.hypot(lx - KOI.x, lz - KOI.z) < KOI.r && !onKoiBridge(lx, lz)) return true; // über die Brücke darf man
   if (stage(s) >= 5 && (Math.hypot(lx - MOTHER.x, lz - MOTHER.z) < MOTHER.r || LAMPS22B.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.3))) return true;
   return false;
 }

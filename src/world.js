@@ -54,6 +54,7 @@ import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
 import { detect21 } from './world-extra16.js';
+import { koiBridgeY } from './extras22.js';
 import { npcOverride20 } from './world-extra15.js';
 import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, TREE_FRUIT, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
 import { grass as onGrass } from './island.js';
@@ -1736,7 +1737,7 @@ export class World {
       const sw = p.sw ? 1 : 0;
       e.swim = (e.swim || 0) + (sw - (e.swim || 0)) * Math.min(1, dt * 6);
       const bk = !!p.bk && !p.sw && !p.pose, deep = e.z > 1000 && e.z < 1900, po = !!p.po && !p.sw && !p.pose && !bk, tn = !!p.tn, td = !!p.td && !p.sw && !p.pose && !bk, tp = !!p.tp && !p.sw; // Fahrrad, Pony, Bimmelbahn, Tandem
-      e.m.position.set(e.x, (p.cn ? -0.12 : bridgeY(e.x, e.z) + (this.s14?.terra ? terraY(this.s14, e.x, e.z) : 0)) - 0.78 * e.swim + (p.sw ? Math.sin(this.time * 2.5) * 0.03 : 0) + (bk || td || tp ? 0.34 : po ? 0.55 : tn ? 0.32 : p.sl && !p.sw ? 0.22 : 0) + (p.fh || 0) + (deep ? 0.22 + Math.sin(this.time * 1.8 + e.x) * 0.07 : 0) + (p.rh > 0 ? p.rh + 0.12 : 0) + (p.sf ? 0.06 + Math.sin(this.time * 2.2) * 0.05 : 0), e.z);
+      e.m.position.set(e.x, (p.cn ? -0.12 : bridgeY(e.x, e.z) + (this.lastS ? koiBridgeY(this.lastS, e.x, e.z) : 0) + (this.s14?.terra ? terraY(this.s14, e.x, e.z) : 0)) - 0.78 * e.swim + (p.sw ? Math.sin(this.time * 2.5) * 0.03 : 0) + (bk || td || tp ? 0.34 : po ? 0.55 : tn ? 0.32 : p.sl && !p.sw ? 0.22 : 0) + (p.fh || 0) + (deep ? 0.22 + Math.sin(this.time * 1.8 + e.x) * 0.07 : 0) + (p.rh > 0 ? p.rh + 0.12 : 0) + (p.sf ? 0.06 + Math.sin(this.time * 2.2) * 0.05 : 0), e.z);
       e.m.rotation.y = e.ry;
       e.m.visible = p.pose !== 'dive';
       if (p.sw && (e.speed > 0.3 || Math.random() < 0.05) && Math.random() < 0.3) this.burst(e.x, e.z, 'ripple', SEA_Y + 0.02);
