@@ -188,17 +188,19 @@ export function updateArea9(world, s, id, t, g) {
   }
 }
 // Bäume zwischen Kamera und Figur werden halb durchsichtig (im dichten Kiefernwald sieht man sich sonst nicht)
-function seeThrough(world, g, me, dt) {
+export function seeThrough(world, g, me, dt) {
   const occ = g.userData.occ, cam = world.camera?.position;
   if (!occ?.length || !me || !cam) return;
   let cx = cam.x - me.x, cz = cam.z - me.z; const L = Math.hypot(cx, cz) || 1; cx /= L; cz /= L;
   for (const m of occ) {
     const vx = m.position.x - me.x, vz = m.position.z - me.z, along = vx * cx + vz * cz, side = Math.abs(vx * cz - vz * cx);
     const want = along > 0.2 && along < 8 && side < 1.3 + along * 0.12 ? 0.32 : 1, u = m.userData;
-    if (u.op === undefined) { if (want === 1) continue; u.op = 1; m.traverse(o => { if (o.isMesh) { o.material = Array.isArray(o.material) ? o.material.map(q => q.clone()) : o.material.clone(); for (const q of [].concat(o.material)) q.transparent = true; } }); }
-    if (Math.abs(u.op - want) < 0.01) continue;
+    if (u.op === undefined) { if (want === 1) continue; u.op = 1; u.see = []; m.traverse(o => { if (o.isMesh) { const c = Array.isArray(o.material) ? o.material.map(q => q.clone()) : o.material.clone(); for (const q of [].concat(c)) q.transparent = true; u.see.push([o, o.material, c]); } }); }
+    if (want < 1 && !u.thru) { u.thru = true; for (const [o, , c] of u.see) o.material = c; }
+    // wieder ganz sichtbar: zurück zum normalen Material – durchsichtig gezeichnete Bäume sind auf schwächeren Grafikkarten teuer
+    if (Math.abs(u.op - want) < 0.01) { if (want === 1 && u.thru) { u.thru = false; for (const [o, orig] of u.see) o.material = orig; } continue; }
     u.op += (want - u.op) * Math.min(1, dt * 6);
-    m.traverse(o => { if (o.isMesh) for (const q of [].concat(o.material)) { q.opacity = u.op; q.depthWrite = u.op > 0.95; } });
+    for (const [, , c] of u.see) for (const q of [].concat(c)) { q.opacity = u.op; q.depthWrite = u.op > 0.95; }
   }
 }
 // Nachbarn zu Besuch im Gebiet (schlendern um ihren Platz herum)

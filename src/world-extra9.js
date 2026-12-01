@@ -136,6 +136,8 @@ function spawnHop(w, A, far) {
   const e = { m: b, st: 'land', x, z, y: 5 + Math.random() * 2, ry: Math.random() * 6.28, t: 0, peck: Math.random() * 3, tx: 0, tz: 0 };
   A.g.add(b); A.hops.push(e);
 }
+// Tier wegnehmen: jedes Tier hat eigene Geometrien (Materialien sind geteilt) – die müssen mit weg, sonst sammeln sie sich an
+function drop(A, m) { A.g.remove(m); m.traverse(o => o.geometry?.dispose()); }
 // Darf hier ein Vogel landen? (nicht im Wasser, nicht im Haus – prüft die Welt, wenn sie es kann)
 const landable = (w, x, z) => { try { return !w.lastS || !blocked(w.lastS, x, z); } catch { return false; } };
 const someoneNear = (w, x, z, r) => Object.values(w.lastPlayers || {}).some(p => p && Math.hypot(p.x - x, p.z - z) < r);
@@ -148,12 +150,12 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
   if (!Z) { A.zone = ''; return; }
   if (A.zone !== zone) { // Ortswechsel: alles neu verteilen
     A.zone = zone;
-    for (const e of A.hops) A.g.remove(e.m);
-    for (const e of A.gulls) A.g.remove(e.m);
-    for (const e of [...A.crabs, ...A.dragons]) A.g.remove(e.m);
-    if (A.dolphin) { A.g.remove(A.dolphin.m); A.dolphin = null; }
+    for (const e of A.hops) drop(A, e.m);
+    for (const e of A.gulls) drop(A, e.m);
+    for (const e of [...A.crabs, ...A.dragons]) drop(A, e.m);
+    if (A.dolphin) { drop(A, A.dolphin.m); A.dolphin = null; }
     A.hops = []; A.gulls = []; A.crabs = []; A.dragons = [];
-    if (A.flock) { for (const b of A.flock.birds) A.g.remove(b); A.flock = null; }
+    if (A.flock) { for (const b of A.flock.birds) drop(A, b); A.flock = null; }
   }
   // --- Wolkenschatten: nur bei Sonne, ziehen mit dem Wind ---
   const sunny = Z.shade && day && calm && (s.weather === 'sun' || !s.weather || s.weather === 'clear');
@@ -184,9 +186,9 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
         b.rotation.set(0, F.dir, Math.sin(t * 1.5 + i) * 0.15);
         flap(b, t + i * 0.4, 13, 0.75);
       });
-      if (F.d > 36) { for (const b of F.birds) A.g.remove(b); A.flock = null; A.nextFlock = t + 18 + Math.random() * 30; }
+      if (F.d > 36) { for (const b of F.birds) drop(A, b); A.flock = null; A.nextFlock = t + 18 + Math.random() * 30; }
     }
-  } else if (A.flock) { for (const b of A.flock.birds) A.g.remove(b); A.flock = null; }
+  } else if (A.flock) { for (const b of A.flock.birds) drop(A, b); A.flock = null; }
   // --- Spatzen & Co.: landen, picken, hüpfen – und fliegen auf, wenn jemand kommt ---
   const wantHops = Z.hop && day && calm ? Math.round(Z.hop * lite) : 0;
   if (A.hops.length < wantHops && Math.random() < dt * 0.6) spawnHop(w, A, A.hops.length > 0);
@@ -209,7 +211,7 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
       e.x += Math.sin(e.ry) * dt * (4 + e.t * 3); e.z += Math.cos(e.ry) * dt * (4 + e.t * 3);
       b.rotation.x = -0.35;
       flap(b, t + i, 24, 1.0);
-      if (e.t > 4) { A.g.remove(b); A.hops.splice(i, 1); continue; }
+      if (e.t > 4) { drop(A, b); A.hops.splice(i, 1); continue; }
     }
     b.position.set(e.x, e.y + 0.1, e.z);
     b.rotation.y = e.ry;
@@ -218,7 +220,7 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
   // --- Möwen: kreisen über dem Wasser am Strand ---
   const wantGulls = Z.gull && day && calm ? Math.round(Z.gull * lite) : 0;
   while (A.gulls.length < wantGulls) { const m = makeBird('moewe', 1.7); A.g.add(m); A.gulls.push({ m, ph: Math.random() * 6.28, r: 5 + Math.random() * 4, y: 5 + Math.random() * 2.5, sp: 0.22 + Math.random() * 0.12, cx: (Math.random() - 0.5) * 14 }); }
-  while (A.gulls.length > wantGulls) A.g.remove(A.gulls.pop().m);
+  while (A.gulls.length > wantGulls) drop(A, A.gulls.pop().m);
   for (const e of A.gulls) {
     e.ph += dt * e.sp;
     const cz = Z.sea ? Z.sea : me.z + 9, cx = Z.sea ? e.cx : me.x + e.cx * 0.6;
@@ -235,7 +237,7 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
     const e = A.crabs[i], near = someoneNear(w, e.x, e.z, 1.9) || Math.hypot(e.x - me.x, e.z - me.z) < 1.9, gone = Math.hypot(e.x - me.x, e.z - me.z) > 26 || !wantCrabs;
     e.t += dt;
     e.k += ((near || gone ? 0 : 1) - e.k) * Math.min(1, dt * (near ? 9 : 3)); // eingebuddelt = klein
-    if ((near || gone) && e.k < 0.03) { if (gone || e.t > 3) { A.g.remove(e.m); A.crabs.splice(i, 1); continue; } }
+    if ((near || gone) && e.k < 0.03) { if (gone || e.t > 3) { drop(A, e.m); A.crabs.splice(i, 1); continue; } }
     if (!near) {
       e.wait -= dt;
       if (e.wait < 0) { e.wait = 1.5 + Math.random() * 4; const a = e.ry + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1), d = 0.6 + Math.random() * 1.2, tx = e.x + Math.sin(a) * d, tz = e.z + Math.cos(a) * d;
@@ -258,14 +260,14 @@ export function updateAmbient(w, s, info, dt, rain, indoors) {
       D.m.position.set(x, y, z);
       D.m.rotation.set(-Math.cos(D.k * Math.PI) * 1.0, D.a, 0, 'YXZ');
       if ((k0 < 0.08 && D.k >= 0.08) || (k0 < 0.92 && D.k >= 0.92)) w.burst?.(x, z, 'splash', 0.05);
-      if (D.k >= 1) { D.n--; if (D.n > 0) { D.x = x + Math.sin(D.a) * 0.8; D.z = z + Math.cos(D.a) * 0.8; D.k = -0.35; } else { A.g.remove(D.m); A.dolphin = null; A.nextDolphin = t + 40 + Math.random() * 60; } }
+      if (D.k >= 1) { D.n--; if (D.n > 0) { D.x = x + Math.sin(D.a) * 0.8; D.z = z + Math.cos(D.a) * 0.8; D.k = -0.35; } else { drop(A, D.m); A.dolphin = null; A.nextDolphin = t + 40 + Math.random() * 60; } }
       D.m.visible = D.k >= 0;
     }
-  } else if (A.dolphin) { A.g.remove(A.dolphin.m); A.dolphin = null; }
+  } else if (A.dolphin) { drop(A, A.dolphin.m); A.dolphin = null; }
   // --- Libellen: schwirren im Zickzack über Moor und Wiese ---
   const wantDr = Z.dragon && day && calm ? Math.round(Z.dragon * lite) : 0;
   while (A.dragons.length < wantDr) { const m = makeDragon(); A.g.add(m); A.dragons.push({ m, x: me.x + (Math.random() - 0.5) * 10, z: me.z + (Math.random() - 0.5) * 10, y: 0.7 + Math.random(), tx: me.x, tz: me.z, ty: 1, wait: 0, ry: 0 }); }
-  while (A.dragons.length > wantDr) A.g.remove(A.dragons.pop().m);
+  while (A.dragons.length > wantDr) drop(A, A.dragons.pop().m);
   for (const e of A.dragons) {
     e.wait -= dt;
     if (e.wait < 0) { e.wait = 0.5 + Math.random() * 1.8; e.tx = me.x + (Math.random() - 0.5) * 13; e.tz = me.z + (Math.random() - 0.5) * 10; e.ty = 0.5 + Math.random() * 1.1; }
