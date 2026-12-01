@@ -40,10 +40,15 @@ export const XROOMS = {
     gift: ['badezuber', 'Ein warmes Bad nach einem langen Inseltag – ihr habt es euch verdient.', 'Eure Pippa'] },
   sternwarte: { name: 'Sternwarte', art: 'Die', icon: '🔭', z0: -730, size: [7, 7], wall: 'sterne', floor: 'teppich', price: 120000, house: 4, need: 24, item: 'tuer_sternwarte', go: '🪜 Hinauf zur Sternwarte',
     gift: ['sternkarte', 'Damit ihr wisst, wohin ihr schaut, wenn ihr gemeinsam die Sterne zählt.', 'Eure Wanda'] },
+  // Inselleben 23 „Gipfelglück“
+  kino: { name: 'Heimkino', art: 'Das', icon: '🎬', z0: -770, size: [7, 5], wall: 'sterne', floor: 'teppich', price: 160000, house: 5, need: 33, item: 'tuer_kino', go: '🚪 Ins Heimkino',
+    gift: ['roehrenfernseher', 'Für eure Filmabende! Popcorn müsst ihr selbst machen – aber ich komme gern vorbei.', 'Euer Bruno'] },
+  ballsaal: { name: 'Ballsaal', art: 'Der', icon: '💃', z0: -810, size: [9, 7], wall: 'pfingstrosen', floor: 'parkett', price: 250000, house: 5, need: 41, item: 'tuer_ballsaal', go: '🚪 In den Ballsaal',
+    gift: ['grammophon', 'Ein Ballsaal braucht Musik! Legt eine Platte auf und tanzt – ich habe es mir genau so vorgestellt.', 'Eure Lotte'] },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
-export const XGROW = [30000, 60000, 120000];
-export const XGROW_LVL = [0, 0, 22]; // die dritte Vergrößerung erst ab Insel-Level 22 (Inselleben 22)
+export const XGROW = [30000, 60000, 120000, 240000];
+export const XGROW_LVL = [0, 0, 22, 43]; // die dritte Vergrößerung ab Insel-Level 22, die vierte ab 43 (Inselleben 22/23)
 export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price || XROOMS[id].cot ? h?.lv | 0 : 0)));
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
 export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];

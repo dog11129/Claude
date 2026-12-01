@@ -116,7 +116,8 @@ und die 13 Belohnungsmöbel (17), die Serien „Nordlicht“ und „Samt“, 16 
 Die Sonnenbucht, der Sonnenhang, die Ferienhäuschen und die Betriebe (19) sowie Bühne, Wimpel, Picknickdecke und Treibgut (20)
 sind Welt-Stücke aus `src/world-extra14.js` und `src/world-extra15.js`.
 Dazu aus Inselleben 21/22: Serie Kirschblüte, Sammlerstücke, Levelgeschenke, Fundstücke und Metalldetektor (`src/models-21.js`),
-Gartenschmuck, vier Türen und die Blüten (`src/models-22.js`); die Läden der Neuen Gasse mit ihren Stufen (`src/buildings.js`,
+Gartenschmuck, vier Türen und die Blüten (`src/models-22.js`); aus Inselleben 23 Serie Sternenglanz, Sammlerstücke IV/V, Levelgeschenke
+32–50, Türen, Gartenschmuck IV/V und drei Fundstücke (`src/models-23.js`); die Läden der Neuen Gasse mit ihren Stufen (`src/buildings.js`,
 `shop21`) und die Blüteninsel (`src/world-extra17.js`). Die neuen Tapeten und Böden aus dem Farbenladen haben noch keine
 Textur (`NO_TEX` in `src/furni-data.js`) – mit Texturen aus Blender (`assets/tex/wall_<id>.webp`) dort austragen.
 

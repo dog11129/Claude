@@ -683,6 +683,12 @@ export const PLACE = {
   rosenlaube:      { name: 'Rosenlaube',         icon: '💐', buy: 9800, lvl: 22, kind: 'deco', solid: 1, sit: 1, cuddle: 1, excl: 1, desc: 'Laube mit Rosendach und Herzbank für zwei' },
   mondschaukel:    { name: 'Mondschaukel',       icon: '🌙', buy: 8600, lvl: 22, kind: 'deco', solid: 1, sit: 1, glow: 1, excl: 1, desc: 'Schaukel in einer leuchtenden Mondsichel' },
   sternenbogen:    { name: 'Sternenbogen',       icon: '✨', buy: 7200, lvl: 22, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Torbogen aus Lichterketten und Sternen' },
+  feuerschale:     { name: 'Feuerschale',        icon: '🔥', buy: 9500, lvl: 28, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Knisterndes Feuer in einer Eisenschale – leuchtet nachts' }, // Inselleben 23: Stufe IV/V
+  sakurabaum:      { name: 'Großer Kirschbaum',  icon: '🌸', buy: 14000, lvl: 28, kind: 'deco', solid: 1, excl: 1, desc: 'Ein ausgewachsener Kirschbaum in voller Blüte' },
+  vogelturm:       { name: 'Vogelhaus-Turm',     icon: '🐦', buy: 8800, lvl: 28, kind: 'deco', solid: 1, excl: 1, desc: 'Drei Vogelhäuschen übereinander, immer besucht' },
+  regenbogenbogen: { name: 'Regenbogenbogen',    icon: '🌈', buy: 18000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Ein Bogen in allen Farben – leuchtet nachts' },
+  feenschloss:     { name: 'Feenschloss',        icon: '🏰', buy: 22000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Ein winziges Schloss mit leuchtenden Fenstern' },
+  kristallbrunnen: { name: 'Kristallbrunnen',    icon: '💎', buy: 26000, lvl: 34, kind: 'deco', solid: 1, glow: 1, excl: 1, desc: 'Brunnen aus Kristall, dessen Wasser schimmert' },
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
@@ -727,21 +733,21 @@ export const MACHINE_CAP = 20;
 export const UPGRADES = {
   house:  { tab: 'farm',  name: 'Haus ausbauen', icon: '🏡', start: 1, cost: [9800, 39800, 98000, 198000], req: [3, 6, 9, 12], loan: 1,
             desc: l => ['', 'Kleines Häuschen', 'Gemütliches Haus mit Anbau', 'Traumhaus mit Turm', 'Großes Traumhaus (11×9)', 'Inselvilla (13×9)'][l] },
-  can:    { tab: 'tools', name: 'Gießkanne', icon: '💧', start: 1, cost: [800, 2500, 6000], req: [2, 4, 7],
+  can:    { tab: 'tools', name: 'Gießkanne', icon: '💧', start: 1, cost: [800, 2500, 6000, 60000], req: [2, 4, 7, 47],
             desc: l => `Gießt ${AREA_NAME[l]}` },
-  boots:  { tab: 'tools', name: 'Laufschuhe', icon: '👟', start: 1, cost: [600, 2000, 5000], req: [1, 3, 6],
+  boots:  { tab: 'tools', name: 'Laufschuhe', icon: '👟', start: 1, cost: [600, 2000, 5000, 50000], req: [1, 3, 6, 49],
             desc: l => `Tempo ${Math.round(SPEED[l] / SPEED[1] * 100)}%` },
   rod:    { tab: 'tools', name: 'Angel', icon: '🎣', start: 1, cost: [1200, 4800], req: [2, 5],
             desc: l => ['', 'Einfache Angel', 'Seltenere Fische, schnellerer Biss', 'Profi-Angel: Haie & Schätze!'][l] },
   // Inselleben 21: Meisterwerkzeuge aus der Schmiede Funkenflug (Neue Gasse)
-  axe:    { tab: 'smith', name: 'Axt', icon: '🪓', start: 1, cost: [3500, 12000, 30000], req: [7, 15, 23],
-            desc: l => ['', 'Einfache Axt', 'Stahlaxt: öfter doppelt Holz', 'Meisteraxt: oft doppelt, manchmal dreifach', 'Goldene Axt: meistens doppelt, oft dreifach'][l] },
-  shovel: { tab: 'smith', name: 'Schaufel', icon: '🪏', start: 1, cost: [4000, 14000, 34000], req: [9, 17, 25],
-            desc: l => ['', 'Einfache Schaufel', 'Stahlschaufel: Ausgrabungen bringen manchmal ein Fundstück mit', 'Meisterschaufel: öfter Fundstücke, Felsen geben mehr', 'Goldene Schaufel: sehr oft Fundstücke'][l] },
-  net:    { tab: 'smith', name: 'Kescher', icon: '🦋', start: 1, cost: [3000, 11000, 28000], req: [11, 19, 27],
-            desc: l => ['', 'Einfacher Kescher', 'Feiner Kescher: seltene Insekten öfter', 'Meisterkescher: seltene Insekten viel öfter', 'Goldener Kescher: manchmal zwei auf einmal'][l] },
-  detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, cost: [16000, 42000, 80000], req: [14, 24, 29],
-            desc: l => ['', '3 Schätze am Tag', 'Feiner Detektor: 4 Schätze am Tag, reichere Funde', 'Goldsucher: 5 Schätze am Tag, seltene Funde', 'Schatzjäger: 6 Schätze am Tag, die seltensten Funde'][l] },
+  axe:    { tab: 'smith', name: 'Axt', icon: '🪓', start: 1, cost: [3500, 12000, 30000, 75000], req: [7, 15, 23, 33],
+            desc: l => ['', 'Einfache Axt', 'Stahlaxt: öfter doppelt Holz', 'Meisteraxt: oft doppelt, manchmal dreifach', 'Goldene Axt: meistens doppelt, oft dreifach', 'Diamantaxt: immer doppelt, meistens dreifach'][l] },
+  shovel: { tab: 'smith', name: 'Schaufel', icon: '🪏', start: 1, cost: [4000, 14000, 34000, 80000], req: [9, 17, 25, 35],
+            desc: l => ['', 'Einfache Schaufel', 'Stahlschaufel: Ausgrabungen bringen manchmal ein Fundstück mit', 'Meisterschaufel: öfter Fundstücke, Felsen geben mehr', 'Goldene Schaufel: sehr oft Fundstücke', 'Diamantschaufel: fast immer Fundstücke, und seltenere'][l] },
+  net:    { tab: 'smith', name: 'Kescher', icon: '🦋', start: 1, cost: [3000, 11000, 28000, 70000], req: [11, 19, 27, 37],
+            desc: l => ['', 'Einfacher Kescher', 'Feiner Kescher: seltene Insekten öfter', 'Meisterkescher: seltene Insekten viel öfter', 'Goldener Kescher: manchmal zwei auf einmal', 'Diamantkescher: oft zwei auf einmal'][l] },
+  detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, cost: [16000, 42000, 80000, 150000], req: [14, 24, 29, 39],
+            desc: l => ['', '3 Schätze am Tag', 'Feiner Detektor: 4 Schätze am Tag, reichere Funde', 'Goldsucher: 5 Schätze am Tag, seltene Funde', 'Schatzjäger: 6 Schätze am Tag, die seltensten Funde', 'Sternensucher: 7 Schätze am Tag'][l] },
   q_fruit:  { tab: 'goods', name: 'Obst & Blumen', icon: '🍑', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [1, 2, 4, 6, 8], desc: l => `+${l * 20}% Verkaufspreis` },
   q_veg:    { tab: 'goods', name: 'Gemüse', icon: '🥕', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
   q_fish:   { tab: 'goods', name: 'Fischhändler', icon: '🐟', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
@@ -749,12 +755,12 @@ export const UPGRADES = {
   q_mat:    { tab: 'goods', name: 'Rohstoffe', icon: '🪵', start: 0, cost: [500, 1400, 3500, 8000, 16000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% für Holz, Steine & Eisen` },
   q_dish:   { tab: 'goods', name: 'Feinkost', icon: '🍰', start: 0, cost: [800, 2000, 5000, 10000, 20000], req: [3, 4, 6, 8, 10], desc: l => `+${l * 20}% für Gekochtes` },
 };
-export const AREA_NAME = ['', '1 Feld', '3 Felder', '3×3 Felder', '5×5 Felder'];
-export const SPEED = [0, 4, 5, 6, 7.2];
+export const AREA_NAME = ['', '1 Feld', '3 Felder', '3×3 Felder', '5×5 Felder', '7×7 Felder'];
+export const SPEED = [0, 4, 5, 6, 7.2, 8.4];
 export const fieldSize = () => '';
 
-export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jede Stufe gleich lang (Inselleben 21: bis Level 30)
-export const MAX_LEVEL = 30;
+export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jede Stufe gleich lang (bis Level 50)
+export const MAX_LEVEL = 50; // Inselleben 23 „Gipfelglück“: bis Level 50
 
 export const HATS = [
   ['straw', '👒 Strohhut'], ['cap', '🧢 Mütze'], ['flowers', '🌼 Blumenkranz'],
@@ -803,7 +809,8 @@ for (const [id, name, icon, sell] of SEA) ITEMS[id] = { name, icon, sell, cat: '
 // Inselleben 21: Fundstücke aus vergrabenen Schätzen (Metalldetektor), Treibgut und Ausgrabungen – je höher das Level, desto seltenere
 // [id, Name, Icon, Verkaufspreis, ab Level]
 export const FUNDE = [['bernsteinherz', 'Bernsteinherz', '🧡', 350, 1], ['silbertaler', 'Alter Silbertaler', '🥈', 550, 5], ['perlmuttkamm', 'Perlmuttkamm', '🪮', 800, 9],
-  ['goldring', 'Goldring mit Gravur', '💍', 1200, 13], ['meteorstein', 'Meteorstein', '☄️', 1700, 17], ['sternsaphir', 'Sternsaphir', '💠', 2400, 21], ['feenkrone', 'Feenkrone', '👑', 3600, 25]];
+  ['goldring', 'Goldring mit Gravur', '💍', 1200, 13], ['meteorstein', 'Meteorstein', '☄️', 1700, 17], ['sternsaphir', 'Sternsaphir', '💠', 2400, 21], ['feenkrone', 'Feenkrone', '👑', 3600, 25],
+  ['mondperle', 'Mondperle', '🌕', 5000, 33], ['phoenixfeder', 'Phönixfeder', '🪶', 7000, 39], ['sternenherz', 'Sternenherz', '💖', 10000, 45]]; // Inselleben 23
 ITEMS.bluetenblatt = { name: 'Kirschblütenblätter', icon: '🌸', sell: 140, cat: 'misc', xp: 1, desc: 'Von der Blüteninsel – Frau Schwan im Gartenhof tauscht sie gegen Gartenschmuck' }; // Inselleben 22
 ITEMS.goldbluete = { name: 'Goldene Blüte', icon: '🌼', sell: 1800, cat: 'misc', xp: 8, desc: 'Wächst nur im Lichtergarten der Blüteninsel' };
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
@@ -867,9 +874,13 @@ export const ACHIEVEMENTS = [
   ['trubel10', '🎪', 'Mittendrin', 'Zehn Tagesereignisse geschafft', s => (s.stats.events || 0) >= 10, 4000],
   ['strandgut', '📦', 'Strandgut', '25 Kisten Treibgut geöffnet', s => (s.stats.drift || 0) >= 25, 2000],
   ['aufstieg25', '🌟', 'Hoch hinaus', 'Insel-Level 25 erreicht', s => s.level >= 25, 10000],
-  ['inselstar', '👑', 'Inselstars', 'Insel-Level 30 erreicht – höher geht es nicht', s => s.level >= 30, 30000],
+  ['inselstar', '👑', 'Inselstars', 'Insel-Level 30 erreicht', s => s.level >= 30, 30000],
+  ['level40', '🏔️', 'Fast am Gipfel', 'Insel-Level 40 erreicht', s => s.level >= 40, 40000],
+  ['level50', '🌈', 'Gipfelglück', 'Insel-Level 50 erreicht – höher geht es nicht', s => s.level >= 50, 100000],
+  ['bluetenparadies', '🌸', 'Blütenparadies', 'Die Blüteninsel bis zur fünften Stufe ausgebaut', s => (s.u22?.isle || 0) >= 5, 30000],
   ['schatzsucher', '🧲', 'Schatzsucher', '15 vergrabene Schätze mit dem Metalldetektor gefunden', s => (s.stats.treasure21 || 0) >= 15, 4000],
-  ['elster', '🐦‍⬛', 'Glitzersammlung', 'Alle sieben Fundstücke gefunden – vom Bernstein bis zur Feenkrone', s => FUNDE.every(f => s.u21?.found?.[f[0]]), 12000],
+  ['elster', '🐦‍⬛', 'Glitzersammlung', 'Die ersten sieben Fundstücke gefunden – vom Bernsteinherz bis zur Feenkrone', s => FUNDE.slice(0, 7).every(f => s.u21?.found?.[f[0]]), 12000],
+  ['elster10', '💖', 'Schatzkammer', 'Alle zehn Fundstücke gefunden – bis zum Sternenherz', s => FUNDE.every(f => s.u21?.found?.[f[0]]), 40000],
   ['neuegasse', '🛍️', 'Stammkundschaft', 'In Möbelhaus, Schmiede und bei den Kuriositäten eingekauft', s => ['moebel', 'schmiede', 'kurios'].every(k => s.u21?.shop?.[k]), 3000],
   ['rundumshaus', '🏡', 'Rund ums Haus', 'Veranda, Hauslaternen und Vorgarten am Haus', s => ['porch', 'lamp', 'beet'].every(k => s.home?.ext?.[k]), 4000],
   ['farbenfroh', '🎨', 'Farbenfroh', 'Drei Schätze aus dem Farbenladen gekauft', s => Object.keys(s.u22?.own || {}).length >= 3, 3000],

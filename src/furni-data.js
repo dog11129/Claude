@@ -161,7 +161,7 @@ for (const [c, cn] of WOOL_COLORS) {
   FURNITURE[`strickkissen_${c}`] = { name: `Strickkissen (${cn})`, icon: '🟣', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: false, sit: true, rare: 'wool' };
 }
 // Tapeten und Böden ohne Blender-Textur (werden im Spiel aus Grundformen gebaut) – nicht vorab laden
-export const NO_TEX = new Set(['kirschbluete', 'damast', 'schuppen', 'fischgraet', 'marmor']);
+export const NO_TEX = new Set(['kirschbluete', 'damast', 'schuppen', 'fischgraet', 'marmor', 'efeu', 'goldstuck', 'mosaik']);
 export const WALLS = [
   ['vanille',   'Vanille',         '#fff1dc', 'plain'],
   ['rosa',      'Rosa Streifen',   '#ffe6ea', 'stripes', '#ffc9d4'],
@@ -178,6 +178,8 @@ export const WALLS = [
   ['kirschbluete', 'Kirschblüten-Tapete', '#fff2f6', 'sakura', '#ffb7cc'],
   ['damast',    'Rosé-Damast',     '#f9ece4', 'damask',  '#d9a896'],
   ['schuppen',  'Meerjungfrau',    '#dff4f0', 'scallop', '#8fd0c4'],
+  ['efeu',      'Efeu-Ranken',     '#f2f6ea', 'ivy',     '#5fae7a'], // Inselleben 23: Farbenladen Stufe IV/V
+  ['goldstuck', 'Goldstuck',       '#fbf3e2', 'gilded',  '#d9b056'],
 ];
 export const FLOORS = [
   ['dielen',  'Helle Dielen',  '#e6c595', 'planks'],
@@ -193,6 +195,7 @@ export const FLOORS = [
   ['flieder', 'Flieder-Teppich', '#dccbf2', 'carpet', '#efe4fb'],
   ['fischgraet', 'Fischgrät-Parkett', '#d9a46c', 'herring', '#bf8752'], // Inselleben 22: Farbenladen
   ['marmor', 'Weißer Marmor', '#f2efea', 'marble', '#c9c0b6'],
+  ['mosaik', 'Mosaik', '#f4ece0', 'mosaic', '#6cc4ff'], // Inselleben 23
 ];
 
 // ---------- Inselleben 17 „Traumhaus“ ----------
@@ -319,6 +322,31 @@ Object.assign(FURNITURE, {
   tuer_musik: { name: 'Tür zum Musikzimmer', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
   tuer_spa: { name: 'Tür zur Wellness-Oase', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
   tuer_sternwarte: { name: 'Wendeltreppe zur Sternwarte', icon: '🪜', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  // Inselleben 23 „Gipfelglück“: Serie Sternenglanz (Möbelhaus Stufe IV/V), Sammlerstücke, Levelgeschenke 32–50, zwei Türen
+  stern_sofa: { name: 'Sternenglanz-Sofa', icon: '🛋️', buy: 9000, lvl: 23, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_tisch: { name: 'Sternenglanz-Tisch', icon: '✨', buy: 6000, lvl: 23, cat: 'tische', w: 1, d: 1, solid: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_lampe: { name: 'Sternenglanz-Lampe', icon: '🌟', buy: 6500, lvl: 23, cat: 'licht', w: 1, d: 1, solid: true, glow: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_teppich: { name: 'Sternenglanz-Teppich', icon: '🌌', buy: 7000, lvl: 23, cat: 'teppiche', w: 2, d: 2, solid: false, rug: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_bett: { name: 'Sternenglanz-Bett', icon: '🛏️', buy: 16000, lvl: 29, cat: 'betten', w: 2, d: 2, solid: true, bed: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_schrank: { name: 'Sternenglanz-Schrank', icon: '🚪', buy: 13000, lvl: 29, cat: 'betten', w: 2, d: 1, solid: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_spiegel: { name: 'Sternenglanz-Spiegel', icon: '🪞', buy: 10000, lvl: 29, cat: 'deko', w: 1, d: 1, solid: true, glow: true, set: 'stern', rare: 'm21', excl: 1 },
+  stern_leuchter: { name: 'Sternenglanz-Leuchter', icon: '💫', buy: 11000, lvl: 29, cat: 'licht', w: 1, d: 1, solid: true, glow: true, set: 'stern', rare: 'm21', excl: 1 },
+  mondperlenlampe: { name: 'Mondperlen-Lampe', icon: '🌕', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  kronenkissen: { name: 'Krone auf Samtkissen', icon: '👑', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'k21', excl: 1 },
+  phoenixlampe: { name: 'Phönix-Lampe', icon: '🔥', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  sammlervitrine: { name: 'Große Sammlervitrine', icon: '🏆', buy: 0, lvl: 1, cat: 'deko', w: 2, d: 1, solid: true, glow: true, rare: 'k21', excl: 1 },
+  lv_wolkenbett: { name: 'Wolkenbett', icon: '☁️', buy: 0, lvl: 1, cat: 'betten', w: 2, d: 2, solid: true, bed: true, rare: 'lvl21', excl: 1 },
+  lv_haengesessel: { name: 'Hängesessel', icon: '🪺', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
+  lv_kristallbaum: { name: 'Kristallbaum', icon: '💎', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_mondlampe: { name: 'Mond-Stehlampe', icon: '🌙', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_karussell: { name: 'Spieluhr-Karussell', icon: '🎠', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_regenbogen: { name: 'Regenbogen-Regal', icon: '🌈', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'lvl21', excl: 1 },
+  lv_sternenbett: { name: 'Sternenhimmel-Bett', icon: '🌌', buy: 0, lvl: 1, cat: 'betten', w: 2, d: 2, solid: true, bed: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_goldfluegel: { name: 'Goldener Flügel', icon: '🎹', buy: 0, lvl: 1, cat: 'deko', w: 2, d: 2, solid: true, rare: 'lvl21', excl: 1 },
+  lv_sternenuhr: { name: 'Sternen-Standuhr', icon: '🕰️', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  lv_statue: { name: 'Goldene Statue von euch beiden', icon: '🏆', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'lvl21', excl: 1 },
+  tuer_kino: { name: 'Tür zum Heimkino', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
+  tuer_ballsaal: { name: 'Tür zum Ballsaal', icon: '🚪', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'xroom' },
   lv_thron: { name: 'Kuschelthron', icon: '👑', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 1, solid: true, sit: true, rare: 'lvl21', excl: 1 },
 });
 
@@ -343,9 +371,9 @@ export function topAt(k, r, dx, dz) {
 // wie eine Katalog-Nummer in wall/floor des Zimmers, brauchen also keinen eigenen Platz im Spielstand.
 export const WALL_PATS = [['plain', 'Uni'], ['stripes', 'Streifen'], ['hstripes', 'Ringel'], ['dots', 'Punkte'], ['diamonds', 'Rauten'], ['checker', 'Karo'], ['flowers', 'Blümchen'],
   ['hearts', 'Herzchen'], ['stars', 'Sterne'], ['clouds', 'Wolken'], ['peonies', 'Rosen'], ['boards', 'Bretter'], ['bricks', 'Ziegel'], ['wainscot', 'Vertäfelung'],
-  ['sakura', 'Kirschblüten', 'f22'], ['damask', 'Damast', 'f22'], ['scallop', 'Schuppen', 'f22']]; // 'f22': aus dem Farbenladen (Inselleben 22)
+  ['sakura', 'Kirschblüten', 'f22'], ['damask', 'Damast', 'f22'], ['scallop', 'Schuppen', 'f22'], ['ivy', 'Efeu', 'f22'], ['gilded', 'Goldstuck', 'f22']]; // 'f22': aus dem Farbenladen (Inselleben 22/23)
 export const FLOOR_PATS = [['planks', 'Dielen'], ['parquet', 'Parkett'], ['checker', 'Schachbrett'], ['tiles', 'Fliesen'], ['carpet', 'Teppich'], ['stones', 'Stein'], ['moss', 'Moos'],
-  ['herring', 'Fischgrät', 'f22'], ['marble', 'Marmor', 'f22']];
+  ['herring', 'Fischgrät', 'f22'], ['marble', 'Marmor', 'f22'], ['mosaic', 'Mosaik', 'f22']];
 export const MIX_COLORS = ['fff6e8', 'ffffff', 'ffe6ea', 'ffc9d4', 'ff9fbf', 'e8505a', 'ffd9b8', 'ffb37a', 'fff0a8', 'ffd95c', 'cdeee0', '8fd9b6', '5fae7a', 'd9ecff', '94bfe8', '4f7fc4',
   '3f4b80', 'e6d9ff', 'b39cff', 'e6c595', 'c58f5b', '8a5a3c', 'cdc3b8', '6f7684', '3a3440'];
 export const mixId = (pat, a, b) => `~${pat}~${a}~${b}`;
@@ -363,4 +391,4 @@ export const CURTAINS = [['', 'Rosa', 'ffc9d6'], ['weiss', 'Weiß', 'ffffff'], [
   ['flieder', 'Flieder', 'd9c8f5'], ['rot', 'Kirschrot', 'e8707a'], ['gruen', 'Tannengrün', '4f8f6a'], ['keine', 'Ohne Vorhang', null]];
 export const LIGHTS = [['', 'Tageslicht', null], ['warm', 'Kerzenschein', 'ffa860'], ['gold', 'Goldene Stunde', 'ffd070'], ['rosa', 'Rosenlicht', 'ff9ec4'], ['kuehl', 'Mondlicht', 'a8c8ff'],
   ['gruen', 'Waldlicht', 'a8e8b0'], ['lila', 'Abendzauber', 'c8a8ff'], ['bunt', 'Lichterfest', 'bunt'],
-  ['polar', 'Polarlicht', '8ff0d8', 'f22'], ['abendrot', 'Abendrot', 'ff9a6a', 'f22'], ['sternzelt', 'Sternenzelt', '8a9aff', 'f22']]; // 'f22': Farbenladen
+  ['polar', 'Polarlicht', '8ff0d8', 'f22'], ['abendrot', 'Abendrot', 'ff9a6a', 'f22'], ['sternzelt', 'Sternenzelt', '8a9aff', 'f22'], ['traumlicht', 'Traumlicht', 'e6b0ff', 'f22'], ['kerzenmeer', 'Kerzenmeer', 'ffb050', 'f22']]; // 'f22': Farbenladen

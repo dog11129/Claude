@@ -5,7 +5,7 @@
 //  · Vier neue Zimmer ab einem Level, dritte Vergrößerung ab Level 22 (features/home2.js)
 //  · Reisebüro Fernweh: die Blüteninsel in drei Ausbaustufen – jede macht die Insel größer und bringt Neues
 //    (Kirschblütenhain mit Liebesbank, Teehaus und Wunschbrunnen, Lichtergarten mit goldenen Blüten und Sternenpavillon)
-// Zustand: s.u22 = { own: { id: 1 }, isle, pick: { i: Tag }, gold: { i: Tag }, love: { day, who }, tea, wish, star, hello }
+// Zustand: s.u22 = { own: { id: 1 }, isle, pick: { i: Tag }, gold: { i: Tag }, love: { day, who }, band: { day, who, done }, tea, wish, star, koi, hello }
 import { ITEMS, PLACE } from './data.js';
 import { styleDef, WALL_PATS, FLOOR_PATS, LIGHTS } from './furni-data.js';
 import * as S from './state.js';
@@ -23,6 +23,8 @@ export const FARBEN = [
   ['sakura', 'wall', 'Kirschblüten-Tapete', 4000, 1], ['herring', 'floor', 'Fischgrät-Parkett', 4500, 1], ['polar', 'light', 'Polarlicht', 3000, 1],
   ['damask', 'wall', 'Rosé-Damast', 6500, 2], ['marble', 'floor', 'Weißer Marmor', 7000, 2], ['abendrot', 'light', 'Abendrot', 4500, 2],
   ['scallop', 'wall', 'Meerjungfrau-Schuppen', 9000, 3], ['sternzelt', 'light', 'Sternenzelt', 6000, 3],
+  ['ivy', 'wall', 'Efeu-Ranken', 12000, 4], ['mosaic', 'floor', 'Mosaik', 12000, 4], ['traumlicht', 'light', 'Traumlicht', 9000, 4], // Inselleben 23
+  ['gilded', 'wall', 'Goldstuck', 18000, 5], ['kerzenmeer', 'light', 'Kerzenmeer', 12000, 5],
 ];
 export const owns = (s, id) => !!s.u22?.own?.[id];
 // Darf diese Tapete / dieser Boden ins Zimmer? Muster aus dem Farbenladen erst nach dem Kauf
@@ -45,8 +47,8 @@ function farben22(s, a, out) {
 
 // ---------- 🦢 Gartenhof Rosenbogen ----------
 export const GARTEN = Object.keys(PLACE).filter(k => PLACE[k].excl);
-export const BLATT = [25, 45, 70]; // so viele Blütenblätter kostet ein Stück je nach seiner Stufe (statt Taler)
-export const blattPrice = id => BLATT[[10, 16, 22].indexOf(PLACE[id]?.lvl)] || 0;
+export const BLATT = [25, 45, 70, 100, 140]; // so viele Blütenblätter kostet ein Stück je nach seiner Stufe (statt Taler)
+export const blattPrice = id => BLATT[[1, 2, 3, 4, 5].map(t => E21.tierLvl('garten', t)).indexOf(PLACE[id]?.lvl)] || 0;
 function garten22(s, a, out) {
   if (a.op !== 'trade' || !GARTEN.includes(a.id)) return false;
   const P = PLACE[a.id], n = blattPrice(a.id);
@@ -65,16 +67,20 @@ export const STAGES = [
   [50000, 18, 9, 'Kirschblütenhain', 'Sechs Kirschbäume (jeden Tag Blütenblätter pflücken), die Liebesbank und ein Bootssteg.'],
   [90000, 24, 13, 'Teehaus & Wunschbrunnen', 'Die Insel wird größer: ein Teehaus für eine Tasse zu zweit, ein Wunschbrunnen und vier Kirschbäume mehr.'],
   [150000, 30, 17, 'Lichtergarten', 'Noch größer: Laternen ringsum, ein Beet mit goldenen Blüten und der Sternenpavillon für Sternschnuppen.'],
+  [220000, 36, 21, 'Koi-Teich', 'Die Insel wächst weiter: ein Teich mit roter Brücke und Koi zum Füttern, vier Kirschbäume mehr.'], // Inselleben 23
+  [350000, 42, 25, 'Himmelsgarten', 'Am größten: der uralte Mutterbaum, an den ihr zu zweit Wunschbänder bindet, und ein zweiter Laternenring.'],
 ];
 export const zone22 = z => (z < -1950 ? 'bluete' : null);
 export const stage = s => Math.max(0, Math.min(STAGES.length, s.u22?.isle | 0));
 export const isleR = s => STAGES[stage(s) - 1]?.[2] || 0;
 const ring = (n, r, off = 0) => Array.from({ length: n }, (_, i) => { const a = off + i / n * Math.PI * 2; return [Math.round(Math.cos(a) * r * 10) / 10, Math.round(Math.sin(a) * r * 10) / 10]; });
 // Bäume je Stufe: sechs im inneren Ring, dann vier weiter draußen
-export const TREES22 = [...ring(6, 5.2), ...ring(4, 9.6, Math.PI / 4)].map(([x, z], i) => ({ x, z, st: i < 6 ? 1 : 2 })); // der Weg vom Steg (Süden) zur Mitte bleibt frei
+export const TREES22 = [...ring(6, 5.2), ...ring(4, 9.6, Math.PI / 4), ...ring(4, 18.5, Math.PI / 4)].map(([x, z], i) => ({ x, z, st: i < 6 ? 1 : i < 10 ? 2 : 4 })); // der Weg vom Steg (Süden) zur Mitte bleibt frei
 export const BENCH = { x: 0, z: -2.2 }, TEA = { x: 9.4, z: -4.2, w: 1.6, d: 1.3 }, WELL = { x: -9.4, z: -3.6, r: 0.9 };
 export const GOLD = [[-2.2, -13.2], [0, -13.8], [2.2, -13.2]], PAVILION = { x: 0, z: -11, r: 1.6 };
 export const LAMPS22 = ring(10, 15, 0.3).filter(([x, z]) => !(z > 13 && Math.abs(x) < 3));
+export const KOI = { x: 11, z: 5, r: 2.2 }, MOTHER = { x: 0, z: -20, r: 1.6 }; // Stufe 4 und 5 (Inselleben 23)
+export const LAMPS22B = ring(8, 22, Math.PI / 8).filter(([x, z]) => !(z > 20 && Math.abs(x) < 3));
 const treeOn = (s, t) => t.st <= stage(s);
 const local = (x, z) => [x - ISLE.x, z - ISLE.z];
 const onDock = (R, lx, lz) => Math.abs(lx) <= 1.1 && lz > R - 0.6 && lz <= R + 2.4;
@@ -87,6 +93,8 @@ export function blocked22(s, x, z) {
   if (Math.abs(lx - BENCH.x) < 0.9 && Math.abs(lz - BENCH.z) < 0.35) return true;
   if (stage(s) >= 2 && (Math.abs(lx - TEA.x) < TEA.w && Math.abs(lz - TEA.z) < TEA.d || Math.hypot(lx - WELL.x, lz - WELL.z) < WELL.r)) return true;
   if (stage(s) >= 3 && (Math.hypot(lx - PAVILION.x, lz - PAVILION.z) < PAVILION.r - 0.3 || LAMPS22.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.3))) return true;
+  if (stage(s) >= 4 && Math.hypot(lx - KOI.x, lz - KOI.z) < KOI.r) return true;
+  if (stage(s) >= 5 && (Math.hypot(lx - MOTHER.x, lz - MOTHER.z) < MOTHER.r || LAMPS22B.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.3))) return true;
   return false;
 }
 const night = s => hour(s) >= 20 || hour(s) < 4;
@@ -101,6 +109,11 @@ export function resolve22(s, me, sel, at) {
   }
   if (st >= 2 && Math.abs(lx - TEA.x) < TEA.w + 0.9 && Math.abs(lz - TEA.z) < TEA.d + 0.9) return U.tea === s.day ? { label: '🍵 Der Tee für heute ist getrunken', tiles: [] } : { a: { t: 'isle22', op: 'tea' }, label: '🍵 Kirschblütentee trinken', tiles: [] };
   if (st >= 2 && Math.hypot(lx - WELL.x, lz - WELL.z) < WELL.r + 0.9) return U.wish === s.day ? { label: '🪙 Heute schon gewünscht', tiles: [] } : { a: { t: 'isle22', op: 'wish' }, label: '🪙 Taler in den Wunschbrunnen (100)', tiles: [] };
+  if (st >= 4 && Math.hypot(lx - KOI.x, lz - KOI.z) < KOI.r + 1.0) return U.koi === s.day ? { label: '🐟 Die Koi sind satt – morgen wieder', tiles: [] } : { a: { t: 'isle22', op: 'koi' }, label: '🐟 Koi füttern', tiles: [] };
+  if (st >= 5 && Math.hypot(lx - MOTHER.x, lz - MOTHER.z) < MOTHER.r + 1.1) {
+    const mine = U.band?.day === s.day && U.band.who?.[me.key || who(s)];
+    return mine ? { label: U.band.done ? '🎐 Eure Wunschbänder wehen im Wind' : '🎐 Wartet auf euren Schatz …', tiles: [] } : { a: { t: 'isle22', op: 'band' }, label: '🎐 Wunschband an den Mutterbaum binden', tiles: [] };
+  }
   if (st >= 3) {
     const g = GOLD.findIndex(([x, z]) => Math.hypot(lx - x, lz - z) < 0.9);
     if (g >= 0) return U.gold[g] === s.day ? { label: '🌼 Morgen blüht sie wieder', tiles: [] } : { a: { t: 'isle22', op: 'gold', i: g }, label: '🌼 Goldene Blüte pflücken', tiles: [] };
@@ -165,6 +178,21 @@ function isle22(s, a, out) {
     out.msg = '🌼 Eine Goldene Blüte!'; out.snd = 'harvest';
     return true;
   }
+  if (a.op === 'koi' && st >= 4 && U.koi !== s.day) {
+    U.koi = s.day; addLove(s, 8, out); S.addXpX(s, 40, out);
+    let extra = '';
+    if (Math.random() < 0.3) { const f = E21.giveFind(s, E21.findPick(s, 0.6)); extra = ` Ein Koi bringt euch ${ITEMS[f].icon} ${ITEMS[f].name}!`; }
+    out.msg = `🐟 Die Koi drängeln sich um das Futter.${extra} +8 Herzpunkte`; out.snd = 'water';
+    return true;
+  }
+  if (a.op === 'band' && st >= 5) { // Wunschband: erst wenn ihr beide eins gebunden habt, erfüllt der Mutterbaum die Wünsche
+    if (U.band?.day !== s.day) U.band = { day: s.day, who: {} };
+    if (U.band.who[me]) return false;
+    U.band.who[me] = 1;
+    if (Object.keys(U.band.who).length >= 2 && !U.band.done) { U.band.done = 1; addLove(s, 30, out); S.addInvX(s, 'goldbluete', 2); S.addXpX(s, 60, out); out.msg = '🎐 Zwei Wunschbänder flattern im Mutterbaum – und es regnet Blüten. +30 Herzpunkte, 2 Goldene Blüten'; out.snd = 'love'; }
+    else out.msg = '🎐 Ein Wunschband allein ist schön – zwei sind schöner.';
+    return true;
+  }
   if (a.op === 'star' && st >= 3 && U.star !== s.day && night(s)) {
     U.star = s.day; addLove(s, 15, out); S.addXpX(s, 30, out);
     out.msg = '🌠 Ihr zählt Sternschnuppen im Pavillon und wünscht euch etwas. +15 Herzpunkte'; out.snd = 'love';
@@ -180,8 +208,8 @@ export function migrate22(s) {
   U.own = Object.fromEntries(Object.keys(obj(U.own)).filter(id => FARBEN.some(f => f[0] === id)).map(id => [id, 1]));
   U.isle = Math.max(0, Math.min(STAGES.length, Number.isInteger(U.isle) ? U.isle : 0));
   U.pick = days(U.pick); U.gold = days(U.gold);
-  if (U.love && (typeof U.love !== 'object' || !U.love.who || typeof U.love.who !== 'object')) delete U.love;
-  for (const k of ['tea', 'wish', 'star']) if (U[k] !== undefined && !Number.isInteger(U[k])) delete U[k];
+  for (const k of ['love', 'band']) if (U[k] && (typeof U[k] !== 'object' || !U[k].who || typeof U[k].who !== 'object')) delete U[k];
+  for (const k of ['tea', 'wish', 'star', 'koi']) if (U[k] !== undefined && !Number.isInteger(U[k])) delete U[k];
 }
 // nur beim Gastgeber (tickX): einmal der Begrüßungsbrief
 export function tick22(s) {

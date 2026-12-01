@@ -12,6 +12,7 @@ import { ITEMS, FUNDE, UPGRADES } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import { STREET_SHOPS } from './newleaf.js';
 import { MAP } from './island.js';
+import { XROOMS, XGROW_LVL } from './features/home2.js';
 import * as S from './state.js';
 import { note, fmt } from './features/util.js';
 
@@ -34,12 +35,13 @@ export const SHOPS21 = {
 // Die drei alten Läden wachsen auch mit (nur fürs Auge): ab diesem Level Stufe I
 export const OLD_BASE = { tailor: 6, garden: 8, club: 10 };
 export const TIER_STEP = 6;
-export const TIER_NAME = ['Baustelle', 'Stufe I', 'Stufe II', 'Stufe III'];
+export const TIER_MAX = 5; // Inselleben 23: Stufe IV und V (bis Level 50)
+export const TIER_NAME = ['Baustelle', 'Stufe I', 'Stufe II', 'Stufe III', 'Stufe IV', 'Stufe V'];
 export const shopLvl = id => SHOPS21[id]?.lvl ?? OLD_BASE[id] ?? 1;
 export const tierLvl = (id, t) => shopLvl(id) + (t - 1) * TIER_STEP; // ab welchem Level Stufe t
 export function tierOf(s, id) {
   const l = shopLvl(id), L = s.level | 0;
-  return L < l ? 0 : 1 + (L >= l + TIER_STEP) + (L >= l + 2 * TIER_STEP);
+  return L < l ? 0 : Math.min(TIER_MAX, 1 + Math.floor((L - l) / TIER_STEP));
 }
 export const wingOpen = s => (s.level | 0) >= WING.lvl;
 export const wingWalk = (s, lx, lz) => wingOpen(s) && lx >= WING.x0 && lx < -13 && Math.abs(lz) <= 3.3;
@@ -61,7 +63,9 @@ export function resolveStreet21(s, lx, lz, tiles) {
 // ---------- ⭐ Levelweg ----------
 // Geschenke an Meilensteinen: [Möbelstück, Taler]
 export const GIFTS = { 5: ['lv_wolke', 1000], 10: ['lv_herzsessel', 2000], 15: ['lv_projektor', 3000], 20: ['lv_kristalllampe', 5000], 22: ['lv_schaukel', 6000],
-  24: ['lv_aquarium', 7000], 26: ['lv_harfe', 8000], 28: ['lv_brunnen', 9000], 30: ['lv_thron', 30000] };
+  24: ['lv_aquarium', 7000], 26: ['lv_harfe', 8000], 28: ['lv_brunnen', 9000], 30: ['lv_thron', 30000],
+  32: ['lv_wolkenbett', 12000], 34: ['lv_haengesessel', 14000], 36: ['lv_kristallbaum', 16000], 38: ['lv_mondlampe', 18000], 40: ['lv_karussell', 40000], // Inselleben 23
+  42: ['lv_regenbogen', 22000], 44: ['lv_sternenbett', 25000], 46: ['lv_goldfluegel', 28000], 48: ['lv_sternenuhr', 32000], 50: ['lv_statue', 100000] };
 export const giftsReady = s => Object.keys(GIFTS).map(Number).filter(l => (s.level | 0) >= l && !s.u21?.gifts?.[l]);
 function lvl21(s, a, out) {
   const l = a.l | 0, G = GIFTS[l], U = need(s);
@@ -79,16 +83,18 @@ export function perks(l) {
   if (l === WING.lvl) out.push('🛍️ Neue Gasse in der Bummelgasse');
   for (const [id, B] of Object.entries(SHOPS21)) {
     if (B.lvl === l) out.push(`${icon(B)} ${B.name} öffnet`);
-    for (const t of [2, 3]) if (tierLvl(id, t) === l) out.push(`${icon(B)} ${B.name}: ${TIER_NAME[t]}`);
+    for (let t = 2; t <= TIER_MAX; t++) if (tierLvl(id, t) === l) out.push(`${icon(B)} ${B.name}: ${TIER_NAME[t]}`);
   }
-  for (const id of Object.keys(OLD_BASE)) for (const t of [2, 3]) if (tierLvl(id, t) === l) out.push(`${STREET_SHOPS[id].who.split(' ')[0]} ${STREET_SHOPS[id].name}: ${TIER_NAME[t]}`);
+  for (const id of Object.keys(OLD_BASE)) for (let t = 2; t <= TIER_MAX; t++) if (tierLvl(id, t) === l) out.push(`${STREET_SHOPS[id].who.split(' ')[0]} ${STREET_SHOPS[id].name}: ${TIER_NAME[t]}`);
   for (const f of FUNDE) if (f[4] === l && l > 1) out.push(`${f[2]} Neues Fundstück: ${f[1]}`);
+  for (const R of Object.values(XROOMS)) if (R.need === l) out.push(`${R.icon} Neues Zimmer: ${R.name}`);
+  if (XGROW_LVL.includes(l) && l > 1) out.push('🔨 Zimmer noch einmal vergrößern');
   if (GIFTS[l]) out.push(`🎁 Levelgeschenk: ${FURNITURE[GIFTS[l][0]].name}`);
   return out;
 }
 
 // ---------- 💎 Fundstücke ----------
-const FIND_W = [30, 22, 16, 12, 9, 6, 4];
+const FIND_W = [30, 22, 16, 12, 9, 6, 4, 3, 2, 1.5];
 // boost > 0 macht Seltenes wahrscheinlicher; es kommt nur, was das Level schon erlaubt
 export function findPick(s, boost = 0) {
   const pool = FUNDE.map((f, i) => [f[0], FIND_W[i] * (1 + boost * i), f[4]]).filter(p => p[2] <= Math.max(1, s.level | 0));
@@ -156,19 +162,19 @@ export function digTre(s, a, out) {
 const up = (s, k) => Math.max(1, s.up?.[k] | 0);
 // Axt: wie viel Holz ein Schlag bringt (die Kristallaxt hilft weiter wie bisher)
 export function chopN(s, crystal) {
-  const lv = up(s, 'axe'), p2 = Math.max(crystal ? 0.55 : 0.3, [0, 0.3, 0.45, 0.6, 0.75][lv]), p3 = [0, 0, 0, 0.12, 0.3][lv], r = Math.random();
+  const lv = up(s, 'axe'), p2 = Math.max(crystal ? 0.55 : 0.3, [0, 0.3, 0.45, 0.6, 0.75, 1][lv]), p3 = [0, 0, 0, 0.12, 0.3, 0.6][lv], r = Math.random();
   return r < p3 ? 3 : r < p3 + p2 ? 2 : 1;
 }
 // Schaufel: Ausgrabung bringt manchmal ein Fundstück mit
 export function shovelFind(s, out) {
-  if (Math.random() >= [0, 0, 0.12, 0.22, 0.35][up(s, 'shovel')]) return;
+  if (Math.random() >= [0, 0, 0.12, 0.22, 0.35, 0.6][up(s, 'shovel')]) return;
   const f = giveFind(s, findPick(s, 0.1 * up(s, 'shovel')));
   out.msg = `🪏 Beim Graben aufgetaucht: ${findTxt(f)}!`;
 }
 export const shovelRock = s => up(s, 'shovel') >= 3 && Math.random() < 0.3;
 // Kescher: seltene Insekten (ab 1.000 Taler) öfter, mit dem goldenen manchmal zwei
-export const netRare = s => [1, 1, 1.5, 2.2, 2.6][up(s, 'net')];
-export const netDouble = s => up(s, 'net') >= 4 && Math.random() < 0.2;
+export const netRare = s => [1, 1, 1.5, 2.2, 2.6, 3][up(s, 'net')];
+export const netDouble = s => Math.random() < [0, 0, 0, 0, 0.2, 0.4][up(s, 'net')];
 
 // ---------- 🦫 Möbelhaus: Stück der Woche ----------
 export const WEEKLY_PRICE = 7500;
@@ -201,9 +207,11 @@ export function bought(s, id) {
 export const KURIOS = [
   ['bernsteinlampe', { bernsteinherz: 3 }, 1200, 1], ['silberleuchter', { silbertaler: 3 }, 1600, 1], ['perlmuttuhr', { perlmuttkamm: 2, bernsteinherz: 1 }, 2000, 1],
   ['goldglobus', { goldring: 1, silbertaler: 2 }, 3000, 2], ['meteorvitrine', { meteorstein: 2 }, 4000, 2], ['sternenkugel', { sternsaphir: 1, perlmuttkamm: 1 }, 4500, 2],
-  ['feenspiegel', { feenkrone: 1, goldring: 1 }, 6000, 3], ['elstertruhe', Object.fromEntries(FUNDE.map(f => [f[0], 1])), 8000, 3],
+  ['feenspiegel', { feenkrone: 1, goldring: 1 }, 6000, 3], ['elstertruhe', Object.fromEntries(FUNDE.slice(0, 7).map(f => [f[0], 1])), 8000, 3],
+  ['mondperlenlampe', { mondperle: 2, silbertaler: 2 }, 12000, 4], ['kronenkissen', { feenkrone: 1, sternsaphir: 2 }, 15000, 4], // Inselleben 23
+  ['phoenixlampe', { phoenixfeder: 1, bernsteinherz: 3 }, 20000, 5], ['sammlervitrine', Object.fromEntries(FUNDE.map(f => [f[0], 1])), 40000, 5],
 ];
-export const ELLI = [0, 1.4, 1.6, 1.8]; // so viel mal den Ladenpreis zahlt Elli für Fundstücke (je Ladenstufe)
+export const ELLI = [0, 1.4, 1.6, 1.8, 2.0, 2.2]; // so viel mal den Ladenpreis zahlt Elli für Fundstücke (je Ladenstufe)
 export const elliPrice = (s, id) => Math.round(ITEMS[id].sell * ELLI[tierOf(s, 'kurios')] / 10) * 10;
 function kurios21(s, a, out) {
   const T = tierOf(s, 'kurios'), U = need(s);

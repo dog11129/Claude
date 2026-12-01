@@ -82,6 +82,7 @@ export const GUIDE = [
   ['Insel', '🧲', 'Metalldetektor', 'Aus der Schmiede Funkenflug: in der Leiste wählen und herumlaufen – je schneller es piept, desto näher der Schatz. Wo es glitzert, graben.', s => (s.stats?.treasure21 || 0) > 0],
   ['Zu Hause', '🏡', 'Rund ums Haus', 'Gartenhof Rosenbogen: Laternen, Vorgarten und Veranda fürs Haus (Hausfassade) und Gartenschmuck für die Insel.', s => ['porch', 'lamp', 'beet'].some(k => s.home?.ext?.[k])],
   ['Zu Hause', '🦚', 'Farbenladen', 'Tapeten, Böden und Lichtstimmungen, die es nur bei Paolo Pfau gibt – einmal kaufen, in jedem Zimmer nutzen.', s => Object.keys(s.u22?.own || {}).length > 0],
+  ['Insel', '🏔️', 'Bis Level 50', 'Jedes Level bis 50 bringt etwas Neues: Läden mit fünf Stufen, Diamantwerkzeuge, Heimkino und Ballsaal, Koi-Teich und Mutterbaum auf der Blüteninsel.', s => (s.level || 0) > 30],
   ['Zu zweit', '🌸', 'Blüteninsel', 'Reisebüro Fernweh: eine Insel mit Kirschblüten, die in drei Stufen wächst – Liebesbank, Teehaus, Wunschbrunnen, Sternenpavillon.', s => (s.u22?.isle || 0) > 0],
   ['Bummelgasse', '🐦', 'Fundstücke', 'Bernsteinherz, Silbertaler, Feenkrone … aus Schätzen, Treibgut und Ausgrabungen. Elster Elli zahlt mehr dafür oder tauscht Sammlerstücke.', s => Object.keys(s.u21?.found || {}).length > 0],
   ['Zu Hause', '🛎️', 'Pension', 'Ein Gästezimmer mit Bett (Handy ➜ Traumhaus ➜ Zimmer) bringt jeden Morgen Miete – je wohnlicher, desto mehr. Kasse und Gästebuch: Handy ➜ Einnahmen.', s => (s.u19?.pension?.nights || 0) > 0],

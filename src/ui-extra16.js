@@ -25,7 +25,7 @@ const pips = (l, max) => `<span class="pips">${'●'.repeat(l)}${'○'.repeat(Ma
 function shopHead(s, id, text, next) {
   const B = E.SHOPS21[id], t = E.tierOf(s, id);
   let h = hero(B.who, `${B.name} · ${E.TIER_NAME[t]}`, text);
-  h += t < 3 ? `<div class="note">⬆️ <b>${E.TIER_NAME[t + 1]}</b> ab Level ${E.tierLvl(id, t + 1)}: ${next[t]}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>';
+  h += t < E.TIER_MAX ? `<div class="note">⬆️ <b>${E.TIER_NAME[t + 1]}</b> ab Level ${E.tierLvl(id, t + 1)}: ${next[t]}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>';
   return h;
 }
 const furnCard = (s, id, tierLvl) => {
@@ -36,12 +36,12 @@ const furnCard = (s, id, tierLvl) => {
 
 function moebel(s) {
   let h = shopHead(s, 'moebel', 'Na, ihr zwei? Bei mir gibt es die Serie <b>Kirschblüte</b> – handgemacht, nur hier. Je weiter ihr kommt, desto mehr baue ich euch.',
-    [, 'Sofa, Kommode, Regal, Rollbild – und jede Woche ein Stück der Woche', 'Himmelbett, Schrank, Spiegel und ein Kirschbäumchen']);
+    [, 'Sofa, Kommode, Regal, Rollbild – und jede Woche ein Stück der Woche', 'Himmelbett, Schrank, Spiegel und ein Kirschbäumchen', 'die neue Serie Sternenglanz: Sofa, Tisch, Lampe, Teppich', 'Sternenglanz-Bett, -Schrank, -Spiegel und -Leuchter']);
   if (!shopOpen(s, 'moebel')) return h + closed(s, 'moebel');
   const T = E.tierOf(s, 'moebel'), ids = Object.keys(FURNITURE).filter(k => FURNITURE[k].rare === 'm21');
-  for (const t of [1, 2, 3]) {
+  for (let t = 1; t <= E.TIER_MAX; t++) {
     const L = E.tierLvl('moebel', t);
-    h += `<h3>🌸 Kirschblüte · ${E.TIER_NAME[t]}${T < t ? ` <span class="lv">ab Level ${L}</span>` : ''}</h3>` + grid(ids.filter(k => FURNITURE[k].lvl === L).map(k => furnCard(s, k, L)));
+    h += `<h3>${t > 3 ? '✨ Sternenglanz' : '🌸 Kirschblüte'} · ${E.TIER_NAME[t]}${T < t ? ` <span class="lv">ab Level ${L}</span>` : ''}</h3>` + grid(ids.filter(k => FURNITURE[k].lvl === L).map(k => furnCard(s, k, L)));
   }
   const W = E.weeklyPiece(s);
   if (W) {
@@ -61,7 +61,7 @@ function upRow(s, id) {
 }
 function schmiede(s) {
   let h = shopHead(s, 'schmiede', 'Tach! Hier wird geschmiedet, was eure Arbeit leichter macht: Meisterwerkzeuge und mein ganzer Stolz – der Metalldetektor. Jeden Tag liegen auf eurer Insel Schätze vergraben.',
-    [, 'Stahlschaufel, feiner Kescher, Meisteraxt', 'Goldene Werkzeuge und der Goldsucher-Detektor']);
+    [, 'Stahlschaufel, feiner Kescher, Meisteraxt', 'Goldene Werkzeuge und der Goldsucher-Detektor', 'Diamantwerkzeuge – die ersten ab Level 33', 'der Sternensucher-Detektor (ab Level 39)']);
   if (!shopOpen(s, 'schmiede')) return h + closed(s, 'schmiede');
   const own = s.inv.detektor > 0, it = ITEMS.detektor, p = buyPrice(s, it.buy);
   h += '<h3>🧲 Metalldetektor</h3>' + row(itemIcon('detektor'), it.name + (own ? ' <span class="lv">✓ habt ihr</span>' : ''), own ? `In der Leiste wählen und über die Insel laufen: je näher, desto schneller piept es. Wo es glitzert, graben! Heute noch <b>${E.treLeft(s)}</b> von ${E.treN(s)} Schätzen.` : 'Findet jeden Tag vergrabene Schätze: Taler und Fundstücke – je höher euer Level, desto seltenere.',
@@ -73,8 +73,8 @@ function schmiede(s) {
 
 function kurios(s) {
   const T = E.tierOf(s, 'kurios');
-  let h = shopHead(s, 'kurios', `Krah! Glitzer! Bringt mir eure Fundstücke – ich zahle das <b>${String(E.ELLI[T]).replace('.', ',')}-fache</b> vom Krämerladen. Oder tauscht sie gegen Sammlerstücke, die es nirgends sonst gibt.`,
-    [, 'Globus, Meteoriten-Vitrine, Sternenkugel – und bessere Preise', 'Feenspiegel, die Schatztruhe – und die besten Preise']);
+  let h = shopHead(s, 'kurios', `Krah! Glitzer! Bringt mir eure Fundstücke – ich zahle das <b>${String(E.ELLI[T].toFixed(1)).replace('.', ',')}-fache</b> vom Krämerladen. Oder tauscht sie gegen Sammlerstücke, die es nirgends sonst gibt.`,
+    [, 'Globus, Meteoriten-Vitrine, Sternenkugel – und bessere Preise', 'Feenspiegel, die Schatztruhe – und noch bessere Preise', 'Mondperlen-Lampe, Krone auf Samtkissen', 'Phönix-Lampe, die Große Sammlervitrine – und die besten Preise']);
   if (!shopOpen(s, 'kurios')) return h + closed(s, 'kurios');
   h += '<h3>✨ Sammlerstücke</h3>' + grid(E.KURIOS.map(([id, need, taler, t]) => {
     const L = E.tierLvl('kurios', t), locked = T < t, ok = Object.entries(need).every(([k, n]) => (s.inv[k] || 0) >= n);

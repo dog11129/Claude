@@ -15,6 +15,7 @@ import { FURN_17 } from './models-17.js';
 import { FURN_18 } from './models-18.js';
 import { FURN_21 } from './models-21.js';
 import { FURN_22 } from './models-22.js';
+import { FURN_23 } from './models-23.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -442,6 +443,7 @@ for (const [k, fn] of Object.entries(FURN_14)) MAKE[k] ||= fn; // Saisonkatalog,
 for (const [k, fn] of Object.entries(FURN_15)) MAKE[k] ||= fn; // Puzzletisch, Adventskalender & Geschenke, Bilder (models-15.js)
 for (const [k, fn] of Object.entries(FURN_17)) MAKE[k] ||= fn; // Türen, Raumgestalter, Wohnideen-Belohnungen (models-17.js)
 for (const [k, fn] of Object.entries(FURN_18)) MAKE[k] ||= fn; // Nordlicht, Samt & Gold, kleine Deko, Persönliches (models-18.js)
+for (const [k, fn] of Object.entries(FURN_23)) MAKE[k] ||= fn; // Sternenglanz, Sammlerstücke IV/V, Levelgeschenke 32–50, Türen (models-23.js)
 for (const [k, fn] of Object.entries(FURN_22)) MAKE[k] ||= fn; // Türen zu Atelier, Musikzimmer, Wellness-Oase, Sternwarte (models-22.js)
 for (const [k, fn] of Object.entries(FURN_21)) MAKE[k] ||= fn; // Kirschblüte, Sammlerstücke, Levelgeschenke (models-21.js)
 const cache = new Map();
@@ -517,6 +519,9 @@ function floorParts(p, gl, w, d, [, , base, pat, acc]) {
         p.push(box(0.5, 0.06, 0.5, shade(base, (rnd() - 0.5) * 0.06), x, -0.03, z));
         for (const o of [-0.17, 0, 0.17]) p.push(box(0.46, 0.004, 0.014, acc, x, 0.002, z + o, (i % 2 ? 1 : -1) * PI / 4));
       });
+      break;
+    case 'mosaic': // Mosaik: kleine Steinchen in Grund- und Musterfarbe, Weiß und Rosa (Farbenladen, Inselleben 23)
+      cells(0.25, (x, z) => p.push(box(0.25, 0.06, 0.25, shade([base, acc, '#ffffff', '#ffc9d4'][Math.floor(rnd() * 4)], (rnd() - 0.5) * 0.06), x, -0.03, z), box(0.25, 0.004, 0.01, shade(base, -0.15), x, 0.002, z - 0.125)));
       break;
     case 'marble': // Marmor: große Platten mit feinen Adern und hellen Fugen
       cells(1, (x, z) => {
@@ -600,6 +605,23 @@ function wallParts(p, gl, w, d, defs) { // defs: Rückwand, linke, rechte Wand
       case 'scallop': // Meerjungfrau-Schuppen: Bögen in Reihen, jede Reihe etwas versetzt
         for (let j = 0, v = ROOM_H - 0.22; v > V0 + 0.1; j++, v -= 0.2)
           for (let u = -L / 2 + 0.2 + (j % 2) * 0.19; u < L / 2 - 0.18; u += 0.38) { disc(k, u, v, 0.18, acc, 0.02 + j * 0.0005); disc(k, u, v + 0.03, 0.13, j % 3 ? base : shade(acc, 0.12), 0.0205 + j * 0.0005); }
+        break;
+      case 'ivy': // Efeu-Ranken: geschwungene Ranken von oben mit Blättern (Farbenladen, Inselleben 23)
+        for (let u = -L / 2 + 0.35; u < L / 2 - 0.2; u += 0.7)
+          for (let v = ROOM_H - 0.1, q = 0; v > V0 + 0.3; v -= 0.18, q++) {
+            const w = u + Math.sin(q * 0.9 + u) * 0.08;
+            put(k, w, v, 0.018, 0.2, shade(acc, -0.15), 0.015, Math.cos(q * 0.9) * 0.4);
+            if (q % 2) disc(k, w + (q % 4 === 1 ? 0.07 : -0.07), v, 0.045, q % 3 ? acc : shade(acc, 0.12));
+          }
+        break;
+      case 'gilded': // Goldstuck: helle Felder mit goldenen Rahmen und Rosetten
+        for (let u = -L / 2 + 0.6; u < L / 2 - 0.4; u += 1.2) {
+          for (const [v0, v1] of [[V0 + 0.15, V0 + 0.85], [V0 + 1.05, ROOM_H - 0.2]]) {
+            put(k, u, v0, 0.9, 0.035, acc); put(k, u, v1, 0.9, 0.035, acc);
+            put(k, u - 0.45, (v0 + v1) / 2, 0.035, v1 - v0, acc); put(k, u + 0.45, (v0 + v1) / 2, 0.035, v1 - v0, acc);
+          }
+          disc(k, u, V0 + 1.05 + (ROOM_H - V0 - 1.25) / 2, 0.09, acc); disc(k, u, V0 + 1.05 + (ROOM_H - V0 - 1.25) / 2, 0.05, base, 0.025);
+        }
         break;
       case 'hearts': // Herzchen-Tapete: zarte Streifen und kleine Herzen im Versatz
         for (let u = -L / 2 + 0.2; u < L / 2 - 0.05; u += 0.4) put(k, u, (V0 + ROOM_H) / 2, 0.05, ROOM_H - V0, shade(base, -0.03));

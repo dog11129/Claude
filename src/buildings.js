@@ -933,6 +933,14 @@ function shopTier(P, G, s, tier, W = 4.8, D = 2.6, own = true) {
     for (let i = 0; i < 12; i++) { const x = -W / 2 + 0.2 + i * (W - 0.4) / 11, y = 1.86 - Math.sin(i / 11 * PI) * 0.14; G.push(ball(0.05, 0, x, y, front + 0.86, 1, 1, 1, 5)); }
     P.push(cyl(0.03, 0.03, 0.5, BRASS, 0, 3.3, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.62, front + 0.3, 5), cone(0.16, 0.12, BRASS, 0, 3.5, front + 0.3, 5, PI));
   }
+  if (tier >= 4) { // Stufe IV (Inselleben 23): zwei Fahnenmasten auf dem Dach, Blumengirlande über der Markise
+    for (const [x, c] of [[-W / 2 + 0.35, ROSE], [W / 2 - 0.35, 0xffd23f]]) P.push(cyl(0.03, 0.03, 1.4, IRON, x, 3.3, -0.3, 5), box(0.02, 0.32, 0.5, c, x, 3.8, -0.05), ball(0.05, BRASS, x, 4.02, -0.3, 1, 1, 1, 6));
+    for (let i = 0; i < 11; i++) { const x = -W / 2 + 0.3 + i * (W - 0.6) / 10; P.push(ball(0.07, i % 2 ? vary(LEAF) : fl[i % fl.length], x, 2.28 - Math.sin(i / 10 * PI) * 0.12, front + 0.5, 1, 1, 1, 6)); }
+  }
+  if (tier >= 5) { // Stufe V: roter Teppich vor der Tür, goldene Lichterkrone auf dem First
+    P.push(box(0.75, 0.02, 1.4, 0xd9485f, own ? 1.3 : 0, 0.01, front + 0.95), box(0.8, 0.022, 0.06, BRASS, own ? 1.3 : 0, 0.012, front + 1.62));
+    for (let i = 0; i < 7; i++) G.push(ball(0.07, 0, -W / 2 + 0.5 + i * (W - 1) / 6, own ? 3.42 : 3.3, 0, 1, 1, 1, 6));
+  }
 }
 // Laden der Neuen Gasse: Farben und ein Wahrzeichen am Schild (emblem)
 function shop21(P, G, s, tier, o, emblem) {

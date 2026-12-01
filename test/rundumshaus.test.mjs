@@ -20,7 +20,7 @@ test('Laden: neue Felder, nichts wird verteilt, Begrüßungsbrief einmal; kaputt
   const once = JSON.stringify(s.u22); S.migrate(s); assert.equal(JSON.stringify(s.u22), once);
   s.u22 = { own: { sakura: 1, kaputt: 1 }, isle: 9, pick: { 0: 3, x: 1, 2: 'a' }, love: 5, tea: 'x' };
   S.migrate(s);
-  assert.deepEqual(s.u22.own, { sakura: 1 }); assert.equal(s.u22.isle, 3); assert.deepEqual(s.u22.pick, { 0: 3 }); assert.equal(s.u22.love, undefined); assert.equal(s.u22.tea, undefined);
+  assert.deepEqual(s.u22.own, { sakura: 1 }); assert.equal(s.u22.isle, 5); assert.deepEqual(s.u22.pick, { 0: 3 }); assert.equal(s.u22.love, undefined); assert.equal(s.u22.tea, undefined);
   const n = s.mail.length; assert.equal(E.tick22(s), true); assert.equal(s.mail.length, n + 1); assert.equal(E.tick22(s), false);
 });
 
@@ -39,13 +39,13 @@ test('Farbenladen: exklusive Tapeten, Böden und Lichter erst nach dem Kauf – 
   act(s, { t: 'farben22', op: 'buy', id: 'polar' });
   assert.equal(act(s, { t: 'look18', k: 'light', id: 'polar' }).ok, true);
   assert.ok(WALLS.some(w => w[3] === 'sakura') && FLOORS.some(f => f[3] === 'marble') && LIGHTS.some(l => l[0] === 'sternzelt'));
-  for (const f of E.FARBEN) assert.ok(f[3] > 0 && f[4] >= 1 && f[4] <= 3, f[0]);
+  for (const f of E.FARBEN) assert.ok(f[3] > 0 && f[4] >= 1 && f[4] <= 5, f[0]);
 });
 
 test('Gartenhof: Gartenschmuck je Stufe, gegen Taler oder Blütenblätter; Veranda, Laternen und Vorgarten je Stufe', () => {
   const s = fresh(10);
-  assert.equal(E.GARTEN.length, 12);
-  for (const k of E.GARTEN) { assert.ok([10, 16, 22].includes(PLACE[k].lvl), k); assert.ok(PLACE[k].buy > 0, k); }
+  assert.equal(E.GARTEN.length, 18);
+  for (const k of E.GARTEN) { assert.ok([10, 16, 22, 28, 34].includes(PLACE[k].lvl), k); assert.ok(E.blattPrice(k) > 0, k); assert.ok(PLACE[k].buy > 0, k); }
   assert.equal(act(s, { t: 'buy', id: 'rosenpergola', n: 1 }).ok, true);
   assert.equal(act(s, { t: 'buy', id: 'gartenpavillon', n: 1 }).ok, false, 'Pavillon erst ab Level 16');
   assert.equal(act(s, { t: 'garten22', op: 'trade', id: 'hasenpaar' }).ok, false, 'keine Blätter');
@@ -69,12 +69,13 @@ test('Neue Zimmer: erst ab ihrem Level, dritte Vergrößerung ab Level 22', () =
   s.level = 21;
   assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, true); assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, true);
   assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, false, 'drittes Mal erst ab Level 22');
-  s.level = 22; assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, true); assert.equal(s.xrooms.atelier.lv, 3); assert.equal(XGROW.length, 3);
-  assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, false, 'größer geht es nicht');
+  s.level = 22; assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, true); assert.equal(s.xrooms.atelier.lv, 3); assert.equal(XGROW.length, 4);
+  assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, false, 'viertes Mal erst ab Level 43');
+  s.level = 43; assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, true); assert.equal(act(s, { t: 'grow17', id: 'atelier' }).ok, false, 'größer geht es nicht');
   // die Räume liegen nicht übereinander und bleiben im erlaubten Bereich
   const z = Object.values(XROOMS).map(r => r.z0).sort((a, b) => a - b);
   for (let i = 1; i < z.length; i++) assert.ok(z[i] - z[i - 1] >= 40, `${z[i - 1]} / ${z[i]}`);
-  assert.ok(z[0] - 8 > -770);
+  assert.ok(z[0] - 8 > -850, 'innerhalb von clampPos (bis -850)');
 });
 
 test('Blüteninsel: drei Ausbaustufen machen sie größer; pflücken, Liebesbank zu zweit, Teehaus, Brunnen, goldene Blüten, Sternschnuppen', () => {
@@ -106,7 +107,7 @@ test('Blüteninsel: drei Ausbaustufen machen sie größer; pflücken, Liebesbank
   assert.equal(act(s, { t: 'isle22', op: 'gold', i: 1 }).ok, true); assert.equal(s.inv.goldbluete >= 1, true);
   at(s, 14); assert.equal(act(s, { t: 'isle22', op: 'star' }).ok, false, 'Sternschnuppen nur abends');
   at(s, 21); assert.equal(act(s, { t: 'isle22', op: 'star' }).ok, true);
-  assert.equal(act(s, { t: 'isle22', op: 'stage' }).ok, false, 'größer geht es nicht');
+  assert.equal(act(s, { t: 'isle22', op: 'stage' }).ok, false, 'Stufe 4 erst ab Level 36');
   assert.ok(ACHIEVEMENTS.find(a => a.id === 'bluetenzauber').test(s));
   for (const a of [{ op: 'pick', i: 99 }, { op: 'gold', i: -1 }, { op: 'x' }, {}]) assert.equal(act(s, { t: 'isle22', ...a }).ok, false, JSON.stringify(a));
   assert.ok(ITEMS.bluetenblatt.sell > 0 && ITEMS.goldbluete.sell > ITEMS.bluetenblatt.sell);

@@ -59,6 +59,23 @@ function build(st) {
     put(g, placeable('gartenpavillon'), X + E.PAVILION.x, Z + E.PAVILION.z, 0, 1.7);
     lights.push([X + E.PAVILION.x, Z + E.PAVILION.z]);
   }
+  if (st >= 4) { // Koi-Teich mit roter Brücke (Inselleben 23)
+    const K = E.KOI, kx = X + K.x, kz = Z + K.z;
+    disc(g, K.r + 0.25, 0xd8d2c8, -0.004, kx, kz); disc(g, K.r, 0x5fb8e0, 0.002, kx, kz);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2; p.push(M.ball(0.18, 0xb8b0a4, kx + Math.cos(a) * (K.r + 0.15), 0.03, kz + Math.sin(a) * (K.r + 0.15), 1.2, 0.5, 1, 6)); }
+    for (let i = 0; i <= 8; i++) { const x = -2.6 + i * 0.65, y = 0.08 + Math.sin(i / 8 * PI) * 0.45; p.push(M.box(0.62, 0.06, 0.9, 0xb04040, kx + x, y, kz, 0, 0, -Math.cos(i / 8 * PI) * 0.33)); }
+    for (const sz of [-0.45, 0.45]) for (let i = 0; i <= 8; i++) { const x = -2.6 + i * 0.65, y = 0.5 + Math.sin(i / 8 * PI) * 0.45; p.push(M.cyl(0.03, 0.03, 0.45, 0xd9485f, kx + x, y - 0.2, kz + sz, 5)); if (i < 8) p.push(M.box(0.66, 0.04, 0.04, 0xd9485f, kx + x + 0.32, y + 0.04 + (Math.sin((i + 1) / 8 * PI) - Math.sin(i / 8 * PI)) * 0.22, kz + sz, 0, 0, Math.atan2(Math.sin((i + 1) / 8 * PI) - Math.sin(i / 8 * PI), 1.4) * 0.6)); }
+    for (const [dx, dz, c] of [[-1.0, 1.0, 0xff8a3d], [0.6, 1.3, 0xffffff], [1.2, -0.9, 0xff6b4a], [-0.6, -1.2, 0xffd23f], [0.2, 0.9, 0xff8a3d]]) p.push(M.ball(0.11, c, kx + dx, 0.02, kz + dz, 1.8, 0.35, 0.8, 7));
+    for (const [dx, dz] of [[-1.4, -0.4], [1.5, 0.5], [0.4, -1.5]]) p.push(M.ball(0.28, 0x6cc06a, kx + dx, 0.008, kz + dz, 1, 0.08, 1, 10));
+  }
+  if (st >= 5) { // Himmelsgarten: der uralte Mutterbaum mit Wunschbändern, zweiter Laternenring
+    const Mo = E.MOTHER, mx = X + Mo.x, mz = Z + Mo.z;
+    p.push(M.cyl(0.55, 0.95, 3.2, 0x7a5040, mx, 1.6, mz, 10), M.cyl(0.25, 0.4, 2.2, 0x7a5040, mx - 0.9, 3.4, mz, 8, 0, 0, 0.7), M.cyl(0.25, 0.4, 2.2, 0x7a5040, mx + 0.9, 3.5, mz + 0.2, 8, 0, 0, -0.7));
+    for (const [dx, dy, dz, r] of [[0, 5.0, 0, 2.3], [-2.0, 4.4, 0.4, 1.7], [2.1, 4.5, -0.2, 1.8], [0.4, 4.3, 1.8, 1.6], [-0.6, 4.6, -1.8, 1.6], [1.2, 5.6, 0.8, 1.3]]) p.push(M.ball(r, rnd() < 0.5 ? 0xffc4d6 : 0xffa8c4, mx + dx, dy, mz + dz, 1, 0.85, 1, 10));
+    for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, r = 1.6 + rnd() * 1.2; gl.push(M.box(0.06, 0.5, 0.02, [0xff6b8a, 0xffd23f, 0x6cc4ff, 0x8fd694, 0xb39cff][i % 5], mx + Math.cos(a) * r, 3.0 + rnd() * 0.6, mz + Math.sin(a) * r)); }
+    for (const [x, z] of E.LAMPS22B) { lantern(X + x, Z + z, p, gl); lights.push([X + x, Z + z]); }
+    lights.push([mx, mz + 2]);
+  }
   g.add(M.model(p, gl, false));
   g.userData = { st, lights };
   return g;
@@ -75,6 +92,8 @@ export function zones22(zones, world, s, t, target) {
   if (near(X, Z + E.BENCH.z)) world.tag('bench22', '💞 Liebesbank', X, 2.5, Z + E.BENCH.z - 0.35, 'name npc');
   if (st >= 2 && near(X + E.TEA.x, Z + E.TEA.z, 9)) world.tag('tea22', '🍵 Teehaus', X + E.TEA.x, 3.0, Z + E.TEA.z, 'name npc');
   if (st >= 2 && near(X + E.WELL.x, Z + E.WELL.z, 9)) world.tag('well22', '🪙 Wunschbrunnen', X + E.WELL.x, 2.4, Z + E.WELL.z, 'name npc');
+  if (st >= 4 && near(X + E.KOI.x, Z + E.KOI.z, 9)) world.tag('koi22', '🐟 Koi-Teich', X + E.KOI.x, 1.6, Z + E.KOI.z, 'name npc');
+  if (st >= 5 && near(X + E.MOTHER.x, Z + E.MOTHER.z, 11)) world.tag('mother22', '🎐 Mutterbaum', X + E.MOTHER.x, 7.2, Z + E.MOTHER.z, 'name npc');
   if (st >= 3 && near(X + E.PAVILION.x, Z + E.PAVILION.z, 9)) world.tag('pav22', '🌠 Sternenpavillon', X + E.PAVILION.x, 4.3, Z + E.PAVILION.z, 'name npc');
   if (Math.random() < 0.12) world.burst(target.x + (Math.random() - 0.5) * 14, target.z + (Math.random() - 0.5) * 10, 'petal', 3 + Math.random() * 2); // Blüten im Wind
   return true;

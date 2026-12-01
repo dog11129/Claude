@@ -102,9 +102,9 @@ export const EXT = {
   box: [['', 'Wie gebaut'], ['rosa', 'Rosa Blüten', 0xff8fab], ['rot', 'Rote Geranien', 0xe8404a], ['gelb', 'Gelbe Blüten', 0xffd23f], ['lila', 'Lavendel', 0xb39cff], ['weiss', 'Weiße Blüten', 0xffffff], ['bunt', 'Kunterbunt', 0]],
   wreath: [['', 'Ohne'], ['kranz_fruehling', 'Frühlingskranz'], ['kranz_sommer', 'Sommerkranz'], ['kranz_herbst', 'Herbstkranz'], ['kranz_winter', 'Winterkranz']],
   // Inselleben 22 „Rund ums Haus“: die vierte Angabe ist die Stufe des Gartenhofs Rosenbogen, ab der es das gibt
-  lamp: [['', 'Ohne'], ['messing', 'Messinglaternen', 0xf0c45a, 1], ['eisen', 'Schmiedeeisen', 0x4a4a52, 1], ['lampion', 'Rosa Lampions', 0xff9ab8, 2], ['stern', 'Sternenlaternen', 0xfff0a8, 3]],
-  beet: [['', 'Ohne'], ['tulpen', 'Tulpenbeete', 0xff6b8a, 1], ['lavendel', 'Lavendelbeete', 0xb39cff, 1], ['rosen', 'Rosenbeete', 0xe8404a, 2], ['sonne', 'Sonnenblumen', 0xffd23f, 3]],
-  porch: [['', 'Ohne'], ['holz', 'Holzveranda', 0xc99260, 2], ['weiss', 'Weiße Veranda', 0xfaf6ee, 2], ['rosen', 'Rosenveranda', 0xff8fab, 3]],
+  lamp: [['', 'Ohne'], ['messing', 'Messinglaternen', 0xf0c45a, 1], ['eisen', 'Schmiedeeisen', 0x4a4a52, 1], ['lampion', 'Rosa Lampions', 0xff9ab8, 2], ['stern', 'Sternenlaternen', 0xfff0a8, 3], ['mond', 'Mondlaternen', 0xfff3b0, 4], ['kristall', 'Kristalllaternen', 0xbfe8ff, 5]],
+  beet: [['', 'Ohne'], ['tulpen', 'Tulpenbeete', 0xff6b8a, 1], ['lavendel', 'Lavendelbeete', 0xb39cff, 1], ['rosen', 'Rosenbeete', 0xe8404a, 2], ['sonne', 'Sonnenblumen', 0xffd23f, 3], ['regenbogen', 'Regenbogenbeete', 0xb39cff, 4]],
+  porch: [['', 'Ohne'], ['holz', 'Holzveranda', 0xc99260, 2], ['weiss', 'Weiße Veranda', 0xfaf6ee, 2], ['rosen', 'Rosenveranda', 0xff8fab, 3], ['glas', 'Glasveranda', 0xcfeaf7, 5]],
 };
 export const EXT_COST = 120;
 export const extOf = s => s.home?.ext || {};

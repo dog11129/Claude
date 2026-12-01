@@ -36,17 +36,18 @@ test('Laden: neue Felder kommen dazu, nichts wird verteilt; Begrüßungsbrief ei
   assert.equal(E.tick21(s), false);
 });
 
-test('Level bis 30: ab Level 20 jede Stufe gleich lang, Level 20 von früher geht gleich weiter', () => {
-  assert.equal(MAX_LEVEL, 30); assert.equal(needXp(10), 4000); assert.equal(needXp(20), 16000); assert.equal(needXp(29), 16000);
+test('Level bis 50: ab Level 20 jede Stufe gleich lang, Level 20 von früher geht gleich weiter', () => {
+  assert.equal(MAX_LEVEL, 50); assert.equal(needXp(10), 4000); assert.equal(needXp(20), 16000); assert.equal(needXp(49), 16000);
   const s = fresh(20);
   s.xp = 16000; // so stand es beim alten Höchstlevel
   act(s, { t: 'lvl21', l: 99 }); // nichts
   const out = { fx: [] }; S.addXpX(s, 5, out);
   assert.equal(s.level, 21); assert.equal(s.xp, 5); assert.equal(out.levelUp, 21);
-  S.addXpX(s, 16000 * 20, { fx: [] });
-  assert.equal(s.level, 30); assert.ok(s.xp <= needXp(30));
+  S.addXpX(s, 16000 * 40, { fx: [] });
+  assert.equal(s.level, 50); assert.ok(s.xp <= needXp(50));
   assert.ok(S.unlocksAt(25).some(x => /Feenkrone/.test(x)), 'Level 25 bringt die Feenkrone'); assert.ok(S.unlocksAt(30).some(x => /Kuschelthron/.test(x)));
-  for (let l = 21; l <= 30; l++) assert.ok(S.unlocksAt(l).length > 0, `Level ${l} bringt etwas Neues`);
+  for (let l = 21; l <= 50; l++) assert.ok(S.unlocksAt(l).length > 0, `Level ${l} bringt etwas Neues`);
+  assert.ok(S.unlocksAt(50).some(x => /Statue/.test(x)));
 });
 
 test('Neue Gasse: bis Level 5 abgesperrt, dann begehbar; Läden öffnen mit dem Level und wachsen in drei Stufen', () => {
@@ -59,9 +60,9 @@ test('Neue Gasse: bis Level 5 abgesperrt, dann begehbar; Läden öffnen mit dem 
   assert.equal(front('moebel', 5).ui, 'moebel21'); assert.equal(front('schmiede', 6).ui, undefined); assert.match(front('schmiede', 6).label, /ab Level 7/);
   assert.equal(front('schmiede', 7).ui, 'schmiede21'); assert.equal(front('kurios', 16).ui, 'kurios21');
   assert.equal(front('garten', 30).ui, 'garten21'); assert.equal(front('reise', 17).ui, undefined); assert.equal(front('reise', 18).ui, 'reise21');
-  assert.deepEqual([4, 5, 10, 11, 16, 17, 30].map(l => E.tierOf({ level: l }, 'moebel')), [0, 1, 1, 2, 2, 3, 3]);
-  assert.deepEqual([5, 6, 12, 18].map(l => E.tierOf({ level: l }, 'tailor')), [0, 1, 2, 3], 'auch die alten Läden wachsen');
-  assert.equal(E.tierLvl('kurios', 3), 28);
+  assert.deepEqual([4, 5, 10, 11, 16, 17, 23, 29, 50].map(l => E.tierOf({ level: l }, 'moebel')), [0, 1, 1, 2, 2, 3, 4, 5, 5], 'fünf Stufen, dann ist Schluss');
+  assert.deepEqual([5, 6, 12, 18, 24, 30].map(l => E.tierOf({ level: l }, 'tailor')), [0, 1, 2, 3, 4, 5], 'auch die alten Läden wachsen');
+  assert.equal(E.tierLvl('kurios', 3), 28); assert.equal(E.tierLvl('reise', 5), 42);
   // die alte Gasse bleibt wie sie war
   assert.equal(S.blocked(s, X + 5, Z), false); assert.equal(S.resolve(s, { x: X, z: Z - 3.2, ry: Math.PI }, 'hand').ui, 'garden');
 });
@@ -74,7 +75,7 @@ test('Levelweg: Geschenke gibt es an Meilensteinen, einmal und erst, wenn das Le
   assert.equal(act(s, { t: 'lvl21', l: 10 }).ok, true);
   assert.equal(s.inv.lv_herzsessel, 1); assert.ok(s.money >= m + 2000);
   assert.equal(act(s, { t: 'lvl21', l: 10 }).ok, false, 'nur einmal'); assert.deepEqual(E.giftsReady(s), [5]);
-  for (const [l, [id]] of Object.entries(E.GIFTS)) { assert.ok(FURNITURE[id]?.excl, id); assert.ok(+l >= 5 && +l <= 30); }
+  for (const [l, [id]] of Object.entries(E.GIFTS)) { assert.ok(FURNITURE[id]?.excl, id); assert.ok(+l >= 5 && +l <= 50); }
   for (const a of [{}, { l: 'x' }, { l: -5 }]) assert.equal(act(s, { t: 'lvl21', ...a }).ok, false);
 });
 

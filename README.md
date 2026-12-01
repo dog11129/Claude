@@ -40,7 +40,19 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
-### 🏡 Neu: Rund ums Haus (Inselleben 22)
+### 🏔️ Neu: Gipfelglück (Inselleben 23) – bis Level 50
+- **Level bis 50:** Jedes Level von 21 bis 50 bringt etwas Neues (steht im Handy unter ⭐ Levelweg). Geschenke jetzt alle zwei Level bis 50 – vom Wolkenbett über das Sternenhimmel-Bett und den Goldenen Flügel bis zur **Goldenen Statue von euch beiden** (Level 50, dazu 100.000 Taler).
+- **Alle Läden der Neuen Gasse (und die alten) haben jetzt fünf Stufen:** Stufe IV mit Fahnen auf dem Dach und Blumengirlande, Stufe V mit rotem Teppich und goldener Lichterkrone.
+  - 🦫 Möbelhaus: neue Serie **Sternenglanz** (8 Stücke, Stufe IV/V).
+  - 🦡 Schmiede: **Diamantwerkzeuge** (Axt immer doppelt Holz, Schaufel fast immer Fundstücke, Kescher oft zwei auf einmal) und der **Sternensucher-Detektor** mit 7 Schätzen am Tag. Dazu im Krämerladen eine Gießkanne für 7×7 Felder (Level 47) und die schnellsten Laufschuhe (Level 49).
+  - 🐦 Kuriositäten: Mondperlen-Lampe, Krone auf Samtkissen, Phönix-Lampe und die Große Sammlervitrine; Elli zahlt bis zum 2,2-fachen.
+  - 🦢 Gartenhof: Feuerschale, Großer Kirschbaum, Vogelhaus-Turm, Regenbogenbogen, Feenschloss, Kristallbrunnen – und fürs Haus Mondlaternen, Kristalllaternen, Regenbogenbeete und eine Glasveranda.
+  - 🦚 Farbenladen: Efeu-Ranken, Goldstuck, Mosaik-Boden, Traumlicht und Kerzenmeer.
+  - 🐧 Reisebüro: die Blüteninsel wächst zweimal weiter – **Koi-Teich** mit roter Brücke (Koi füttern bringt Herzpunkte und manchmal ein Fundstück) und der **Himmelsgarten** mit dem uralten Mutterbaum: Bindet ihr beide ein Wunschband daran, regnet es Blüten, Herzpunkte und Goldene Blüten.
+- **Drei neue Fundstücke:** Mondperle (ab Level 33), Phönixfeder (39), Sternenherz (45).
+- **Zwei neue Zimmer:** Heimkino (Level 33) und Ballsaal (Level 41); jedes Zimmer lässt sich ab Level 43 ein viertes Mal vergrößern.
+
+### 🏡 Rund ums Haus (Inselleben 22)
 - **🦢 Gartenhof Rosenbogen (ab Level 10):** zwölf Stücke Gartenschmuck, die es nur hier gibt – Rosenpergola, Gartenzwerg-Paar, Blumenkarren, Steinhasen, Gartenpavillon, Laternenbaum, Kräuterhochbeet, Schwanenteich, Marmorbrunnen, Rosenlaube, Mondschaukel, Sternenbogen (je Ladenstufe mehr). Bezahlen mit Talern oder mit Kirschblütenblättern von der Blüteninsel.
 - **Euer Haus von außen:** Hauslaternen (Messing, Schmiedeeisen, Lampions, Sternenlaternen), Vorgarten-Beete (Tulpen, Lavendel, Rosen, Sonnenblumen) und eine Veranda mit Vordach (Holz, Weiß, Rosen) – unter Hausfassade, freigeschaltet mit den Stufen des Gartenhofs.
 - **🦚 Farbenladen Pinselstrich (ab Level 13):** Kirschblüten-Tapete, Rosé-Damast, Meerjungfrau-Schuppen, Fischgrät-Parkett, Weißer Marmor und die Lichtstimmungen Polarlicht, Abendrot und Sternenzelt. Einmal kaufen, dann in jedem Zimmer – auch als Muster in der Musterwerkstatt.

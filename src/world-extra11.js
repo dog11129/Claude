@@ -272,7 +272,7 @@ function exterior22(ext, level) {
     for (let i = 0; i < 6; i++) {
       const dx = x - 0.4 + i * 0.16, h = ext.beet === 'sonne' ? 0.5 : 0.18;
       p.push(M.cyl(0.01, 0.01, h, 0x4f9a52, dx, 0.18 + h / 2, f + 0.2 + (i % 2) * 0.06, 4));
-      p.push(ext.beet === 'lavendel' ? M.cone(0.025, 0.12, Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 5) : M.ball(ext.beet === 'sonne' ? 0.07 : 0.045, Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 1, ext.beet === 'sonne' ? 0.5 : 1, 1, 7));
+      p.push(ext.beet === 'lavendel' ? M.cone(0.025, 0.12, Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 5) : M.ball(ext.beet === 'sonne' ? 0.07 : 0.045, ext.beet === 'regenbogen' ? [0xe8404a, 0xff8a3d, 0xffd23f, 0x8fd694, 0x6cc4ff, 0xb39cff][i] : Bd[2], dx, 0.2 + h, f + 0.2 + (i % 2) * 0.06, 1, ext.beet === 'sonne' ? 0.5 : 1, 1, 7));
       if (ext.beet === 'sonne') p.push(M.ball(0.03, 0x7a5040, dx, 0.2 + h, f + 0.23 + (i % 2) * 0.06, 1, 0.6, 1, 5));
     }
   }
@@ -280,7 +280,8 @@ function exterior22(ext, level) {
     const c = Po[2], post = ext.porch === 'holz' ? 0x8f603c : 0xffffff;
     p.push(M.box(2.1, 0.1, 0.6, c === 0xff8fab ? 0xffffff : c, 0, 0.05, f + 0.3), M.box(2.16, 0.03, 0.64, ext.porch === 'holz' ? 0x8f603c : 0xe8e0d8, 0, 0.11, f + 0.3));
     for (const x of [-1.0, 1.0]) p.push(M.cyl(0.045, 0.05, 1.95, post, x, 1.05, f + 0.55, 6));
-    p.push(M.box(2.3, 0.06, 0.8, ext.porch === 'holz' ? 0x8f603c : ext.porch === 'rosen' ? 0xff8fab : 0xfaf6ee, 0, 2.06, f + 0.4, 0, -0.25), M.box(2.3, 0.04, 0.04, post, 0, 1.98, f + 0.78));
+    p.push(M.box(2.3, 0.06, 0.8, ext.porch === 'holz' ? 0x8f603c : ext.porch === 'rosen' ? 0xff8fab : ext.porch === 'glas' ? 0xcfeaf7 : 0xfaf6ee, 0, 2.06, f + 0.4, 0, -0.25), M.box(2.3, 0.04, 0.04, post, 0, 1.98, f + 0.78));
+    if (ext.porch === 'glas') for (const x of [-1.0, 1.0]) p.push(M.box(0.03, 1.75, 0.5, 0xcfeaf7, x, 1.0, f + 0.3), M.box(0.05, 0.05, 0.52, 0xffffff, x, 1.0, f + 0.3)); // Glasveranda: Scheiben an den Seiten (Inselleben 23)
     if (ext.porch === 'rosen') for (const x of [-1.0, 1.0]) for (let i = 0; i < 5; i++) p.push(M.ball(0.06, i % 2 ? 0xff8fab : 0xe8404a, x + (i % 2 ? 0.05 : -0.05), 0.5 + i * 0.32, f + 0.6, 1, 0.85, 1, 6), M.ball(0.05, 0x6cc06a, x, 0.4 + i * 0.32, f + 0.6, 1, 0.6, 1, 5));
   }
   return [p, gl];

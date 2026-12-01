@@ -10,6 +10,7 @@ import { PLACE_13, fenceParts, gateFrame, gateLeaf } from './models-13.js';
 import { PLACE_14 } from './models-14.js';
 import { PLACE_16 } from './models-16.js';
 import { PLACE_22 } from './models-22.js';
+import { PLACE_23 } from './models-23.js';
 import { PLACE_15 } from './models-15.js';
 import { CROPS } from './data.js';
 
@@ -871,6 +872,7 @@ Object.assign(PLACE, PLACE_13); // Inselleben 13: Zäune, Tore, Feengarten (mode
 Object.assign(PLACE, PLACE_14); // Inselleben 14: Stege, Treppen, Laternen, Kuschelplätze, Saisonkatalog (models-14.js)
 Object.assign(PLACE, PLACE_16); // Inselleben 16: Badefass (models-16.js)
 Object.assign(PLACE, PLACE_22); // Inselleben 22: Gartenschmuck aus dem Gartenhof (models-22.js)
+Object.assign(PLACE, PLACE_23); // Inselleben 23: Gartenschmuck Stufe IV/V (models-23.js)
 Object.assign(PLACE, PLACE_15); // Inselleben 15: Federballnetz, Erinnerungsbaum, Koi-Deko, geschnitzte Kürbisse, Lebkuchenhaus (models-15.js)
 // Zaunstück passend zur Nachbarschaft (mask: 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen)
 export const fencePiece = (kind, mask) => make('fz' + kind + (mask & 15), () => fenceParts(kind, mask));

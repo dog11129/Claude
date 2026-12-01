@@ -541,7 +541,7 @@ export function blocked(s, x, z, swim) {
 export function area(l, x, z, dx, dz) {
   if (l <= 1) return [[x, z]];
   if (l === 2) return [[x, z], [x + dx, z + dz], [x + 2 * dx, z + 2 * dz]];
-  const r = l === 3 ? 1 : 2, cx = x + dx * r, cz = z + dz * r, out = [];
+  const r = l - 2, cx = x + dx * r, cz = z + dz * r, out = []; // 3×3, 5×5, 7×7 (Inselleben 23)
   for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) out.push([cx + i, cz + j]);
   return out;
 }
