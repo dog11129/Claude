@@ -2,6 +2,7 @@
 # Dieselben Formen, Maße und Farben wie im Spiel, aber in schön: runde Kanten an Klötzen und Zylindern, feinere
 # Kugeln und Ringe, weiche Schatten in Ritzen und am Boden (Umgebungsverdeckung, in die Vertex-Farben gebacken).
 # Läuft nach kit.py. Vorher setzen: PLAN = Pfad zur plan.json. Ergebnis: OUT/{place2,furniture2,items2,crops2}.glb
+# (optional ONLY_MODELS = [namen] und SUFFIX = '3': nur diese Modelle, als place3/furniture3/… daneben)
 try:
     import mathutils
     clear()
@@ -345,7 +346,7 @@ try:
         for r in objs:
             for o in [r] + list(r.children_recursive):
                 if o.type == 'MESH': stats['tris'] += sum(len(p.vertices) - 2 for p in o.data.polygons)
-        if not globals().get('NO_EXPORT'): files[pack] = export_small(objs, pack + '2')
+        if not globals().get('NO_EXPORT'): files[pack] = export_small(objs, pack + globals().get('SUFFIX', '2'))  # SUFFIX '3': nur neue Stücke als eigenes Paket
         for r in objs: r.location = LAYOUT[r.name]
     stats['baked'] = baked
     result = {'ok': True, 'files': files, 'stats': stats}

@@ -108,25 +108,33 @@ Die Stücke aus „Gartenzeit“, „Lieblingsplätze“ und „Winterzauber“ 
 - **Icons:** `icons2.py` für alle neuen Dinge; nur die sechs Polaroids und sechs Puzzlebilder bleiben vom Spiel gerendert
   (ihr Bild ist eine Textur).
 
-## Inselleben 16–20: wartet auf den nächsten Blender-Lauf
+## Inselleben 16–23: aus Blender (Lauf vom 01.12.2026, ohne PC)
 
-Seit dem letzten Lauf sind rund 75 Stücke dazugekommen, die noch als Platzhalter aus dem Code kommen (Liste: `CODE_ONLY` in
-`test/remaster.test.mjs`): Badefass und Eissorten (16), Türen, Halbwand, Säule, Paravent, Raumteiler, Rundbogen, Hängelampe
-und die 13 Belohnungsmöbel (17), die Serien „Nordlicht“ und „Samt“, 16 Deko-Stücke und die vier persönlichen Stücke (18).
-Die Sonnenbucht, der Sonnenhang, die Ferienhäuschen und die Betriebe (19) sowie Bühne, Wimpel, Picknickdecke und Treibgut (20)
-sind Welt-Stücke aus `src/world-extra14.js` und `src/world-extra15.js`.
-Dazu aus Inselleben 21/22: Serie Kirschblüte, Sammlerstücke, Levelgeschenke, Fundstücke und Metalldetektor (`src/models-21.js`),
-Gartenschmuck, vier Türen und die Blüten (`src/models-22.js`); aus Inselleben 23 Serie Sternenglanz, Sammlerstücke IV/V, Levelgeschenke
-32–50, Türen, Gartenschmuck IV/V und drei Fundstücke (`src/models-23.js`); die Läden der Neuen Gasse mit ihren Stufen (`src/buildings.js`,
-`shop21`) und die Blüteninsel (`src/world-extra17.js`). Die neuen Tapeten und Böden aus dem Farbenladen haben noch keine
-Textur (`NO_TEX` in `src/furni-data.js`) – mit Texturen aus Blender (`assets/tex/wall_<id>.webp`) dort austragen.
+Diesmal lief Blender als Python-Modul in der Cloud (`pip install bpy==5.3.0`, braucht Python 3.13) – das geht überall, wo Python
+läuft: `tools/blender-run.py` lädt `kit.py` und führt danach die Blender-Skripte aus, genau wie die Python-Konsole in Blender.
 
-Der Lauf geht nur an einem Rechner mit Blender, in dieser Reihenfolge:
+- **172 Stücke** (Badefass, Eis, Türen, Raumteiler, Belohnungsmöbel, Serien Nordlicht, Samt, Kirschblüte und Sternenglanz,
+  Deko-Stücke, Sammlerstücke, Levelgeschenke, Gartenschmuck, Fundstücke, Metalldetektor): `remaster.py` mit
+  `ONLY_MODELS` (alle, die noch in keinem Paket stehen) und `SUFFIX = '3'` ➜ `place3.glb`, `furniture3.glb`, `items3.glb`.
+  Die alten `*2.glb` bleiben unverändert. `CODE_ONLY` in `test/remaster.test.mjs` ist wieder leer.
+- **Die Läden der Neuen Gasse** je Stufe als eigenes Modell (`moebel21_0` … `reise21_5`, Stufe 0 = Baustelle) und die
+  Stufen-Deko vor den alten Läden (`shopdeko_2` … `shopdeko_5`): `dump-models.mjs` legt sie als Paket `shops` in den
+  Bauplan, `remaster.py` mit `PACKS = ['shops']`, `SUFFIX = '3'` ➜ `shops3.glb`. `building()` in `src/buildings.js` nimmt sie
+  über `assetName` (`<id>_<stufe>`).
+- **Icons:** `icons2.py` mit `ONLY` = die neuen Dinge, dann `python3 tools/import-icons.py --rand ordner`.
+- **Tapeten und Böden aus dem Farbenladen:** `blender/textures3.py` (Kirschblüten, Rosé-Damast, Meerjungfrau, Efeu-Ranken,
+  Goldstuck, Fischgrät-Parkett, Weißer Marmor, Mosaik) ➜ `assets/tex/*.webp`; `NO_TEX` in `src/furni-data.js` ist leer.
 
-1. `node tools/dump-models.mjs` ➜ `art/remaster/plan.json` (enthält die neuen Stücke schon).
-2. In Blender `kit.py`, dann `remaster.py` mit diesem Bauplan ➜ die vier `*2.glb` nach `assets/models/`.
-3. `icons2.py`, dann `python3 tools/import-icons.py --rand ordner` – ersetzt die im Spiel gerenderten Icons der neuen Stücke.
-4. `CODE_ONLY` in `test/remaster.test.mjs` wieder leeren, `node tools/furni-tops.cjs http://127.0.0.1:8080` neu laufen lassen
-   (die Stellflächen werden an den Modellen gemessen) und `node --test test/*.test.mjs`.
-5. Für die Welt-Stücke: `python3 tools/capture-world.py` ➜ `remaster.py` mit `PACKS = ['world']` ➜ `world2.glb`. Die
-   persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten ihre Schrift und Farbe aus dem Spiel.
+Zwei Dinge kann das Python-Modul nicht selbst: **Draco** (danach `npx @gltf-transform/cli draco ein.glb aus.glb
+--quantize-position 12 --quantize-normal 8 --quantize-color 8`) und **Eevee ohne Grafikkarte** (dafür Mesa installieren:
+`apt-get install libegl1 libgl1-mesa-dri`).
+
+**Bleibt aus dem Code:** die Welt-Stücke von Sonnenbucht, Sonnenhang, Ferienhäuschen und Betrieben (`src/world-extra14.js`),
+Bühne, Wimpel, Picknickdecke und Treibgut (`src/world-extra15.js`) und die Blüteninsel (`src/world-extra17.js`). Sie werden
+noch nicht über `bm('name', teile)` gebaut; dafür müssten sie erst Namen bekommen, dann gehen sie mit `capture-world.py` wie
+die übrigen Welt-Stücke. Die persönlichen Stücke (Namensmatte, Namensschild, Kalender, Lieblingstier) behalten im Spiel ihre
+Schrift und Farbe aus dem Code; das Blender-Modell zeigt nur das Icon.
+
+**Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
+`ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in
+`packs.json` hinten eintragen).

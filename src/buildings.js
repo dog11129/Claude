@@ -965,6 +965,7 @@ const cache = new Map();
 function assetName(id, level, season) {
   if (id === 'house') return 'house_' + Math.max(1, Math.min(5, level));
   if (id === 'mail') return 'mail_' + (level ? 1 : 0);
+  if (id.endsWith('21') || id === 'shopdeko') return id + '_' + level; // Neue Gasse: je Stufe ein eigenes Blender-Modell (shops3.glb)
   if (id === 'plazatree') return 'plazatree_' + (['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'summer');
   return id;
 }

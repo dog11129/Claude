@@ -40,6 +40,8 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 ## Was es gibt
 
+**Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
+
 ### 🏔️ Neu: Gipfelglück (Inselleben 23) – bis Level 50
 - **Level bis 50:** Jedes Level von 21 bis 50 bringt etwas Neues (steht im Handy unter ⭐ Levelweg). Geschenke jetzt alle zwei Level bis 50 – vom Wolkenbett über das Sternenhimmel-Bett und den Goldenen Flügel bis zur **Goldenen Statue von euch beiden** (Level 50, dazu 100.000 Taler).
 - **Alle Läden der Neuen Gasse (und die alten) haben jetzt fünf Stufen:** Stufe IV mit Fahnen auf dem Dach und Blumengirlande, Stufe V mit rotem Teppich und goldener Lichterkrone.
@@ -93,7 +95,6 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Vier weitere Zimmer:** Bibliothek, Ankleidezimmer, Spielzimmer und Gästezimmer – zusammen mit dem Haus sind es jetzt zwölf Räume.
 - **48 neue Möbel:** die Serien „Nordlicht“ (helles Holz, Weiß, Nebelblau) und „Samt & Gold“ (Smaragd, Altrosa, Marmor, Messing) mit je zwölf Stücken, 16 kleine Dekostücke zum Abstellen (Bücherstapel, Obstschale, Wecker, Kerzenleuchter, Rose unter Glas …), vier Türen und die vier persönlichen Stücke. Im Laden gibt es die Filter „🪴 Zum Abstellen“ und „🗄️ Mit Abstellfläche“.
 - **Wohnwert zählt das ganze Haus:** Auch was in den Extra-Zimmern steht und was auf Möbeln steht, bringt jetzt Punkte beim Wohnwert-Verein.
-- Die neuen Modelle sind vorerst Platzhalter aus dem Code (siehe `ART.md`).
 
 ### 🛋️ Traumhaus (Inselleben 17)
 - **Vier neue Zimmer:** Schlafzimmer und Wohnküche (ab Haus-Stufe 2), Badezimmer (Stufe 3) und Wintergarten (Stufe 4). Nach dem Bau liegt eine Tür in der Tasche – im Haus (oder in einem anderen eigenen Zimmer, z. B. die Badtür im Schlafzimmer) aufstellen, antippen, drin. Zur Einweihung schickt ein Nachbar ein passendes Geschenk. Zusammen mit Dachboden, Keller und Baumhaus sind das jetzt acht Räume zum Einrichten.
@@ -103,7 +104,7 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Raumgestalter im Möbelkatalog:** Halbwand, Säule, Paravent, Regal-Raumteiler und Rundbogen zum Unterteilen großer Zimmer, dazu eine Hängelampe – die erste Lampe an der Decke, man läuft darunter durch.
 - **Wohnideen:** Zwölf Einrichtungsziele (Leseecke, Esszimmer, Schlafgemach, Kuschelecke, Traumküche, Wellness-Bad, Grüne Oase, Galerie …). Stehen die passenden Möbel in einem Zimmer, gibt es Taler und ein Möbelstück, das es nur dort gibt: Bücherwand, Kücheninsel, Waschmaschine, Standuhr, Grüne Wand, Gemälde im Goldrahmen, Deckenburg, Servierwagen, Kristall-Lüster, Traumhaus-Modell.
 - **Gemütliche Momente:** Zehn kleine Erlebnisse für zu Hause, jedes einmal am Tag – Frühstück, Pflanzen pflegen, Lesestunde, Hauskonzert, Teestunde, Schaumbad, Kaminabend, Filmabend, Tanzabend, Sternegucken. Sie brauchen die passenden Möbel im Zimmer und teils die richtige Tageszeit. Steht ihr zu zweit im Zimmer, gibt es Herzpunkte und eine Seite im Fotobuch; nach 5, 15 und 30 Momenten schickt Rosi ein Geschenk.
-- Alles liegt in der Handy-App **🛋️ Traumhaus** (sie ersetzt die App „Zimmer“). Dazu vier neue Erfolge. Die 23 neuen Möbel sind vorerst Platzhalter-Modelle aus dem Code (siehe `ART.md`).
+- Alles liegt in der Handy-App **🛋️ Traumhaus** (sie ersetzt die App „Zimmer“). Dazu vier neue Erfolge.
 
 ### 🌿 Wohlfühlzeit (Inselleben 16)
 - **Badefass für zwei:** Im Krämerladen gibt es ein Holzfass mit heißem Wasser für den Garten. Jede:r kann einmal am Tag hinein – steigt ihr am selben Tag beide ins Fass, gibt es Herzpunkte und eine Seite im Fotobuch; abends unterm Sternenhimmel zählt es mehr.
@@ -113,7 +114,7 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Sparschwein:** Ein gemeinsames Sparziel (Hausausbau, neues Land, etwas ganz Besonderes …) mit Betrag. Am Ziel kommt alles zurück in die Inselkasse – plus 5 % Zinsen von Rosi.
 - **Haustier auf Entdeckungstour:** Einmal am Tag flitzt euer Haustier los und bringt nach drei Stunden mit, was es gefunden hat – je nach Jahreszeit etwas anderes.
 - **Rückblick:** Am ersten Morgen jeder Jahreszeit schreibt Rosi auf, was ihr in der letzten erlebt habt (Fische, Ernten, Taler, Bäder …). Alle Rückblicke stehen im Handy.
-- Alles Neue außer Fass und Eiswagen liegt in der Handy-App **🌿 Wohlfühlzeit**. Dazu fünf neue Erfolge. Das Badefass ist vorerst ein Platzhalter-Modell aus dem Code (siehe `ART.md`).
+- Alles Neue außer Fass und Eiswagen liegt in der Handy-App **🌿 Wohlfühlzeit**. Dazu fünf neue Erfolge.
 
 ### ❄️ Winterzauber (Inselleben 15)
 - **Adventskalender:** Vom 1. bis 24. Dezember (echtes Datum) öffnet jede:r jeden Tag ein Türchen – im Inselhandy oder am Wandkalender, den Mira schickt. Verpasste Türchen lassen sich bis Silvester nachholen; am 24. gibt es Weihnachtspyramide und Lebkuchenhaus.

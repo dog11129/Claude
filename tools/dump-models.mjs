@@ -65,6 +65,10 @@ const two = r => (Array.isArray(r[0]) ? r : [r, []]);
 for (const [name, fn] of [...Object.entries(M14.BLEND_14), ...Object.entries(M15.BLEND_15)]) add('place', name, () => M0.model(...two(fn()), false));
 for (const kind of ['door', 'shut', 'box']) for (const o of E14.EXT[kind]) if (o[0]) add('place', M14.FACADE_NAME[kind] + o[0], () => M0.model(M14.facadeParts(kind, o[2]), [], false));
 for (const v of E15.KOI_IDS) add('place', 'koi15_' + v, () => M0.model(M15.koiParts(E15.KOI[v][2], E15.KOI[v][3], v), [], false));
+// Inselleben 21: die Läden der Neuen Gasse je Stufe (0 = Baustelle) und die Stufen-Deko vor den alten Läden (Paket shops)
+const BU = await import('../src/buildings.js'), E21 = await import('../src/extras21.js');
+for (const id of Object.keys(E21.SHOPS21)) for (let t = 0; t <= 5; t++) add('shops', `${id}21_${t}`, () => BU.building(id + '21', t, 'summer'));
+for (let t = 2; t <= 5; t++) add('shops', `shopdeko_${t}`, () => BU.building('shopdeko', t, 'summer'));
 for (const id of Object.keys(FURNITURE)) add('furniture', id, () => F.makeFurniture(id));
 for (const id of IM.ITEM_MODEL_IDS) if (D.ITEMS[id] && !id.startsWith('s_')) add('items', 'item_' + id, () => IM.itemModel(id));
 for (const k of Object.keys(D.CROPS)) if (D.ITEMS['s_' + k]) add('items', 'item_s_' + k, () => IM.itemModel('s_' + k));

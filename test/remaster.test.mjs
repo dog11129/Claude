@@ -14,17 +14,12 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const M22 = await import('../src/models-22.js'), M23 = await import('../src/models-23.js');
-const CODE_ONLY = new Set(['badefass', ...D.ICES.map(i => 'eis_' + i[0]), // Inselleben 16 und 17: noch Platzhalter aus dem Code, bis zum nächsten Blender-Lauf
-  ...Object.keys(FURNITURE).filter(k => FURNITURE[k].rare === 'h17' || k.startsWith('tuer_')), 'halbwand', 'saeule', 'paravent', 'raumteiler', 'rundbogen', 'haengelampe', ...Object.keys((await import('../src/models-18.js')).FURN_18), // Inselleben 18
-  ...Object.keys((await import('../src/models-21.js')).FURN_21), ...Object.keys((await import('../src/models-21.js')).ITEMS_21), // Inselleben 21
-  ...['PLACE_22', 'FURN_22', 'ITEMS_22'].flatMap(k => Object.keys(M22[k])), // Inselleben 22
-  ...['PLACE_23', 'FURN_23', 'ITEMS_23'].flatMap(k => Object.keys(M23[k]))]); // Inselleben 23
+const CODE_ONLY = new Set([]); // Inselleben 16–23 sind seit dem Lauf vom 01.12.2026 in place3/furniture3/items3
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
   for (const p of packs) assert.ok(existsSync(new URL(`assets/models/${p}.glb`, R)), p);
-  for (const p of ['place2', 'furniture2', 'items2', 'crops2']) assert.ok(packs.indexOf(p) > packs.indexOf('extras'), p);
+  for (const p of ['place2', 'furniture2', 'items2', 'crops2', 'place3', 'furniture3', 'items3']) assert.ok(packs.indexOf(p) > packs.indexOf('extras'), p);
 });
 
 test('jedes Möbelstück, jede Deko, jedes Beet hat ein Blender-Modell', () => {
@@ -46,7 +41,7 @@ test('jedes Möbelstück, jede Deko, jedes Beet hat ein Blender-Modell', () => {
 });
 
 test('neue Pakete: Vertex-Farben, Draco, Leuchtteile heißen __glow und hängen am richtigen Modell', () => {
-  for (const f of ['place2', 'furniture2', 'items2', 'crops2']) {
+  for (const f of ['place2', 'furniture2', 'items2', 'crops2', 'place3', 'furniture3', 'items3']) {
     const j = glb(f);
     assert.ok(j.extensionsUsed?.includes('KHR_draco_mesh_compression'), f + ' ist Draco-komprimiert');
     for (const m of j.meshes) for (const p of m.primitives) assert.ok('COLOR_0' in p.attributes, `${f}: ${m.name} hat Farben`);

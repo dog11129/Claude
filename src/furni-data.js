@@ -161,7 +161,7 @@ for (const [c, cn] of WOOL_COLORS) {
   FURNITURE[`strickkissen_${c}`] = { name: `Strickkissen (${cn})`, icon: '🟣', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: false, sit: true, rare: 'wool' };
 }
 // Tapeten und Böden ohne Blender-Textur (werden im Spiel aus Grundformen gebaut) – nicht vorab laden
-export const NO_TEX = new Set(['kirschbluete', 'damast', 'schuppen', 'fischgraet', 'marmor', 'efeu', 'goldstuck', 'mosaik']);
+export const NO_TEX = new Set([]); // Tapeten/Böden ohne Blender-Textur (sonst baut das Spiel das Zimmer aus Grundformen) – seit 01.12.2026 alle mit Textur
 export const WALLS = [
   ['vanille',   'Vanille',         '#fff1dc', 'plain'],
   ['rosa',      'Rosa Streifen',   '#ffe6ea', 'stripes', '#ffc9d4'],

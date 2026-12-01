@@ -120,3 +120,11 @@ test('Prüfung: Exklusives nicht aus dem Katalog nachbestellen; Schätze nie auf
   for (let d = 0; d < 150; d++) { s.day++; E21.morning21(s); for (const [x, z] of s.u21.tre.list) if (onPier(x, z) || onBridge(x, z) || onPlaza(x, z)) bad++; }
   assert.equal(bad, 0);
 });
+
+test('jede Tapete und jeder Boden ohne NO_TEX hat eine Blender-Textur, auch die aus dem Farbenladen', async () => {
+  const { existsSync } = await import('node:fs');
+  const { WALLS, FLOORS, NO_TEX } = await import('../src/furni-data.js');
+  for (const [id] of WALLS) if (!NO_TEX.has(id)) assert.ok(existsSync(new URL(`../assets/tex/wall_${id}.webp`, import.meta.url)), 'wall_' + id);
+  for (const [id] of FLOORS) if (!NO_TEX.has(id)) assert.ok(existsSync(new URL(`../assets/tex/floor_${id}.webp`, import.meta.url)), 'floor_' + id);
+  for (const id of ['kirschbluete', 'goldstuck', 'fischgraet', 'mosaik']) assert.ok(!NO_TEX.has(id), id);
+});
