@@ -359,7 +359,7 @@ function hostData(id, d) {
     (G.v15 ||= new Set())[d.v >= 15 ? 'add' : 'delete'](id); // ältere Spielfassung: bekommt die Polaroids immer mit
     const fr = (G.s.friends ||= []);
     if (!fr.includes(G.players[id].name)) { fr.push(G.players[id].name); if (fr.length > 8) fr.shift(); }
-    G.net.send(id, { t: 'welcome', id, s: pack(G.s), players: G.players, code: G.code });
+    G.net.send(id, { t: 'welcome', id, s: pack(G.s), players: G.players, code: G.code, srv: G.server?.key }); // srv: wer per Code in die Serverwelt kommt, hat sie danach auch selbst
     say(`💕 ${G.players[id].name} ist da!`, 'join');
     setTimeout(() => { playMelody(); G?.net?.broadcast({ t: 'mel' }, id); }, 1200);
     const nm = G.players[id].name, mo = {};
@@ -537,6 +537,7 @@ function guestData(d) {
   switch (d.t) {
     case 'welcome': {
       if (!d.s || typeof d.s !== 'object' || !d.players?.[d.id]) return;
+      if (!G.server && typeof d.srv === 'string') adoptServer(d.srv); // per Einladungs-Code in eure Serverwelt: hier gleich mit einrichten
       const old = G.players[G.me];
       G.me = d.id;
       G.sRaw = d.s;
@@ -1186,6 +1187,18 @@ function archiveMirror() {
   delete farms[SW.LOCAL];
   store.set('ki.islands', farms);
 }
+// Per Code in eine Serverwelt gekommen (z. B. am PC, ohne den Link): Schlüssel übernehmen, danach reicht „Serverwelt“ im Hauptmenü.
+// Ist hier schon eine andere eingerichtet, erst fragen.
+function adoptServer(raw) {
+  const k = SW.clean(raw), had = SW.cfg()?.key;
+  if (had === k) { G.server = SW.cfg(); return; }
+  if (had && !confirm(`Diese Insel ist eure 🌍 Serverwelt (Welt-Nr. ${SW.tag(k)}). Auf diesem Gerät ist eine andere eingerichtet (Welt-Nr. ${SW.tag(had)}). Auf diese umstellen?`)) return;
+  const c = SW.setup(k);
+  if (!c) return;
+  if (had || store.get('ki.islands', {})[SW.LOCAL]) archiveMirror();
+  G.server = c;
+  setTimeout(() => toast(`🌍 Eure Serverwelt (Welt-Nr. ${SW.tag(c.key)}) ist jetzt auch auf diesem Gerät – ab sofort reicht „Serverwelt“ im Hauptmenü.`, true), 1500);
+}
 function serverBox() {
   const el = $('serverbox'), c = SW.cfg();
   if (!el) return;
@@ -1193,9 +1206,11 @@ function serverBox() {
   el.innerHTML = c
     ? `<b>🌍 Serverwelt: ${esc(store.get('ki.islands', {})[SW.LOCAL]?.name || c.name || 'eure Insel')} · Welt-Nr. ${SW.tag(c.key)}</b><small>Liegt auf eurem Server. Wer zuerst kommt, öffnet sie – wer dazukommt, landet automatisch dort. Kein Einladen, kein Herunterladen. Den Link nur deinem Lieblingsmenschen geben!</small>
       <small>Auf allen Geräten muss dieselbe <b>Welt-Nr.</b> stehen. Steht irgendwo eine andere, ist das eine zweite, getrennte Welt: dann auf dem Gerät mit der richtigen Welt „🔗 Link teilen“ und den Link auf dem anderen Gerät öffnen.</small>
+      <small>Für ein weiteres Gerät ohne Link: <b>${cloud.fmtKey(c.key)}</b> dort unter „Serverwelt-Link oder Schlüssel“ eintippen – oder, während jemand auf der Insel ist, dort einfach mit dem Einladungs-Code beitreten.</small>
       <div class="row2"><button class="btn small pink" data-sw="go">🌍 Betreten</button><button class="btn small white" data-sw="share">🔗 Link teilen</button><button class="btn small white" data-sw="off">Von diesem Gerät entfernen</button></div>`
     : `<b>🌍 Serverwelt</b><small>Eine gemeinsame Insel auf dem Server: ihr könnt beide jederzeit rein – ohne einander einzuladen und ohne Dateien hin und her zu schicken.</small>
       ${farms.length ? `<div class="row2"><select id="swpick">${farms.map(([k, f]) => `<option value="${esc(k)}">${esc(f.name)} · Tag ${f.s.day}${f.guest ? ' · Kopie' : ''}</option>`).join('')}</select><button class="btn small pink" data-sw="make">Zur Serverwelt machen</button></div>` : ''}
+      <small>Gibt es eure Serverwelt schon auf einem anderen Gerät (z. B. Handy)? Dann dort die Insel öffnen und hier mit dem Einladungs-Code beitreten (💌 Mit Code beitreten) – danach ist sie auch auf diesem Gerät eingerichtet. Oder den Link bzw. Schlüssel hier eingeben:</small>
       <div class="row2" style="margin-top:8px"><input type="text" id="swkey" placeholder="Serverwelt-Link oder Schlüssel" autocomplete="off"><button class="btn small white" data-sw="use">Verbinden</button></div>`;
   el.insertAdjacentHTML('beforeend', `<div class="st">${srvMsg}</div>`);
 }

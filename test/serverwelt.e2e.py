@@ -39,12 +39,12 @@ async def run():
             ctx = await b.new_context(viewport={'width': 900, 'height': 650})
             await ctx.add_init_script("localStorage.setItem('kh.settings', JSON.stringify({quality:'low',sound:0,music:0,fullscreen:false}));if(!localStorage.getItem('kh.profile'))localStorage.setItem('kh.profile', JSON.stringify({name:'%s'}));localStorage.setItem('ki.tutorial','true');localStorage.setItem('ki.buildTip','true');" % prof + WSHOOK)
             return ctx
-        async def page(ctx, name, url=BASE):
+        async def page(ctx, name, url=BASE, t=60000):
             pg = await ctx.new_page()
             pg.set_default_timeout(90000)
             pg.on('pageerror', lambda e: errs.append(name + ': ' + str(e) + ' @ ' + str(e.stack)[:600]))
             pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-            await pg.goto(url); await pg.wait_for_selector('[data-go=farms]', state='visible', timeout=60000)
+            await pg.goto(url); await pg.wait_for_selector('[data-go=farms]', state='visible', timeout=t)
             return pg
         async def role(pg, want, t=30000):
             await pg.wait_for_function(f"{G}?.ready && {G}.role === '{want}' && !document.querySelector('#cover:not(.hidden)')", timeout=t)
@@ -75,6 +75,16 @@ async def run():
         # A kommt dazu → landet automatisch bei B
         await A.click('#b-server'); await role(A, 'guest')
         ok(await B.evaluate(f"Object.keys({G}.players).length") == 2, 'A ist automatisch bei B gelandet (Code ' + code + ')')
+        # C: ein Browser ohne Link (z. B. Chrome am PC) tritt mit dem Einladungs-Code bei → die Serverwelt ist danach auch dort eingerichtet
+        cc = await context('C', 'Mia')
+        C = await page(cc, 'C', t=180000)  # dritter Browser neben zwei laufenden Spielen: lädt im Test langsamer
+        ok(not await C.evaluate("localStorage.getItem('ki.server')"), 'C hat noch keine Serverwelt')
+        await C.click('[data-go=join]'); await C.fill('#jcode', code); await C.click('#jbtn'); await role(C, 'guest')
+        await C.wait_for_function("JSON.parse(localStorage.getItem('ki.server')||'null')?.key", timeout=15000)
+        ok(await C.evaluate("JSON.parse(localStorage.getItem('ki.server')).key") == key, 'C hat per Code die Serverwelt übernommen (gleicher Schlüssel)')
+        ok(await C.evaluate(f"!!{G}.server && {G}.key === 'srv:welt'"), 'C spielt dort als Serverwelt-Gast (Spiegel srv:welt)')
+        await C.evaluate('window.__game.leave()'); await C.wait_for_timeout(800)
+        await cc.close()
         # Taschen: jede/r hat eine eigene
         akey = await B.evaluate(f"Object.values({G}.players).find(p => p.id !== 'h').key")
         await B.evaluate(f"(()=>{{const G={G}; G.s.pinv['{akey}'] = {{...G.s.pinv['{akey}'], apfel: 7}}; G.s.pinv.host.birne = 3; G.s.money = 5000; G.dirty = true; G.lastFull = 0}})()")
