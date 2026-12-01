@@ -223,3 +223,13 @@ test('Blender: Modelle und Welt-Stücke von Inselleben 24 sind in den Paketen', 
   for (const d of DISC24) assert.ok(all.has('item_' + d[0]), d[0]);
   for (const k of ['scheuche_koenig', 'mondtor', 'laterne_gold', 'foto_luchs', 'kristalllampe_opal', 'tikifigur']) assert.ok(all.has(k), k);
 });
+
+test('Kein Geld aus dem Nichts: jedes neue Stück ist weniger wert, als es kostet (Tauschstand, Krämerladen)', () => {
+  for (const [k, f] of Object.entries(FURNITURE)) if (f.rare === 'i24') assert.ok(ITEMS[k].sell > 0, 'fester Wert: ' + k);
+  const val = cost => Object.entries(cost).reduce((t, [k, n]) => t + (ITEMS[k].sell || 0) * n, 0);
+  for (const [id, list] of Object.entries(E.STAND24)) list.forEach((k, i) => { const [n, money] = E.STAND_PRICE[i]; assert.ok(ITEMS[k].sell < money + val({ [E.PL[id].cur]: n }), `${k}: ${ITEMS[k].sell}`); });
+  for (const [k, , cost, money] of E.LANTERNS) assert.ok(ITEMS['laterne_' + k].sell < money + val(cost), 'laterne_' + k);
+  for (const [k, , cost, money] of E.SCARES) assert.ok(ITEMS['scheuche_' + k].sell <= money + val(cost), 'scheuche_' + k);
+  for (const [k, gem] of E.GEMS24) assert.ok(ITEMS['kristalllampe_' + k].sell < ITEMS[gem].sell + E.MOSS * ITEMS.leuchtmoos.sell, 'kristalllampe_' + k);
+  for (const [k] of E.FERNWEH) assert.ok(ITEMS[k].sell + 200 <= E.POST_COST, 'Flaschenpost lohnt sich nicht als Geldquelle: ' + k);
+});

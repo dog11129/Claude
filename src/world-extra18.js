@@ -133,14 +133,15 @@ export function zones24(zones, world, s, t, target) {
   }
   // Wunschlaternen steigen auf (jeder sieht sie, sobald der Zustand ankommt)
   if (id === 'bluete') {
-    const F = U.fly?.day === s.day ? Object.values(U.fly.who || {}) : [];
-    if (D.flyN < 0) D.flyN = F.length; // beim Ankommen keine alten Laternen nachholen
+    const F = U.fly?.day === s.day ? Object.values(U.fly.who || {}) : [], night = U.fly?.day ?? -1;
+    if (D.flyN < 0) { D.flyN = F.length; D.flyDay = night; } // beim Ankommen keine alten Laternen nachholen
+    if (D.flyDay !== night) { D.flyDay = night; D.flyN = 0; } // neue Nacht: wieder von vorn zählen
     for (let i = D.flyN; i < F.length; i++) {
       const m = furn('laterne_' + F[i]);
       m.position.set(P.work[0] + (i ? 0.6 : -0.4), 1.2, P.work[1] + 0.4);
       g.add(m); D.fly.push({ m, t0: t, sx: (Math.random() - 0.5) * 0.6 });
     }
-    D.flyN = Math.max(D.flyN, F.length);
+    D.flyN = F.length;
     D.fly = D.fly.filter(L => {
       const a = t - L.t0;
       if (a > 30) { g.remove(L.m); return false; }

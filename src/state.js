@@ -2079,8 +2079,11 @@ function resolveDeco(s, me, sel, at) {
 // Orte abseits der Hauptinsel (Gebiete, Bummelgasse, Jahrmarkt, Tropeninsel, Ausflüge, Riff, Wrack, Tiefen …)
 function resolveOff(s, me, sel, at) {
   if (me.x < -150) return resolveArea(s, me, sel, at);
-  if (me.z < -1950) return E24.resolveOff24(s, me, at) || E22.resolve22(s, me, sel, at); // Entdeckungen, Andenkenstand, Laternen (Inselleben 24)
-  if (me.z < -1350) return E24.resolveOff24(s, me, at) || E19.resolve19(s, me, sel, at);
+  if (me.z < -1350) { // Blüteninsel, Sonnenbucht, Sonnenhang – Andenkenstand, Werkstück, Entdeckung (Inselleben 24) zuerst; ein bloßer Hinweis (❔) erst, wenn dort sonst nichts ist
+    const r24 = E24.resolveOff24(s, me, at);
+    if (r24?.a || r24?.ui) return r24;
+    return (me.z < -1950 ? E22.resolve22(s, me, sel, at) : E19.resolve19(s, me, sel, at)) || r24;
+  }
   if (me.z < -750) return E7.resolveZone7(s, me, sel, at);
   if (me.z < -450) return E6.resolveFair6(s, me, sel, at);
   if (me.z < -150) return resolveStreet(s, me, sel, at);

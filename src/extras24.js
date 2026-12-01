@@ -243,7 +243,7 @@ function werk24(s, a, out) {
       if (i < 0) return false;
       U.post.splice(i, 1);
       const left = FERNWEH.filter(f => !U.fern[f[0]]), [k, name, from] = (left.length ? left : FERNWEH)[Math.floor(Math.random() * (left.length || FERNWEH.length))];
-      const m = 100 + Math.floor(Math.random() * 4) * 100;
+      const m = 50 + Math.floor(Math.random() * 4) * 50; // weniger als die Flasche kostet: Flaschenpost ist kein Geldautomat
       U.fern[k] = (U.fern[k] || 0) + 1;
       S.addInvX(s, k, 1);
       s.money += m;
@@ -386,7 +386,7 @@ export function migrate24(s) {
   U.fern = counts(U.fern, k => FERNWEH.some(f => f[0] === k));
   const sc = obj(U.scare), built = Object.fromEntries(Object.keys(obj(sc.built)).filter(k => SCARES.some(c => c[0] === k)).map(k => [k, 1]));
   U.scare = { built, on: typeof sc.on === 'string' && Object.hasOwn(built, sc.on) ? sc.on : null };
-  if (U.fly && !(Number.isInteger(U.fly.day) && U.fly.who && typeof U.fly.who === 'object')) delete U.fly;
+  if (U.fly && !(Number.isInteger(U.fly.day) && U.fly.who && typeof U.fly.who === 'object' && !Array.isArray(U.fly.who))) delete U.fly;
 }
 // nur beim Gastgeber (tickX): einmal der Begrüßungsbrief
 export function tick24(s) {

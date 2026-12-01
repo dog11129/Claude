@@ -113,7 +113,7 @@ function werk(s, g) {
   if (p.id === 'hang') return scare(s);
   if (p.id === 'bluete') return laterne(s, g);
   const U = s.u24 || {};
-  if (p.id === 'wald') return hero('📷 Wildkamera', 'Eichhörnchen Emil', 'Stellt die Kamera am Abend auf – am nächsten Tag seht ihr, wer in der Nacht vorbeikam.') + grid(E.ANIMALS.map(([k, name, icon, , , lvl]) => pcard(itemIcon('foto_' + k), name, U.photos?.[k] ? chip(`✓ ${U.photos[k]}× fotografiert`, 'ok') : chip('noch nicht gesehen'), '', { locked: (s.level | 0) < lvl, lvl })));
+  if (p.id === 'wald') return hero('📷 Wildkamera', 'Eichhörnchen Emil', 'Stellt die Kamera auf – am nächsten Tag seht ihr, wer in der Nacht vorbeikam.') + grid(E.ANIMALS.map(([k, name, icon, , , lvl]) => pcard(itemIcon('foto_' + k), name, U.photos?.[k] ? chip(`✓ ${U.photos[k]}× fotografiert`, 'ok') : chip('noch nicht gesehen'), '', { locked: (s.level | 0) < lvl, lvl })));
   return hero('🍾 Flaschenpost', 'Krabbe Karl', `Schreibt einen Brief, steckt ihn in eine Flasche und schickt sie aufs Meer (${E.POST_COST} Taler). Nach ${E.POST_DAYS} Tagen spült hier vielleicht eine Antwort von weit her an.`)
     + grid(E.FERNWEH.map(([k, name, from]) => pcard(itemIcon(k), ITEMS[k].name, U.fern?.[k] ? chip(`✓ von ${name}`, 'ok') : chip(`aus ${from}`), '')));
 }

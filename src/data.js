@@ -1044,7 +1044,7 @@ export const NPC_IDS = Object.keys(NPC_DATA);
 // Möbel fürs Haus (Daten in furni-data.js): kaufen im Laden, manche selbst bauen
 import { FURNITURE as FURN } from './furni-data.js';
 for (const [id, f] of Object.entries(FURN)) {
-  ITEMS[id] = { name: f.name, icon: f.icon, buy: f.buy, lvl: f.lvl, furn: id };
+  ITEMS[id] = { name: f.name, icon: f.icon, buy: f.buy, lvl: f.lvl, furn: id, ...(f.sell ? { sell: f.sell } : {}) }; // sell: fester Wert (z. B. Inselleben 24), sonst rechnet der Tauschstand ihn aus
   if (f.craft) RECIPES['f_' + id] = { st: 'craft', out: id, n: 1, in: f.craft, lvl: f.lvl };
 }
 
