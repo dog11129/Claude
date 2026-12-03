@@ -192,9 +192,9 @@ export function resolveCozy(s, me, sel, at) {
     const [rx, rz] = P.in && P.follow && rabbitHint ? rabbitHint : P.at;
     if (Math.hypot(px - rx, pz - rz) < 0.8) { // unter einem Feld: der Hase drängelt sich nicht vor Grill, Bank & Co. auf dem Nachbarfeld
       if (P.in) return { ui: 'pet14', label: `🐇 ${rabbitName(s)}`, tiles: [], px: rx, pz: rz };
-      if (P.fed === s.day) return { label: `🐇 Satt und zufrieden ${'💗'.repeat(Math.min(RABBIT_TAME, P.t || 0))}`, tiles: [] };
+      if (P.fed === s.day) return { label: `🐇 Satt und zufrieden ${'💗'.repeat(Math.min(RABBIT_TAME, P.t || 0))}`, tiles: [], idle: true };
       const food = RABBIT_FOOD.find(f => s.inv?.[f] > 0);
-      return food ? { a: { t: 'pet14', op: 'feed', item: food }, label: `🐇 Füttern (${ITEMS[food].icon} ${ITEMS[food].name})`, tiles: [], px: rx, pz: rz } : { label: `🐇 Ein scheuer Hase – er mag ${RABBIT_FOOD.slice(0, 4).map(f => ITEMS[f].icon).join(' ')}`, tiles: [] };
+      return food ? { a: { t: 'pet14', op: 'feed', item: food }, label: `🐇 Füttern (${ITEMS[food].icon} ${ITEMS[food].name})`, tiles: [], px: rx, pz: rz } : { label: `🐇 Ein scheuer Hase – er mag ${RABBIT_FOOD.slice(0, 4).map(f => ITEMS[f].icon).join(' ')}`, tiles: [], idle: true };
     }
   }
   if (isWinter(s)) {

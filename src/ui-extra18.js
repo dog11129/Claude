@@ -122,4 +122,4 @@ export const PANELS_24 = { entdecker24: entdecker, stand24: stand, werk24: werk 
 export const TITLES_24 = { entdecker24: '🧭 Entdeckerbuch', stand24: '🎁 Andenkenstand', werk24: '✨ Inselzauber' };
 export const KIND_24 = { green: ['entdecker24'], lilac: ['stand24', 'werk24'] };
 export const sig24 = (s, g, open) => (PANELS_24[open] ? [s.u24, s.level, Math.floor((s.dayTime || 0) * 18), me(g) && E.placeAt(me(g).x, me(g).z)?.id] : 0);
-export const apps24 = s => [['entdecker24', '🧭', 'Entdecker', '#bfe3c8', E.rewardsReady(s).length ? '🎁' : 0]];
+export const apps24 = s => [['entdecker24', '🧭', 'Entdecker', '#bfe3c8', E.rewardsReady(s).length]];

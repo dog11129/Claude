@@ -42,6 +42,15 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
+### ✨ Feinschliff – rundere Abläufe ohne neue Baustellen
+- **🎪 Heute sammelt, was wartet:** Oben steht „📋 Wartet auf euch“ mit jeder App, die gerade einen Punkt hat (antippen öffnet sie), dazu erntereife und durstige Beete. Der Punkt am Handy-Knopf zählt, wie viele Apps etwas für euch haben; alle Punkte zeigen jetzt Zahlen (oder ❗).
+- **Ruhigere Meldungen:** Mehrere Erfolge auf einmal kommen als eine Meldung mit der Summe; gleiche Meldungen stapeln sich nicht. Bei offenem Fenster bleiben höchstens zwei Meldungen sichtbar, der Einführungs-Kasten wartet.
+- **Sichtbare Erfahrung:** „+N ⭐“ steigt über der Figur auf (mit Level-Bonus).
+- **Vorrang:** Ein Hase, der nur herumsitzt, versperrt keine Bühne, keinen Laden und keine Werkbank mehr.
+- **Werkzeugleiste:** Das gewählte Werkzeug rollt automatisch in Sicht.
+- **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
+- **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
+
 ### ⭐ Neu: Meisterweg (Inselleben 27) – jedes Level bis 50 lohnt sich
 - **Dauerhafte Boni:** Jedes Level ab 2 legt reihum einen Bonus obendrauf, der für immer bleibt – bis Level 50: ⭐ +21 % Erfahrung, 💰 +14 % Verkaufspreise, 🌱 +28 % schnelleres Wachstum, 🧺 28 % Chance auf eine Extra-Ernte, 💌 +28 % Lohn für Wünsche, 🪵 35 % Chance auf Extra-Holz, 👟 +14 % schneller laufen.
 - **Titel** alle 5 Level: vom 🐣 Inselküken über 🌻 Gartenherzen und 🦁 Inselhelden bis zu den 👑 Inselmajestäten.

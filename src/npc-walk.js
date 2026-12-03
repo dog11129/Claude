@@ -70,7 +70,7 @@ export function npcStep(s, e, tx, tz, dt, k, now) {
   // Abkürzung: wenn das Ziel schon direkt erreichbar ist, Umweg beenden
   if (clear(s, e.x, e.z, gx, gz) && far < 3) { e.way = null; e.x += (gx - e.x) * k; e.z += (gz - e.z) * k; return null; }
   const w = e.way[0];
-  if (!w) { e.way = null; return null; }
+  if (!w) { if (now > e.wayT) e.way = null; return null; } // kein Weg gefunden (oder zu Ende): erst nach der Pause neu suchen, nicht in jedem Bild
   const dx = w[0] - e.x, dz = w[1] - e.z, d = Math.hypot(dx, dz), v = Math.min(d, dt * Math.min(4, 1.8 + far * 0.25));
   if (d < 0.12) { e.way.shift(); return Math.atan2(dx, dz); }
   e.x += dx / d * v; e.z += dz / d * v;

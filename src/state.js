@@ -359,7 +359,7 @@ export function houseFit(s, tx, tz) {
   return { ok: true, tiles, dx, dz };
 }
 export function buildingAt(x, z) {
-  for (const [id, b] of Object.entries(BUILDINGS)) if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) return id;
+  for (const id in BUILDINGS) { const b = BUILDINGS[id]; if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) return id; } // ohne Object.entries: läuft tausendfach je Wegsuche
   return null;
 }
 
@@ -908,7 +908,9 @@ function fillOrders(s) {
 // ---------- Aktionen ----------
 
 function addXp(s, n, out) {
-  s.xp += E27.xpBoost(s, n); // Level-Bonus
+  const got = E27.xpBoost(s, n); // Level-Bonus
+  s.xp += got;
+  if (got > 0) out.xpGain = (out.xpGain || 0) + got; // „+N ⭐“ über der Figur
   while (s.level < MAX_LEVEL && s.xp >= needXp(s.level)) {
     s.xp -= needXp(s.level);
     s.level++;
@@ -2055,9 +2057,14 @@ export function resolveBuild(s, b, x, z) {
 }
 
 // Was passiert vor der Figur? Ist am Ausflugsort sonst nichts da, kommen die Randbäume dran (schütteln, hacken).
+const doable = r => !!(r && (r.a || r.ui || r.go || r.net || r.petals || r.sit || r.fish));
 export function resolve(s, me, sel, at) {
   const r14 = E14.resolve14(s, me, sel, at); // Hase, Schneemänner, Liebesschlösser, Salon
-  if (r14) return r14;
+  if (r14 && !r14.idle) return r14;
+  const r = resolveRest(s, me, sel, at);
+  return r14 && !doable(r) ? r14 : r; // ein Hase, der nur herumsitzt, versperrt keine Bühne, keinen Laden, keine Werkbank
+}
+function resolveRest(s, me, sel, at) {
   const r15 = E15.resolve15(s, me, sel, at) || E16.resolve16(s, me, sel, at); // Federballnetz, Erinnerungsbaum, Koi-Teich · Badezuber, Eiswagen
   if (r15) return r15;
   const r = resolveBase(s, me, sel, at);

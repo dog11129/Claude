@@ -5,7 +5,7 @@ import { SPAWN, SPEED, EMOTES, ITEMS, CROPS, ANIMALS, PLACE, BUILDINGS, MAP, ACH
 const FOSSIL_IDS = FOSSILS.map(f => f[0]);
 import * as net from './net.js';
 import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote } from './audio.js';
-import { Panels, hotbarItems, slotHtml } from './ui.js';
+import { Panels, hotbarItems, slotHtml, waitingCount } from './ui.js';
 import { fillIcons, itemIcon, loadIconFiles } from './icons.js';
 import { Editor, settingsHtml, setOwnedHats, PRESETS, SETTING_DEFAULTS } from './menu.js';
 import { cleanLook, randomLook } from './avatar.js';
@@ -138,10 +138,11 @@ const ANIM_OF = { mieze10: 'pet', dinner11: 'use', water: 'can', plant: 'plant',
 
 // ---------- kleine Helfer fürs HUD ----------
 function toast(text, kind) {
+  const box = $('toasts'), same = [...box.children].find(d => d.textContent === text);
+  if (same) same.remove(); // dieselbe Meldung nicht doppelt stapeln
   const el = document.createElement('div');
   el.textContent = text;
   if (kind) el.className = kind === true ? 'big' : kind;
-  const box = $('toasts');
   box.appendChild(el);
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(() => el.remove(), kind ? 6000 : 4000);
@@ -449,6 +450,8 @@ function handleAct(id, a) {
     if (rid === G.me) { toast(text); play('love'); } else if (rid) G.net?.send(rid, { t: 'toast', text, snd: 'love' });
   }
   if (out.ok) { G.dirty = true; G.lastState = 0; }
+  const pl = G.players[id];
+  if (out.xpGain > 0 && pl) out.fx.push({ x: pl.x + 0.45, z: pl.z, txt: `+${out.xpGain} ⭐` }); // Erfahrung sichtbar machen
   if (out.fx.length) { G.net?.broadcast({ t: 'fx', fx: out.fx }); showFx(out.fx); }
   const res = { t: 'res', ok: out.ok, msg: out.msg, snd: out.snd, caught: out.caught, newAlbum: out.newAlbum, reaction: out.reaction, learned: out.learned, got: out.got, contest: out.contest, bday: out.bday, cookVotes: out.cookVotes, taleSay: out.taleSay, taleReady: out.taleReady, ride: out.ride, duel: out.duel, rate14: out.rate14, salon14: out.salon14, x15: x15(out) };
   if (id === G.me) onRes(res); else G.net?.send(id, res);
@@ -804,11 +807,10 @@ function onMaster(text) { // Meisterstern nach Level 50 (Inselleben 27)
   const me = G.players[G.me];
   if (me) { world.burst(me.x, me.z, 'coin', 1.4); world.float(me.x, me.z, '🌟', 1.8); }
 }
-function onAch(ids) {
-  for (const id of ids || []) {
-    const a = ACHIEVEMENTS.find(x => x.id === id);
-    if (a) toast(`🏆 Erfolg: ${a.icon} ${a.name} (+${a.reward} Taler)`, 'ach');
-  }
+function onAch(ids) { // mehrere Erfolge auf einmal: eine Meldung statt eines Stapels
+  const as = (ids || []).map(id => ACHIEVEMENTS.find(x => x.id === id)).filter(Boolean), sum = as.reduce((m, a) => m + (a.reward || 0), 0);
+  if (!as.length) return;
+  toast(as.length === 1 ? `🏆 Erfolg: ${as[0].icon} ${as[0].name} (+${sum.toLocaleString('de-DE')} Taler)` : `🏆 ${as.length} Erfolge: ${as.map(a => `${a.icon} ${a.name}`).join(', ')} (+${sum.toLocaleString('de-DE')} Taler)`, 'ach');
   play('ach');
 }
 function showChat(m) {
@@ -3001,22 +3003,22 @@ function gameFrame(dt, now) {
   if (hud.title !== T[2]) { hud.title = T[2]; $('lvlpill').title = `${T[1]} ${T[2]} – tippen für den Levelweg`; }
   const pct = Math.min(100, s.xp / needXp(s.level) * 100) + '%';
   if (hud.pct !== pct) { hud.pct = pct; document.querySelector('#lvlbar i').style.width = pct; }
-  const ready = s.orders.filter(o => (s.inv[o.item] || 0) >= o.n).length + (s.quest.done ? 1 : 0) + s.daily.filter(d => d.done && !d.claimed).length;
   // Quest-Anzeige: aktuelles Kapitel der Insel-Geschichte
   const q = STORY[s.quest.i];
   const qt = !q ? '' : s.quest.done ? `🎁 ${q.title}: Belohnung abholen!` : `📜 ${q.title} · ${Math.min(s.quest.p, q.n)}/${q.n}`;
   setText('questpill', qt);
   $('questpill').classList.toggle('hidden', !qt || !!G.photo);
   $('questpill').classList.toggle('ready', !!s.quest.done);
-  setText('orderdot', ready ? String(ready) : '');
-  $('orderdot').classList.toggle('hidden', !ready);
+  if (!(now < hud.appsAt)) { hud.appsAt = now + 1000; hud.wait = waitingCount(s, G); } // Punkt am Handy-Knopf: wie viele Apps etwas für euch haben
+  setText('orderdot', hud.wait ? String(hud.wait) : '');
+  $('orderdot').classList.toggle('hidden', !hud.wait);
   const np = Object.keys(G.players).length;
   setText('pcount', String(np));
   const inv = G.role === 'host' && G.code && np === 1 && !G.server;
   $('invite').classList.toggle('hidden', !inv);
   if (inv) setText('invcode', G.code);
 
-  const items = hotbarItems(s);
+  const items = (G.hotSig && now - G.hotAt < 150 && G.hot) || (G.hotAt = now, hotbarItems(s)); // höchstens ~7× pro Sekunde neu zusammenstellen (Auswahl setzt hotSig zurück)
   if (!items.includes(G.sel)) G.sel = 'hand';
   world.sel21 = G.sel; // Metalldetektor: Ring und Piepen (Inselleben 21)
   if (G.sel === 'detect' && !panels.open && G.players[G.me] && zoneOf(G.players[G.me]) === 'island') {
@@ -3031,6 +3033,7 @@ function gameFrame(dt, now) {
     fillIcons($('hotbar'));
     if (G.popSel) { bump($('hotbar').querySelector(`[data-id="${G.popSel}"]`), 'pop'); G.popSel = null; }
   }
+  if (G.selSeen !== G.sel) { G.selSeen = G.sel; $('hotbar').querySelector('.slot.sel')?.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); } // gewähltes Werkzeug rollt in die Leiste
   if (!uiPress) { panels.update(s, G); fillBook(); fillPatterns(); }
 }
 

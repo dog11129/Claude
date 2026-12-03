@@ -75,4 +75,4 @@ export const KIND_19 = { green: ['geld19', 'pension19', 'betrieb19', 'hang19'] }
 const rooms = s => E.LODGES.map(id => { const h = s.xrooms?.[id]; return h ? [h.lv, h.win, h.cur, h.light, JSON.stringify([h.items, h.rugs, h.walls, h.tops]).length] : 0; });
 export const sig19 = (s, g, open) => (PANELS_19[open] ? [s.u19, s.money, s.day, s.level, s.areas, rooms(s), open === 'hang19' || open === 'geld19' || open === 'betrieb19' ? s.inv : 0] : open === 'boat' ? [s.u19?.open, s.money, s.level] : 0);
 // Handy: das Pünktchen zeigt, dass Miete in der Kasse liegt
-export const apps19 = s => [['geld19', '💰', 'Einnahmen', '#ffe9a8', s.u19?.pension?.cash > 0 ? '🪙' : 0]];
+export const apps19 = s => [['geld19', '💰', 'Einnahmen', '#ffe9a8', s.u19?.pension?.cash > 0 ? '!' : 0]];

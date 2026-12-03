@@ -124,4 +124,4 @@ export const TITLES_21 = { level21: '⭐ Levelweg', moebel21: '🦫 Möbelhaus H
 export const KIND_21 = { lilac: ['level21', 'kurios21'], green: ['moebel21', 'schmiede21'] };
 export const sig21 = (s, g, open) => (PANELS_21[open] ? [s.u21, s.u27?.box, s.u27?.stars, s.xp, s.level, s.day, Math.floor(s.dayTime * 18)] : open === 'phone' ? [E.giftsReady(s).length, M.boxReady(s)] : 0);
 // Handy: das Pünktchen zeigt ein wartendes Levelgeschenk
-export const apps21 = s => [['level21', '⭐', 'Levelweg', '#ffe39a', E.giftsReady(s).length || M.boxReady(s) ? '🎁' : 0]];
+export const apps21 = s => [['level21', '⭐', 'Levelweg', '#ffe39a', E.giftsReady(s).length + (M.boxReady(s) ? 1 : 0)]];
