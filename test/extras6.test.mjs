@@ -171,6 +171,7 @@ test('Picknick und Inselband', () => {
   assert.ok(act(s, { t: 'band', op: 'practice', inst: 'gitarre', score: 80 }).ok);
   assert.ok(!act(s, { t: 'band', op: 'concert' }).ok, 'erst abends');
   at(s, 20);
+  if (s.pet14?.at) s.pet14.at = [PLAZA.x + 20, PLAZA.z + 20]; // der scheue Hase hoppelt zufällig herum – nicht ausgerechnet vor der Bühne
   const r = resolve(s, { x: PLAZA.x, z: PLAZA.z + 5.5, ry: Math.PI }, 'hand');
   assert.equal(r.a?.op, 'concert', JSON.stringify(r));
   const m0 = s.money, res = act(s, r.a);
