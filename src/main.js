@@ -1832,6 +1832,12 @@ actbtn.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); pres
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) actbtn.addEventListener(ev, () => { actHeld = false; });
 
 $('hotbar').onclick = e => { const b = e.target.closest('.slot'); if (b) { select(b.dataset.id); play('click'); } };
+$('hotbar').addEventListener('wheel', e => { // PC: Mausrad über der Leiste scrollt sie seitwärts (Touchpads wischen selbst)
+  const bar = e.currentTarget;
+  if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || bar.scrollWidth <= bar.clientWidth) return;
+  e.preventDefault();
+  bar.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? bar.clientWidth : 1);
+}, { passive: false });
 initPad({ get G() { return G; }, world, joy, keys, settings, get panels() { return panels; }, toast: t => toast(t), cycle: d => { const h = G?.hot || [], i = h.indexOf(G.sel); if (h.length) select(h[(i + d + h.length) % h.length]); } });
 function select(id, quiet) {
   if (id === 'pave' && G.sel === 'pave' && !quiet) { panels.show('designer'); play('click'); }
