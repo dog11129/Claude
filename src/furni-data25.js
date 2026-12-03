@@ -14,6 +14,19 @@ export const SERIES25 = [
   ['fuchs', '🦊', 'Fuchsbau', 'Fuchsbau', 8, 1.35],
   ['eis', '🍨', 'Eisdiele', 'Eisdielen', 9, 1.4],
   ['smaragd', '💚', 'Smaragd & Messing', 'Smaragd', 10, 1.6],
+  // Inselleben 26 „Wohnträume II“: zwölf weitere Serien für höhere Level
+  ['kirsch', '🍒', 'Kirschgarten', 'Kirsch', 12, 1.7],
+  ['kajuete', '⚓', 'Kapitänskajüte', 'Kajüten', 14, 1.8],
+  ['kaktus', '🌵', 'Wüstenblüte', 'Kaktus', 16, 1.9],
+  ['bambus', '🎋', 'Bambushain', 'Bambus', 18, 2],
+  ['pfau', '🦚', 'Pfauenblau', 'Pfauen', 20, 2.1],
+  ['schoko', '🍫', 'Schokolade', 'Schoko', 22, 2.2],
+  ['melone', '🍉', 'Wassermelone', 'Melonen', 24, 2.3],
+  ['wiese', '🌼', 'Gänseblümchenwiese', 'Wiesen', 26, 2.4],
+  ['einhorn', '🦄', 'Einhornland', 'Einhorn', 28, 2.5],
+  ['delft', '💙', 'Delfter Blau', 'Delft', 30, 2.6],
+  ['loft', '🏙️', 'Stadtloft', 'Loft', 32, 2.7],
+  ['mond', '🌙', 'Mondschein', 'Mondschein', 35, 2.9],
 ];
 // [Teil, Name, Symbol, Kategorie, Breite, Tiefe, Grundpreis, Level-Zuschlag, Extras] – Zimmer stehen im Kommentar
 export const TYPES25 = [

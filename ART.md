@@ -154,6 +154,12 @@ anders aus, ohne 250 Einzelmodelle. Lauf wie bei Inselleben 24: `dump-models.mjs
 350 neuen Namen) und `SUFFIX = '5'` ➜ `furniture5.glb` (in `packs.json` hinten); Icons mit `icons2.py` (`ONLY` = dieselben
 Namen) ➜ `import-icons.py --rand`. Danach `tools/furni-tops.cjs` neu laufen lassen (Abstellflächen und kleine Deko).
 
+## Inselleben 26 „Wohnträume II“: 300 Möbel (03.12.2026)
+
+Zwölf weitere Serien in `SERIES25` (`src/furni-data25.js`), ihr Stil in `STYLE` (`src/models-25.js`) mit neuen Beinen
+(`capped`, `stack`, `peg`, `hoof`, `pipe`), Lampenschirmen, Motiven und Teppichmustern. Lauf wie bei Inselleben 25, nur
+mit den 300 neuen Namen und `SUFFIX = '6'` ➜ `furniture6.glb`; Icons mit `icons2.py`; danach `tools/furni-tops.cjs`.
+
 **Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
 `ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in
 `packs.json` hinten eintragen).

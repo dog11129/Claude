@@ -1,4 +1,4 @@
-// Inselleben 25 „Wohnträume“: 250 Möbel in zehn Serien, 100 Deko-Sachen – Daten, Modelle, Laden, Kochen, Serien-Bonus
+// Inselleben 25/26 „Wohnträume“: 550 Möbel in 22 Serien, 100 Deko-Sachen – Daten, Modelle, Laden, Kochen, Serien-Bonus
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,19 +13,19 @@ import { homeScore } from '../src/newleaf.js';
 import { MAKEUP_FURN } from '../src/extras10.js';
 import { MOMENTE } from '../src/extras17.js';
 
-test('250 Möbel in zehn Serien und 100 Deko-Sachen, nichts Altes überschrieben', () => {
+test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben', () => {
   const ids = Object.keys(FURN25);
-  assert.equal(SERIES25.length * TYPES25.length, 250);
+  assert.equal(SERIES25.length * TYPES25.length, 550); // 250 aus Inselleben 25, 300 aus Inselleben 26
   assert.equal(DEKO25.length, 100);
-  assert.equal(ids.length, 350);
+  assert.equal(ids.length, 650);
   const old = JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json', import.meta.url), 'utf8')).F;
-  const names = new Set();
+  const names = new Set(Object.entries(ITEMS).filter(([k]) => !FURN25[k]).map(([, v]) => v.name)); // auch kein Name, den es außerhalb schon gibt
   for (const id of ids) {
     const f = FURN25[id];
     assert.ok(!(id in old) && !PLACE[id] && !CROPS[id], `${id} gab es schon`);
     assert.equal(FURNITURE[id], f, id);
     assert.equal(ITEMS[id]?.furn, id, `${id} ist ein Möbel-Gegenstand`);
-    assert.ok(f.buy > 0 && f.lvl >= 1 && f.lvl <= 12 && f.name && f.icon && !f.excl && !f.rare, id);
+    assert.ok(f.buy > 0 && f.lvl >= 1 && f.lvl <= 37 && f.name && f.icon && !f.excl && !f.rare, id);
     assert.ok(['sitzen', 'tische', 'betten', 'licht', 'deko', 'pflanzen', 'teppiche', 'kueche', 'bad', 'wand'].includes(f.cat), id);
     assert.ok(!names.has(f.name), `Name doppelt: ${f.name}`); names.add(f.name);
   }

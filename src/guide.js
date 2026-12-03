@@ -95,7 +95,7 @@ export const GUIDE = [
   ['Garten', '🌾', 'Vogelscheuchen', 'Am Sonnenhang (ab Level 8) eine Vogelscheuche bauen – solange sie dort steht, gibt jeder Obstbaum ein Stück mehr.', s => Object.keys(s.u24?.scare?.built || {}).length >= 1],
   ['Zu zweit', '🏮', 'Wunschlaternen', 'Auf der Blüteninsel (ab Ausbaustufe 2) Laternen aus Blütenblättern falten und nachts zu zweit steigen lassen – ein Lichterhimmel nur für euch.', s => (s.stats?.sky24 || 0) >= 1],
   // Inselleben 25 „Wohnträume“
-  ['Zu Hause', '🛋️', 'Wohnträume', 'Zehn neue Möbelserien mit je 25 Stücken für jedes Zimmer – vom Sofa über Herd und Kleiderschrank bis zur Badewanne (Krämerladen ➜ Möbel ➜ Serie wählen) – und 100 neue Deko-Sachen.', s => Object.values(s.home?.items || {}).some(o => FURN25[o?.k])],
+  ['Zu Hause', '🛋️', 'Wohnträume', '22 Möbelserien mit je 25 Stücken für jedes Zimmer – vom Sofa über Herd und Kleiderschrank bis zur Badewanne (Krämerladen ➜ Möbel ➜ Serie wählen) – und 100 neue Deko-Sachen.', s => Object.values(s.home?.items || {}).some(o => FURN25[o?.k])],
   ['Bummelgasse', '🐦', 'Fundstücke', 'Bernsteinherz, Silbertaler, Feenkrone … aus Schätzen, Treibgut und Ausgrabungen. Elster Elli zahlt mehr dafür oder tauscht Sammlerstücke.', s => Object.keys(s.u21?.found || {}).length > 0],
   ['Zu Hause', '🛎️', 'Pension', 'Ein Gästezimmer mit Bett (Handy ➜ Traumhaus ➜ Zimmer) bringt jeden Morgen Miete – je wohnlicher, desto mehr. Kasse und Gästebuch: Handy ➜ Einnahmen.', s => (s.u19?.pension?.nights || 0) > 0],
   ['Unterwegs', '🏖️', 'Sonnenbucht', 'Seekarte bei Käpt\'n Flossi am Steg: drei Ferienhäuser bauen und einrichten, die Gäste zahlen Miete. Wünsche der Gäste bringen die Hälfte obendrauf.', s => !!s.u19?.open?.bucht],
