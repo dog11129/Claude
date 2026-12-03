@@ -4,10 +4,11 @@
 import { bind10, mieze10 as miezeAct, migrate10, morning10 } from './features/love.js';
 import { roomOf, homeAt } from './state.js';
 import { XROOMS } from './features/home2.js';
+import { FURN25 } from './furni-data25.js';
 export * from './features/love.js';
 
 // Schminktische öffnen den Spiegel (Make-up im Aussehen-Editor)
-export const MAKEUP_FURN = ['pfingstrosenschminktisch', 'herzfrisiertisch', 'standspiegel', 'kristallspiegel', 'pfingstrosenspiegel', 'herzspiegel'];
+export const MAKEUP_FURN = ['pfingstrosenschminktisch', 'herzfrisiertisch', 'standspiegel', 'kristallspiegel', 'pfingstrosenspiegel', 'herzspiegel', ...Object.keys(FURN25).filter(k => k.endsWith('spiegel'))]; // Inselleben 25: Spiegel jeder Serie und Ovalspiegel
 export function resolveFurn10(s, h, R, base, tiles) {
   const k = h.o.k, at = { x: h.x, z: h.z, room: R.id || null };
   if (MAKEUP_FURN.includes(k)) return { ...base, makeup: true, label: k.includes('spiegel') ? '🪞 In den Spiegel schauen' : '💄 Schminken & frisieren', tiles };

@@ -146,6 +146,14 @@ Ferne, Vogelscheuchen, Wunschlaternen – Vorlagen in `src/models-24.js`) sind i
 (sechs Andenkenstände `stand24_<ort>`, `cam24`, `raupe24`, `becken24`, `post24`, `scare24`, `laterne24`, `flasche24`) baut
 `src/world-extra18.js` (`__capture()`), über `capture-world.py` und `remaster.py` mit `PACKS = ['world']` ➜ `world4.glb`.
 
+## Inselleben 25 „Wohnträume“: 350 Stücke gleich aus Blender (03.12.2026)
+
+250 Möbel (zehn Serien × 25 Möbelarten) und 100 Deko-Sachen. Die Vorlagen stehen in `src/models-25.js`: je Möbelart ein
+Bauplan (`BUILD`), je Serie ein Stil (`STYLE`: Farben, Beinform, Lampenschirm, Motiv, Teppichmuster) – so sieht jede Serie
+anders aus, ohne 250 Einzelmodelle. Lauf wie bei Inselleben 24: `dump-models.mjs` ➜ `remaster.py` mit `ONLY_MODELS` (die
+350 neuen Namen) und `SUFFIX = '5'` ➜ `furniture5.glb` (in `packs.json` hinten); Icons mit `icons2.py` (`ONLY` = dieselben
+Namen) ➜ `import-icons.py --rand`. Danach `tools/furni-tops.cjs` neu laufen lassen (Abstellflächen und kleine Deko).
+
 **Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
 `ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in
 `packs.json` hinten eintragen).

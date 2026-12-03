@@ -9,6 +9,9 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const NO_TOP = ['elstertruhe', 'klavier', 'plattenspieler', 'badezuber', 'spielzeugkiste', 'kaminholz', 'kraeutertoepfe', 'kakaotablett', 'spieltisch', 'puzzletisch', 'teetischchen', 'servierwagen', 'hausmodell', 'momenteglas', 'aquarium', 'terrarium', 'naehmaschine', 'schnitzbank', 'webstuhl', 'herd', 'holzherd', 'steinbackofen', 'zimtofen', 'spuelstein', 'kaffeemaschine', 'toilette', 'dusche', 'badewanne', 'waschtisch', 'kratzbaum', 'greifautomat', 'flipper', 'kakaoecke', 'shaketheke'];
 const NO_SMALL = ['bistrotisch', 'zimtofen', 'teetischchen', 'servierwagen', 'maltafel', 'schneiderpuppe', 'papierkorb', 'waeschekorb', 'katzenbett', 'kaminholz', 'holzschlitten', 'spielzeugkiste', 'kiste', 'seekiste', 'kapitaenstruhe', 'piratentruhe', 'apfelkiste', 'treppe_runter', 'ventilator', 'schaukelpferd', 'momenteglas', 'hausmodell'];
+const NO_TOP_END = /_(herd|wanne|waschtisch)$/; // Inselleben 25: Herd, Badewanne und Waschtisch jeder Serie
+NO_TOP.push('deckenleiter'); // Inselleben 25: die Sprossen sind keine Abstellfläche
+NO_SMALL.push('zweigvase', 'deckenkorb', 'deckenleiter', 'schirmstaender', 'zeitungskorb', 'kissenstapel', 'kaufladen', 'riesenhase', 'bodenlaterne', 'katzenhoehle'); // Inselleben 25: stehen auf dem Boden
 const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf einem eigenen Tischchen (an Bildern geprüft)
 (async () => {
   const base = process.argv[2] || 'http://127.0.0.1:8080', sheets = process.argv[3];
@@ -16,7 +19,7 @@ const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf e
   const page = await browser.newPage(); page.setDefaultTimeout(120000);
   await page.goto(base + '/index.html?cloud=http://127.0.0.1:9');
   await page.waitForFunction(() => window.__game && document.getElementById('loading').classList.contains('off'), null, { timeout: 120000 });
-  const out = await page.evaluate(async ([NO_TOP, NO_SMALL, YES_CUT]) => {
+  const out = await page.evaluate(async ([NO_TOP, NO_SMALL, YES_CUT, NO_TOP_END]) => {
     const THREE = await import('./vendor/three.module.min.js'), A = await import('./src/assets.js'), FU = await import('./src/furniture.js'), S = await import('./src/state.js');
     const F = FU.FURNITURE, ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), top = {}, small = [], cut = {}, info = {};
     const probe = S.migrate(S.newFarm('P')); probe._who = 'host'; probe.up.house = 5;
@@ -34,7 +37,7 @@ const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf e
       const used = !!(r && (r.ui || r.a || r.go || r.sit || r.sleep));
       // Abstellfläche: an jeder Kachel neun Strahlen von oben; die häufigste Höhe muss auch in der Mitte liegen (dort steht die Deko).
       // Mehrere Kacheln dürfen verschieden hoch sein (Bett: Decke und Kissen); -1 = auf dieser Kachel geht nichts.
-      if (!f.sit && f.solid && !NO_TOP.includes(k) && !['pflanzen', 'licht'].includes(f.cat) && h > 0.3) {
+      if (!f.sit && f.solid && !NO_TOP.includes(k) && !new RegExp(NO_TOP_END).test(k) && !['pflanzen', 'licht'].includes(f.cat) && h > 0.3) {
         const hs = [], tol = f.bed ? 0.07 : 0.035;
         for (let i = 0; i < f.w; i++) for (let j = 0; j < f.d; j++) {
           const cx = i - (f.w - 1) / 2, cz = j - (f.d - 1) / 2, ys = [];
@@ -61,7 +64,7 @@ const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf e
       }
     }
     return { top, small, cut, info, all: Object.keys(F).length };
-  }, [NO_TOP, NO_SMALL, YES_CUT]);
+  }, [NO_TOP, NO_SMALL, YES_CUT, NO_TOP_END.source]);
   const file = `// Erzeugt von tools/furni-tops.cjs (misst die echten Modelle aus) – nicht von Hand ändern, sondern neu erzeugen.
 // FURN_TOP: Möbel mit Abstellfläche und deren Höhe · FURN_SMALL: kleine Deko, die auf eine Abstellfläche passt ·
 // FURN_CUT: kleine Deko mit eigenem Tischchen (Höhe) – auf einer Abstellfläche zeigt die Welt nur den Teil darüber.

@@ -1980,7 +1980,7 @@ function resolveHome(s, me, sel, at) {
     if (R.id && !R.x) return f.sit ? { ...base, sit: { x: cx, z: cz, r: h.o.r }, label: '🪑 Hinsetzen', tiles } : { ...base, label: `${f.icon} ${f.name}`, tiles };
     if (f.sit) return { ...base, sit: { x: cx, z: cz, r: h.o.r }, label: '🪑 Hinsetzen', tiles };
     if (f.bed) return { ...base, sleep: { x: cx, z: cz, r: h.o.r, wide: f.w > 1 }, label: '😴 Schlafen gehen', tiles };
-    if (h.o.k === 'herd') return { ...base, ui: 'cook', label: '🍳 Kochen', tiles };
+    if (h.o.k === 'herd' || f.cook) return { ...base, ui: 'cook', label: '🍳 Kochen', tiles };
     if (f.store) return { ...base, ui: 'chest', label: '🧰 Kiste öffnen', tiles };
     if (f.pattern) return { ...base, a: { t: 'hpat', x: h.x, z: h.z, ...(R.id ? { room: R.id } : {}) }, label: '🎨 Anderes Muster zeigen', tiles };
     if (h.o.k === 'klavier') return { ...base, ui: 'piano', label: '🎹 Klavier spielen', tiles };

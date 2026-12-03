@@ -1,6 +1,7 @@
 // Möbel-, Tapeten- und Bodenkatalog als reine Daten (ohne three.js, damit die Spiellogik in Node-Tests läuft).
 // cat: sitzen | tische | betten | licht | deko | pflanzen | teppiche | kueche | bad | wand
 import { FURN2, RARE10 } from './furni-data2.js';
+import { FURN25 } from './furni-data25.js';
 import { FURN_TOP, FURN_SMALL, FURN_CUT } from './furni-tops.js';
 export const FURNITURE = {
   stuhl:          { name: 'Holzstuhl',       icon: '🪑', buy: 140,  lvl: 1, cat: 'sitzen',   w: 1, d: 1, solid: true, sit: true, craft: { holz: 6 } },
@@ -406,6 +407,8 @@ Object.assign(FURNITURE, {
   laterne_lotus: { name: 'Lotuslaterne', icon: '🪷', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'i24', excl: 1, sell: 480 },
   laterne_gold: { name: 'Goldene Wunschlaterne', icon: '✨', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'i24', excl: 1, sell: 1500 },
 });
+
+for (const [k, v] of Object.entries(FURN25)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 25: 250 Möbel in zehn Serien und 100 Deko-Sachen
 
 // Deko auf Möbeln (Inselleben 18): top = Höhe der Abstellfläche (Zahl, oder je Kachel eine Liste), small = passt darauf,
 // cut = steht auf einem eigenen Tischchen dieser Höhe (auf einer Abstellfläche wird nur der Teil darüber gezeigt).

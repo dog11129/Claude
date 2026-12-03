@@ -42,7 +42,13 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
-### 🧭 Neu: Inselzauber (Inselleben 24) – mehr zu entdecken auf den Insel-Erweiterungen
+### 🛋️ Neu: Wohnträume (Inselleben 25) – 250 Möbel und 100 Deko-Sachen
+- **Zehn neue Möbelserien mit je 25 Stücken** für jedes Zimmer im Haus: Sofa, Sessel, Couchtisch, Sideboard, Stehlampe und Teppich fürs Wohnzimmer, Esstisch, Stuhl und Hocker zum Essen, Schreibtisch, Bücherregal und Tischlampe zum Arbeiten, Bett, Nachttisch, Kleiderschrank, Kommode und Wandlampe fürs Schlafzimmer, Küchenzeile, Herd (zum Kochen) und Kühlschrank für die Küche, Badewanne, Waschtisch, Toilette und Spiegel fürs Bad und eine Garderobe für den Flur.
+- Die Serien: 🌿 Salbei & Eiche, 🍯 Honigwabe, 🍋 Zitronenhain, 🪸 Korallenriff, 💜 Lavendelfeld, 🏺 Terrakotta, 🍬 Bonbonland, 🦊 Fuchsbau, 🍨 Eisdiele und 💚 Smaragd & Messing – jede mit eigenen Farben, Beinen, Lampenschirmen und Mustern (ab Level 1 bis 12, 260–3.840 Taler). Im Krämerladen ➜ Möbel eine Serie wählen; vier verschiedene Stücke einer Serie bringen wie gewohnt den Serien-Bonus beim Wohnwert.
+- **100 neue Deko-Sachen:** Vasen, Kerzen und Lichter, Tierfiguren, Schreibtisch-Kram, Küchen-Deko, kleine Pflanzen, 20 Wand-Stücke (Bilder, Uhren, Girlanden, Spiegel, Wandkerzen) und Boden-Deko wie Schirmständer, Kaufladen, Riesenhase oder Katzenhöhle. Die kleinen lassen sich auf Tische, Kommoden und Regale stellen.
+- Alle 350 Stücke sind in Blender modelliert und haben eigene Blender-Icons; dazu ein Eintrag im Inselführer.
+
+### 🧭 Inselzauber (Inselleben 24) – mehr zu entdecken auf den Insel-Erweiterungen
 Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blüteninsel bekommen je:
 - **Fünf versteckte Entdeckungen** (30 insgesamt): Sie glitzern nur, wenn die Zeit stimmt – manche nachts, morgens, abends, bei Sonne oder bei Regen; die vierte ab Level 20, die fünfte ab Level 35 (auf der Blüteninsel je Ausbaustufe). Hinweise stehen im Handy unter **🧭 Entdecker**. Wer an einem Ort alle fünf findet, bekommt eine Belohnung, die es nur dort gibt (Eulenbaum-Regal, Blütenbank, Geodenbrunnen, Muschelsessel, Obstlaube, Mondtor) und 5.000 Taler.
 - **Einen Andenkenstand** mit vier Stücken (ab Level 1, 15, 28 und 40), bezahlt mit dem, was es dort gibt: Kiefernzapfen, Pusteblumen, Leuchtmoos, Sanddollar, Äpfel oder Blütenblätter.

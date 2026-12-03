@@ -1,6 +1,7 @@
 // 120 weitere Möbel in zwölf Serien (reine Daten, ohne three.js). Modelle: src/models-furn2.js.
 // Wer vier verschiedene Stücke einer Serie im Haus hat, bekommt beim Wohnwert-Verein einen Serien-Bonus.
 // Neue Schlüssel nur anhängen – nichts Bestehendes überschreiben (siehe test/furni2.test.mjs).
+import { SERIES25 } from './furni-data25.js';
 export const FURN_SETS = {
   pfingstrose: ['🩷', 'Pfingstrosen'],
   landhaus: ['🏡', 'Landhaus'], strand: ['🏖️', 'Strandhaus'], pilz: ['🍄', 'Pilzwald'], retro: ['🎵', 'Retro-Diner'],
@@ -9,6 +10,7 @@ export const FURN_SETS = {
   herzchen: ['💗', 'Herzchen & Wolken'], wintergarten: ['🪴', 'Wintergarten'],
   nord: ['🤍', 'Nordlicht'], samt: ['👑', 'Samt & Gold'], sakura: ['🌸', 'Kirschblüte'], stern: ['✨', 'Sternenglanz'], // Kirschblüte: Inselleben 21, nur im Möbelhaus Hobelspan // Inselleben 18 (Stücke in furni-data.js)
 };
+for (const [k, ic, n] of SERIES25) FURN_SETS[k] ||= [ic, n]; // Inselleben 25: zehn Serien für jedes Zimmer (furni-data25.js)
 export const SET_MIN = 4, SET_BONUS = 1500;
 // [id, Name, Icon, Preis, Level, Kategorie, Breite, Tiefe, Extras]
 const L = [

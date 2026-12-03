@@ -1,6 +1,7 @@
 // Inselführer: Was gibt es auf der Insel, was habt ihr schon entdeckt – und wie fängt man an?
 // Reine Daten + Prüf-Funktionen (laufen auch in Node-Tests).
 import { PLACE, ALBUM } from './data.js';
+import { FURN25 } from './furni-data25.js';
 
 const has = (s, ...k) => Object.values(s.obj || {}).some(o => k.includes(o?.k));
 const album = (s, list) => list.some(id => s.album?.[id]);
@@ -93,6 +94,8 @@ export const GUIDE = [
   ['Insel', '🍾', 'Flaschenpost', 'In der Sonnenbucht (ab Level 16) eine Flasche aufs Meer schicken – nach zwei Tagen kommt eine Antwort von weit her, mit Andenken.', s => Object.keys(s.u24?.fern || {}).length >= 1],
   ['Garten', '🌾', 'Vogelscheuchen', 'Am Sonnenhang (ab Level 8) eine Vogelscheuche bauen – solange sie dort steht, gibt jeder Obstbaum ein Stück mehr.', s => Object.keys(s.u24?.scare?.built || {}).length >= 1],
   ['Zu zweit', '🏮', 'Wunschlaternen', 'Auf der Blüteninsel (ab Ausbaustufe 2) Laternen aus Blütenblättern falten und nachts zu zweit steigen lassen – ein Lichterhimmel nur für euch.', s => (s.stats?.sky24 || 0) >= 1],
+  // Inselleben 25 „Wohnträume“
+  ['Zu Hause', '🛋️', 'Wohnträume', 'Zehn neue Möbelserien mit je 25 Stücken für jedes Zimmer – vom Sofa über Herd und Kleiderschrank bis zur Badewanne (Krämerladen ➜ Möbel ➜ Serie wählen) – und 100 neue Deko-Sachen.', s => Object.values(s.home?.items || {}).some(o => FURN25[o?.k])],
   ['Bummelgasse', '🐦', 'Fundstücke', 'Bernsteinherz, Silbertaler, Feenkrone … aus Schätzen, Treibgut und Ausgrabungen. Elster Elli zahlt mehr dafür oder tauscht Sammlerstücke.', s => Object.keys(s.u21?.found || {}).length > 0],
   ['Zu Hause', '🛎️', 'Pension', 'Ein Gästezimmer mit Bett (Handy ➜ Traumhaus ➜ Zimmer) bringt jeden Morgen Miete – je wohnlicher, desto mehr. Kasse und Gästebuch: Handy ➜ Einnahmen.', s => (s.u19?.pension?.nights || 0) > 0],
   ['Unterwegs', '🏖️', 'Sonnenbucht', 'Seekarte bei Käpt\'n Flossi am Steg: drei Ferienhäuser bauen und einrichten, die Gäste zahlen Miete. Wünsche der Gäste bringen die Hälfte obendrauf.', s => !!s.u19?.open?.bucht],
