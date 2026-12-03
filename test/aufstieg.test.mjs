@@ -79,7 +79,7 @@ test('Levelweg: Geschenke gibt es an Meilensteinen, einmal und erst, wenn das Le
   for (const a of [{}, { l: 'x' }, { l: -5 }]) assert.equal(act(s, { t: 'lvl21', ...a }).ok, false);
 });
 
-test('Metalldetektor: jeden Morgen Schätze an freien Stellen, piept nach Abstand, graben bringt Taler und Fundstück – einmal', () => {
+test('Metalldetektor: jeden Morgen Schätze an freien Stellen, piept nach Abstand, graben bringt Taler und Fundstück – einmal', async () => {
   const s = fresh(20);
   E.morning21(s);
   const T = s.u21.tre;
@@ -94,6 +94,8 @@ test('Metalldetektor: jeden Morgen Schätze an freien Stellen, piept nach Abstan
   assert.ok(s.money > m); assert.equal(s.stats.treasure21, 1); assert.ok(s.stats.finds21 > finds);
   assert.ok(Object.keys(s.u21.found).length >= 1);
   assert.equal(E.treAt(s, x, z), -1); assert.equal(act(s, { t: 'dig', x, z }).ok, false, 'nur einmal');
+  const { POND } = await import('../src/island.js'), t = fresh(20); // nie am Ententeich: dort fangen die Enten das Antippen ab
+  for (let d = 0; d < 40; d++) { t.day++; E.morning21(t); for (const [i, j] of t.u21.tre.list) assert.ok(Math.hypot(i - POND.cx, j - POND.cz) > 3.6, `Schatz am Teich ${i},${j}`); }
   // besserer Detektor: mehr Schätze am nächsten Morgen
   s.up.detect = 4; s.day++; E.morning21(s);
   assert.equal(s.u21.tre.list.length, 6);
