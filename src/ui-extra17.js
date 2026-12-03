@@ -19,7 +19,7 @@ const fmt = n => Math.round(n).toLocaleString('de-DE');
 const closed = (s, id) => `<div class="note">🔒 Gerade geschlossen. Öffnungszeiten: <b>${shopHours(s, id).join('–')} Uhr</b></div>`;
 function head(s, id, text, next) {
   const B = E21.SHOPS21[id], t = E21.tierOf(s, id);
-  return hero(B.who, `${B.name} · ${E21.TIER_NAME[t]}`, text) + (t < E21.TIER_MAX ? `<div class="note">⬆️ <b>${E21.TIER_NAME[t + 1]}</b> ab Level ${E21.tierLvl(id, t + 1)}: ${next[t]}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>');
+  return hero(B.who, `${B.name} · ${E21.TIER_NAME[t]}`, text) + (t < E21.TIER_MAX ? `<div class="note">⬆️ <b>${E21.TIER_NAME[t + 1]}</b> ab Level ${E21.tierLvl(id, t + 1)}: ${next[t] || 'der Laden öffnet'}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>');
 }
 
 function garten(s) {

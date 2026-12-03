@@ -26,7 +26,7 @@ const pips = (l, max) => `<span class="pips">${'●'.repeat(l)}${'○'.repeat(Ma
 function shopHead(s, id, text, next) {
   const B = E.SHOPS21[id], t = E.tierOf(s, id);
   let h = hero(B.who, `${B.name} · ${E.TIER_NAME[t]}`, text);
-  h += t < E.TIER_MAX ? `<div class="note">⬆️ <b>${E.TIER_NAME[t + 1]}</b> ab Level ${E.tierLvl(id, t + 1)}: ${next[t]}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>';
+  h += t < E.TIER_MAX ? `<div class="note">⬆️ <b>${E.TIER_NAME[t + 1]}</b> ab Level ${E.tierLvl(id, t + 1)}: ${next[t] || 'der Laden öffnet'}</div>` : '<div class="note">🌟 Höchste Stufe – mehr gibt es nirgends.</div>';
   return h;
 }
 const furnCard = (s, id, tierLvl) => {
