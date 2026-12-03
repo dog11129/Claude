@@ -40,7 +40,7 @@ function farben22(s, a, out) {
   if (s.money < F[3]) { out.msg = 'Nicht genug Taler.'; return false; }
   s.money -= F[3];
   U.own[F[0]] = 1;
-  out.msg = `🦚 ${F[2]} gehört euch – im Handy unter Traumhaus ➜ ${F[1] === 'light' ? 'Fenster ➜ Licht' : 'Tapete'} in jedem Zimmer zu haben.`;
+  out.msg = `🦚 ${F[2]} gehört euch – im Handy unter Wohnen & Stil ➜ Traumhaus ➜ ${F[1] === 'light' ? 'Fenster ➜ Licht' : 'Tapete'} in jedem Zimmer zu haben.`;
   out.snd = 'coin';
   return true;
 }

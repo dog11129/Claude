@@ -393,7 +393,7 @@ export function tick24(s) {
   const U = need(s);
   if (U.hello) return false;
   U.hello = 1;
-  note(s, '🧭 Neu: Inselzauber', 'Ihr Lieben,\nauf euren Insel-Erweiterungen gibt es jetzt viel mehr zu entdecken:\n🧭 Fünf versteckte Entdeckungen an jedem Ort – Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blüteninsel. Manche zeigen sich nur nachts, morgens, abends, bei Sonne oder Regen. Hinweise stehen im Handy unter 🧭 Entdecker.\n🎁 An jedem Ort ein Andenkenstand.\n📷 Wildkamera im Wald, 🐛 Raupenkasten auf der Wiese, 💠 Kristallbecken in der Höhle, 🍾 Flaschenpost in der Bucht, 🌾 Vogelscheuchen am Hang und 🏮 Wunschlaternen auf der Blüteninsel.\nViel Spaß beim Stöbern!\nEuer Bürgermeister');
+  note(s, '🧭 Neu: Inselzauber', 'Ihr Lieben,\nauf euren Insel-Erweiterungen gibt es jetzt viel mehr zu entdecken:\n🧭 Fünf versteckte Entdeckungen an jedem Ort – Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blüteninsel. Manche zeigen sich nur nachts, morgens, abends, bei Sonne oder Regen. Hinweise stehen im Handy unter Sammeln ➜ 🧭 Entdecker.\n🎁 An jedem Ort ein Andenkenstand.\n📷 Wildkamera im Wald, 🐛 Raupenkasten auf der Wiese, 💠 Kristallbecken in der Höhle, 🍾 Flaschenpost in der Bucht, 🌾 Vogelscheuchen am Hang und 🏮 Wunschlaternen auf der Blüteninsel.\nViel Spaß beim Stöbern!\nEuer Bürgermeister');
   return true;
 }
 export const E24_ACTIONS = { disc24, stand24, werk24 };

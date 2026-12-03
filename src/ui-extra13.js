@@ -108,7 +108,7 @@ function pers(s) {
   h += `<div class="pattools"><input id="p18pet" maxlength="12" placeholder="Name des Tiers" value="${esc(P.pet.name)}" style="flex:1;min-width:150px;padding:8px 12px;border-radius:12px;border:2px solid #f3c9d6;font:inherit">${p18({}, true, '💾 Speichern')}</div>`;
   h += `<h3>🎁 Bestellen</h3>`;
   const needs = { namensmatte: P.names ? `„${esc(P.names)}“` : 'erst Namen eintragen', namensschild: P.names ? `„${esc(P.names)}“` : 'erst Namen eintragen',
-    jahrestagskalender: since ? `Euer Tag: ${since.split('-').reverse().join('.')}` : 'erst euren Tag eintragen (Handy ➜ Herzensbuch ➜ Unser Tag)', lieblingstier: `${PET_KINDS.find(k => k[0] === P.pet.kind)[1]}${P.pet.name ? ` „${esc(P.pet.name)}“` : ''} · passt auch auf Tisch und Bett` };
+    jahrestagskalender: since ? `Euer Tag: ${since.split('-').reverse().join('.')}` : 'erst euren Tag eintragen (Handy ➜ Zu zweit ➜ Herzensbuch ➜ Unser Tag)', lieblingstier: `${PET_KINDS.find(k => k[0] === P.pet.kind)[1]}${P.pet.name ? ` „${esc(P.pet.name)}“` : ''} · passt auch auf Tisch und Bett` };
   for (const [id, price] of Object.entries(E18.PERS_ITEMS)) h += row(itemIcon(id), FURNITURE[id].name, needs[id], btn(`🪙 ${fmt(price)}`, { t: 'pers18', op: 'order', item: id }, 'pink', s.money < price || needs[id].startsWith('erst')));
   return h;
 }

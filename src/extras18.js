@@ -48,7 +48,7 @@ export function pers18(s, a, out) {
   }
   if (a.op !== 'order' || typeof a.item !== 'string' || !Object.hasOwn(PERS_ITEMS, a.item)) return false;
   if (['namensmatte', 'namensschild'].includes(a.item) && !P.names) { out.msg = '💞 Tragt erst eure Namen ein.'; return false; }
-  if (a.item === 'jahrestagskalender' && !s.couple?.since) { out.msg = '📅 Tragt erst euren Tag ein (Handy ➜ Herzensbuch ➜ Unser Tag).'; return false; }
+  if (a.item === 'jahrestagskalender' && !s.couple?.since) { out.msg = '📅 Tragt erst euren Tag ein (Handy ➜ Zu zweit ➜ Herzensbuch ➜ Unser Tag).'; return false; }
   const price = PERS_ITEMS[a.item];
   if (s.money < price) { out.msg = `Dafür braucht ihr ${fmt(price)} Taler.`; return false; }
   s.money -= price;

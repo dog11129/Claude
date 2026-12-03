@@ -22,7 +22,7 @@ function pension(s) {
   for (const id of E.LODGES) {
     const R = XROOMS[id];
     if (!E.lodgeOpen(s, id)) {
-      h += id === 'guest' ? row(R.icon, R.name, 'Noch nicht gebaut · Handy ➜ Traumhaus ➜ Zimmer')
+      h += id === 'guest' ? row(R.icon, R.name, 'Noch nicht gebaut · Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Zimmer')
         : U.open?.bucht ? row(R.icon, R.name, `Bauplatz in der Sonnenbucht · ${fmt(R.cot)} Taler`, btn(`🪙 ${fmt(R.cot)}`, { t: 'pension19', op: 'build', id }, 'pink', s.money < R.cot)) : row(R.icon, R.name, 'In der Sonnenbucht · Seekarte bei Käpt\'n Flossi am Steg');
       continue;
     }

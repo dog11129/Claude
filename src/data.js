@@ -263,7 +263,7 @@ export const ITEMS = {
   mondfisch:     { name: 'Mondfisch',      icon: '🌕', sell: 5200, cat: 'fish', xp: 11 },
   segelfisch:    { name: 'Segelfisch',     icon: '⛵', sell: 7500, cat: 'fish', xp: 14 },
   goldmakrele:   { name: 'Goldmakrele',    icon: '✨', sell: 3000, cat: 'fish', xp: 8 },
-  partydeko:     { name: 'Partydeko',      icon: '🎊', buy: 1500, lvl: 1, cat: 'mat', desc: 'Für eine Geburtstagsüberraschung (Handy ➜ Party)' },
+  partydeko:     { name: 'Partydeko',      icon: '🎊', buy: 1500, lvl: 1, cat: 'mat', desc: 'Für eine Geburtstagsüberraschung (Handy ➜ Feste & Spaß ➜ Party)' },
   kakao:         { name: 'Kakao',          icon: '☕', sell: 220, cat: 'dish', xp: 1 },
   milchkaffee:   { name: 'Milchkaffee',    icon: '☕', sell: 260, cat: 'dish', xp: 1 },
   kraeutertee:   { name: 'Kräutertee',     icon: '🍵', sell: 200, cat: 'dish', xp: 1 },
@@ -863,7 +863,7 @@ export const DISC24 = [
   ['koischuppe', 'Goldene Koi-Schuppe', '✨', 2200, 'bluete', 9.5, 9, 'sun', 4, 'Bei Sonnenschein glitzert es vorne zwischen Koi-Teich und Steg.'],
   ['windglocke', 'Windglöckchen', '🎐', 3000, 'bluete', -4, -18, 'evening', 5, 'Am Abend klingt es links vor dem Mutterbaum.'],
 ];
-for (const [id, name, icon, sell, place] of DISC24) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 3 + Math.round(sell / 500), disc: place, desc: 'Entdeckung – steht im Entdeckerbuch (Handy ➜ 🧭 Entdecker)' };
+for (const [id, name, icon, sell, place] of DISC24) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 3 + Math.round(sell / 500), disc: place, desc: 'Entdeckung – steht im Entdeckerbuch (Handy ➜ Sammeln ➜ 🧭 Entdecker)' };
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
 export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
@@ -1081,23 +1081,23 @@ export const STORY = [
   { title: 'Grillmeister', desc: 'Stellt den Strandgrill auf und grillt 3 Leckereien. Abends kommen vielleicht die Nachbarn!', ev: 'grill', n: 3, money: 1500, items: { neopren: 1 } },
   { title: 'Unter Wasser', desc: 'Schwimmt zur rot-weißen Boje und sucht im Korallenriff nach Schätzen (5-mal tauchen).', ev: 'dive', n: 5, money: 2000 },
   { title: 'Das Geheimnis der gelben Boje', desc: 'Taucht an der gelben Boje im Westen und öffnet eine Truhe im Schiffswrack.', ev: 'chest', n: 1, money: 2000 },
-  { title: 'Sternenhimmel', desc: 'Zeichnet im Handy unter ✨ Sternbilder ein eigenes Sternbild.', ev: 'star', n: 1, money: 1000 },
+  { title: 'Sternenhimmel', desc: 'Zeichnet im Handy unter Natur & Entdecken ➜ ✨ Sternbilder ein eigenes Sternbild.', ev: 'star', n: 1, money: 1000 },
   { title: 'Gute Nachbarn', desc: 'Besucht einen Nachbarn (ab 3 Herzen) und erfüllt einen Einrichtungswunsch.', ev: 'nwish', n: 1, money: 2500 },
   { title: 'Inselfotograf', desc: 'Reicht im Fotomodus (🏆) ein Foto beim Fotowettbewerb ein.', ev: 'photo', n: 1, money: 1000 },
   { title: 'Licht in der Tiefe', desc: 'Baut an der Werkbank eine Grubenlaterne und steigt hinten in der Kristallhöhle die Treppe hinab.', ev: 'depth', n: 1, money: 2500 },
   { title: 'Das Herz der Höhle', desc: 'Öffnet die Kristalltür und die singende Tür und erreicht den Kristallsee ganz unten.', ev: 'depth3', n: 1, money: 5000 },
   { title: 'Vogelfreunde', desc: 'Kauft ein Fernglas im Krämerladen und entdeckt 5 verschiedene Vögel.', ev: 'bird', n: 5, money: 2000 },
   { title: 'Ebbe und Flut', desc: 'Sammelt bei Ebbe 3 Tiere aus den Gezeiten-Tümpeln am Strand.', ev: 'tide', n: 3, money: 1500 },
-  { title: 'Stempeljäger', desc: 'Sammelt 5 Stempel für euren Stempelpass (Handy ➜ Stempel).', ev: 'stamp', n: 5, money: 2500 },
+  { title: 'Stempeljäger', desc: 'Sammelt 5 Stempel für euren Stempelpass (Handy ➜ Sammeln ➜ Stempel).', ev: 'stamp', n: 5, money: 2500 },
   { title: 'Kleine Gärtner', desc: 'Stellt einen Komposter auf und holt euch Kompost.', ev: 'compost', n: 1, money: 1500 },
   { title: 'Gläser für den Winter', desc: 'Kocht in der Gartenküche 3 Gläser ein (Marmelade, Saft, Kompott …).', ev: 'jar', n: 3, money: 2000 },
-  { title: 'Blumengrüße', desc: 'Liefert 2 Sträuße aus dem Blumenladen (Handy ➜ Blumen).', ev: 'bouquet', n: 2, money: 2500 },
+  { title: 'Blumengrüße', desc: 'Liefert 2 Sträuße aus dem Blumenladen (Handy ➜ Natur & Entdecken ➜ Blumen).', ev: 'bouquet', n: 2, money: 2500 },
   { title: 'Kleine Waldfreunde', desc: 'Füttert Igel, Eichhörnchen oder die Enten am Teich – insgesamt 5-mal.', ev: 'wild', n: 5, money: 2000 },
   { title: 'Rummelzeit', desc: 'Der Jahrmarkt kommt einmal pro Jahreszeit hinter die Bummelgasse: dreimal fahren, Lose ziehen oder Enten angeln.', ev: 'fair', n: 3, money: 2500 },
   { title: 'Wollige Freunde', desc: 'Stellt eine Schafweide auf und webt am Webstuhl 2 Sachen aus Wolle.', ev: 'weave', n: 2, money: 2500 },
   { title: 'Unterwasserwelt im Wohnzimmer', desc: 'Setzt 3 Tiere in ein Aquarium oder Terrarium.', ev: 'tank', n: 3, money: 2000 },
   { title: 'Zwei Sorten, ein Baum', desc: 'Veredelt einen Obstbaum mit dem Veredelungsmesser.', ev: 'graft', n: 1, money: 1500 },
-  { title: 'Die Inselband', desc: 'Übt ein Instrument (Handy ➜ Band) und gebt abends auf dem Dorfplatz ein Konzert.', ev: 'band', n: 1, money: 3000 },
+  { title: 'Die Inselband', desc: 'Übt ein Instrument (Handy ➜ Feste & Spaß ➜ Band) und gebt abends auf dem Dorfplatz ein Konzert.', ev: 'band', n: 1, money: 3000 },
   { title: 'Gäste, Gäste!', desc: 'Bewirtet im Inselrestaurant 20 Gäste.', ev: 'resto', n: 20, money: 4000 },
   { title: 'Die alte Seekarte', desc: 'Holt euch bei Käpt\'n Flossi die alte Seekarte und folgt allen fünf Spuren bis zur Truhe.', ev: 'pirate', n: 5, money: 5000 },
   { title: 'Ein Steg ins Moor', desc: 'Baut an drei Tagen am Nordrand der Blütenwiese den Steg zum Seerosenmoor (je 10 Holz und 5 Steine).', ev: 'steg', n: 3, money: 4000 },

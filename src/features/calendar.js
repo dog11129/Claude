@@ -31,7 +31,7 @@ export function reviewMorning(s) {
   if (!s.yearStart || s.yearStart.y !== y) {
     if (s.yearStart && s.yearStart.y === y - 1) s.lastYear = { y: y - 1, diff: Object.fromEntries(REVIEW_KEYS.map(([k]) => [k, (s.stats[k] || 0) - (s.yearStart.st[k] || 0)])), from: s.yearStart.day, to: s.day - 1, hearts: NPC_IDS.map(id => [id, S.hearts(s, id)]) };
     s.yearStart = { y, day: s.day, st: Object.fromEntries(REVIEW_KEYS.map(([k]) => [k, s.stats[k] || 0])) };
-    if (s.lastYear) s.mail.push({ kind: 'note', from: 'rosi', title: `📽️ Euer Inseljahr ${s.lastYear.y}`, text: 'Was für ein Jahr! Im Handy unter „Rückblick“ gibt es eine kleine Diashow mit euren Fotos, Erinnerungen und Zahlen.', item: null, n: 1, day: s.day });
+    if (s.lastYear) s.mail.push({ kind: 'note', from: 'rosi', title: `📽️ Euer Inseljahr ${s.lastYear.y}`, text: 'Was für ein Jahr! Im Handy unter Zu zweit ➜ „Rückblick“ gibt es eine kleine Diashow mit euren Fotos, Erinnerungen und Zahlen.', item: null, n: 1, day: s.day });
   }
 }
 export function reviewData(s, last = true) {

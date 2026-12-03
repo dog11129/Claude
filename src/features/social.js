@@ -44,7 +44,7 @@ export function party(s, a, out) {
   if (!nb) return false;
   const [id, day] = nb, P = s.party.id === id && s.party.day === day ? s.party : (s.party = { id, day, deco: 0, cake: null, guests: [], done: 0 });
   if (day - s.day > 7) { out.msg = 'Die Party plant man in der Woche vor dem Geburtstag.'; return false; }
-  if (a.op === 'deco') { if (P.deco) return false; if (!(s.inv.partydeko > 0)) { out.msg = '🎊 Partydeko gibt es im Krämerladen (Handy ➜ Party).'; return false; } S.takeInvX(s, 'partydeko', 1); P.deco = 1; out.msg = '🎊 Girlanden und Luftballons sind bereit!'; out.snd = 'plopp'; return true; }
+  if (a.op === 'deco') { if (P.deco) return false; if (!(s.inv.partydeko > 0)) { out.msg = '🎊 Partydeko gibt es im Krämerladen (Handy ➜ Feste & Spaß ➜ Party).'; return false; } S.takeInvX(s, 'partydeko', 1); P.deco = 1; out.msg = '🎊 Girlanden und Luftballons sind bereit!'; out.snd = 'plopp'; return true; }
   if (a.op === 'cake') { if (P.cake) return false; const c = CAKES.find(k => s.inv[k] > 0); if (!c) { out.msg = '🎂 Backt in der Gartenküche einen Kuchen (z. B. Apfelkuchen).'; return false; } S.takeInvX(s, c, 1); P.cake = c; out.msg = `🎂 ${ITEMS[c].name} ist versteckt!`; out.snd = 'plopp'; return true; }
   if (a.op === 'guests') { const g = (a.guests || []).filter(x => NPC_IDS.includes(x) && x !== id).slice(0, 3); if (g.length < 1) return false; P.guests = [...new Set(g)]; out.msg = `💌 Eingeladen: ${P.guests.map(x => NPC_DATA[x]?.name).join(', ')} – psst, nichts verraten!`; out.snd = 'plopp'; return true; }
   if (a.op === 'start') {

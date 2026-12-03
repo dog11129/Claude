@@ -52,7 +52,7 @@ export function pirate(s, a, out) {
     const at = spotFor(s, 'island');
     if (!at) { out.msg = '🗺️ Die Insel ist zu voll für ein Kreuz – räumt ein bisschen auf!'; return false; }
     Object.assign(P, { on: 1, stage: 0, at, day: s.day - 1 });
-    out.msg = '🗺️ Käpt\'n Flossi gibt euch eine uralte Seekarte! Die erste Spur führt über eure Insel (Handy ➜ Schatz).';
+    out.msg = '🗺️ Käpt\'n Flossi gibt euch eine uralte Seekarte! Die erste Spur führt über eure Insel (Handy ➜ Natur & Entdecken ➜ Schatz).';
     out.snd = 'level';
     return true;
   }

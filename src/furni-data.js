@@ -279,7 +279,7 @@ Object.assign(FURNITURE, {
   duftkerze: { name: 'Duftkerze', icon: '🕯️', buy: 110, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
   windlicht: { name: 'Windlicht', icon: '🏮', buy: 170, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
   mondlicht: { name: 'Mond-Nachtlicht', icon: '🌙', buy: 280, lvl: 2, cat: 'licht', w: 1, d: 1, solid: true, glow: true },
-  // 💞 Persönliches (Handy ➜ Traumhaus ➜ Persönliches): tragen eure Namen, euren Jahrestag, euer Lieblingstier
+  // 💞 Persönliches (Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Persönliches): tragen eure Namen, euren Jahrestag, euer Lieblingstier
   namensmatte: { name: 'Fußmatte mit euren Namen', icon: '🚪', buy: 0, lvl: 1, cat: 'teppiche', w: 1, d: 1, solid: false, rug: true, rare: 'pers' },
   namensschild: { name: 'Namensschild', icon: '🪧', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'pers' },
   jahrestagskalender: { name: 'Jahrestags-Kalender', icon: '📅', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'pers' },

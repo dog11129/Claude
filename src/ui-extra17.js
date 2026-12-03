@@ -41,7 +41,7 @@ function garten(s) {
 }
 
 function farben(s) {
-  let h = head(s, 'farben', 'Buongiorno! Farben sind Gefühle. Was ihr bei mir kauft, gehört euch für immer – in jedem Zimmer, so oft ihr wollt (Handy ➜ Traumhaus ➜ Tapete bzw. Fenster).',
+  let h = head(s, 'farben', 'Buongiorno! Farben sind Gefühle. Was ihr bei mir kauft, gehört euch für immer – in jedem Zimmer, so oft ihr wollt (Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Tapete bzw. Fenster).',
     [, 'Rosé-Damast, Weißer Marmor und das Abendrot', 'Meerjungfrau-Schuppen und das Sternenzelt', 'Efeu-Ranken, Mosaik und das Traumlicht', 'Goldstuck und das Kerzenmeer']);
   if (!shopOpen(s, 'farben')) return h + closed(s, 'farben');
   const T = E21.tierOf(s, 'farben'), KIND = { wall: '🖌️ Tapete', floor: '🪵 Boden', light: '💡 Licht' };

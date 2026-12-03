@@ -32,7 +32,7 @@ export function hunt(s, a, out) {
     if (s.hunts.filter(h => !h.found).length >= HUNT_MAX) { out.msg = '🔍 Gerade sind genug Schätze versteckt.'; return false; }
     S.takeInvX(s, a.item, 1);
     s.hunts.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 999), who: me, by: String(a.name || 'Gast').slice(0, 16), x: Math.round(a.x * 2) / 2, z: Math.round(a.z * 2) / 2, item: a.item, clue, day: s.day });
-    out.msg = '🔍 Versteckt! Die anderen sehen jetzt deinen Hinweis (Handy ➜ Suche).';
+    out.msg = '🔍 Versteckt! Die anderen sehen jetzt deinen Hinweis (Handy ➜ Natur & Entdecken ➜ Suche).';
     out.snd = 'till';
     return true;
   }

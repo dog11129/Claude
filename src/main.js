@@ -1503,6 +1503,7 @@ const panels = new Panels({
     if (kind.startsWith('x:')) { uiX(kind.slice(2), d); return; } // Inselleben 14 (client/fun10.js)
     if (kind.startsWith('y:')) { uiY(kind.slice(2), d); return; } // Inselleben 15 (client/fun11.js)
     if (kind === 'app') openApp(d.app);
+    if (kind === 'phonedir') { G.phoneDir = d.dir || null; panels.sig = null; $('pbody').scrollTop = 0; play('click'); } // Handy-Ordner auf/zu
     if (kind === 'phdel' && confirm('Foto löschen?')) { photos.del(+d.id).then(() => { const g = $('photogrid'); if (g) delete g.dataset.done; }); }
     if (kind === 'phsave') photos.get(+d.id).then(p => p && shareImage(p.url, `kuschelinsel-tag${p.day || ''}.jpg`));
     if (kind === 'phcard') { G.cardFor = +d.id; const g = $('photogrid'); if (g) delete g.dataset.done; $('pbody').scrollTop = 0; }
@@ -1649,12 +1650,14 @@ function toggleSky(on = !G.skyView) {
 $('skybtn').onclick = () => { toggleSky(); play('click'); };
 function togglePanel(kind, tab) {
   interrupt();
+  if (kind === 'phone' && G) G.phoneDir = null; // Handy-Knopf: immer auf der Startseite beginnen
   if (panels.open === kind && !tab) panels.close(); else { panels.show(kind, tab); play('click'); }
 }
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => togglePanel(b.dataset.open);
 $('invite').onclick = () => togglePanel('friends');
 $('questpill').onclick = () => { interrupt(); panels.show('orders', 'quests'); play('click'); };
 $('lvlpill').onclick = () => { interrupt(); panels.show('level21'); play('click'); }; // Levelweg
+$('pback').onclick = () => { panels.show('phone'); play('click'); }; // zurück ins Handy (gleicher Ordner)
 
 // ---------- Fotomodus ----------
 function setPhoto(on) {
@@ -1834,7 +1837,7 @@ actbtn.addEventListener('pointerdown', e => { e.preventDefault(); unlock(); pres
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) actbtn.addEventListener(ev, () => { actHeld = false; });
 
 $('hotbar').onclick = e => { const b = e.target.closest('.slot'); if (b) { select(b.dataset.id); play('click'); } };
-$('hotbar').addEventListener('wheel', e => { // PC: Mausrad über der Leiste scrollt sie seitwärts (Touchpads wischen selbst)
+for (const id of ['hotbar', 'ptabs']) $(id).addEventListener('wheel', e => { // PC: Mausrad blättert seitwärts durch Werkzeugleiste und Fenster-Reiter (Touchpads wischen selbst)
   const bar = e.currentTarget;
   if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || bar.scrollWidth <= bar.clientWidth) return;
   e.preventDefault();

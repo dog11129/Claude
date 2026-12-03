@@ -162,6 +162,6 @@ export function tick15(dt) {
   if (!(G.adv15T > now)) { // ab und zu nachsehen: wartet ein Türchen?
     G.adv15T = now + 60000;
     const day = new Date().toDateString();
-    if (G.adv15Day !== day && E.adventWaiting(s, myKey()) > 0) { G.adv15Day = day; C.toast('🎄 Im Adventskalender wartet ein Türchen auf dich! (📱 Handy ➜ 🎄 Advent)', true); }
+    if (G.adv15Day !== day && E.adventWaiting(s, myKey()) > 0) { G.adv15Day = day; C.toast('🎄 Im Adventskalender wartet ein Türchen auf dich! (📱 Handy ➜ Feste & Spaß ➜ 🎄 Advent)', true); }
   }
 }

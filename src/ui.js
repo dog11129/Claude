@@ -203,6 +203,16 @@ export function phoneApps(s, g) {
   if (h) h[4] = waitingOf(apps).length;
   return apps;
 }
+// Handy-Startseite: das Wichtigste oben, alles andere in Ordnern nach Zweck (Apps, die in keinem Ordner stehen, erscheinen unten)
+const PINNED = ['heute20', 'map', 'shop', 'sell', 'quests', 'level21', 'build', 'news', 'settings'];
+export const FOLDERS = [
+  ['f_home', '🏡', 'Wohnen & Stil', '#ffe0d0', ['haus17', 'ext14', 'housing', 'catalog', 'scat14', 'recipes', 'designer', 'patterns', 'outfits14', 'fashion']],
+  ['f_green', '🌿', 'Natur & Entdecken', '#d9f2e0', ['garden', 'florist', 'nature6', 'petschool', 'w16', 'hunt', 'pirate', 'sky', 'stars']],
+  ['f_coll', '📚', 'Sammeln', '#cfe3ff', ['album', 'museum', 'nature', 'entdecker24', 'stamps', 'goals', 'guide']],
+  ['f_trade', '💰', 'Handel & Aufträge', '#ffe9a8', ['turnip', 'geld19', 'deliv14', 'plus13']],
+  ['f_love', '💞', 'Zu zweit', '#ffd0e0', ['friends', 'emotes', 'herz', 'diary', 'book', 'camera', 'capsule', 'review', 'penpal']],
+  ['f_fun', '🎉', 'Feste & Spaß', '#ffd9a8', ['fests', 'calendar', 'party', 'cookie15', 'advent15', 'kostuem15', 'fairinfo', 'olympia', 'duel', 'band', 'piano', 'fwedit']],
+];
 const waitingOf = apps => apps.filter(a => a[4] && a[0] !== 'guide'); // der Inselführer ist ein Nachschlagebuch, kein Auftrag
 export const waitingCount = (s, g) => phoneApps(s, g).find(a => a[0] === 'heute20')?.[4] || 0; // für den Punkt am Handy-Knopf
 const beds = s => { // [erntereif, durstig]
@@ -362,10 +372,15 @@ const PANELS = {
     return `<div class="note">Was möchtest du mit <b>${esc(p.name)}</b> machen?</div><div class="emogrid">${Object.entries(SOCIAL).filter(([k]) => k !== 'found').map(([k, [e, l]]) => `<button data-ui="soc" data-k="${k}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>`;
   },
   phone(s, g) {
-    const apps = phoneApps(s, g);
+    const by = Object.fromEntries(phoneApps(s, g).map(a => [a[0], a]));
     const hour = 6 + s.dayTime * 18, hh = Math.floor(hour), mm = Math.floor((hour % 1) * 60);
-    return `<div class="phone-top"><b>${s.real ? new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : `${hh}:${String(mm).padStart(2, '0')}`}</b><span>${WEEKDAYS[weekday(s.day)]} · ${esc(s.name)}</span></div>
-      <div class="apps">${apps.map(appBtn).join('')}</div>`;
+    const top = `<div class="phone-top"><b>${s.real ? new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : `${hh}:${String(mm).padStart(2, '0')}`}</b><span>${WEEKDAYS[weekday(s.day)]} · ${esc(s.name)}</span></div>`;
+    const dir = FOLDERS.find(f => f[0] === g.phoneDir);
+    if (dir) return `${top}<div class="phone-dir"><button class="back" data-ui="phonedir" data-dir="" title="Zurück">←</button><b>${dir[1]} ${dir[2]}</b></div>
+      <div class="apps">${dir[4].map(id => by[id]).filter(Boolean).map(appBtn).join('')}</div>`;
+    const inDir = new Set([...PINNED, ...FOLDERS.flatMap(f => f[4])]);
+    const folders = FOLDERS.map(([id, ic, l, c, ids]) => { const list = ids.map(i => by[i]).filter(Boolean); return list.length && `<button data-ui="phonedir" data-dir="${id}" title="${l}: ${list.map(a => a[2]).join(', ')}"><span class="ai fold" style="background:${c}">${list.slice(0, 4).map(a => `<em>${a[1]}</em>`).join('')}${waitingOf(list).length ? `<i>${waitingOf(list).length}</i>` : ''}</span><small class="fl">${l}</small></button>`; });
+    return `${top}<div class="apps">${PINNED.map(id => by[id]).filter(Boolean).map(appBtn).join('')}${folders.filter(Boolean).join('')}${Object.values(by).filter(a => !inDir.has(a[0])).map(appBtn).join('')}</div>`;
   },
   map(s) {
     return `<div class="mapwrap"><canvas id="mapcv" width="480" height="480"></canvas></div>
@@ -938,6 +953,8 @@ export class Panels {
     });
   }
   show(kind, tab) {
+    if (kind !== this.open) this.back = kind !== 'phone' && (this.open === 'phone' || !!(this.open && this.back)); // aus dem Handy geöffnet: ← führt zurück
+    $('pback').classList.toggle('hidden', !this.back);
     this.open = kind;
     if (tab) this.tab = tab;
     if (TABS[kind] && !TABS[kind].some(t => t[0] === this.tab)) this.tab = TABS[kind][0][0];
@@ -952,6 +969,7 @@ export class Panels {
   }
   close() {
     this.open = null;
+    this.back = false;
     $('panel').classList.add('hidden');
   }
   // Nur neu zeichnen, wenn sich etwas Sichtbares geändert hat (Scroll-Position bleibt erhalten).
@@ -960,7 +978,7 @@ export class Panels {
     const now = performance.now(); // höchstens 5× pro Sekunde prüfen (sig = null erzwingt sofort)
     if (this.sig && now - (this.checked || 0) < 200) return;
     this.checked = now;
-    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s)] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open)]);
+    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s), g.phoneDir] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open)]);
     if (sig === this.sig) return;
     // Während man schreibt (Brief, Tagebuch), nicht neu zeichnen – sonst wäre der Text weg
     if (this.sig && this.open === this.sigOpen && [...$('pbody').querySelectorAll('input:not([type=range]):not([type=file]), textarea')].some(i => i.value || i === document.activeElement)) return;

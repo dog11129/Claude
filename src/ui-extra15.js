@@ -23,7 +23,7 @@ export function turnip20(s) {
 function heute(s, g, tab, extra = '') { // extra: „Wartet auf euch“ aus ui.js
   const Ev = E.eventOf(s.day), P = E.progress(s), done = E.eventDone(s), paid = E.eventPaid(s), wd = weekday(s.day), D = s.t20?.drift;
   let h = Ev ? hero(`${WEEKDAYS[wd]} · Tag ${s.day}`, `${Ev[1]} ${Ev[2]}`, `${Ev[3]} Belohnung: ${fmt(Ev[6])} Taler${Ev[7] ? ' – und Herzpunkte, wenn ihr beide dabei wart' : ''}.`)
-    : hero(`${WEEKDAYS[wd]} · Tag ${s.day}`, S.festOf(s.day) ? `🎉 ${FESTS[S.festOf(s.day)]?.name || 'Festtag'}` : '☀️ Ein ruhiger Tag', S.festOf(s.day) ? 'Heute gehört der Tag dem Fest – schaut im Handy unter Feste.' : 'Heute steht nichts Besonderes an. Zeit für alles, was liegen geblieben ist.');
+    : hero(`${WEEKDAYS[wd]} · Tag ${s.day}`, S.festOf(s.day) ? `🎉 ${FESTS[S.festOf(s.day)]?.name || 'Festtag'}` : '☀️ Ein ruhiger Tag', S.festOf(s.day) ? 'Heute gehört der Tag dem Fest – schaut im Handy unter Feste & Spaß ➜ Feste.' : 'Heute steht nichts Besonderes an. Zeit für alles, was liegen geblieben ist.');
   if (Ev) h += (Ev[7] ? '' : bar(P.n, P.max)) + `<div class="pattools">${paid ? '<span class="lv">✓ Belohnung abgeholt</span>' : btn(`🪙 Belohnung abholen (${fmt(Ev[6])})`, { t: 'event20', op: 'claim' }, 'pink', !done)}</div>`;
   h += extra;
   const left = D?.day === s.day ? D.list.filter((_, i) => !D.got[i]).length : 0;

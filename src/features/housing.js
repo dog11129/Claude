@@ -1,4 +1,4 @@
-// Teil von extras7.js – Neue Nachbarn: jede Woche drei Bewerbungen (Handy ➜ Wohnen), einer bekommt das Grundstück.
+// Teil von extras7.js – Neue Nachbarn: jede Woche drei Bewerbungen (Handy ➜ Wohnen & Stil ➜ Wohnen), einer bekommt das Grundstück.
 // Am Einzugstag stehen Umzugskartons herum – wer hilft, sie ins Häuschen zu tragen?
 import * as S from '../state.js';
 import * as X from '../extras.js';

@@ -42,6 +42,12 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
+### 📱 Aufgeräumtes Handy
+- **Ordner statt 60 Apps:** Oben das Wichtigste (🎪 Heute, Karte, Bestellen, Taschen, Inselbuch, ⭐ Levelweg, Bauen, Zeitung, Optionen), darunter sechs Ordner nach Zweck: 🏡 **Wohnen & Stil** (Traumhaus, Fassade, Kataloge, Rezepte, Wege, Muster, Outfits, Mode …), 🌿 **Natur & Entdecken** (Gärtnerei, Blumen, Tiere, Schnitzeljagd, Seekarte, Himmel, Sternbilder …), 📚 **Sammeln** (Sammelbuch, Museum, Naturbuch, Entdecker, Stempel, Erfolge, Inselführer), 💰 **Handel & Aufträge** (Rübenkurs, Einnahmen, Lieferdienst, Fleißkärtchen), 💞 **Zu zweit** (Freunde, Gefühle, Herzensbuch, Tagebuch, Fotobuch, Kamera, Zeitkapsel, Rückblick, Post) und 🎉 **Feste & Spaß** (Feste, Kalender, Party, Glückskeks, Advent, Rummel, Olympiade, Duell, Band, Melodie, Feuerwerk). Jeder Ordner zeigt, wie viele Apps darin etwas für euch haben.
+- **← Zurück:** Jedes Fenster, das aus dem Handy geöffnet wurde, hat oben links einen Pfeil zurück – genau in den Ordner, aus dem ihr kamt. Der Handy-Knopf startet immer auf der Startseite.
+- **Reiter mit dem Mausrad:** Am PC blättert das Mausrad über den Reitern eines Fensters (z. B. im Laden) seitwärts.
+- Alle Hinweise nennen den neuen Weg, z. B. „📱 Handy ➜ Feste & Spaß ➜ 🎄 Advent“.
+
 ### ✨ Feinschliff – rundere Abläufe ohne neue Baustellen
 - **🎪 Heute sammelt, was wartet:** Oben steht „📋 Wartet auf euch“ mit jeder App, die gerade einen Punkt hat (antippen öffnet sie), dazu erntereife und durstige Beete. Der Punkt am Handy-Knopf zählt, wie viele Apps etwas für euch haben; alle Punkte zeigen jetzt Zahlen (oder ❗).
 - **Ruhigere Meldungen:** Mehrere Erfolge auf einmal kommen als eine Meldung mit der Summe; gleiche Meldungen stapeln sich nicht. Bei offenem Fenster bleiben höchstens zwei Meldungen sichtbar, der Einführungs-Kasten wartet.
@@ -119,7 +125,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - Behoben: Steht etwas Aufgestelltes direkt neben einer Stempelstelle, drängelt sich die Stempelstelle nicht mehr vor.
 
 ### ⛵ Neue Ufer (Inselleben 19)
-- **Pension:** Ein Gästezimmer mit Bett bringt jeden Morgen Miete – je wohnlicher eingerichtet, desto mehr Sterne und Taler (etwa 550 bis 2.200 je Nacht). Jeder Gast hat einen Wunsch (viel Grün, Bilder an der Wand, Kuscheltiere …); ist er erfüllt, zahlt er die Hälfte obendrauf. Kasse und Gästebuch: Handy ➜ 💰 Einnahmen.
+- **Pension:** Ein Gästezimmer mit Bett bringt jeden Morgen Miete – je wohnlicher eingerichtet, desto mehr Sterne und Taler (etwa 550 bis 2.200 je Nacht). Jeder Gast hat einen Wunsch (viel Grün, Bilder an der Wand, Kuscheltiere …); ist er erfüllt, zahlt er die Hälfte obendrauf. Kasse und Gästebuch: Handy ➜ Handel & Aufträge ➜ 💰 Einnahmen.
 - **🏖️ Sonnenbucht (neuer Ort):** Seekarte bei Käpt'n Flossi am Steg (60.000 Taler, danach fährt das Boot kostenlos). Eine Bucht mit Bohlenweg, Palmen, Rezeption und drei Bauplätzen für Ferienhäuser (45.000 / 65.000 / 90.000 Taler). Jedes Ferienhaus ist ein eigenes Zimmer zum Einrichten – mit Tapeten, Fenstern, Licht und Vergrößern wie im Haus – und bringt Miete wie das Gästezimmer.
 - **🍎 Sonnenhang (neuer Ort):** Seekarte 40.000 Taler. 18 Obstbäume auf Terrassen tragen jeden Tag je zwei Früchte; was hängen bleibt, pflückt der Erntehelfer am nächsten Morgen in die Kiste. **Hugos Ankauf** sucht jeden Tag zwei Warengruppen (Obst, Gemüse & Pilze, Fisch, Käfer, Gekochtes) und zahlt dafür 40 % mehr – bis zu 60 Stück am Tag.
 - **🏭 Betriebe in den bestehenden Gebieten:** Sägewerk im Kiefernwald (Holz, Harz), Imkerei auf der Blütenwiese (Honig), Schmelzhütte in der Kristallhöhle (Stein, Eisen). Am Bauplatz bauen, zweimal ausbauen; der Ertrag wartet bis zu drei Tage in der Kiste und lässt sich von überall abholen oder gleich verkaufen.
@@ -129,7 +135,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 ### 🪴 Wohnglück (Inselleben 18)
 - **Deko auf Möbeln:** Kleine Deko (Vasen, Lampen, Bücher, Kuscheltiere, Geschirr … 109 Stücke) lässt sich auf Tische, Kommoden, Regale, Schränke und Betten stellen – im Baumodus einfach auf das Möbelstück tippen. 46 Möbel haben eine Abstellfläche, eins je Feld; ein Tisch mit zwei Feldern trägt also zwei Stücke. Wer den Tisch aufhebt, bekommt alles mit in die Tasche. Die Maße stammen aus den echten 3D-Modellen (`tools/furni-tops.cjs`); ältere Stücke mit eigenem Tischchen (Nachttischlampe, Tulpenvase, Schreibmaschine) zeigen auf einer Abstellfläche nur den Teil darüber.
 - **Teppiche unter Möbeln:** Teppich wählen und auf das Feld des Möbelstücks tippen – er liegt darunter. Möbel und Deko lassen sich umgekehrt auch auf Teppiche stellen.
-- **Jede Wand ihre Tapete:** Rückwand, linke und rechte Wand lassen sich einzeln tapezieren (Handy ➜ Traumhaus ➜ Tapete & Boden).
+- **Jede Wand ihre Tapete:** Rückwand, linke und rechte Wand lassen sich einzeln tapezieren (Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Tapete & Boden).
 - **Fenster, Vorhänge, Licht:** sechs Fensterformen (Sprossenfenster, Rundbogen, Bullauge, Rautengitter, Panorama, ohne), zehn Vorhangfarben und acht Lichtstimmungen (Kerzenschein, Goldene Stunde, Rosenlicht, Mondlicht …) – für jedes Zimmer einzeln. Das Zimmerlicht brennt jetzt auch nachts in allen Extra-Zimmern.
 - **Persönliches:** Fußmatte und Holzschild mit euren Namen, ein Wandkalender mit eurem Jahrestag und euer Lieblingstier als Kuscheltier (Hund, Katze, Hase, Meerschweinchen oder Vogel in acht Fellfarben, mit Namen).
 - **Vier weitere Zimmer:** Bibliothek, Ankleidezimmer, Spielzimmer und Gästezimmer – zusammen mit dem Haus sind es jetzt zwölf Räume.
@@ -173,7 +179,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **Wege mit runden Ecken:** Vier neue Sorten (Kiesweg, Sandsteinplatten, Kopfsteinpflaster, Blumen-Mosaik) – und alle Wege, auch die alten, bekommen von selbst runde Ecken und einen Rand.
 - **Gelände formen:** Im Baumodus unter „Gelände“ grabt ihr Wasser (nebeneinander wird es ein Teich oder Bach, mit Seerosen) und schüttet Hügel auf. Über euer Wasser führen **Holzsteg** und **Steinbrücke**, auf die Hügel **Holz- und Steintreppen**. Auf Hügeln darf Deko stehen.
 - **Laternen mit Lichtkreis:** Straßenlaterne, Doppel-Laterne, Wegleuchte und Lampion-Pfahl gehen abends an – alle leuchtenden Sachen werfen jetzt einen warmen Lichtkreis auf den Boden.
-- **Hausfassade:** Dachfarbe, Haustür, Fensterläden, Blumenkästen, Hausnummer und Türkranz (Handy ➜ Fassade).
+- **Hausfassade:** Dachfarbe, Haustür, Fensterläden, Blumenkästen, Hausnummer und Türkranz (Handy ➜ Wohnen & Stil ➜ Fassade).
 - **Liebesschloss-Brücke:** An der Flussbrücke hängt ihr Schlösser mit euren Anfangsbuchstaben auf – eins am Tag, in acht Farben, für immer.
 - **Kuschelecke:** Hängesessel für zwei, Hängematte für zwei und Sternguck-Decke – setzt euch nebeneinander, nach ein paar Sekunden nickt ihr zusammen ein (Herzpunkte).
 - **Saisonkatalog:** Zehn Sachen je Jahreszeit (Deko und Möbel), die es nur in dieser Jahreszeit gibt.
@@ -272,9 +278,9 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 ### 💍 Inselleben 8
 - **🌅 Klippenbank:** Mira schickt euch eine Bank per Post. An die Ostküste stellen (dort geht die Sonne unter) und zwischen 17:30 und 20:30 Uhr zu zweit hinsetzen: Die Kamera schwenkt hinter euch, Herzen steigen auf, und es gibt eine Seite im Fotobuch. Nach drei gemeinsamen Sonnenuntergängen malt Mira euch ein Abendrot-Bild.
 - **💒 Inselhochzeit:** Die Inselkapelle ist ein neues Rathaus-Projekt (48.000 Taler). Zu zweit davor „Hochzeit feiern“: Alle Nachbarn setzen sich in Reihen, Mira hält eine kleine Rede und stellt die Frage – beide drücken ✋ „Ja, ich will!“. Dann Ringe für beide Taschen, Herz-Feuerwerk, Blütenblätter und ein Hochzeitsfoto im Fotobuch. Der Hochzeitstag landet im Kalender (mit Feuerwerk), es gibt einen Brautschleier zum Anziehen, und später könnt ihr die Gelübde erneuern.
-- **🏆 Duell der Woche** (Handy ➜ Duell): Jede Woche eine andere Disziplin – Fische, Krabbeltiere, Obst, Muscheln, Holz, Ausgraben, Ernte. Gezählt wird für jede/n einzeln; wer am Wochenende vorne liegt, bekommt den Duell-Pokal und 3.000 Taler für die Inselkasse. Wer die Führung übernimmt, bekommt eine Meldung.
+- **🏆 Duell der Woche** (Handy ➜ Feste & Spaß ➜ Duell): Jede Woche eine andere Disziplin – Fische, Krabbeltiere, Obst, Muscheln, Holz, Ausgraben, Ernte. Gezählt wird für jede/n einzeln; wer am Wochenende vorne liegt, bekommt den Duell-Pokal und 3.000 Taler für die Inselkasse. Wer die Führung übernimmt, bekommt eine Meldung.
 - **🌙 Traumwelt:** Ab 18 Uhr im Bett ✋ drücken (statt gleich durchzuschlafen): Ihr wacht auf schwebenden Wolkeninseln mit Wolkenbrücken auf. Jede Nacht glitzern zehn neue 🌠 Traumsterne, Mondschaf Luna tauscht sie gegen Traum-Möbel (Traumfänger, Traum-Mobile, Wolkenlampe, Mondteppich, Kuschelschaf Luna). Auf der Erinnerungsinsel schweben eure letzten Fotobuch-Seiten, daneben steht eure Insel als Miniatur. Am großen Kissen wacht ihr wieder im Bett auf. (Wer im Bett liegt, hat jetzt ein paar Sekunden Zeit, bevor die Nacht übersprungen wird.)
-- **🏄 Surfen:** Käpt'n Flossi schickt euch ein Surfbrett (ab Level 2). Brett in die Hand nehmen, am Strand aufs Meer schauen und ✋ – oder das aufgestellte Brett antippen. 60 Sekunden auf der Welle: halten = hoch, loslassen = runter, über die Kante springen und in der Luft tippen = Dreher (sauber landen!). Muscheln und Sterne geben Extrapunkte, die ersten fünf Ritte am Tag Taler, ab 2.500 Punkten eine Medaille. Bestleistungen und Inselrekord stehen im Handy ➜ Duell.
+- **🏄 Surfen:** Käpt'n Flossi schickt euch ein Surfbrett (ab Level 2). Brett in die Hand nehmen, am Strand aufs Meer schauen und ✋ – oder das aufgestellte Brett antippen. 60 Sekunden auf der Welle: halten = hoch, loslassen = runter, über die Kante springen und in der Luft tippen = Dreher (sauber landen!). Muscheln und Sterne geben Extrapunkte, die ersten fünf Ritte am Tag Taler, ab 2.500 Punkten eine Medaille. Bestleistungen und Inselrekord stehen im Handy ➜ Feste & Spaß ➜ Duell.
 - Die neuen Modelle (Bank, Kapelle, Pokal, Traum-Möbel, Schleier) kommen noch aus dem Spiel-Code und haben eigene Icons; eine Blender-Fassung kann später folgen.
 
 ### 🪷 Inselleben 7
@@ -282,12 +288,12 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **🎋 Bambushain:** Am Nordrand des Kiefernwalds öffnet ihr das Bambustor (30.000 Taler + 20 Holz). Bambus (Axt), Bambussprossen (Schaufel, jeden Tag woanders), Steinlaternen, ein Wasserspiel, das „Klack!“ macht, und das Teehaus mit Wanda: Teezeremonie in drei Schritten (Wasser auf 80 °C, schaumig schlagen, ruhig servieren). Drei vollkommene Zeremonien = Tee-Set. Neue Baupläne: Bambuszaun, Bambuslampe; neues Gericht: Sprossenpfanne.
 - **🌈 Wetter-Abenteuer:** Am Morgen nach Regen endet der Regenbogen irgendwo auf der Insel – dort mit der Schaufel nach dem Goldtopf graben (bis 13 Uhr). Nach Gewittern liegen Blitzsteine herum (Blitzlampe), an Nebelmorgen schweben Irrlichter über die Insel (Kescher, drei werden zur Irrlicht-Laterne).
 - **🏮 Laternenumzug** (Herbst, Freitag, ab 18 Uhr): Laterne basteln oder von Mira holen, auf der Westseite des Dorfplatzes losgehen – alle Nachbarn laufen singend hinterher, auch bei den Mitspielern.
-- **🎆 Silvesternacht** (letzter Tag des Jahres, ab 22 Uhr): Im Handy ➜ Feuerwerk bis zu drei eigene Raketen gestalten (Farbe, Form: Kugel, Herz, Stern, Ring, Trauerweide, Höhe). Auf der Ostseite des Dorfplatzes den Countdown starten – 10 … 1 – und alle Raketen aller Mitspieler steigen auf. Dazu eine Neujahrsglocke.
+- **🎆 Silvesternacht** (letzter Tag des Jahres, ab 22 Uhr): Im Handy ➜ Feste & Spaß ➜ Feuerwerk bis zu drei eigene Raketen gestalten (Farbe, Form: Kugel, Herz, Stern, Ring, Trauerweide, Höhe). Auf der Ostseite des Dorfplatzes den Countdown starten – 10 … 1 – und alle Raketen aller Mitspieler steigen auf. Dazu eine Neujahrsglocke.
 - **🤸 Morgengymnastik:** Jeden Morgen 6–8:30 Uhr vor dem Dorfbaum – Mira turnt vor, die Nachbarn stehen in Reihen, ihr macht die acht Bewegungen im Takt nach. Ein Stempel pro Morgen, zehn Stempel = Gymnastikmatte.
 - **🐦 Nistkästen** (Krämerladen): in die Nähe von Bäumen stellen – Kohlmeisen, Blaumeisen, Spatzen oder Rotkehlchen ziehen ein, brüten, die Küken schlüpfen und werden flügge (eine Feder bleibt).
-- **🏡 Neue Nachbarn:** Handy ➜ Wohnen zeigt jede Woche drei Bewerbungsbriefe. Einem sagt ihr zu, stellt das Grundstück auf – und am Einzugstag stehen Umzugskartons vor dem Häuschen, die ihr hineintragt (alle Mitspieler sehen, wer gerade einen trägt).
+- **🏡 Neue Nachbarn:** Handy ➜ Wohnen & Stil ➜ Wohnen zeigt jede Woche drei Bewerbungsbriefe. Einem sagt ihr zu, stellt das Grundstück auf – und am Einzugstag stehen Umzugskartons vor dem Häuschen, die ihr hineintragt (alle Mitspieler sehen, wer gerade einen trägt).
 - **🧺 Bauernmarkt:** Marktstand (Krämerladen) aufstellen und samstags 8–15 Uhr bis zu sechs Sorten auslegen. Die Nachbarn kaufen über den Vormittag; was sie sich wünschen, geht schneller weg und bringt doppelt so viel. Der Rest kommt zurück in die Tasche.
-- **📅 Insel-Kalender:** Handy ➜ Kalender listet Feste, Geburtstage, Jahrmarkt, Märkte und Konzerte der nächsten drei Wochen. Mit „🕰️ Echte Uhrzeit“ lassen sich die Termine als .ics-Datei in den Handy-Kalender übernehmen.
+- **📅 Insel-Kalender:** Handy ➜ Feste & Spaß ➜ Kalender listet Feste, Geburtstage, Jahrmarkt, Märkte und Konzerte der nächsten drei Wochen. Mit „🕰️ Echte Uhrzeit“ lassen sich die Termine als .ics-Datei in den Handy-Kalender übernehmen.
 - **📽️ Jahresrückblick:** Am Ende jedes Inseljahres (28 Tage) gibt es eine Diashow mit euren Fotos, Tagebuch-Erinnerungen, Zahlen (Fische, Insekten, Ernte, Taler …) und den besten Freunden.
 - **🎮 Controller am PC:** Linker Stick laufen, rechter Stick Kamera, A Aktion, B zurück, X Tasche, Y Handy, LB/RB Werkzeug (im Baumodus drehen), RT rennen, LT Karte, Back Baumodus, Start Menü. In Fenstern springt man mit dem Steuerkreuz von Knopf zu Knopf.
 - **♿ Barrierefreiheit** (⚙️ → Optionen): Textgröße, Farbenblind-Hilfe (✔/✖-Zeichen und kräftigere Farben im Baumodus), hoher Kontrast und ein Linkshänder-Layout (Steuerkreuz rechts, Aktionsknopf links).
@@ -303,7 +309,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **🦔 Wildtiere:** Igel (abends unter einem Obstbaum), Eichhörnchen (tagsüber) und Enten am Teich. Jeden Tag füttern – nach fünf Tagen sind sie zahm, kommen in den Garten und lassen morgens kleine Geschenke da.
 - **✂️ Obstbäume veredeln:** Mit dem Veredelungsmesser eine zweite Sorte aufpfropfen; nach zwei Tagen trägt der Baum beide – und manche Paare bringen ganz neue Früchte (Birnapfel, Kirschpfirsich, Sonnenpfirsich, Rubinapfel, Goldbirne).
 - **🧺 Picknick & 🚲 Tandem:** Auf der Picknickdecke ein Gericht auslegen, drei Nachbarn setzen sich dazu. Auf dem Tandem kann ein Freund hinten aufsitzen.
-- **🎸 Inselband:** Handy ➜ Band – Gitarre, Trommel, Flöte oder Glockenspiel im Takt üben; abends ab 19 Uhr steht die Band auf dem Dorfplatz, und ihr gebt das Konzert. Mehr verschiedene Instrumente = mehr Punkte.
+- **🎸 Inselband:** Handy ➜ Feste & Spaß ➜ Band – Gitarre, Trommel, Flöte oder Glockenspiel im Takt üben; abends ab 19 Uhr steht die Band auf dem Dorfplatz, und ihr gebt das Konzert. Mehr verschiedene Instrumente = mehr Punkte.
 - **👣 Einstieg für Neue:** Auf neuen Inseln führt Mira durch die ersten Schritte (laufen, Bäume schütteln, Obst sammeln, pflanzen, Nachbarn begrüßen). Bis dahin sind nur die wichtigsten Knöpfe zu sehen; überspringen geht jederzeit. Alte Spielstände bleiben, wie sie sind.
 - **🎶 Musik je Ort:** Hochsee, Vulkan, Grotte, Höhlen-Tiefen, Riff, Wrack, Tropeninsel, Bummelgasse, Jahrmarkt, Dachboden, Keller und Baumhaus haben eine eigene Stimmung.
 - **📱 Schneller auf dem Handy:** Bummelgasse und Tropeninsel werden erst gebaut, wenn man hinkommt; Nachbarn und Tiere außer Sicht werden nicht animiert; schwächere Geräte starten mit der Grafikstufe „Niedrig“.
@@ -316,7 +322,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **🏺 Töpferei:** Töpferscheibe aufstellen, aus 2 Lehm Vase, Schale, Tasse oder Krug formen, Glasur wählen – über Nacht im Ofen, morgens im Briefkasten.
 - **🟫 Kompost & Regenwürmer:** Unkraut, Äste, Obst und Gemüse in den Komposter, morgens Kompost (lässt Beete schneller wachsen) und Regenwürmer (Köder: Goldfische beißen öfter).
 - **🫙 Einmachküche:** Erdbeermarmelade, Apfelmus, Traubensaft, Kirschkompott und eingelegte Möhren in der Gartenküche – mehr wert als frisch. Dazu ein Vorratsregal fürs Haus.
-- **💐 Blumenladen:** Handy ➜ Blumen. Jeden Tag zwei Bestellungen der Nachbarn – Sträuße in den gewünschten Farben binden.
+- **💐 Blumenladen:** Handy ➜ Natur & Entdecken ➜ Blumen. Jeden Tag zwei Bestellungen der Nachbarn – Sträuße in den gewünschten Farben binden.
 - **✨ Glühwürmchen-Nächte:** Im Sommer nachts Glühwürmchen fangen; mit einem Edelstein wird daraus an der Werkbank eine Glühlaterne.
 - **🐴 Ponyhof:** Ponystall (ab Level 3) – taufen, füttern, striegeln, dann in der Leiste das Pony wählen und über die Insel reiten (schneller als zu Fuß, die anderen sehen es).
 - **🐾 Haustierschule:** Fünf Tricks, jeden Tag einmal üben – nach drei Tagen sitzt einer. Ab drei Tricks gibt es eine Show für die Nachbarn.
@@ -327,7 +333,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **🚂 Bimmelbahn** (Rathaus-Projekt Bahnhof): einmal rund um die ganze Insel; aussteigen jederzeit mit der Aktionstaste.
 - **🎣 Hochsee-Angeln** mit Käpt'n Flossi (ab Level 3): auf dem Boot an die Reling, die Leine in der grünen Spannung halten – Thunfisch, Schwertfisch, Mondfisch, Segelfisch, Goldmakrele.
 - **🗼 Leuchtturm-Nächte:** Nachts mit dem Lichtstrahl Schiffe in den Hafen lotsen. Am nächsten Tag kommt ein dankbarer Händler mit seltenen Sachen.
-- **📮 Brieffreunde:** Handy ➜ Post – Briefe (mit Geschenk) an andere Inseln per Insel-Code. Der Host verschickt und holt die Post über den eigenen Server.
+- **📮 Brieffreunde:** Handy ➜ Zu zweit ➜ Post – Briefe (mit Geschenk) an andere Inseln per Insel-Code. Der Host verschickt und holt die Post über den eigenen Server.
 - **🎉 Geburtstagsparty:** Für den nächsten Nachbarn-Geburtstag Deko, Kuchen und bis zu drei Gäste planen – am Tag selbst die Überraschung starten.
 - Neue Kapitel der Insel-Geschichte (Kleine Gärtner, Gläser für den Winter, Blumengrüße) und Tagesaufgaben (Strauß, Ausritt, großer Fisch, Medaille, Schiff gelotst).
 
@@ -348,7 +354,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **📚 Bibliothek** (Rathaus-Projekt): jeden Tag ein Rätselbuch, 20 Bücher fürs Regal, abends Lesestunde für alle Nachbarn.
 - **📻 Inselradio** (Möbel): Nachbarn moderieren mit Nachrichten aus eurer Insel, Wunschlieder und eure Inselmelodie.
 - **📖 Gästebuch** (Deko): Einträge mit Stempel und kleiner Zeichnung; manchmal schreibt ein Nachbar hinein.
-- **👗 Modenschau:** jeden Tag ein Thema, drei Nachbarn vergeben Sterne (Handy ➜ Mode).
+- **👗 Modenschau:** jeden Tag ein Thema, drei Nachbarn vergeben Sterne (Handy ➜ Wohnen & Stil ➜ Mode).
 - **🌷 Gartenwettbewerb:** Am letzten Tag jeder Jahreszeit bewertet die Jury Blumen, Sorten, Farben und Deko.
 - **🎃 Riesengemüse:** Reife Kürbisse, Melonen und Kartoffeln gießen und mit Riesendünger füttern – beim Kürbisfest wird gewogen.
 
@@ -360,7 +366,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **Edelsteinadern** in jeder Ebene, jeden Morgen wieder voll (Schaufel): vier neue Edelsteine fürs Museum – Mondstein, Topas, Smaragd und der seltene Regenbogenkristall. Dazu zwei Kapitel der Insel-Geschichte und eine Tagesaufgabe.
 
 ### 🧭 Inselführer, Feinschliff & schnellere Verbindung
-- **📘 Inselführer** (Handy ➜ Inselführer): alles, was es auf der Insel gibt – nach Bereichen, mit kurzer Anleitung, wie man anfängt, und einem Häkchen für alles, was ihr schon entdeckt habt.
+- **📘 Inselführer** (Handy ➜ Sammeln ➜ Inselführer): alles, was es auf der Insel gibt – nach Bereichen, mit kurzer Anleitung, wie man anfängt, und einem Häkchen für alles, was ihr schon entdeckt habt.
 - **Neue Kapitel & Tagesaufgaben:** 8 weitere Kapitel der Insel-Geschichte (Sandkünstler, Spieleabend, Grillmeister, Unter Wasser, Das Geheimnis der gelben Boje, Sternenhimmel, Gute Nachbarn, Inselfotograf) und 7 neue Tagesaufgaben für Hof, Grill, Spieltisch, Wrack, Tauchen und Drachen – die erscheinen nur, wenn ihr das Nötige schon habt.
 - **Eigene Geräusche** für Ballonbrenner, Lagerfeuer-Knistern, Blubbern beim Tauchen, Schlösser, Memory-Karten und die Gondel; unter Wasser und am Grill klingt die Umgebung anders.
 - **Ausgewogener:** Ballonfahrt 1000 Taler, gegrillte Sachen etwas günstiger, Siege gegen Nachbarn bringen höchstens dreimal am Tag Taler. Behoben: Nach einem Sieg des ersten Spielers ging „Vier gewinnt“ weiter.
@@ -374,7 +380,7 @@ Kiefernwald, Blütenwiese, Kristallhöhle, Sonnenbucht, Sonnenhang und Blütenin
 - **🎲 Spieleabend** (Spieltisch im Krämerladen): Vier gewinnt und Memory gegen einen Nachbarn oder einen Mitspieler. Die Nachbarn spielen unterschiedlich gut – Wanda ist kaum zu schlagen. Siege bringen Taler und Freundschaft.
 - **📸 Fotowettbewerb:** Jede Woche ein Thema (Blumenpracht, Abendrot, Freunde, Nachtzauber, Tierisch, Am Strand, Wetterwunder, Gemütliches Zuhause). Im Fotomodus auf 🏆 tippen, sonntags früh bewerten drei Nachbarn mit Sternen und Kommentaren. Der Sieg bringt den Foto-Pokal. Alles unter 📸 Fotobuch ➜ 🏆 Wettbewerb.
 - **🔥 Grillabend:** Mit dem Strandgrill Fisch, Mais, Kartoffeln, Gemüse, Äpfel und Stockbrot grillen. Wer abends ab 17:30 Uhr drei Sachen grillt, lockt alle Nachbarn an: Sie setzen sich im Kreis um den Grill und singen.
-- **✨ Sternbilder** (Handy ➜ Sternbilder): Helle Sterne zu eigenen Sternbildern verbinden und benennen – sie leuchten danach jede Nacht am Himmel (🔭).
+- **✨ Sternbilder** (Handy ➜ Natur & Entdecken ➜ Sternbilder): Helle Sterne zu eigenen Sternbildern verbinden und benennen – sie leuchten danach jede Nacht am Himmel (🔭).
 - **🏠 Nachbarzimmer einrichten:** Ab 3 Herzen laden die Nachbarn dich zu sich ein (an ihre Haustür gehen). Im 🔨 Baumodus richtest du ihr Zimmer mit deinen Möbeln ein. Jeder Nachbar hat drei Einrichtungswünsche („🏠 Schau mal!“ im Gespräch) – am Ende gibt es die Traumlampe.
 - **Viel Neues zum Dekorieren:** 10 neue Blumen (Gänseblümchen, Ringelblume, Vergissmeinnicht, Narzisse, Nelke, Margerite, Krokus, Dahlie, Schneeglöckchen, Christrose), 6 neue Gemüse & Früchte (Salat, Erdbeere, Mais, Brokkoli, Weintrauben, Melone), 12 Pflanzen (Farn, Flieder, Rosenstrauch, Bambus, Kakteen, Kübelpalme, Blumenkübel, Kräuterbeet, Efeusäule, Zierkürbisse, Seerosenbecken, Trauerweide), 18 Deko-Sachen (Schaukel, Wippe, Rutsche, Sandkasten, Vogeltränke, Windrad, Wegweiser, Laternenkette, Steinlaterne, Lagerfeuer, Strandkorb, Vogelscheuche, Leiterwagen, Fass, Kistenstapel, Telefonzelle, Eiswagen, Musikbox) und 19 neue Möbel (u. a. Ohrensessel, Schaukelstuhl, Hängesessel, Kachelofen, Puppenhaus, Bonsai, Zimmerbrunnen, Kuckucksuhr, Sternenteppich).
 

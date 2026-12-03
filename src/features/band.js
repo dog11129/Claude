@@ -1,4 +1,4 @@
-// Teil von extras6.js – Inselband: tagsüber ein Instrument üben (Handy ➜ Band), abends auf dem Dorfplatz das Konzert.
+// Teil von extras6.js – Inselband: tagsüber ein Instrument üben (Handy ➜ Feste & Spaß ➜ Band), abends auf dem Dorfplatz das Konzert.
 import { NPC_IDS } from '../data.js';
 import { PLAZA } from '../island.js';
 import * as S from '../state.js';

@@ -126,7 +126,7 @@ function tree15(s, g) {
 function pola15(s, g) {
   const P = s.pola || { img: {}, cap: {}, got: [] }, pick = g.polaPick != null;
   let h = pick ? hero('🖼️ Polaroid', 'Auf welchen Platz?', 'Wähle einen der sechs Plätze. Beim ersten Mal bekommst du das Bild für die Wand in die Tasche – später tauschst du einfach das Foto aus.')
-    : hero('🖼️ Polaroid-Wand', `${Object.keys(P.img).length} von ${E.POLA_SLOTS} Bildern`, 'So kommt ein Foto an die Wand: 📱 Handy ➜ 📸 Fotobuch ➜ 🖼️ Fotos ➜ beim Foto auf 🖼️ tippen. Fotos macht ihr im 📷 Fotomodus.');
+    : hero('🖼️ Polaroid-Wand', `${Object.keys(P.img).length} von ${E.POLA_SLOTS} Bildern`, 'So kommt ein Foto an die Wand: 📱 Handy ➜ Zu zweit ➜ 📸 Fotobuch ➜ 🖼️ Fotos ➜ beim Foto auf 🖼️ tippen. Fotos macht ihr im 📷 Fotomodus.');
   h += `<div class="polas15">${Array.from({ length: E.POLA_SLOTS }, (_, k) => k + 1).map(n => `<div class="pola15"><div class="pimg15">${P.img[n] ? `<img src="${P.img[n]}" alt="">` : '<span>leer</span>'}</div><input id="polacap${n}" maxlength="${E.POLA_CAP}" placeholder="Bildunterschrift" value="${esc(P.cap?.[n] || '')}">${pick ? ubtn('Hier hin', 'polaset', { slot: n }) : P.img[n] ? ubtn('💾 Text', 'polacap', { slot: n }, 'white') : `<small>Platz ${n}</small>`}</div>`).join('')}</div>`;
   if (pick) h += `<div class="pattools">${ubtn('Abbrechen', 'polano', {}, 'white')}</div>`;
   return h;
