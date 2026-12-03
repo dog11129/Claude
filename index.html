@@ -178,6 +178,9 @@ body.lefty #actwrap { right: auto; left: max(14px, var(--safe-l)); }
 #stats .ico { width: 30px; height: 30px; margin: -4px 0 -4px -6px; }
 #moneypill { font-size: 18px; color: #b07a00; }
 #moneypill.bump, #lvlpill.bump { animation: bump .45s ease-out; }
+#lvlpill { pointer-events: auto; cursor: pointer; position: relative; }
+#lvlpill.gift::after { content: '🎁'; position: absolute; top: -11px; right: -9px; font-size: 17px; animation: wiggle 1.6s ease-in-out infinite; }
+body.calm #lvlpill.gift::after { animation: none; }
 .coin { animation: coinflip 5s ease-in-out infinite; }
 .staric { animation: twinkle 2.8s ease-in-out infinite; }
 .skyico.sun { animation: spin 24s linear infinite; }
@@ -240,7 +243,8 @@ body.eyesclosed::after { content: '🙈'; position: fixed; inset: 0; display: gr
 .qh-top { display: flex; justify-content: space-between; align-items: center; color: var(--soft); }
 .qh-chap { background: #fff; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
 .qh-rw { margin: 8px 0; font-weight: 600; }
-.bar.big { height: 16px; position: relative; border-radius: 10px; background: #fff; border: 2px solid #f0dcc4; }
+/* .bar.big: .big (große Menü-Knöpfe) darf hier nicht greifen – sonst bleibt für die Füllung keine Höhe */
+.bar.big { display: block; height: 16px; padding: 0; gap: 0; position: relative; border-radius: 10px; background: #fff; border: 2px solid #f0dcc4; box-shadow: none; backdrop-filter: none; font-size: inherit; }
 .bar.big span { position: absolute; inset: 0; text-align: center; font-size: 11px; font-weight: 700; line-height: 13px; }
 .btn.glow { animation: wiggle 1.6s ease-in-out infinite; box-shadow: 0 4px 0 var(--pinkd), 0 0 18px rgba(255,143,171,.7); }
 #topbtns { position: absolute; right: max(10px, var(--safe-r)); top: max(10px, var(--safe-t)); display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 46vw; }

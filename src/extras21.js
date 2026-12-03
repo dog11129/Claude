@@ -70,6 +70,14 @@ export const GIFTS = { 5: ['lv_wolke', 1000], 10: ['lv_herzsessel', 2000], 15: [
   42: ['lv_regenbogen', 22000], 44: ['lv_sternenbett', 25000], 46: ['lv_goldfluegel', 28000], 48: ['lv_sternenuhr', 32000], 50: ['lv_statue', 100000] };
 export const giftsReady = s => Object.keys(GIFTS).map(Number).filter(l => (s.level | 0) >= l && !s.u21?.gifts?.[l]);
 function lvl21(s, a, out) {
+  if (a.all) { // alle wartenden Geschenke auf einmal
+    const ls = giftsReady(s);
+    if (!ls.length) return false;
+    for (const l of ls) lvl21(s, { l }, {});
+    out.msg = `⭐ ${ls.length} Levelgeschenke abgeholt: ${ls.length} Möbelstücke und ${fmt(ls.reduce((m, l) => m + GIFTS[l][1], 0))} Taler!`;
+    out.snd = 'fanfare';
+    return true;
+  }
   const l = a.l | 0, G = GIFTS[l], U = need(s);
   if (!G || (s.level | 0) < l || U.gifts[l]) return false;
   U.gifts[l] = 1;

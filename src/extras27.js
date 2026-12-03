@@ -3,8 +3,9 @@
 //    Lohn für Wünsche, Extra-Holz, Laufen) – sie bleiben für immer und wachsen bis Level 50
 //  · Titel alle 5 Level und besondere Freischaltungen: tägliche Levelkiste, Morgentau, mehr Wünsche, Schatzspürnase,
 //    Glitzerspur, Glückskiste, Lorbeerkranz (30) und Sternenkrone (50)
-// Zustand: s.u27 = { box: Tag der letzten Levelkiste, xpf: Rest der Bonus-Erfahrung (0–1), hello: Brief verschickt }
-import { MAX_LEVEL, WET, CROPS, ITEMS } from './data.js';
+//  · Meistersterne: nach Level 50 bringt jede volle Erfahrungsleiste einen Stern mit Talern und einem Fundstück
+// Zustand: s.u27 = { box: Tag der letzten Levelkiste, xpf: Rest der Bonus-Erfahrung (0–1), hello: Brief verschickt, stars }
+import { MAX_LEVEL, WET, CROPS, ITEMS, needXp } from './data.js';
 import * as E21 from './extras21.js';
 import { fmt, note } from './features/util.js';
 
@@ -89,6 +90,19 @@ function lvbox27(s, a, out) {
   return true;
 }
 
+// ---------- 🌟 Meistersterne: nach Level 50 verfällt keine Erfahrung ----------
+export const STAR_MONEY = 3000;
+export const stars = s => s.u27?.stars | 0;
+export function masterStar(s, out) { // je needXp(MAX_LEVEL) Erfahrung nach Level 50
+  const U = need(s);
+  U.stars = (U.stars | 0) + 1;
+  s.money += STAR_MONEY;
+  s.stats.earned = (s.stats.earned || 0) + STAR_MONEY;
+  const id = E21.giveFind(s, E21.findPick(s, 0.5));
+  out.master = `🌟 Meisterstern Nr. ${U.stars}: ${fmt(STAR_MONEY)} Taler und ${ITEMS[id].icon} ${ITEMS[id].name}!`;
+}
+export const MASTER_XP = needXp(MAX_LEVEL);
+
 // ---------- Hüte, Morgentau, Zustand ----------
 function hats27(s) {
   s.wardrobe ||= {};
@@ -113,6 +127,7 @@ export function migrate27(s) {
   if (U.box !== undefined && !Number.isInteger(U.box)) delete U.box;
   if (!(U.xpf >= 0 && U.xpf < 1)) U.xpf = 0;
   if (U.hello !== undefined && U.hello !== 1) delete U.hello;
+  if (U.stars !== undefined && !(Number.isInteger(U.stars) && U.stars >= 0)) delete U.stars;
   hats27(s);
   return U;
 }

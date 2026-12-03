@@ -22,7 +22,7 @@ import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
 import * as E27 from './extras27.js';
-import { needXp } from './data.js';
+import { needXp, MAX_LEVEL } from './data.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
 import * as PAT from './patterns.js';
@@ -453,6 +453,7 @@ function handleAct(id, a) {
   const res = { t: 'res', ok: out.ok, msg: out.msg, snd: out.snd, caught: out.caught, newAlbum: out.newAlbum, reaction: out.reaction, learned: out.learned, got: out.got, contest: out.contest, bday: out.bday, cookVotes: out.cookVotes, taleSay: out.taleSay, taleReady: out.taleReady, ride: out.ride, duel: out.duel, rate14: out.rate14, salon14: out.salon14, x15: x15(out) };
   if (id === G.me) onRes(res); else G.net?.send(id, res);
   if (out.levelUp) { G.net?.broadcast({ t: 'lvl', l: out.levelUp }); onLevel(out.levelUp); }
+  if (out.master) { G.net?.broadcast({ t: 'master', text: out.master }); onMaster(out.master); }
   if (out.ach) { G.net?.broadcast({ t: 'ach', ids: out.ach }); onAch(out.ach); }
   if (out.quest) questDone(out.quest);
   if (out.moment) { G.net?.broadcast({ t: 'moment', m: out.moment }); onMoment(out.moment); }
@@ -583,6 +584,7 @@ function guestData(d) {
     case 'fx': showFx(d.fx); break;
     case 'res': onRes(d); break;
     case 'lvl': onLevel(d.l); break;
+    case 'master': if (typeof d.text === 'string') onMaster(d.text.slice(0, 120)); break;
     case 'ach': onAch(d.ids); break;
     case 'chat': showChat(d); break;
     case 'riddle': showRiddle(d); break;
@@ -787,14 +789,20 @@ async function shareImage(url, name) {
   a.href = url; a.download = name; a.click();
 }
 function onLevel(l) {
-  const neu = S.unlocksAt(l);
-  toast(`⭐ Level ${l}! ${neu.length ? 'Neu: ' + neu.join(', ') : ''}`, true);
+  const neu = S.unlocksAt(l), T = E27.titleOf(l);
+  toast(`⭐ Level ${l}! ${T[0] === l && l > 1 ? `Ihr seid jetzt ${T[1]} ${T[2]}. ` : ''}${neu.length ? 'Neu: ' + neu.slice(0, 3).join(', ') + (neu.length > 3 ? ` und ${neu.length - 3} mehr` : '') + ' – tippe auf ⭐' : ''}`, true);
   play('level');
   const me = G.players[G.me];
   if (me) {
     world.burst(me.x, me.z, 'coin', 1.2);
     for (let i = 0; i < 6; i++) world.float(me.x + (Math.random() - 0.5) * 2, me.z + (Math.random() - 0.5), ['🎉', '⭐', '✨'][i % 3], 1 + Math.random());
   }
+}
+function onMaster(text) { // Meisterstern nach Level 50 (Inselleben 27)
+  toast(text, true);
+  play('level');
+  const me = G.players[G.me];
+  if (me) { world.burst(me.x, me.z, 'coin', 1.4); world.float(me.x, me.z, '🌟', 1.8); }
 }
 function onAch(ids) {
   for (const id of ids || []) {
@@ -1644,6 +1652,7 @@ function togglePanel(kind, tab) {
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => togglePanel(b.dataset.open);
 $('invite').onclick = () => togglePanel('friends');
 $('questpill').onclick = () => { interrupt(); panels.show('orders', 'quests'); play('click'); };
+$('lvlpill').onclick = () => { interrupt(); panels.show('level21'); play('click'); }; // Levelweg
 
 // ---------- Fotomodus ----------
 function setPhoto(on) {
@@ -2980,7 +2989,10 @@ function gameFrame(dt, now) {
   // Abendmeldungen: Sternschnuppen-Nacht
   if (s.starNight && hour >= 19 && G.starToast !== s.day) { G.starToast = s.day; toast('🌠 Heute Nacht fallen Sternschnuppen! Tippe auf 🔭 (PC: K) und schau in den Himmel.', true); }
   if (hud.lvl && hud.lvl !== String(s.level)) bump('lvlpill');
-  setText('lvl', String(s.level));
+  setText('lvl', s.level >= MAX_LEVEL && E27.stars(s) ? `${s.level} · 🌟${E27.stars(s)}` : String(s.level));
+  const gift = E21.giftsReady(s).length > 0 || E27.boxReady(s), T = E27.titleOf(s.level);
+  if (hud.gift !== gift) { hud.gift = gift; $('lvlpill').classList.toggle('gift', gift); }
+  if (hud.title !== T[2]) { hud.title = T[2]; $('lvlpill').title = `${T[1]} ${T[2]} – tippen für den Levelweg`; }
   const pct = Math.min(100, s.xp / needXp(s.level) * 100) + '%';
   if (hud.pct !== pct) { hud.pct = pct; document.querySelector('#lvlbar i').style.width = pct; }
   const ready = s.orders.filter(o => (s.inv[o.item] || 0) >= o.n).length + (s.quest.done ? 1 : 0) + s.daily.filter(d => d.done && !d.claimed).length;

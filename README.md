@@ -46,7 +46,8 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Dauerhafte Boni:** Jedes Level ab 2 legt reihum einen Bonus obendrauf, der für immer bleibt – bis Level 50: ⭐ +21 % Erfahrung, 💰 +14 % Verkaufspreise, 🌱 +28 % schnelleres Wachstum, 🧺 28 % Chance auf eine Extra-Ernte, 💌 +28 % Lohn für Wünsche, 🪵 35 % Chance auf Extra-Holz, 👟 +14 % schneller laufen.
 - **Titel** alle 5 Level: vom 🐣 Inselküken über 🌻 Gartenherzen und 🦁 Inselhelden bis zu den 👑 Inselmajestäten.
 - **Besondere Freischaltungen:** 🎁 tägliche Levelkiste (Level 8, ab 34 mit Fundstück), 💧 Morgentau gießt morgens 8/16/alle Beete (12, 26, 42), 💌 vierter und fünfter Wunsch (16, 38), 🧲 Schatzspürnase mit ein bzw. zwei Schätzen mehr (22, 46), ✨ Glitzerspur beim Laufen (28, golden ab 50), 🌿 Lorbeerkranz (30) und 👑 Sternenkrone (50) als neue Hüte – in Blender gebaut.
-- Alles steht im Handy unter ⭐ Levelweg: aktuelle Boni, was das nächste Level bringt, alle Freischaltungen; die Level-Meldung und Rosis Brief nennen jeden neuen Bonus.
+- **Meistersterne nach Level 50:** Erfahrung verfällt nicht mehr – jede volle Leiste (16.000) bringt einen 🌟 Meisterstern mit 3.000 Talern und einem Fundstück; die Zahl steht neben dem Level.
+- Alles steht im Handy unter ⭐ Levelweg (oder einfach die ⭐-Level-Anzeige oben antippen – ein 🎁 daran zeigt, dass ein Geschenk oder die Levelkiste wartet): aktuelle Boni, was das nächste Level bringt, alle Freischaltungen, „Alle abholen“ für mehrere Levelgeschenke; erreichte Level sind eingeklappt. Rosis Brief zum neuen Level kommt sofort.
 
 ### 🛋️ Wohnträume II (Inselleben 26) – 300 weitere Möbel
 - **Zwölf weitere Serien mit je 25 Stücken** – dieselben Möbelarten für jedes Zimmer wie bei den Wohnträumen (Wohn-, Ess-, Arbeits-, Schlafzimmer, Küche, Bad, Flur), jede mit eigenen Farben, Beinen, Lampen, Mustern und Teppichen:

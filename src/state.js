@@ -916,7 +916,7 @@ function addXp(s, n, out) {
     out.levelUp = s.level;
     questEvent(s, 'level', s.level, out);
   }
-  if (s.level >= MAX_LEVEL) s.xp = Math.min(s.xp, needXp(MAX_LEVEL));
+  while (s.level >= MAX_LEVEL && s.xp >= needXp(MAX_LEVEL)) { s.xp -= needXp(MAX_LEVEL); E27.masterStar(s, out); } // Meistersterne (Inselleben 27)
 }
 
 const addInv = (s, id, n) => { s.inv[id] = (s.inv[id] || 0) + n; if (n > 0 && X.catalogOk(id)) (s.catalog ||= {})[id] = 1; };

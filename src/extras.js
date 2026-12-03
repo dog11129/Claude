@@ -606,8 +606,9 @@ export function tickX(s, dt, auth) {
   changed = E8.tick8(s) || changed; // Hochzeit: Ablauf beim Gastgeber
   s.stallT = (s.stallT || 0) + dt;
   if (s.stallT > 20) { changed = stallTick(s, s.stallT / (S.DAY_SECS / 18)) || changed; s.stallT = 0; } // alle 20 s: Kunden am Tauschstand
+  changed = E21.tick21(s) || changed; // Level-Brief gleich beim Aufstieg, nicht erst am nächsten Tag
   const t = realToday().iso;
-  if (t !== lastDate || s.id !== lastId) { lastDate = t; lastId = s.id; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; changed = E16.tick16(s) || changed; changed = E17.tick17(s) || changed; changed = E18.tick18(s) || changed; changed = E19.tick19(s) || changed; changed = E20.tick20(s) || changed; changed = E21.tick21(s) || changed; changed = E22.tick22(s) || changed; changed = E24.tick24(s) || changed; }
+  if (t !== lastDate || s.id !== lastId) { lastDate = t; lastId = s.id; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; changed = E16.tick16(s) || changed; changed = E17.tick17(s) || changed; changed = E18.tick18(s) || changed; changed = E19.tick19(s) || changed; changed = E20.tick20(s) || changed; changed = E22.tick22(s) || changed; changed = E24.tick24(s) || changed; }
   return changed;
 }
 

@@ -76,3 +76,22 @@ test('Morgentau gießt trockene Beete, Hüte kommen mit dem Level, Begrüßungsb
   const b = fresh(10); b.u27 = { box: 'x', xpf: 7, hello: 'ja' }; S.migrate(b); assert.deepEqual(b.u27, { xpf: 0 });
   assert.equal(M.trail({ level: 27 }), null); assert.equal(M.trail({ level: 28 }), 'sparkle'); assert.equal(M.trail({ level: 50 }), 'coin');
 });
+
+test('Nach Level 50: Meistersterne statt verfallender Erfahrung; alle Geschenke auf einmal; Level-Brief kommt sofort', () => {
+  const s = fresh(50), m0 = s.money, f0 = FUNDE.reduce((a, f) => a + (s.inv[f[0]] || 0), 0);
+  s.xp = 0; s.u27.xpf = 0;
+  const out = {}; S.addXpX(s, 2 * M.MASTER_XP, out); // mit +21 % Bonus: zwei Sterne und ein Rest
+  assert.equal(M.stars(s), 2); assert.equal(s.xp, Math.floor(2 * M.MASTER_XP * 1.21) - 2 * M.MASTER_XP);
+  assert.equal(s.money, m0 + 2 * M.STAR_MONEY); assert.equal(FUNDE.reduce((a, f) => a + (s.inv[f[0]] || 0), 0), f0 + 2);
+  assert.match(out.master, /Meisterstern Nr\. 2/);
+  // alle Levelgeschenke mit einem Knopf
+  const g = fresh(50), n = E21.giftsReady(g).length, g0 = g.money;
+  assert.ok(n > 10);
+  const r = act(g, { t: 'lvl21', all: 1 }); assert.equal(r.ok, true); assert.match(r.msg, new RegExp(`${n} Levelgeschenke`));
+  assert.equal(E21.giftsReady(g).length, 0); assert.ok(g.money > g0 + 100000);
+  assert.equal(act(g, { t: 'lvl21', all: 1 }).ok, false, 'nichts mehr da');
+  // Brief zum neuen Level im nächsten Tick, nicht erst am nächsten echten Tag
+  const b = fresh(9); S.tick(b, 0.01, true); const mails = b.mail.length;
+  b.xp = 0; S.addXpX(b, 100000, {}); S.tick(b, 0.01, true);
+  assert.ok(b.mail.length > mails && b.mail.at(-1).title.startsWith('⭐ Level'), 'Brief ist da');
+});
