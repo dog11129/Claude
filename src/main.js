@@ -21,6 +21,7 @@ import * as E19 from './extras19.js';
 import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
+import * as E27 from './extras27.js';
 import { needXp } from './data.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
@@ -2809,6 +2810,8 @@ function gameFrame(dt, now) {
   const s = G.s, me = G.players[G.me];
   if (!s || !me) return;
   if (G.role === 'host') simulate(now); else S.tick(s, dt, false);
+  const tr = settings.anim && E27.trail(s); // Glitzerspur ab Level 28, golden ab 50 (Inselleben 27)
+  if (tr) for (const p of Object.values(G.players)) if (p.m && !p.sw && Math.random() < dt * 7) world.burst(p.x + (Math.random() - 0.5) * 0.3, p.z + (Math.random() - 0.5) * 0.3, tr, 0.1);
 
   // Kamera mit Z / C drehen (gedrückt halten)
   const spin = (keys.has('c') ? 1 : 0) - (keys.has('z') ? 1 : 0);
@@ -2843,7 +2846,7 @@ function gameFrame(dt, now) {
     if (me.pose) standUp(me);
     const swim = (s.inv.neopren || 0) > 0 && !S.inside(me);
     me.run = !me.sw && (keys.has('shift') || Math.hypot(joy.x, joy.y) > 0.92);
-    const sp = SPEED[s.up.boots] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1);
+    const sp = SPEED[s.up.boots] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1) * (1 + E27.lvB(s, 'walk') / 100);
     const free = (x, z) => E14.terraPass(s, me.x, me.z, x, z) && ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, z + b, swim)); // auf Hügel nur über Treppen
     const stuck = !free(me.x, me.z);
     if (!iceMove(me, wx * sp, wz * sp, free)) { // auf dem Eis rutscht man (client/fun2.js)

@@ -32,6 +32,7 @@ import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
 import * as E24 from './extras24.js';
+import * as E27 from './extras27.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
@@ -559,7 +560,7 @@ export function animalPos(a, t) {
   return { x: pen.cx + pen.rx * Math.sin(e * 1.3 + h), z: pen.cz + pen.rz * Math.sin(e * 0.9 + h * 2.1), walking: r > 0.08 && r < 0.92 };
 }
 
-export const price = (s, id) => ITEMS[id]?.turnip ? turnipPrice(s) : Math.round((ITEMS[id]?.sell || 0) * (1 + 0.2 * (s.up['q_' + ITEMS[id].cat] || 0)) * sellFactor(s));
+export const price = (s, id) => ITEMS[id]?.turnip ? turnipPrice(s) : Math.round((ITEMS[id]?.sell || 0) * (1 + 0.2 * (s.up['q_' + ITEMS[id].cat] || 0)) * sellFactor(s) * (1 + E27.lvB(s, 'sell') / 100));
 
 // ---------- Rübenbörse ----------
 // Sonntagmorgen kauft man Rüben bei Hoppel, Montag bis Samstag zahlt der Krämerladen zweimal am Tag einen neuen Preis.
@@ -627,12 +628,12 @@ export function tick(s, dt, auth) {
       if (o.t >= p.every) changed = true;
     }
   }
-  const cov = X.gardenCover(s); // Sprinkler gießen, im Gewächshaus ist immer Saison
+  const cov = X.gardenCover(s), gb = 1 + E27.lvB(s, 'grow') / 100; // Sprinkler gießen, im Gewächshaus ist immer Saison; Level-Bonus
   for (const [k, t] of Object.entries(s.tiles)) {
     if (rain || (cov.water.has(k) && !(t.w > 0))) { if (!t.w) changed = true; t.w = WET; }
     if (t.c && t.c.g < CROPS[t.c.k].grow) { // gegossen wächst es viel schneller
       const before = stage(t.c);
-      t.c.g = Math.min(CROPS[t.c.k].grow, t.c.g + dt * (CROPS[t.c.k].sea.includes(sea) || cov.green.has(k) ? 1 : 0.5) * (t.w > 0 ? 1 : nice ? 0.85 : 0.3));
+      t.c.g = Math.min(CROPS[t.c.k].grow, t.c.g + dt * gb * (CROPS[t.c.k].sea.includes(sea) || cov.green.has(k) ? 1 : 0.5) * (t.w > 0 ? 1 : nice ? 0.85 : 0.3));
       if (stage(t.c) !== before) changed = true;
     }
     if (t.w > 0) {
@@ -896,10 +897,10 @@ function orderCandidates(s) {
 }
 
 function fillOrders(s) {
-  while (s.orders.length < 3) {
+  while (s.orders.length < E27.orderSlots(s)) {
     const item = pick(orderCandidates(s)), cat = ITEMS[item].cat;
     const n = cat === 'fruit' || cat === 'veg' ? 3 + rnd(4) : cat === 'mat' ? 2 + rnd(5) : 1 + rnd(2);
-    const reward = Math.round(ITEMS[item].sell * n * 1.5 / 10) * 10 + 50;
+    const reward = Math.round(ITEMS[item].sell * n * 1.5 * (1 + E27.lvB(s, 'order') / 100) / 10) * 10 + 50;
     s.orders.push({ item, n, reward, xp: n * 3 + 5, day: s.day, npc: pick(NPC_IDS) });
   }
 }
@@ -907,10 +908,11 @@ function fillOrders(s) {
 // ---------- Aktionen ----------
 
 function addXp(s, n, out) {
-  s.xp += n;
+  s.xp += E27.xpBoost(s, n); // Level-Bonus
   while (s.level < MAX_LEVEL && s.xp >= needXp(s.level)) {
     s.xp -= needXp(s.level);
     s.level++;
+    E27.levelUp27(s);
     out.levelUp = s.level;
     questEvent(s, 'level', s.level, out);
   }
@@ -966,7 +968,7 @@ const ACTIONS = {
     const t = s.tiles[key(a.x, a.z)];
     if (!t || !t.c || stage(t.c) < 3) return false;
     if (W4.giantHarvest(s, t, a, out)) return true; // Riesengemüse
-    const c = CROPS[t.c.k], n = c.yield || 1;
+    const c = CROPS[t.c.k], n = (c.yield || 1) + E27.roll(s, 'crop'); // Level-Bonus: manchmal eine mehr
     addInv(s, t.c.k, n);
     s.stats.harvested += n;
     s.stats['h_' + t.c.k] = (s.stats['h_' + t.c.k] || 0) + n;
@@ -1931,7 +1933,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2296,6 +2298,7 @@ export function unlocksAt(l) {
   for (const p of Object.values(PLACE)) if (p.lvl === l) out.push(p.icon + ' ' + p.name);
   for (const [, u] of Object.entries(UPGRADES)) if (u.req.includes(l)) out.push(u.icon + ' ' + u.name);
   out.push(...E21.perks(l));
+  out.push(...E27.perks27(l)); // Meisterweg: Dauerboni, Freischaltungen, Titel (Inselleben 27)
   out.push(...E24.perks24(l)); // Inselzauber: Werkstücke, Andenken, Entdeckungen (Inselleben 24) // Neue Gasse, Ladenstufen, Fundstücke, Levelgeschenke (Inselleben 21)
   return [...new Set(out)];
 }

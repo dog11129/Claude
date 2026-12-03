@@ -163,3 +163,10 @@ mit den 300 neuen Namen und `SUFFIX = '6'` ➜ `furniture6.glb`; Icons mit `icon
 **Nächstes Mal:** neue Stücke wieder in `CODE_ONLY` eintragen. Beim Lauf entweder alles neu bauen (`remaster.py` ohne
 `ONLY_MODELS`, schreibt die `*2.glb`) oder nur die neuen mit `ONLY_MODELS` und `SUFFIX = '4'` als eigenes Paket (in
 `packs.json` hinten eintragen).
+
+## Inselleben 27 „Meisterweg“: zwei Level-Hüte (03.12.2026)
+
+`lorbeer` (Lorbeerkranz, Level 30) und `sternkrone` (Sternenkrone, Level 50) in `hatParts` (`src/avatar.js`), nur aus
+Grundformen (der Stern `starP` aus Kegeln und einer Kugel – `dump-shapes.mjs` kennt keine Extrude-Formen). Lauf:
+`node tools/dump-shapes.mjs`, dann `blender-run.py shapes_data.py,shapes.py '{"OUT": …}'` ➜ `characters.glb`, mit
+Draco wie oben nach `assets/models/`. Dabei kamen auch `room_window`/`room_window_f` im aktuellen Stand mit.

@@ -79,6 +79,7 @@ export const GUIDE = [
   ['Insel', '🎪', 'Tagesereignis', 'An den meisten Tagen gibt es eine gemeinsame Aufgabe (Angelfieber, Erntetag, Strandtag …) oder ein Treffen der Nachbarn. Fortschritt und Belohnung: Handy ➜ Heute.', s => (s.stats?.events || 0) > 0],
   ['Insel', '📦', 'Treibgut', 'Jeden Morgen liegen Kisten am Strand – antippen und öffnen.', s => (s.stats?.drift || 0) > 0],
   ['Insel', '⭐', 'Levelweg', 'Handy ➜ ⭐ Levelweg: was jedes Level bis 50 bringt – an den Meilensteinen wartet ein Geschenk.', s => Object.keys(s.u21?.gifts || {}).length > 0],
+  ['Insel', '🎁', 'Levelkiste', 'Ab Level 8 wartet im ⭐ Levelweg jeden Tag eine Kiste mit Talern (ab Level 34 mit Fundstück). Jedes Level legt außerdem einen dauerhaften Bonus obendrauf.', s => Number.isInteger(s.u27?.box)],
   ['Bummelgasse', '🛍️', 'Neue Gasse', 'Ab Level 5 geht die Bummelgasse nach Westen weiter: sechs Läden öffnen nach und nach und wachsen mit eurem Level in fünf Stufen.', s => Object.keys(s.u21?.shop || {}).length > 0],
   ['Insel', '🧲', 'Metalldetektor', 'Aus der Schmiede Funkenflug: in der Leiste wählen und herumlaufen – je schneller es piept, desto näher der Schatz. Wo es glitzert, graben.', s => (s.stats?.treasure21 || 0) > 0],
   ['Zu Hause', '🏡', 'Rund ums Haus', 'Gartenhof Rosenbogen: Laternen, Vorgarten und Veranda fürs Haus (Hausfassade) und Gartenschmuck für die Insel.', s => ['porch', 'lamp', 'beet'].some(k => s.home?.ext?.[k])],

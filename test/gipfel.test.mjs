@@ -47,13 +47,13 @@ test('Werkzeuge: Diamantstufe, Detektor mit 7 Schätzen, Gießkanne 7×7, schnel
   const R = Math.random; let n;
   try { Math.random = () => 0.5; n = E21.chopN(s, false); } finally { Math.random = R; }
   assert.equal(n, 3, 'Diamantaxt: meistens dreifach');
-  s.up.detect = 4; s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 6);
+  s.up.detect = 4; s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 8, '6 vom Detektor + 2 Schatzspürnase (Level 22 und 46)');
   const [tx, tz] = s.u21.tre.list[0]; assert.equal(act(s, { t: 'dig', x: tx, z: tz }).ok, true);
   assert.equal(S.act(s, { t: 'upgrade', id: 'detect', lvl: 4 }, 'host').ok, false, 'ohne eigenen Detektor kein Detektor-Ausbau');
   s.inv.detektor = 1;
   assert.equal(S.act(s, { t: 'upgrade', id: 'detect', lvl: 4 }, 'host').ok, true); // mit echtem Zufall: der neue Schatz sucht sich eine freie Stelle
-  assert.equal(s.u21.tre.list.length, 7, 'nach dem Ausbau liegt der zusätzliche Schatz sofort da'); assert.equal(E21.treAt(s, tx, tz), -1, 'der schon gefundene bleibt gefunden');
-  s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 7);
+  assert.equal(s.u21.tre.list.length, 9, '7 + 2 Schatzspürnase: nach dem Ausbau liegt der zusätzliche Schatz sofort da'); assert.equal(E21.treAt(s, tx, tz), -1, 'der schon gefundene bleibt gefunden');
+  s.day++; E21.morning21(s); assert.equal(s.u21.tre.list.length, 9);
   s.up.can = 4; assert.equal(act(s, { t: 'upgrade', id: 'can', lvl: 4 }).ok, true); assert.equal(S.area(5, 0, 0, 0, 1).length, 49);
   assert.equal(S.area(4, 0, 0, 0, 1).length, 25, '5×5 wie bisher'); assert.equal(S.area(3, 0, 0, 0, 1).length, 9);
   s.up.boots = 4; assert.equal(act(s, { t: 'upgrade', id: 'boots', lvl: 4 }).ok, true); assert.ok(SPEED[s.up.boots] > SPEED[4]);

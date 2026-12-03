@@ -16,6 +16,7 @@ import * as S from './state.js';
 import { XROOMS, XGROW_LVL } from './features/home2.js'; // nach state.js: sonst liest extras5.js XROOMS, bevor home2.js fertig ist
 import { note, fmt } from './features/util.js';
 import { WILD_IDS, wildPos } from './features/wild.js';
+import { treExtra, roll } from './extras27.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const need = s => { if (!s.u21?.found) migrate21(s); return s.u21; }; // Inseln, die nie geladen wurden (Tests)
@@ -112,7 +113,7 @@ export function giveFind(s, id) {
 const findTxt = id => `${ITEMS[id].icon} ${ITEMS[id].name}`;
 
 // ---------- 🧲 Vergrabene Schätze (Metalldetektor) ----------
-export const treN = s => 2 + Math.max(1, s.up?.detect | 0); // 3, 4, 5 je nach Detektor
+export const treN = s => 2 + Math.max(1, s.up?.detect | 0) + treExtra(s); // 3, 4, 5 je nach Detektor, +1/+2 ab Level 22/46
 const key = (x, z) => `${x},${z}`;
 // Wildtiere fangen das Antippen ab (Enten schwimmen bis 3,5 Felder weit vom Teich heran) – dort könnte man nicht graben
 const nearWild = (s, x, z) => WILD_IDS.some(id => { const p = wildPos(s, id, s.time || 0); return p && Math.hypot(x - p.x, z - p.z) < (p.water ? 4.5 : 1.5); });
@@ -168,7 +169,7 @@ const up = (s, k) => Math.max(1, s.up?.[k] | 0);
 // Axt: wie viel Holz ein Schlag bringt (die Kristallaxt hilft weiter wie bisher)
 export function chopN(s, crystal) {
   const lv = up(s, 'axe'), p2 = Math.max(crystal ? 0.55 : 0.3, [0, 0.3, 0.45, 0.6, 0.75, 1][lv]), p3 = [0, 0, 0, 0.12, 0.3, 0.6][lv], r = Math.random();
-  return r < p3 ? 3 : r < p3 + p2 ? 2 : 1;
+  return (r < p3 ? 3 : r < p3 + p2 ? 2 : 1) + roll(s, 'wood'); // Level-Bonus: manchmal ein Stück mehr
 }
 // Schaufel: Ausgrabung bringt manchmal ein Fundstück mit
 export function shovelFind(s, out) {

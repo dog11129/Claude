@@ -18,7 +18,7 @@ export const LOOKS = {
   shoes: ['#6b4a32', '#3b3b4a', '#f5f5f5', '#ff6b6b', '#ffd23f', '#6cc4ff'],
   hat: [['none', 'Ohne'], ['straw', 'Strohhut'], ['cap', 'Mütze'], ['flowers', 'Blumenkranz'], ['bunny', 'Hasenohren'], ['crown', 'Krone'], ['beanie', 'Strickmütze'], ['cat', 'Katzenohren'], ['bow', 'Schleife'], ['cowboy', 'Cowboyhut'], ['wizard', 'Zauberhut'],
     ['beret', 'Baskenmütze'], ['tophat', 'Zylinder'], ['pirate', 'Piratenhut'], ['tiara', 'Diadem'], ['sunhat', 'Sonnenhut'], ['bommel', 'Bommelmütze'], ['zipfel', 'Zipfelmütze'], ['veil', 'Brautschleier'],
-    ['rosenkranz', 'Rosenkranz'], ['bluetenspange', 'Blüten-Haarspange'], ['herzreif', 'Herz-Haarreif'], ['blumenkrone', 'Blütenkrone'], ['herzkrone', 'Herzkrone'],
+    ['rosenkranz', 'Rosenkranz'], ['bluetenspange', 'Blüten-Haarspange'], ['herzreif', 'Herz-Haarreif'], ['blumenkrone', 'Blütenkrone'], ['herzkrone', 'Herzkrone'], ['lorbeer', 'Lorbeerkranz'], ['sternkrone', 'Sternenkrone'],
     ...COSTUMES.map(c => [c[0], c[1]])], // Kostüme vom Kürbisfest (Inselleben 15)
   glasses: [['none', 'Ohne'], ['round', 'Rund'], ['sun', 'Sonnenbrille'], ['heart', 'Herzbrille']],
   // Make-up (Schminktisch / Spiegel): liegt als eigene dünne Schicht auf dem Gesicht
@@ -41,10 +41,10 @@ export function defaultLook() {
   return { skin: '#ffd8b8', hairStyle: 'short', hairColor: '#6b4428', eyes: 'round', top: 'overalls', topColor: '#ff8fab', bottomColor: '#4a6fa5', shoes: '#6b4a32', hat: 'straw', glasses: 'none', neck: 'none', ear: 'none', wrist: 'none', blush: 'none', lips: 'none', lid: 'none', mark: 'none', nails: 'none', pet: 'none', petColor: '#e8a35c' };
 }
 // Diese Hüte gibt es nur in der Schneiderei bzw. der Tauschhütte
-export const PREMIUM_HATS = ['beret', 'tophat', 'pirate', 'tiara', 'sunhat', 'bommel', 'zipfel', 'veil', 'rosenkranz', 'bluetenspange', 'herzreif', 'blumenkrone', 'herzkrone', ...COSTUMES.map(c => c[0])];
+export const PREMIUM_HATS = ['beret', 'tophat', 'pirate', 'tiara', 'sunhat', 'bommel', 'zipfel', 'veil', 'rosenkranz', 'bluetenspange', 'herzreif', 'blumenkrone', 'herzkrone', 'lorbeer', 'sternkrone', ...COSTUMES.map(c => c[0])];
 // Woher die besonderen Stücke kommen (Hinweis im Editor)
 export const JEWEL_KEYS = ['neck', 'ear', 'wrist'];
-export const HAT_FROM = { ...Object.fromEntries(COSTUMES.map(c => [c[0], 'beim Kostümfest (📱 Handy im Herbst)'])), rosenkranz: 'am Blumenbinde-Tisch', bluetenspange: 'am Blumenbinde-Tisch', herzreif: 'im Herzensbuch (Handy)', blumenkrone: 'im Herzensbuch (Handy)', herzkrone: 'im Herzensbuch (Handy)', veil: 'bei der Inselhochzeit', ballkleid: 'in der Schneiderei der Bummelgasse' };
+export const HAT_FROM = { ...Object.fromEntries(COSTUMES.map(c => [c[0], 'beim Kostümfest (📱 Handy im Herbst)'])), rosenkranz: 'am Blumenbinde-Tisch', bluetenspange: 'am Blumenbinde-Tisch', herzreif: 'im Herzensbuch (Handy)', blumenkrone: 'im Herzensbuch (Handy)', herzkrone: 'im Herzensbuch (Handy)', veil: 'bei der Inselhochzeit', lorbeer: 'ab Insel-Level 30', sternkrone: 'ab Insel-Level 50', ballkleid: 'in der Schneiderei der Bummelgasse' };
 const MAKEUP = ['blush', 'lips', 'lid', 'mark'];
 export const PREMIUM_TOPS = ['ballkleid']; // gibt es in der Schneiderei
 // Aus dem Salon: Frisuren, Haarfarben, Nagellack (in der Garderobe unter salonKey, siehe salon-data.js)
@@ -91,6 +91,9 @@ const heartP = (s, c, x, y, z, ry = 0) => {
   const parts = [ell(s * 0.3, c, -s * 0.2, s * 0.08, 0, 1, 1, 0.55, 0, 0, 0, 7), ell(s * 0.3, c, s * 0.2, s * 0.08, 0, 1, 1, 0.55, 0, 0, 0, 7), flatCone(s * 0.5, s * 0.6, c, 0, -s * 0.22, 0, 0.32, Math.PI)];
   return tf(parts, x, y, z, 0, ry, 0);
 };
+// flacher Stern mit fünf Zacken aus Grundformen (für die Blender-Teile), schaut nach +z, um ry gedreht
+const starP = (s, c, x, y, z, ry = 0) => tf([ball(s * 0.36, c, 0, 0, 0, 1, 1, 0.45, 6),
+  ...[0, 1, 2, 3, 4].map(i => { const a = i * 1.2566; return flatCone(s * 0.3, s * 0.7, c, Math.sin(a) * s * 0.55, Math.cos(a) * s * 0.55, 0, 0.4, -a); })], x, y, z, 0, ry, 0);
 // ganze Teilgruppe verschieben/drehen (z. B. Hut leicht nach hinten kippen, damit man das Gesicht von oben sieht)
 const tf = (parts, x, y, z, rx = 0, ry = 0, rz = 0) => {
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
@@ -242,6 +245,24 @@ function hatParts(l) {
       for (let i = 0; i < 5; i++) { const a = i * 1.2566; p.push(...heartP(0.075, GOLD, Math.sin(a) * 0.19, 0.47, Math.cos(a) * 0.19, a)); }
       p.push(...heartP(0.06, 0xff4d7d, 0, 0.36, 0.195, 0), ell(0.025, 0xff9ac4, 0.13, 0.36, 0.14, 1, 1, 0.5, 0, 0.75), ell(0.025, 0xff9ac4, -0.13, 0.36, 0.14, 1, 1, 0.5, 0, -0.75));
       return tf(p, 0, 0, 0, -0.1, 0, -0.1);
+    }
+    case 'lorbeer': { // Lorbeerkranz (Insel-Level 30): Blätter rund um den Kopf, vorn offen, hinten eine goldene Schleife
+      const p = [];
+      for (let i = 0; i < 16; i++) {
+        const a = 0.45 + i / 15 * (Math.PI * 2 - 0.9);
+        p.push(ell(0.062, i % 2 ? 0x5fae4e : 0x47903c, Math.sin(a) * 0.3, 0.21 + (i % 2) * 0.035, Math.cos(a) * 0.3, 1.7, 0.42, 0.75, 0, a));
+      }
+      p.push(ball(0.04, GOLD, 0, 0.2, -0.31), ell(0.05, GOLD, -0.05, 0.13, -0.31, 0.5, 1.6, 0.3, 0, 0, 0.4), ell(0.05, GOLD, 0.05, 0.13, -0.31, 0.5, 1.6, 0.3, 0, 0, -0.4));
+      return tf(p, 0, 0, 0, -0.12);
+    }
+    case 'sternkrone': { // Sternenkrone (Insel-Level 50): goldener Reif mit Sternspitzen und einem großen Stern vorn
+      const p = [cyl(0.2, 0.185, 0.12, GOLD, 0, 0.37, 0, 10)];
+      for (let i = 0; i < 5; i++) {
+        const a = i * 1.2566 + 0.63, x = Math.sin(a) * 0.19, z = Math.cos(a) * 0.19;
+        p.push(cone(0.035, 0.09, GOLD, x, 0.47, z, 4), ...starP(0.055, 0xfff07a, x * 1.05, 0.55, z * 1.05, a));
+      }
+      p.push(...starP(0.1, 0xffe14d, 0, 0.5, 0.2), ell(0.03, 0x6cc4ff, 0.13, 0.37, 0.14, 1, 1, 0.5, 0, 0.75), ell(0.03, 0xb39cff, -0.13, 0.37, 0.14, 1, 1, 0.5, 0, -0.75));
+      return tf(p, 0, 0, 0, -0.1);
     }
     case 'flowers': {
       const p = [], cols = [0xff8fab, 0xffe066, 0xffffff, 0xb39cff, 0xff6b8a];

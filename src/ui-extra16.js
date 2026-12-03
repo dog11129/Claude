@@ -6,6 +6,7 @@ import { FURNITURE } from './furni-data.js';
 import { buyPrice, shopOpen, shopHours } from './newleaf.js';
 import * as S from './state.js';
 import * as E from './extras21.js';
+import * as M from './extras27.js';
 import { itemIcon } from './icons.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -92,11 +93,22 @@ function kurios(s) {
 
 // ⭐ Levelweg: oben das nächste Ziel, dann jedes Level mit allem, was es bringt
 function levelweg(s) {
-  const L = s.level | 0, max = L >= MAX_LEVEL, ready = E.giftsReady(s);
-  let h = hero(`Insel-Level ${L}${max ? ' · Maximum' : ''}`, max ? '👑 Ihr habt alles erreicht!' : `Noch ${fmt(needXp(L) - s.xp)} Erfahrung bis Level ${L + 1}`,
-    'Erfahrung gibt es für fast alles: ernten, angeln, fangen, kochen, Aufträge, Schätze. Jedes Level öffnet Neues auf der Insel und in der Bummelgasse.');
+  const L = s.level | 0, max = L >= MAX_LEVEL, ready = E.giftsReady(s), T = M.titleOf(L);
+  let h = hero(`Insel-Level ${L} · ${T[1]} ${T[2]}`, max ? '👑 Ihr habt alles erreicht!' : `Noch ${fmt(needXp(L) - s.xp)} Erfahrung bis Level ${L + 1}`,
+    'Erfahrung gibt es für fast alles: ernten, angeln, fangen, kochen, Aufträge, Schätze. Jedes Level öffnet Neues und legt einen dauerhaften Bonus obendrauf.');
   if (!max) h += bar(s.xp, needXp(L));
+  const box = M.boxReady(s), luck = L >= M.LUCK_LVL;
+  h += row('🎁', 'Tägliche Levelkiste', L < M.BOX_LVL ? `Ab Level ${M.BOX_LVL}: jeden Tag Taler (und ab Level ${M.LUCK_LVL} ein Fundstück)` : box ? `Heute drin: ${fmt(M.boxMoney(s))} Taler${luck ? ' und ein Fundstück' : ''}` : 'Schon geöffnet – morgen ist sie wieder voll',
+    L >= M.BOX_LVL ? btn('Öffnen', { t: 'lvbox27' }, 'pink', !box) : '', L < M.BOX_LVL);
   for (const l of ready) { const [id, m] = E.GIFTS[l]; h += row(itemIcon(id), `🎁 Levelgeschenk für Level ${l}`, `${FURNITURE[id].name} und ${fmt(m)} Taler`, btn('Abholen', { t: 'lvl21', l }, 'pink')); }
+  h += '<h3>💪 Dauerhafte Boni</h3>';
+  for (const [k, [ic, txt]] of Object.entries(M.BONI)) {
+    const now = M.lvB(s, k), next = Array.from({ length: MAX_LEVEL - L }, (_, i) => L + 1 + i).find(l => M.bonusAt(l) === k);
+    h += row(ic, `+${now} % ${txt}`, next ? `Level ${next}: +${M.lvBAt(next, k)} % · bis Level ${MAX_LEVEL}: +${M.lvBAt(MAX_LEVEL, k)} %` : 'Ganz ausgebaut', '', !now);
+  }
+  h += '<h3>🌟 Besondere Freischaltungen</h3>';
+  for (const [l, ic, name, txt] of M.SPECIAL) h += row(l <= L ? '✅' : ic, `${ic} ${name} <span class="lv">Level ${l}</span>`, esc(txt), '', l > L);
+  h += `<div class="note">Titel: ${M.TITLES.map(([l, ic, n]) => `${l <= L ? '' : '🔒'}${ic} ${n} (${l})`).join(' · ')}</div>`;
   h += '<h3>🗺️ Euer Weg</h3>';
   for (let l = 2; l <= MAX_LEVEL; l++) {
     const p = S.unlocksAt(l), g = E.GIFTS[l], got = s.u21?.gifts?.[l];
@@ -110,6 +122,6 @@ function levelweg(s) {
 export const PANELS_21 = { level21: levelweg, moebel21: moebel, schmiede21: schmiede, kurios21: kurios };
 export const TITLES_21 = { level21: '⭐ Levelweg', moebel21: '🦫 Möbelhaus Hobelspan', schmiede21: '🦡 Schmiede Funkenflug', kurios21: '🐦 Kuriositäten Glitzerstein' };
 export const KIND_21 = { lilac: ['level21', 'kurios21'], green: ['moebel21', 'schmiede21'] };
-export const sig21 = (s, g, open) => (PANELS_21[open] ? [s.u21, s.xp, Math.floor(s.dayTime * 18)] : open === 'phone' ? [E.giftsReady(s).length] : 0);
+export const sig21 = (s, g, open) => (PANELS_21[open] ? [s.u21, s.u27?.box, s.xp, s.level, s.day, Math.floor(s.dayTime * 18)] : open === 'phone' ? [E.giftsReady(s).length, M.boxReady(s)] : 0);
 // Handy: das Pünktchen zeigt ein wartendes Levelgeschenk
-export const apps21 = s => [['level21', '⭐', 'Levelweg', '#ffe39a', E.giftsReady(s).length ? '🎁' : 0]];
+export const apps21 = s => [['level21', '⭐', 'Levelweg', '#ffe39a', E.giftsReady(s).length || M.boxReady(s) ? '🎁' : 0]];

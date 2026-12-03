@@ -26,6 +26,7 @@ import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
 import * as E24 from './extras24.js';
+import * as E27 from './extras27.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
 
 // Pixel-Muster prüfen (wie in patterns.js, aber ohne three.js, damit es in Node-Tests läuft)
@@ -540,6 +541,7 @@ export function migrateX(s) {
   E21.migrate21(s);
   E22.migrate22(s);
   E24.migrate24(s);
+  E27.migrate27(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
   for (const k of ['flagPat', 'pathPat']) if (!(Number.isInteger(s[k]) && s.patterns[s[k]])) s[k] = null;
@@ -583,6 +585,7 @@ export function morningX(s) {
   E19.morning19(s);
   E20.morning20(s);
   E21.morning21(s);
+  E27.morning27(s); // Morgentau (Level 12, 26, 42)
   makePaper(s);
   E9.paper9(s);
   E12.paper12(s);

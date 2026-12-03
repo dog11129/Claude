@@ -42,7 +42,13 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
-### 🛋️ Neu: Wohnträume II (Inselleben 26) – 300 weitere Möbel
+### ⭐ Neu: Meisterweg (Inselleben 27) – jedes Level bis 50 lohnt sich
+- **Dauerhafte Boni:** Jedes Level ab 2 legt reihum einen Bonus obendrauf, der für immer bleibt – bis Level 50: ⭐ +21 % Erfahrung, 💰 +14 % Verkaufspreise, 🌱 +28 % schnelleres Wachstum, 🧺 28 % Chance auf eine Extra-Ernte, 💌 +28 % Lohn für Wünsche, 🪵 35 % Chance auf Extra-Holz, 👟 +14 % schneller laufen.
+- **Titel** alle 5 Level: vom 🐣 Inselküken über 🌻 Gartenherzen und 🦁 Inselhelden bis zu den 👑 Inselmajestäten.
+- **Besondere Freischaltungen:** 🎁 tägliche Levelkiste (Level 8, ab 34 mit Fundstück), 💧 Morgentau gießt morgens 8/16/alle Beete (12, 26, 42), 💌 vierter und fünfter Wunsch (16, 38), 🧲 Schatzspürnase mit ein bzw. zwei Schätzen mehr (22, 46), ✨ Glitzerspur beim Laufen (28, golden ab 50), 🌿 Lorbeerkranz (30) und 👑 Sternenkrone (50) als neue Hüte – in Blender gebaut.
+- Alles steht im Handy unter ⭐ Levelweg: aktuelle Boni, was das nächste Level bringt, alle Freischaltungen; die Level-Meldung und Rosis Brief nennen jeden neuen Bonus.
+
+### 🛋️ Wohnträume II (Inselleben 26) – 300 weitere Möbel
 - **Zwölf weitere Serien mit je 25 Stücken** – dieselben Möbelarten für jedes Zimmer wie bei den Wohnträumen (Wohn-, Ess-, Arbeits-, Schlafzimmer, Küche, Bad, Flur), jede mit eigenen Farben, Beinen, Lampen, Mustern und Teppichen:
   🍒 **Kirschgarten** (Karoteppich, Rüschenlampen), ⚓ **Kapitänskajüte** (Schiffslaternen, Kompass-Teppich), 🌵 **Wüstenblüte** (Kakteen, Kelim-Zickzack), 🎋 **Bambushain** (Papierlaternen, Tatami), 🦚 **Pfauenblau** (Tulpenlampen, Schuppenmuster), 🍫 **Schokolade** (Pralinenbeine, Schokotafel-Teppich), 🍉 **Wassermelone** (Melonenlampen), 🌼 **Gänseblümchenwiese** (Blütenlampen, Blumenwiese), 🦄 **Einhornland** (Wolkenlampen, Regenbogen), 💙 **Delfter Blau** (Kachel-Tulpen, Medaillon-Teppich), 🏙️ **Stadtloft** (Rohrbeine, Gitterlampen, Fischgrät), 🌙 **Mondschein** (Mondlampen, Sternenteppich).
 - Ab Level 12 bis 37; der Serien-Bonus, Kochen am Herd, Schminken am Spiegel und das Schaumbad gelten auch hier. Alle 300 Stücke in Blender modelliert, mit eigenen Blender-Icons.
