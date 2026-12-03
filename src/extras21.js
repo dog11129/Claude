@@ -121,9 +121,11 @@ function treMorning(s, keep = false) { // keep: heutige Schätze behalten und nu
   for (let t = 0; list.length < n && t < 900; t++) {
     const x = Math.floor(Math.random() * (2 * MAP + 1)) - MAP, z = Math.floor(Math.random() * (2 * MAP + 1)) - MAP, k = key(x, z);
     if (S.blocked(s, x, z) || onPier(x, z) || onBridge(x, z) || onPlaza(x, z, 1) || s.obj?.[k] || s.tiles?.[k] || s.paths?.[k] || s.digs?.includes(k) || s.tmap?.spot === k || nearWild(s, x, z) || list.some(p => Math.hypot(p[0] - x, p[1] - z) < 7)) continue;
-    let r; // nur wo die Schaufel sonst nichts tut (kein Unkraut, kein Sand für Burgen, kein Treibgut …)
-    try { r = S.resolve(s, { x, z: z + 1, ry: Math.PI }, 'shovel', { x, z }); } catch { continue; } // der Tagesbeginn darf daran nie scheitern
-    if (r && !r.a && !r.ui && !r.go && !r.fish) list.push([x, z]);
+    // nur wo die Schaufel sonst nichts tut (kein Unkraut, kein Sand für Burgen, kein Treibgut …) – auf der Kachel selbst und
+    // vom Platz davor aus (dort fangen sonst z. B. Stempelposten oder Leute in der Nähe das Antippen ab)
+    const me = { x, z: z + 1, ry: Math.PI }, quiet = r => r && !r.a && !r.ui && !r.go && !r.fish;
+    try { if (!quiet(S.resolve(s, me, 'shovel', { x, z })) || !quiet(S.resolve(s, me, 'shovel'))) continue; } catch { continue; } // der Tagesbeginn darf daran nie scheitern
+    list.push([x, z]);
   }
   U.tre = { day: s.day, list, got: old ? old.got : {} };
 }

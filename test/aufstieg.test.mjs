@@ -94,8 +94,12 @@ test('Metalldetektor: jeden Morgen Schätze an freien Stellen, piept nach Abstan
   assert.ok(s.money > m); assert.equal(s.stats.treasure21, 1); assert.ok(s.stats.finds21 > finds);
   assert.ok(Object.keys(s.u21.found).length >= 1);
   assert.equal(E.treAt(s, x, z), -1); assert.equal(act(s, { t: 'dig', x, z }).ok, false, 'nur einmal');
-  const { POND } = await import('../src/island.js'), t = fresh(20); // nie am Ententeich: dort fangen die Enten das Antippen ab
-  for (let d = 0; d < 40; d++) { t.day++; E.morning21(t); for (const [i, j] of t.u21.tre.list) assert.ok(Math.hypot(i - POND.cx, j - POND.cz) > 3.6, `Schatz am Teich ${i},${j}`); }
+  const { POND } = await import('../src/island.js'), t = fresh(20); // nie am Ententeich und nie dort, wo etwas anderes das Antippen abfängt
+  for (let d = 0; d < 40; d++) { t.day++; E.morning21(t); assert.equal(t.u21.tre.list.length, 3);
+    for (const [i, j] of t.u21.tre.list) {
+      assert.ok(Math.hypot(i - POND.cx, j - POND.cz) > 3.6, `Schatz am Teich ${i},${j}`);
+      for (const tool of ['detect', 'shovel']) assert.deepEqual(S.resolve(t, { x: i, z: j + 1, ry: Math.PI }, tool).a, { t: 'dig', x: i, z: j }, `${tool} gräbt bei ${i},${j}`); // nichts fängt das Antippen ab (Stempel, Leute …)
+    } }
   // besserer Detektor: mehr Schätze am nächsten Morgen
   s.up.detect = 4; s.day++; E.morning21(s);
   assert.equal(s.u21.tre.list.length, 6);
