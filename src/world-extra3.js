@@ -126,7 +126,7 @@ export function updateIsland6(world, s, t, dt) {
   const X = world.pirate6 ||= { m: null };
   const ready = E.pirateReady(s), at = ready && s.pirate.at, st = ready && E.PIRATE[s.pirate.stage];
   const show = at && Math.hypot(at[0] - tg.x, at[1] - tg.z) < 9;
-  if (show && st.dig && !X.m) { X.m = bm('zone_digmark', [M.box(0.9, 0.02, 0.12, 0x8a4a2a, 0, 0.012, 0, Math.PI / 4), M.box(0.9, 0.02, 0.12, 0x8a4a2a, 0, 0.013, 0, -Math.PI / 4)], [], false); world.scene.add(X.m); }
+  if (show && st.dig && !X.m) { X.m = digMark(); world.scene.add(X.m); }
   if (X.m) { X.m.visible = !!(show && st.dig); if (show) X.m.position.set(at[0], 0, at[1]); }
   if (show) world.tag('pirate6', st.dig ? '❌' : '✨', at[0], 0.6 + Math.sin(t * 3) * 0.1, at[1], 'bubble');
 }
@@ -206,8 +206,10 @@ export function zones6(zones, world, s, t, target) {
 }
 export const lights6 = (zones, target) => (target.z < -450 && Math.abs(target.x) < 150 ? zones.fair6?.userData.lights || null : undefined);
 
+const digMark = () => bm('zone_digmark', [M.box(0.9, 0.02, 0.12, 0x8a4a2a, 0, 0.012, 0, Math.PI / 4), M.box(0.9, 0.02, 0.12, 0x8a4a2a, 0, 0.013, 0, -Math.PI / 4)], [], false);
 // Für den Blender-Bauplan (tools/capture-world.py)
 export function __capture() {
+  digMark();
   for (const id of E.WILD_IDS) wildModel(id);
   syncTandem({ scene: { add() {} } }, { x: 0, z: 0, ry: 0, speed: 0 }, true, 0);
 }

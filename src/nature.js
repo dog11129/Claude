@@ -81,7 +81,7 @@ export function placeable(k, ready, fruit) {
     [[0, 0.02, 0], [0.15, -0.1, 0.9], [-0.14, -0.08, -0.8]].forEach(([x, z, r], i) => { const e = model('egg_' + [0, 3, 1][i]); if (e) { e.position.set(x, 0.06, z); e.rotation.y = r; e.scale.setScalar(1.5); g.add(e); } });
     return g;
   }
-  const alias = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake', angelpokal: 'pokal', kaeferpokal: 'pokal', lichterbaum: 'lichterbaum' }[k];
+  const alias = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake', lichterbaum: 'lichterbaum' }[k];
   // Erzeuger (Beerenstrauch, Bienenstock …) haben aus Blender zwei Modelle: <name> und <name>_ready (mit Ernte)
   return (ready && model((alias || k) + '_ready')) || model(alias || k) || oldPlaceable(k, ready);
 }

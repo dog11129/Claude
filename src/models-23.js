@@ -117,6 +117,6 @@ export const PLACE_23 = {
 // Fundstücke
 export const ITEMS_23 = {
   mondperle: () => [[B(0.16, 0xf2f0ff, 0, 0.16, 0, 1, 1, 1, 16, 12)], [B(0.05, WHITE, 0.06, 0.24, 0.1)]],
-  phoenixfeder: () => [[C(0.01, 0.012, 0.6, GOLD, 0, 0.1, 0, 5, H * 0.9)], [B(0.1, FIRE, 0, 0.12, -0.1, 0.6, 0.2, 1.8, 8, 6), B(0.07, 0xffd23f, 0, 0.13, -0.05, 0.5, 0.2, 1.6, 8, 6)]],
+  phoenixfeder: () => [[C(0.01, 0.012, 0.62, GOLD, 0, 0.31, 0, 5)], [B(0.12, FIRE, 0, 0.36, 0, 1.05, 2, 0.2, 8, 6), B(0.08, 0xffd23f, 0, 0.38, 0.02, 0.8, 1.8, 0.2, 8, 6)]], // aufrecht, damit man sie im Icon von der Seite sieht
   sternenherz: () => [[B(0.12, ROSE, -0.085, 0.27, 0, 1, 1, 0.55), B(0.12, ROSE, 0.085, 0.27, 0, 1, 1, 0.55), X(0.24, 0.24, 0.13, ROSE, 0, 0.18, 0, 0, 0, PI / 4)], star(0, 0.24, 0.08, 0.08, GLOWY)],
 };

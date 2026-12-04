@@ -42,6 +42,10 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
+### 🎨 Alle Modelle aus Blender, stimmige Icons
+- **Der Rest ist jetzt auch aus Blender:** Futterautomat, Großkiste, Angel- und Käferpokal (vorher ein schlichter Pokal), 20 weitere Varianten der Kristall-Erzfelsen, die Betriebe in Stufe 4 und 5, das Surfbrett, die Grabstelle und der Traumort (Pakete place7/furniture7/items7 und world6).
+- **Icons überprüft:** Gemüse zeigt jetzt das Gemüse statt der Pflanze, Samentüten von Gurke, Paprika, Aubergine und Radieschen haben das passende Bild statt einer Blume, und Wintermücke, Pfotenabdruck, Schädel, Käse, Neoprenanzug, Honigbrot, Eulenfeder, Strandkrabbe und Phönixfeder sehen aus wie das, was sie sind. Die rund 1450 Möbel- und Deko-Icons sind durchgesehen und stimmen.
+
 ### 🌳 Größerer Wald, größere Wiese, Moor und Bambushain mit Grenzen
 - **Kiefernwald und Blütenwiese sind größer:** 41 × 31 statt 31 × 23 Felder. Alles Bisherige steht am gewohnten Platz, im neuen Randbereich kommen je 30 Stellen dazu – im Wald 12 Kiefern, 10 Pilze, 5 Beerensträucher und 3 Fundstellen, auf der Wiese 2 Bienenstöcke, 14 Blumen, 5 Beerensträucher und 3 Fundstellen. Entdeckungen „ganz hinten“ oder „in der Ecke“ liegen jetzt am neuen Rand.
 - **Mehr los auf dem Boden:** Im Wald Moosflecken, Waldboden, Laubhäufchen, Farne und bemooste Steine; auf der Wiese hellere Grasflecken, Kleeinseln mit Blüten und bunte Blumengrüppchen. Weg, Bach und Teich bleiben frei.

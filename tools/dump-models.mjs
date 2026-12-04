@@ -29,15 +29,17 @@ function glbRoots(file) {
 const HAVE = new Set(), OWN = new Set(['place2', 'furniture2', 'items2', 'crops2']); // OWN: die Pakete, die remaster.py selbst baut
 const MODELS = join(ROOT, 'assets/models');
 for (const f of readdirSync(MODELS).filter(f => f.endsWith('.glb') && !OWN.has(f.slice(0, -4)))) for (const n of glbRoots(join(MODELS, f))) HAVE.add(n);
-const PLACE_ALIAS = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake', angelpokal: 'pokal', kaeferpokal: 'pokal', apfelbaum: 'ptree', orangenbaum: 'ptree', pfirsichbaum: 'ptree', kirschenbaum: 'ptree', birnbaum: 'ptree', mangobaum: 'ptree', bananenbaum: 'banana', lichterbaum: 'lichterbaum' };
+const PLACE_ALIAS = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake', apfelbaum: 'ptree', orangenbaum: 'ptree', pfirsichbaum: 'ptree', kirschenbaum: 'ptree', birnbaum: 'ptree', mangobaum: 'ptree', bananenbaum: 'banana', lichterbaum: 'lichterbaum' };
 // Diese zeigen im Spiel zusammengesetzte Modelle (Obst an der Krone, Eier im Nest) – Icon bleibt vom Spiel gerendert
 const ICON_SKIP = new Set(['apfelbaum', 'orangenbaum', 'pfirsichbaum', 'kirschenbaum', 'birnbaum', 'mangobaum', 'bananenbaum', 'eiernest']);
 const MODEL_SKIP = new Set(['eiernest']); // baut nature.js selbst zusammen (Nest + Eier aus Blender)
 
 // ---------- alle Platzhalter einsammeln ----------
 const models = [], NEW = new Set();
+// REDO=name,name … baut auch Modelle neu, die es schon in einem Paket gibt (Modell im Code geändert)
+const REDO = new Set((process.env.REDO || '').split(',').filter(Boolean));
 function add(pack, name, make) {
-  if (HAVE.has(name) || MODEL_SKIP.has(name)) return null;
+  if ((HAVE.has(name) && !REDO.has(name)) || MODEL_SKIP.has(name)) return null;
   let g = null;
   try { g = make(); } catch (e) { console.warn('übersprungen:', name, e.message); }
   if (!g) return null;
@@ -90,7 +92,7 @@ for (const [id, it] of Object.entries(D.ITEMS)) {
   else if (SHELLS.includes(id)) m = has('shell_' + id) ? 'shell_' + id : null;
   else if (MAT_ASSET[id]) m = has(MAT_ASSET[id]) ? MAT_ASSET[id] : null;
   else if (id === 'unkraut') m = has('weed') ? 'weed' : null;
-  if (m) icons.push({ id, m, side: side ? 1 : 0, own: HAVE.has(m) ? 0 : 1 });
+  if (m) icons.push({ id, m, side: side ? 1 : 0, own: HAVE.has(m) && !REDO.has(m) ? 0 : 1 });
 }
 
 const OUT = join(ROOT, 'art/remaster');

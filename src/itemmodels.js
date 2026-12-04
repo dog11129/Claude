@@ -37,6 +37,8 @@ const fin = (pts, c, z = 0, th = 0.02) => {
   g.translate(0, 0, z - th / 2);
   return { g, c };
 };
+// dünnes Bein/Stab von (x0, y0) nach (x1, y1) in der Seitenansicht
+const leg = (x0, y0, x1, y1, z, r, c) => cyl(r, r, Math.hypot(x1 - x0, y1 - y0), c, (x0 + x1) / 2, (y0 + y1) / 2, z, 3, 0, 0, Math.atan2(-(x1 - x0), y1 - y0));
 const eye = (x, y, z, r = 0.035) => [ball(r * 1.25, WHITE, x, y, z, 1, 1, 0.6), ball(r, EYE, x + r * 0.15, y, z + r * 0.45, 1, 1, 0.6), ball(r * 0.3, WHITE, x + r * 0.35, y + r * 0.35, z + r * 0.9)];
 
 // ---------- Fische ----------
@@ -165,7 +167,8 @@ const BUG_MODELS = {
   schnecke: () => [ell(0.08, 0xd8c09a, 0, 0.06, 0, 4, 0.7, 1), torus(0.11, 0.06, 0xc8843a, -0.04, 0.2, 0, 0, 0, 0), ball(0.06, 0xb8742a, -0.04, 0.2, 0, 1, 1, 0.9), cyl(0.01, 0.01, 0.12, 0xd8c09a, 0.26, 0.15, 0.03, 4, 0, 0, -0.3), ball(0.02, EYE, 0.28, 0.21, 0.03)],
   gluehwuermchen: () => [[ell(0.07, 0x3a3a2a, 0, 0.2, 0, 2, 0.9, 1), ball(0.05, 0xd8302a, 0.16, 0.21, 0), ...[-1, 1].map(s => ell(0.07, 0xe8f4ff, 0.02, 0.29, s * 0.06, 1.2, 0.25, 0.8, s * 0.3))], [ball(0.08, 0, -0.12, 0.19, 0, 1.3, 1, 1)]],
   spinne: () => [ball(0.13, 0x4a3a3a, -0.06, 0.16, 0), ball(0.08, 0x5a4a4a, 0.12, 0.15, 0), ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(i => cyl(0.01, 0.006, 0.26, 0x4a3a3a, 0.04 - i * 0.06 + 0.06, 0.12, s * 0.15, 4, s * 0.9, -0.3 + i * 0.2, 0))), ...eye(0.18, 0.2, 0.04, 0.02), ...eye(0.18, 0.2, -0.04, 0.02)],
-  wintermuecke: () => [ell(0.03, 0x6a6a7a, 0, 0.25, 0, 4, 1, 1), ball(0.03, 0x5a5a6a, 0.14, 0.26, 0), ...[-1, 1].map(s => ell(0.09, 0xe8f0ff, -0.02, 0.32, s * 0.06, 1.2, 0.2, 0.5, s * 0.5)), ...[-1, 1].flatMap(s => [0, 1, 2].map(i => cyl(0.004, 0.004, 0.26, 0x5a5a6a, -0.06 + i * 0.06, 0.14, s * 0.06, 3, s * 0.4, 0, 0)))],
+  wintermuecke: () => [ell(0.05, 0x6a6a7a, -0.12, 0.3, 0, 2.4, 0.9, 0.9), ball(0.05, 0x5a5a6a, 0.02, 0.32, 0), ball(0.032, 0x4a4a5a, 0.09, 0.33, 0), ...eye(0.1, 0.345, 0.02, 0.014), leg(0.11, 0.32, 0.2, 0.28, 0, 0.004, 0x4a4a5a),
+    ...[-1, 1].map(s => ell(0.11, 0xe4eeff, -0.1, 0.42, s * 0.03, 1.6, 0.14, 0.5, 0, 0, 0.35)), ...[-1, 1].flatMap(s => [[0.03, 0.18], [0, 0.02], [-0.05, -0.16]].map(([x, dx]) => leg(x, 0.3, x + dx, 0.02, s * 0.035, 0.004, 0x5a5a6a)))], // Mücke von der Seite: lange Beine, Flügel nach hinten
   schneefloh: () => [ell(0.07, 0x8a8aa0, 0, 0.1, 0, 1.6, 1, 1), ball(0.05, 0x9a9ab0, 0.12, 0.11, 0), ...[-1, 1].map(s => ell(0.03, 0x7a7a90, -0.06, 0.07, s * 0.06, 2.6, 0.6, 0.6, 0, 0, 0.5)), ...eye(0.15, 0.13, 0.03, 0.015)],
   orchideenmantis: () => [ell(0.06, 0xffc8dc, 0, 0.2, 0, 3, 1, 1), ...[-1, 1].map(s => ell(0.08, 0xffb0cc, -0.06, 0.1, s * 0.1, 1.4, 0.4, 1, s * 0.4)), ell(0.05, 0xffd8e8, 0.18, 0.3, 0, 1, 1.2, 1), ...[-1, 1].map(s => ell(0.03, 0xffa8c4, 0.28, 0.28, s * 0.04, 2.2, 0.6, 0.6, 0, 0, -0.6)), ...eye(0.21, 0.34, 0.03, 0.018)],
   stabschrecke: () => [cyl(0.02, 0.016, 0.7, 0x8a7a4a, 0, 0.12, 0, 6, 0, 0, PI / 2), ...[-1, 1].flatMap(s => [0, 1, 2].map(i => cyl(0.006, 0.006, 0.2, 0x7a6a3a, -0.15 + i * 0.15, 0.06, s * 0.08, 4, s * 1.0, 0, 0))), ball(0.025, 0x8a7a4a, 0.36, 0.12, 0)],
@@ -177,8 +180,9 @@ const FOSSIL_MODELS = {
   ammonit: () => [cyl(0.24, 0.24, 0.12, STONE, 0, 0.24, 0, 20, PI / 2), ...Array.from({ length: 4 }, (_, i) => torus(0.2 - i * 0.05, 0.02, STONED, 0, 0.24, 0.06 + i * 0.002, 0, 0, i)), ...Array.from({ length: 10 }, (_, i) => { const a = i / 10 * PI * 2; return box(0.008, 0.06, 0.02, STONED, Math.cos(a) * 0.17, 0.24 + Math.sin(a) * 0.17, 0.065, 0, 0, a); })],
   knochen: () => [cyl(0.05, 0.05, 0.5, 0xf4eedc, 0, 0.1, 0, 10, 0, 0, PI / 2), ...[-1, 1].flatMap(s => [ball(0.07, 0xf4eedc, s * 0.26, 0.1, 0.05), ball(0.07, 0xf4eedc, s * 0.26, 0.1, -0.05)])],
   zahn: () => [cone(0.12, 0.42, 0xf4eedc, 0, 0.25, 0, 12, 0, 0, -0.25), ell(0.12, 0xe0d4b8, 0.04, 0.05, 0, 1, 0.35, 1)],
-  abdruck: () => [ell(0.3, STONE, 0, 0.06, 0, 1, 0.22, 0.8), fin([[-0.18, 0.12], [0, 0.135], [0.18, 0.12], [0, 0.105]], STONED, 0, 0.02), ...Array.from({ length: 6 }, (_, i) => box(0.12, 0.012, 0.012, STONED, -0.12 + i * 0.05, 0.13, 0, 0, 0, (i % 2 ? 0.6 : -0.6)))].map((p, i) => i === 0 ? p : p),
-  schaedel: () => [ell(0.24, 0xf2ead6, 0, 0.24, 0, 1.3, 0.9, 0.9), ell(0.14, 0xf2ead6, 0.28, 0.16, 0, 1.4, 0.7, 0.8), ball(0.06, 0x6a5a4a, 0.02, 0.28, 0.17, 1, 1, 0.5), ...Array.from({ length: 5 }, (_, i) => cone(0.018, 0.05, 0xffffff, 0.24 + i * 0.05, 0.1, 0.08, 5, PI))],
+  abdruck: () => [ell(0.3, STONE, 0, 0.3, 0, 1, 0.9, 0.22), ell(0.09, STONED, 0, 0.23, 0.055, 1.25, 1, 0.35), ...[[-0.14, 0.37], [-0.05, 0.43], [0.05, 0.43], [0.14, 0.37]].map(([x, y]) => ell(0.045, STONED, x, y, 0.055, 1, 1.25, 0.35))], // Steinplatte steht, Pfote zeigt nach vorn
+  schaedel: () => [ell(0.2, 0xeadcc0, -0.05, 0.25, 0, 1.3, 0.85, 0.75), ell(0.14, 0xeadcc0, 0.24, 0.19, 0, 1.6, 0.6, 0.6), ell(0.12, 0xd8c8a4, 0.18, 0.07, 0, 2, 0.35, 0.6), ell(0.065, 0x4a3a30, 0, 0.3, 0.12, 1.1, 1, 0.4), ell(0.03, 0x4a3a30, 0.36, 0.22, 0.07, 1.4, 1, 0.4), ell(0.05, 0x5a4a3a, -0.16, 0.2, 0.12, 1.4, 0.8, 0.4),
+    ...Array.from({ length: 6 }, (_, i) => cone(0.018, 0.06, 0xffffff, 0.08 + i * 0.055, 0.115, 0.06, 5, PI))], // Saurierschädel: Augenhöhle, Nasenloch, Zahnreihe
   bernstein: () => [[ell(0.2, 0xffa63a, 0, 0.2, 0, 1, 1.15, 0.8), ball(0.04, 0x5a3a1a, 0, 0.2, 0.05, 1.4, 0.7, 0.6)], []],
   amphore: () => [ell(0.2, 0xd8834a, 0, 0.3, 0, 1, 1.4, 1), cyl(0.06, 0.09, 0.18, 0xd8834a, 0, 0.6, 0, 12), torus(0.08, 0.02, 0xc0703a, 0, 0.7, 0, PI / 2), cone(0.1, 0.12, 0xd8834a, 0, 0.04, 0, 12, PI), ...[-1, 1].map(s => torus(0.08, 0.018, 0xc0703a, s * 0.12, 0.52, 0, 0, 0, s * 0.3, PI)), box(0.3, 0.03, 0.02, 0x2a2222, 0, 0.34, 0.2), box(0.3, 0.03, 0.02, 0x2a2222, 0, 0.24, 0.2)],
   kristall: () => [[...[[0, 0.34, 0, 0], [0.12, 0.22, 0.04, -0.4], [-0.12, 0.2, -0.02, 0.45], [0.04, 0.16, 0.12, -0.2]].map(([x, h, z, r]) => cyl(0.06, 0.06, h * 2, 0xbfa8ff, x, h, z, 6, 0, 0, r)), ...[[0, 0.72, 0, 0], [0.24, 0.44, 0.04, -0.4], [-0.22, 0.4, -0.02, 0.45]].map(([x, y, z, r]) => cone(0.06, 0.1, 0xd8c8ff, x, y, z, 6, 0, 0, r)), ell(0.2, STONED, 0, 0.03, 0, 1.2, 0.3, 1)], []],
@@ -196,7 +200,7 @@ const DISH_MODELS = {
   bratapfel: () => [ell(0.17, 0xc8402e, 0, 0.17, 0, 1, 0.9, 1), cyl(0.012, 0.015, 0.08, 0x6a4a2a, 0, 0.34, 0, 5), ell(0.06, 0xfff0d0, 0, 0.3, 0, 1, 0.4, 1), ell(0.22, 0xffffff, 0, 0.02, 0, 1.1, 0.12, 1.1)],
   stockbrot: () => [cyl(0.012, 0.012, 0.7, 0x8a5a36, 0, 0.12, 0, 6, 0, 0, PI / 2 - 0.2), ...Array.from({ length: 5 }, (_, i) => ell(0.06, i % 2 ? 0xe8b86a : 0xd8a050, 0.1 + i * 0.04, 0.16 + i * 0.008, 0, 1, 0.8, 0.8))],
   goldei: () => [[ell(0.13, 0xffd23f, 0, 0.17, 0, 1, 1.3, 1)], [ball(0.025, 0, 0.05, 0.24, 0.11), ball(0.018, 0, -0.06, 0.12, 0.11)]],
-  kaese: () => [cyl(0.24, 0.24, 0.18, 0xffd85a, 0, 0.09, 0, 18, 0, 0, 0), box(0.2, 0.17, 0.2, 0xffe48a, 0.13, 0.09, 0.13, 0, PI / 4), ...[[0.08, 0.13, 0.2], [-0.12, 0.08, 0.18], [0.18, 0.06, -0.08]].map(([x, y, z]) => ball(0.035, 0xe8b830, x, y, z, 1, 1, 0.4))],
+  kaese: () => [cyl(0.26, 0.26, 0.22, 0xffd34a, 0, 0.13, 0, 3, PI / 2, 0, PI), ...[[-0.1, 0.06], [0.08, 0.1], [0, 0.22], [0.13, 0.04], [-0.04, 0.13]].map(([x, y], i) => ball(0.022 + (i % 2) * 0.01, 0xe0a820, x, y, 0.112, 1, 1, 0.3))], // Käseecke mit Löchern
   brot: () => [ell(0.24, 0xd8944a, 0, 0.14, 0, 1.4, 0.65, 0.9), ...[-0.12, 0, 0.12].map(x => box(0.03, 0.02, 0.16, 0xf2c88a, x, 0.29, 0, 0, 0, 0.4))],
   pfannkuchen: () => plate([...[0, 1, 2].map(i => cyl(0.2, 0.2, 0.04, 0xf2c070, 0, 0.07 + i * 0.045, 0, 18)), cyl(0.2, 0.17, 0.02, 0xa8542a, 0, 0.2, 0, 18), box(0.08, 0.04, 0.06, 0xfff2b0, 0, 0.23, 0)]),
   apfelkuchen: () => plate([cyl(0.24, 0.22, 0.1, 0xe0a050, 0, 0.09, 0, 20), ...Array.from({ length: 5 }, (_, i) => box(0.46, 0.015, 0.03, 0xf4c47a, 0, 0.145, -0.16 + i * 0.08, i % 2 ? 0.8 : -0.8))]),
@@ -232,7 +236,8 @@ const DISH_MODELS = {
   mehl: () => [ell(0.2, 0xf6eedf, 0, 0.22, 0, 1, 1.2, 0.8), cyl(0.07, 0.1, 0.1, 0xf6eedf, 0, 0.46, 0, 10), torus(0.07, 0.015, 0xd8a86a, 0, 0.44, 0, PI / 2), ...[0, 1, 2].map(i => ell(0.03, 0xe8c070, -0.04 + i * 0.04, 0.24, 0.16, 0.6, 1.4, 0.3, 0, 0, (i - 1) * 0.4))],
   zucker: () => [cyl(0.15, 0.15, 0.3, 0xeaf6ff, 0, 0.15, 0, 16), cyl(0.155, 0.155, 0.04, 0xff9ab0, 0, 0.32, 0, 16), ...[[0, 0.06], [0.06, -0.04], [-0.06, -0.02], [0, 0.0]].map(([x, z], i) => box(0.07, 0.07, 0.07, 0xffffff, x, 0.06 + (i === 3 ? 0.07 : 0), z, i))],
   milch: () => [cyl(0.1, 0.12, 0.34, 0xffffff, 0, 0.17, 0, 16), cyl(0.06, 0.1, 0.1, 0xffffff, 0, 0.39, 0, 16), cyl(0.065, 0.065, 0.04, 0x6cb4ff, 0, 0.46, 0, 12), cyl(0.121, 0.121, 0.1, 0x6cb4ff, 0, 0.14, 0, 16)],
-  neopren: () => [box(0.36, 0.14, 0.3, 0x2f4a6a, 0, 0.07, 0), box(0.37, 0.03, 0.31, 0x6cc4ff, 0, 0.12, 0), cyl(0.04, 0.04, 0.16, 0xffd23f, 0.1, 0.16, 0, 8, PI / 2), box(0.2, 0.04, 0.15, 0x2f4a6a, -0.04, 0.17, 0.04)],
+  neopren: () => [ell(0.13, 0x2a3a5a, 0, 0.36, 0, 1, 1.35, 0.4), ...[-1, 1].flatMap(s => [ell(0.05, 0x2a3a5a, s * 0.17, 0.35, 0, 0.9, 2.4, 0.8, 0, 0, s * 0.35), ell(0.06, 0x2a3a5a, s * 0.07, 0.12, 0, 1, 2.2, 0.8), box(0.05, 0.02, 0.03, 0x6cc4ff, s * 0.07, 0.0, 0.03)]),
+    box(0.24, 0.04, 0.03, 0x6cc4ff, 0, 0.42, 0.045), cyl(0.006, 0.006, 0.24, 0xffd23f, 0, 0.33, 0.052, 4), ell(0.05, 0x6cc4ff, 0, 0.53, 0, 1.3, 0.45, 0.8)], // Taucheranzug mit Armen und Beinen
   bonbon: () => [ell(0.13, 0xff6b8a, 0, 0.13, 0, 1.3, 1, 1), ...[-1, 1].map(s => cone(0.09, 0.14, 0xffb0c8, s * 0.22, 0.13, 0, 8, 0, 0, s * PI / 2)), ...[-0.06, 0.06].map(x => box(0.025, 0.24, 0.2, 0xffffff, x, 0.13, 0))],
   goldnugget: () => [ell(0.16, 0xffc83a, 0, 0.12, 0, 1.2, 0.75, 1, 0, 0.4, 0.2, 7), ell(0.1, 0xffe080, 0.08, 0.17, 0.05, 1, 0.8, 1, 0.3, 0, 0, 6), ball(0.03, 0xffffff, -0.04, 0.22, 0.08)],
   perle: () => [ell(0.24, 0xc8d4e0, 0, 0.05, 0, 1.15, 0.25, 1), ell(0.22, 0xdce6f0, 0, 0.18, -0.12, 1.1, 0.22, 0.9, -1.0), ball(0.08, 0xfff8fb, 0, 0.12, 0.04), ball(0.025, 0xffffff, 0.025, 0.16, 0.08)],
@@ -261,7 +266,8 @@ const DISH_MODELS = {
   opal: () => [[ell(0.18, 0xf2f6ff, 0, 0.16, 0, 1.2, 0.8, 1), ball(0.05, 0xff9ad8, 0.06, 0.24, 0.12, 1, 0.4, 1), ball(0.05, 0x8fd4ff, -0.07, 0.22, 0.13, 1, 0.4, 1), ball(0.04, 0xb8ff9a, 0, 0.28, 0.08, 1, 0.4, 1)], []],
   pilzpfanne: () => [cyl(0.26, 0.22, 0.08, 0x4a4a52, 0, 0.06, 0, 18), cyl(0.03, 0.03, 0.3, 0x8a5a36, 0.4, 0.08, 0, 6, 0, 0, PI / 2), cyl(0.23, 0.23, 0.01, 0xf2d070, 0, 0.1, 0, 18), ...[[0.08, 0.05, 0x9a5a2a], [-0.08, 0.06, 0xffb02a], [0, -0.09, 0x9a5a2a], [-0.1, -0.06, 0xffb02a]].map(([x, z, c]) => ell(0.06, c, x, 0.12, z, 1, 0.5, 1)), ball(0.02, 0x6ab83a, 0.03, 0.13, 0.12)],
   beerenkuchen: () => plate([cyl(0.24, 0.22, 0.1, 0xe0a050, 0, 0.09, 0, 20), ...Array.from({ length: 14 }, (_, i) => ball(0.035, i % 2 ? 0x4a5aff : 0xe8304a, Math.cos(i * 2.4) * (0.06 + (i % 4) * 0.04), 0.15, Math.sin(i * 2.4) * (0.06 + (i % 4) * 0.04)))]),
-  honigbrot: () => [ell(0.24, 0xd8944a, 0, 0.12, 0, 1.3, 0.55, 0.9), ell(0.18, 0xffb02a, 0, 0.21, 0, 1.2, 0.15, 0.8), ball(0.04, 0xffc85a, 0.12, 0.2, 0.08)],
+  honigbrot: () => [box(0.36, 0.28, 0.07, 0xc8843a, 0, 0.14, -0.006), ell(0.19, 0xc8843a, 0, 0.29, -0.006, 1, 0.5, 0.2), box(0.32, 0.25, 0.07, 0xf4dcae, 0, 0.14, 0), ell(0.17, 0xf4dcae, 0, 0.28, 0, 1, 0.48, 0.2),
+    ell(0.13, 0xffb02a, 0, 0.22, 0.036, 1.1, 0.9, 0.12), ell(0.025, 0xffb02a, 0.07, 0.1, 0.036, 1, 2, 0.4), ell(0.02, 0xffb02a, -0.06, 0.12, 0.036, 1, 1.8, 0.4)], // Brotscheibe mit Honig
   waldtee: () => [cyl(0.12, 0.1, 0.2, 0xffffff, 0, 0.1, 0, 16), cyl(0.11, 0.11, 0.01, 0x9a6a3a, 0, 0.19, 0, 16), torus(0.06, 0.018, 0xffffff, 0.14, 0.11, 0, 0, 0, 0), cyl(0.18, 0.16, 0.02, 0xfff2dc, 0, 0.01, 0, 18), ell(0.04, 0x8a5a36, -0.08, 0.2, 0.05, 1, 1.4, 1)],
 };
 // Inselleben 16: Eis in der Waffel – eine Form, zwölf Farben
@@ -335,7 +341,7 @@ const NEW_MODELS = {
   // Inselleben 9: Fundstücke aus den Gebieten
   waldmoos: () => [ell(0.24, 0x5fa84a, 0, 0.08, 0, 1.2, 0.45, 1), ell(0.16, 0x7cc85a, 0.1, 0.13, 0.05, 1, 0.5, 1), ell(0.12, 0x4f9a3c, -0.12, 0.12, -0.04, 1, 0.55, 1), ...[0, 1, 2].map(i => cyl(0.008, 0.008, 0.1, 0xc8a06a, -0.06 + i * 0.07, 0.2, 0.06 - i * 0.04, 4)), ...[0, 1, 2].map(i => ball(0.018, 0xd86a3a, -0.06 + i * 0.07, 0.25, 0.06 - i * 0.04))],
   harzperle: () => [ell(0.17, 0xffa82a, 0, 0.17, 0, 1, 1.15, 1), ell(0.07, 0xffe08a, -0.06, 0.24, 0.1, 1, 1, 0.5), ell(0.03, 0x8a5a2a, 0.03, 0.12, 0.05, 1, 0.6, 1)],
-  eulenfeder: () => [cyl(0.008, 0.012, 0.5, 0xf2e6d0, 0, 0.06, 0, 5, 0, 0, PI / 2 - 0.15), ...Array.from({ length: 8 }, (_, i) => ell(0.07, i % 2 ? 0xa07a5a : 0xc8a882, -0.14 + i * 0.045, 0.08 + i * 0.006, 0, 1.4, 0.15, 0.5 - Math.abs(i - 4) * 0.05, 0, 0, -0.15))],
+  eulenfeder: () => [ell(0.11, 0xd8bc94, 0, 0.3, 0, 0.75, 2.4, 0.1, 0, 0, -0.45), ...[-0.16, -0.08, 0, 0.08, 0.16].map(t => ell(0.085, 0x9a7454, 0.435 * t, 0.3 + 0.9 * t, 0.006, 1, 0.18, 0.12, 0, 0, -0.45)), cyl(0.008, 0.012, 0.64, 0xf2e6d0, -0.01, 0.28, 0.014, 5, 0, 0, -0.45)], // Feder mit Querstreifen
   geweihstange: () => [cyl(0.035, 0.05, 0.6, 0xf2e2c0, 0, 0.06, 0, 6, 0, 0, PI / 2 - 0.2), cyl(0.025, 0.03, 0.24, 0xf2e2c0, 0.08, 0.15, 0, 5, 0, 0, -0.5), cyl(0.022, 0.028, 0.2, 0xf2e2c0, -0.12, 0.12, 0, 5, 0, 0, -0.7), ball(0.06, 0xd8c8a0, -0.29, 0.03, 0)],
   pusteblume: () => [cyl(0.012, 0.014, 0.5, 0x7cb850, 0, 0.25, 0, 5), ball(0.035, 0xd8e8b0, 0, 0.5, 0), ...Array.from({ length: 14 }, (_, i) => { const a = i / 14 * PI * 2, b = (i % 3) * 0.5 - 0.4; return cyl(0.004, 0.004, 0.13, 0xffffff, Math.cos(a) * Math.cos(b) * 0.07, 0.5 + Math.sin(b) * 0.07, Math.sin(a) * Math.cos(b) * 0.07, 3, Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); }), ball(0.14, 0xffffff, 0, 0.52, 0, 1, 1, 1, 10)],
   gluecksklee: () => [cyl(0.012, 0.014, 0.28, 0x5aa84a, 0, 0.14, 0, 5), ...[0, 1, 2, 3].flatMap(i => { const a = i / 4 * PI * 2 + 0.4; return [ell(0.07, 0x4fb84a, Math.cos(a) * 0.08 - 0.03, 0.29, Math.sin(a) * 0.08, 1, 0.25, 0.8, 0, -a, 0), ell(0.07, 0x4fb84a, Math.cos(a) * 0.08 + 0.03, 0.29, Math.sin(a) * 0.08 + 0.03, 1, 0.25, 0.8, 0, -a, 0)]; }), ball(0.02, 0xffe066, 0, 0.3, 0)],
@@ -351,7 +357,7 @@ const NEW_MODELS = {
   einsiedlerkrebs: () => [ball(0.15, 0xf2dcc0, -0.07, 0.17, 0, 1, 0.95, 1, 14), ell(0.1, 0xe8cca8, -0.15, 0.29, 0, 1, 0.9, 1), cone(0.06, 0.12, 0xd8b890, -0.21, 0.39, 0, 10, 0, 0, 0.5),
     torus(0.1, 0.018, 0xd8b890, -0.07, 0.17, 0.1, 0, 0, 0, PI * 1.5), ball(0.05, 0xfff2e0, 0.05, 0.16, 0, 1, 1, 1), ell(0.08, 0xf07a4a, 0.12, 0.09, 0, 1.2, 0.8, 1),
     ...[-1, 1].flatMap(sz => [ell(0.055, 0xe85a3a, 0.22, 0.08, sz * 0.08, 1.3, 0.8, 0.8), ...[0, 1].map(i => cyl(0.012, 0.01, 0.12, 0xf07a4a, 0.06 + i * 0.06, 0.04, sz * 0.1, 5, sz * 0.9, 0, 0)), cyl(0.01, 0.01, 0.09, 0xf07a4a, 0.16, 0.17, sz * 0.035, 5), ...eye(0.17, 0.22, sz * 0.035, 0.02)])],
-  strandkrabbe: () => crab(0x6f7d3f, 0x8f9a52),
+  strandkrabbe: () => crab(0xb8683a, 0xd8804a), // rotbraun – oliv sah im Icon aus wie ein Käfer
   napfschnecke: () => [cone(0.2, 0.14, 0xc8b89a, 0, 0.09, 0, 18), ...[0.04, 0.08].map((y, i) => torus(0.16 - i * 0.05, 0.012, 0xa89878, 0, y, 0, PI / 2)), ball(0.025, 0xe8dcc8, 0, 0.16, 0), ell(0.18, 0xd8c8a8, 0, 0.02, 0, 1.05, 0.12, 1.05)],
   seepocke: () => [ell(0.24, 0x8a8e98, 0, 0.08, 0, 1.2, 0.45, 1), ...[[0, 0.2, 0, 0.07], [0.13, 0.17, 0.06, 0.05], [-0.12, 0.16, 0.05, 0.055], [0.06, 0.15, -0.12, 0.05], [-0.07, 0.15, -0.1, 0.045]].flatMap(([x, y, z, r]) => [cyl(r * 0.6, r, r * 1.2, 0xeae4d6, x, y, z, 10), cyl(r * 0.35, r * 0.35, 0.01, 0x5a4a4a, x, y + r * 0.6, z, 8)])],
   schlangenstern: () => [ball(0.07, 0x9a6ab8, 0, 0.05, 0, 1, 0.45, 1), ...Array.from({ length: 5 }, (_, i) => { const a = i / 5 * PI * 2; return Array.from({ length: 7 }, (_, k) => { const t = (k + 1) * 0.05, b = a + Math.sin(k * 0.7 + i) * 0.35 * (k / 7); return ball(0.024 - k * 0.002, k % 2 ? 0xb88ad8 : 0x9a6ab8, Math.cos(b) * (0.05 + t), 0.035, Math.sin(b) * (0.05 + t), 1, 0.6, 1); }); }).flat()],
@@ -436,14 +442,35 @@ const NEW_MODELS = {
 };
 
 // ---------- Samentüten ----------
-const SEED_COL = { gaensebluemchen: 0xffffff, ringelblume: 0xff9a2a, vergissmeinnicht: 0x6fa8ff, narzisse: 0xffe14a, nelke: 0xff7fa8, margerite: 0xfffbea, krokus: 0xb07bff, dahlie: 0xe0408a, schneegloeckchen: 0xf0f4ff, christrose: 0xf8e2ec, salatkopf: 0x8fd06a, erdbeere: 0xe8283c, mais: 0xffc830, brokkoli: 0x4a9e3c, traube: 0x8a4ab0, melone: 0x5aa84a, lavendel: 0xa98bff, pfingstrose: 0xff9ac4, glockenblume: 0x6f8cff, orchidee: 0xf2a0ff, tulpe: 0xff6b8a, kosmee: 0xff9ad8, stiefmuetterchen: 0x9b7be0, rose: 0xe8304a, hyazinthe: 0x7a8aff, sonnenblume: 0xffd23f, lilie: 0xfff0f6, mohn: 0xff4a2a, kornblume: 0x4a7aff, weizen: 0xf0c860, karotte: 0xff8a2a, kartoffel: 0xc8965a, tomate: 0xf0402a, kuerbis: 0xff9a2a };
+const SEED_COL = { gurke: 0x3f8f3a, paprika: 0xe8402a, aubergine: 0x5a2a7a, radieschen: 0xe8384a, gaensebluemchen: 0xffffff, ringelblume: 0xff9a2a, vergissmeinnicht: 0x6fa8ff, narzisse: 0xffe14a, nelke: 0xff7fa8, margerite: 0xfffbea, krokus: 0xb07bff, dahlie: 0xe0408a, schneegloeckchen: 0xf0f4ff, christrose: 0xf8e2ec, salatkopf: 0x8fd06a, erdbeere: 0xe8283c, mais: 0xffc830, brokkoli: 0x4a9e3c, traube: 0x8a4ab0, melone: 0x5aa84a, lavendel: 0xa98bff, pfingstrose: 0xff9ac4, glockenblume: 0x6f8cff, orchidee: 0xf2a0ff, tulpe: 0xff6b8a, kosmee: 0xff9ad8, stiefmuetterchen: 0x9b7be0, rose: 0xe8304a, hyazinthe: 0x7a8aff, sonnenblume: 0xffd23f, lilie: 0xfff0f6, mohn: 0xff4a2a, kornblume: 0x4a7aff, weizen: 0xf0c860, karotte: 0xff8a2a, kartoffel: 0xc8965a, tomate: 0xf0402a, kuerbis: 0xff9a2a };
+// Geerntetes Gemüse: die Frucht statt der ganzen Pflanze (vorher zeigte z. B. die Tomate einen Strauch). Seitenansicht wie die Tiere.
+const LEAF = 0x4fa156;
+const PRODUCE = {
+  karotte: () => [cone(0.075, 0.38, 0xff8a2a, 0.02, 0.2, 0, 10, 0, 0, PI * 0.75), ...[-0.5, -0.8, -1.1].map(r => cone(0.022, 0.2, LEAF, 0.2 + Math.sin(-r) * 0.06, 0.38 + Math.cos(r) * 0.04, 0, 5, 0, 0, r))],
+  kartoffel: () => [ell(0.15, 0xc8965a, -0.05, 0.13, 0, 1.3, 0.85, 0.9, 0, 0, 0.3), ell(0.11, 0xb8864a, 0.16, 0.1, 0.06, 1.2, 0.9, 0.9), ...[[-0.1, 0.18], [0.02, 0.12], [0.18, 0.13]].map(([x, y]) => ball(0.012, 0x7a5a3a, x, y, 0.13))],
+  tomate: () => [ell(0.17, 0xe8402a, 0, 0.16, 0, 1, 0.85, 1), ...[0, 1, 2, 3, 4].map(i => ell(0.05, LEAF, Math.cos(i * 1.26) * 0.05, 0.3, Math.sin(i * 1.26) * 0.05, 1.4, 0.25, 0.5, 0, -i * 1.26, 0)), cyl(0.012, 0.014, 0.07, 0x3f8a3a, 0, 0.33, 0, 5)],
+  gurke: () => [ell(0.08, 0x3f8f3a, 0, 0.12, 0, 2.7, 1, 1, 0, 0, 0.2), ...[-0.12, -0.04, 0.04, 0.12].map((x, i) => ball(0.012, 0x2f6f2a, x, 0.12 + x * 0.2 + (i % 2) * 0.03, 0.075)), cyl(0.012, 0.014, 0.05, 0x6a8a3a, 0.23, 0.17, 0, 5, 0, 0, -1.2)],
+  mais: () => [ell(0.08, 0xffd040, 0.02, 0.22, 0, 1, 2.4, 1, 0, 0, -0.5), ...[-1, 1].map(s => ell(0.07, 0x8fc85a, -0.06, 0.13, s * 0.05, 1, 2.2, 0.4, 0, 0, -0.5 + s * 0.3)), ...Array.from({ length: 6 }, (_, i) => ball(0.02, 0xffe070, 0.02 + (i - 2.5) * 0.04, 0.22 + (i - 2.5) * 0.075, 0.075))],
+  paprika: () => [...[[-0.06, 0], [0.06, 0], [0, 0.05]].map(([x, z]) => ell(0.1, 0xe8402a, x, 0.15, z, 1, 1.3, 1)), cyl(0.04, 0.05, 0.04, 0x3f8a3a, 0, 0.29, 0, 8), cyl(0.012, 0.014, 0.08, 0x3f8a3a, 0.01, 0.34, 0, 5, 0, 0, -0.3)],
+  aubergine: () => [ell(0.12, 0x5a2a7a, -0.04, 0.12, 0, 1.3, 1, 1), ell(0.08, 0x5a2a7a, 0.1, 0.22, 0, 1.5, 1, 1, 0, 0, -0.6), cone(0.07, 0.08, LEAF, 0.19, 0.3, 0, 6, 0, 0, -0.9), cyl(0.012, 0.014, 0.07, 0x3f8a3a, 0.24, 0.34, 0, 5, 0, 0, -0.9)],
+  erdbeere: () => [ell(0.13, 0xe8283c, 0, 0.19, 0, 1, 1, 1), cone(0.115, 0.14, 0xe8283c, 0, 0.07, 0, 10, PI), ...[[-0.06, 0.2], [0.05, 0.22], [0, 0.13], [-0.05, 0.1], [0.06, 0.12], [0, 0.26]].map(([x, y]) => ball(0.012, 0xffe08a, x, y, 0.12)), ...[0, 1, 2, 3, 4].map(i => ell(0.05, LEAF, Math.cos(i * 1.26) * 0.06, 0.31, Math.sin(i * 1.26) * 0.06, 1.4, 0.25, 0.5, 0, -i * 1.26, 0))],
+  radieschen: () => [ball(0.12, 0xe8384a, 0, 0.16, 0), cone(0.045, 0.12, 0xfff4f0, 0, 0.03, 0, 6, PI), ...[-0.4, 0, 0.4].map(r => ell(0.05, LEAF, Math.sin(r) * 0.08, 0.36, 0, 0.8, 1.8, 0.3, 0, 0, -r)), cyl(0.008, 0.008, 0.1, 0x6aa84a, 0, 0.3, 0, 4)],
+  traube: () => [...[[0, 0.36], [-0.08, 0.3], [0.08, 0.3], [-0.12, 0.22], [0, 0.24], [0.12, 0.22], [-0.06, 0.15], [0.06, 0.15], [0, 0.08], [-0.04, 0.29, 0.06], [0.04, 0.18, 0.06], [0, 0.32, -0.05]].map(([x, y, z = 0]) => ball(0.055, 0x7a3aa0, x, y, z)), cyl(0.01, 0.012, 0.1, 0x7a5a3a, 0, 0.44, 0, 5), ell(0.08, LEAF, 0.08, 0.44, 0, 1.4, 0.3, 1)],
+  weizen: () => [-0.3, 0, 0.3].flatMap(r => [cyl(0.008, 0.008, 0.36, 0xd8b050, Math.sin(r) * 0.18, 0.18, 0, 4, 0, 0, -r), ell(0.035, 0xf0c860, Math.sin(r) * 0.4, 0.4 + Math.cos(r) * 0.02, 0, 1, 2.6, 1, 0, 0, -r)]),
+};
 function seedBag(k) {
-  const c = SEED_COL[k] || (CROPS[k]?.peony ? CROPS[k].flower : 0) || 0x8ad45a, p = [box(0.34, 0.44, 0.06, 0xf6ecd8, 0, 0.24, 0), box(0.36, 0.06, 0.07, 0xe8d8b8, 0, 0.47, 0), box(0.3, 0.26, 0.02, 0xffffff, 0, 0.22, 0.035)];
-  // kleines Bild der Pflanze vorne drauf
+  const c = SEED_COL[k] || CROPS[k]?.flower || 0x8ad45a, p = [box(0.34, 0.44, 0.06, 0xf6ecd8, 0, 0.24, 0), box(0.36, 0.06, 0.07, 0xe8d8b8, 0, 0.47, 0), box(0.3, 0.26, 0.02, 0xffffff, 0, 0.22, 0.035)];
+  for (let i = 0; i < 3; i++) p.push(ell(0.02, 0x8a5a36, -0.1 + i * 0.1, 0.02, 0.12, 1, 0.5, 1.4));
+  // Gemüse: die Frucht als kleines Bild vorne drauf (vorher eine Blume), sonst eine Kugel in Gemüsefarbe mit Blatt
+  if (CROPS[k]?.cat === 'veg') {
+    if (!PRODUCE[k]) return [...p, ball(0.07, c, 0, 0.21, 0.06, 1, 0.9, 0.5), ell(0.03, LEAF, 0.04, 0.29, 0.06, 1.4, 0.5, 0.4)];
+    for (const q of PRODUCE[k]()) { q.g.scale(0.55, 0.55, 0.2); q.g.translate(0, 0.11, 0.055); p.push(q); }
+    return p;
+  }
+  // Blumen: kleines Bild der Pflanze in Blütenfarbe vorne drauf
   p.push(cyl(0.008, 0.008, 0.12, 0x6ab83a, 0, 0.16, 0.05, 4), ell(0.03, 0x6ab83a, 0.04, 0.16, 0.05, 1.3, 0.6, 0.3, 0, 0, -0.5));
   for (let i = 0; i < 5; i++) { const a = i / 5 * PI * 2; p.push(ball(0.035, c, Math.cos(a) * 0.04, 0.26 + Math.sin(a) * 0.04, 0.055, 1, 1, 0.35)); }
   p.push(ball(0.025, 0xffe08a, 0, 0.26, 0.065, 1, 1, 0.4));
-  for (let i = 0; i < 3; i++) p.push(ell(0.02, 0x8a5a36, -0.1 + i * 0.1, 0.02, 0.12, 1, 0.5, 1.4));
   return p;
 }
 
@@ -454,9 +481,9 @@ export function itemModel(id) {
   let r = null;
   if (id.startsWith('s_')) r = seedBag(id.slice(2));
   else if (FISH_LOOK[id]) r = fish(id);
-  else r = (SEA_MODELS[id] || BUG_MODELS[id] || FOSSIL_MODELS[id] || DISH_MODELS[id] || GEAR_MODELS[id] || NEW_MODELS[id])?.() || null;
+  else r = (SEA_MODELS[id] || BUG_MODELS[id] || FOSSIL_MODELS[id] || DISH_MODELS[id] || GEAR_MODELS[id] || NEW_MODELS[id] || PRODUCE[id])?.() || null;
   if (!r) return null;
   const [parts, glow] = Array.isArray(r[0]) ? r : [r, []];
   return model(parts.filter(Boolean), glow, false);
 }
-export const ITEM_MODEL_IDS = [...Object.keys(FISH_LOOK), ...Object.keys(SEA_MODELS), ...Object.keys(BUG_MODELS), ...Object.keys(FOSSIL_MODELS), ...Object.keys(DISH_MODELS), ...Object.keys(GEAR_MODELS), ...Object.keys(NEW_MODELS)];
+export const ITEM_MODEL_IDS = [...Object.keys(FISH_LOOK), ...Object.keys(SEA_MODELS), ...Object.keys(BUG_MODELS), ...Object.keys(FOSSIL_MODELS), ...Object.keys(DISH_MODELS), ...Object.keys(GEAR_MODELS), ...Object.keys(NEW_MODELS), ...Object.keys(PRODUCE)];

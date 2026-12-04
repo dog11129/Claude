@@ -109,10 +109,13 @@ export function npcOverride8(world, s, id) {
 
 // ---------- Surfbrett unter der Figur ----------
 export function syncSurf8(world, e, on) {
-  if (on && !e.surf8) { e.surf8 = bm('ride_surfboard', [M.ball(0.5, 0xffffff, 0, 0, 0, 0.42, 0.06, 1.7), M.box(0.05, 0.012, 1.4, 0xff8fab, 0, 0.032, 0), M.cone(0.07, 0.14, 0x6cb4ff, 0, -0.06, -0.62, 4, Math.PI)]); world.scene.add(e.surf8); }
+  if (on && !e.surf8) { e.surf8 = surfboard(); world.scene.add(e.surf8); }
   if (!e.surf8) return;
   e.surf8.visible = on;
   if (!on) return;
   e.surf8.position.set(e.x, e.m.position.y + 0.02, e.z); e.surf8.rotation.set(Math.sin(world.time * 2.2) * 0.05, e.ry, Math.sin(world.time * 1.7) * 0.06);
   if (Math.random() < 0.3) world.burst(e.x - Math.sin(e.ry) * 0.6, e.z - Math.cos(e.ry) * 0.6, 'splash', -0.15);
 }
+const surfboard = () => bm('ride_surfboard', [M.ball(0.5, 0xffffff, 0, 0, 0, 0.42, 0.06, 1.7), M.box(0.05, 0.012, 1.4, 0xff8fab, 0, 0.032, 0), M.cone(0.07, 0.14, 0x6cb4ff, 0, -0.06, -0.62, 4, Math.PI)]);
+// Für den Blender-Bauplan (tools/capture-world.py)
+export function __capture() { buildDream(); surfboard(); }

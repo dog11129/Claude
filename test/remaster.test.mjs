@@ -14,7 +14,7 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const CODE_ONLY = new Set(['grosskiste', 'futterautomat']); // Inselleben 16–23 sind seit dem Lauf vom 01.12.2026 in place3/furniture3/items3
+const CODE_ONLY = new Set([]); // zuletzt nachgebaut am 04.12.2026: place7/furniture7/items7 und world6
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
@@ -27,7 +27,7 @@ test('jedes Möbelstück, jede Deko, jedes Beet hat ein Blender-Modell', () => {
   for (const f of JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'))) for (const n of roots(glb(f))) all.add(n);
   const missF = Object.keys(FURNITURE).filter(k => !all.has(k) && !CODE_ONLY.has(k));
   assert.deepEqual(missF, [], 'Möbel ohne Modell');
-  const alias = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake', angelpokal: 'pokal', kaeferpokal: 'pokal' };
+  const alias = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake' };
   const garden = ['apfelbaum', 'orangenbaum', 'pfirsichbaum', 'kirschenbaum', 'birnbaum', 'mangobaum', 'bananenbaum', 'eiernest'];
   const missP = Object.keys(D.PLACE).filter(k => !garden.includes(k) && !CODE_ONLY.has(k) && !all.has(alias[k] || k));
   assert.deepEqual(missP, [], 'Deko ohne Modell');
@@ -104,6 +104,16 @@ test('Grenzen und gewachsene Gebiete aus Inselleben 31 (world5.glb) ersetzen die
   assert.ok(packs.indexOf('world5') > packs.indexOf('world3'), 'hinter world2/world3, damit es die alten Fassungen ersetzt');
   for (const id of ['wald', 'wiese', 'hoehle', 'hang', 'bucht', 'moor', 'bambus']) assert.ok(names.has('zone31_border_' + id), id);
   for (const n of ['zone31_far_wald', 'zone31_far_wiese', 'zone13_cave_hoehle', 'zone13_extra_hoehle', 'zone13_decor_hoehle', 'areadeko19_hoehle', 'zone13_extra_wald', 'zone13_decor_wiese', 'areadeko19_wald', 'areadeko19_wiese']) assert.ok(names.has(n), n);
+});
+
+test('Nachbau vom 04.12.2026: Gemüse, Pokale und Welt-Stücke kommen aus place7/items7/world6', () => {
+  const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
+  for (const p of ['place7', 'furniture7', 'items7', 'world6']) assert.ok(packs.indexOf(p) > packs.indexOf('world5'), p);
+  const items = new Set(roots(glb('items7'))), place = new Set(roots(glb('place7'))), world = new Set(roots(glb('world6')));
+  for (const id of ['karotte', 'paprika', 's_gurke', 'kaese', 'phoenixfeder']) assert.ok(items.has('item_' + id), id);
+  for (const id of ['angelpokal', 'kaeferpokal', 'futterautomat']) assert.ok(place.has(id), id);
+  for (let i = 24; i < 44; i++) assert.ok(world.has('zone_ore_' + i), 'zone_ore_' + i);
+  for (const n of ['betrieb19_wald_5', 'betrieb19_hoehle_4', 'ride_surfboard', 'zone_digmark', 'zone_dream']) assert.ok(world.has(n), n);
 });
 
 test('Figuren: alle Nachbarn, Besucher und Hüte haben Blender-Teile', async () => {
