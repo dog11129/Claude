@@ -26,7 +26,7 @@ import { PANELS_21, TITLES_21, KIND_21, sig21, apps21 } from './ui-extra16.js';
 import * as E22 from './extras22.js';
 import { PANELS_22, TITLES_22, KIND_22, sig22 } from './ui-extra17.js';
 import { PANELS_24, TITLES_24, KIND_24, sig24, apps24 } from './ui-extra18.js';
-import { FURN_SETS, SET_MIN, SET_BONUS } from './furni-data2.js';
+import { FURN_SETS, SET_MIN, SET_BONUS, ROOMS, roomOf, match } from './furni-data2.js';
 import { PIRATE_LVL } from './extras6.js';
 import { DEEPSEA_PRICE, DEEPSEA_LVL, ponyHappy } from './extras5.js';
 import { VOLCANO_PRICE, VOLCANO_LVL } from './extras4.js';
@@ -122,7 +122,7 @@ const SHOP = {
   },
   hof(s) { // Bauernhof-Ecke
     let h = tip('🐔 Hühnerstall und 🐄 Kuhweide aufstellen ➜ jeden Tag füttern (Weizen, Kartoffeln, Karotten oder Äpfel aus eurem Garten) ➜ streicheln. Gefütterte Tiere legen Eier und geben Milch für die Küche – glückliche Tiere (💗💗💗) geben sogar mehr, und manchmal gibt es eine Überraschung!');
-    h += grid(Object.entries(PLACE).filter(([, p]) => p.farm).map(([id]) => placeRow(s, id)));
+    h += grid(Object.entries(PLACE).filter(([id, p]) => p.farm || id === 'futterautomat').map(([id]) => placeRow(s, id)));
     const farms = Object.values(s.obj || {}).filter(o => PLACE[o?.k]?.farm);
     if (farms.length) h += '<h3>🏡 Eure Tiere</h3>' + farms.map(o => row(ITEMS[o.k] ? itemIcon(o.k) : PLACE[o.k].icon, PLACE[o.k].name, `${o.fed === s.day ? '🌾 heute gefüttert' : '😋 hat Hunger'} · ${o.pet === s.day ? '🤗 gestreichelt' : 'möchte gestreichelt werden'} · ${'💗'.repeat(Math.ceil(Math.min(10, o.h || 0) / 2)) || '🤍'}`, '')).join('');
     return h;
@@ -155,24 +155,31 @@ const SHOP = {
     return h;
   },
   furn(s, g) {
-    const cats = { sitzen: '🪑 Sitzen', tische: '🍽️ Tische', betten: '🛏️ Schlafen & Schränke', licht: '💡 Licht', kueche: '🍳 Küche', bad: '🛁 Bad', teppiche: '🟫 Teppiche', pflanzen: '🪴 Pflanzen', deko: '🧸 Deko', wand: '🖼️ Wand' };
-    const flt = g?.furnCat || '', fchip = (v, l) => `<button class="btn small ${flt === v ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'f:furncat', c: v })}'>${l}</button>`;
-    let h = tip('Möbel fürs Haus: kaufen ➜ ins Haus gehen 🚪 ➜ 🔨 Baumodus öffnen ➜ Möbel wählen ➜ aufs Feld tippen. Antippen im Baumodus hebt sie wieder auf. Kleine Deko lässt sich auf Tische, Kommoden, Regale und Betten stellen – einfach auf das Möbelstück tippen; Teppiche passen auch darunter.');
-    const sw = (kind, list) => `<div class="swatches">${list.map(([id, l, c]) => `<button title="${l}" style="background:${c};width:44px;height:44px;border-radius:12px" data-act='${JSON.stringify({ t: 'hstyle', kind, id })}' class="${s.home[kind] === id ? 'on' : ''}"></button>`).join('')}</div>`;
-    h += `<div class="pattools chips">${fchip('', '✨ Alle')}${fchip('use:small', '🪴 Zum Abstellen')}${fchip('use:top', '🗄️ Mit Abstellfläche')}${Object.entries(cats).map(([k, l]) => fchip('cat:' + k, l)).join('')}</div>`; // „Zum Abstellen“: kleine Deko für Tische, Kommoden, Betten (Inselleben 18)
-    h += `<div class="note" style="margin-bottom:2px">Serien: vier verschiedene Stücke im Haus = +${SET_BONUS.toLocaleString('de-DE')} Wohnwert-Punkte</div><div class="pattools chips">${Object.entries(FURN_SETS).filter(([k]) => Object.values(FURNITURE).some(f => f.set === k && !f.rare)).map(([k, [ic, n]]) => fchip('set:' + k, `${ic} ${n}`)).join('')}</div>`;
-    if (!flt) {
-      h += `<div class="row"><div class="ic">🖌️</div><div class="tx"><b>Tapete <span class="lv">🪙 350</span></b><small>${styleDef('wall', s.home.wall)?.[1] || ''}</small>${sw('wall', WALLS.filter(w => E22.styleOk(s, 'wall', w[0])))}</div></div>`;
-      h += `<div class="row"><div class="ic">🪵</div><div class="tx"><b>Boden <span class="lv">🪙 350</span></b><small>${styleDef('floor', s.home.floor)?.[1] || ''}</small>${sw('floor', FLOORS.filter(w => E22.styleOk(s, 'floor', w[0])))}</div></div>`;
+    const cats = { sitzen: '🪑 Sitzen', tische: '🍽️ Tische', betten: '🛏️ Schlafen & Schränke', licht: '💡 Licht', kueche: '🍳 Küche', bad: '🛁 Bad', teppiche: '🟫 Teppiche', pflanzen: '🪴 Pflanzen', deko: '🧸 Deko', wand: '🖼️ Wand', regale: '📚 Regale' };
+    const q = g?.shopQ, flt = q ? '' : g?.furnCat || '', fchip = (v, l) => `<button class="btn small ${flt === v ? 'pink' : 'white'}" data-act='${JSON.stringify({ ui: 'f:furncat', c: v })}'>${l}</button>`;
+    const tile = (v, ic, l, c, n) => `<button data-act='${JSON.stringify({ ui: 'f:furncat', c: v })}'><span class="ai" style="background:${c}">${ic}${n ? `<i>${n}</i>` : ''}</span><small class="fl">${l}</small></button>`;
+    const shop = Object.entries(FURNITURE).filter(([, f]) => !f.rare);
+    let h = '';
+    if (!flt && !q) { // Startseite: ein Bild je Zimmer – antippen zeigt alles dafür
+      const n = {}; for (const [id, f] of shop) n[roomOf(id, f)] = (n[roomOf(id, f)] || 0) + 1;
+      return tip('Möbel fürs Haus: Zimmer antippen ➜ kaufen ➜ ins Haus gehen 🚪 ➜ 🔨 Baumodus ➜ Möbel wählen ➜ aufs Feld tippen. Kleine Deko lässt sich auf Tische, Kommoden, Regale und Betten stellen; Teppiche passen auch darunter. Oben könnt ihr auch einfach suchen 🔍')
+        + `<h3>🏠 Nach Zimmern</h3><div class="apps rooms">${ROOMS.filter(([k]) => n[k]).map(([k, ic, l, c]) => tile('room:' + k, ic, l, c, n[k])).join('')}</div>`
+        + `<h3>✨ Mehr</h3><div class="apps rooms">${tile('style', '🖌️', 'Tapete & Boden', '#f6e0c8')}${tile('use:small', '🫖', 'Zum Abstellen', '#e8f0d8')}${tile('use:top', '🗄️', 'Mit Abstellfläche', '#efe3d2')}${tile('sets', '📚', 'Serien', '#ffe9a8')}</div>`;
     }
-    const set = flt.startsWith('set:') ? flt.slice(4) : null, only = flt.startsWith('cat:') ? flt.slice(4) : null;
+    if (!q) h += `<div class="pattools chips">${fchip('', '⬅️ Alle Zimmer')}${ROOMS.map(([k, ic, l]) => fchip('room:' + k, `${ic} ${l}`)).join('')}</div>`;
+    const sw = (kind, list) => `<div class="swatches">${list.map(([id, l, c]) => `<button title="${l}" style="background:${c};width:44px;height:44px;border-radius:12px" data-act='${JSON.stringify({ t: 'hstyle', kind, id })}' class="${s.home[kind] === id ? 'on' : ''}"></button>`).join('')}</div>`;
+    if (flt === 'style') return h + `<div class="row"><div class="ic">🖌️</div><div class="tx"><b>Tapete <span class="lv">🪙 350</span></b><small>${styleDef('wall', s.home.wall)?.[1] || ''}</small>${sw('wall', WALLS.filter(w => E22.styleOk(s, 'wall', w[0])))}</div></div>`
+      + `<div class="row"><div class="ic">🪵</div><div class="tx"><b>Boden <span class="lv">🪙 350</span></b><small>${styleDef('floor', s.home.floor)?.[1] || ''}</small>${sw('floor', FLOORS.filter(w => E22.styleOk(s, 'floor', w[0])))}</div></div>`;
+    if (flt === 'sets' || flt.startsWith('set:')) h += `<div class="note" style="margin-bottom:2px">Serien: vier verschiedene Stücke im Haus = +${SET_BONUS.toLocaleString('de-DE')} Wohnwert-Punkte</div><div class="pattools chips">${Object.entries(FURN_SETS).filter(([k]) => shop.some(([, f]) => f.set === k)).map(([k, [ic, n]]) => fchip('set:' + k, `${ic} ${n}`)).join('')}</div>`;
+    if (flt === 'sets') return h;
+    const set = flt.startsWith('set:') ? flt.slice(4) : null, only = flt.startsWith('cat:') ? flt.slice(4) : null, room = flt.startsWith('room:') ? flt.slice(5) : null;
     if (set) {
       const mine = new Set([s.home, ...Object.values(s.xrooms || {})].flatMap(h => [h?.items, h?.rugs, h?.walls, h?.tops].flatMap(m => Object.values(m || {}))).map(o => o.k).filter(k => FURNITURE[k]?.set === set));
       h += `<div class="note">${FURN_SETS[set][0]} <b>${FURN_SETS[set][1]}</b>: ${mine.size} von ${SET_MIN} verschiedenen Stücken im Haus${mine.size >= SET_MIN ? ' – Serie vollständig! ✨' : ''}</div>`;
     }
     for (const [c, label] of Object.entries(cats)) {
       if (only && c !== only) continue;
-      const list = Object.entries(FURNITURE).filter(([, f]) => f.cat === c && !f.rare && (!set || f.set === set) && (flt !== 'use:small' || f.small) && (flt !== 'use:top' || f.top));
+      const list = shop.filter(([id, f]) => f.cat === c && (!set || f.set === set) && (!room || roomOf(id, f) === room) && (flt !== 'use:small' || f.small) && (flt !== 'use:top' || f.top) && (!q || match(f.name, q)));
       if (!list.length) continue;
       h += `<h3>${label}</h3>` + grid(list.map(([id, f]) => {
         const locked = f.lvl > s.level, have = s.inv[id] || 0;
@@ -331,7 +338,7 @@ const PANELS = {
   },
   chest(s, g, tab) {
     const cap = boxCap(s), used = Object.keys(s.box || {}).length, fmtN = n => n.toLocaleString('de-DE');
-    let h = `<div class="sumbar"><div class="sb-tx"><b>🧰 ${used} von ${cap} Sorten belegt</b><div class="bar"><i style="width:${cap ? Math.min(100, used / cap * 100) : 0}%"></i></div><small>Die Kiste gehört allen auf der Insel – jede weitere Kiste im Haus = 40 Sorten mehr.</small></div></div>`;
+    let h = `<div class="sumbar"><div class="sb-tx"><b>🧰 ${used} von ${cap} Sorten belegt</b><div class="bar"><i style="width:${cap ? Math.min(100, used / cap * 100) : 0}%"></i></div><small>Die Kiste gehört allen auf der Insel – jede Lagerkiste im Haus = 40 Sorten mehr, eine 🧰 Große Vorratstruhe (Krämerladen ➜ Möbel ➜ Deko, ab Level 8) sogar 250.</small></div></div>`;
     if (!cap) return h + '<div class="note">Stellt erst eine Lagerkiste ins Haus (Krämerladen ➜ Möbel ➜ 🧰).</div>';
     if (tab === 'in') {
       const mine = Object.entries(s.inv).filter(([id, n]) => n > 0 && ITEMS[id]);
@@ -927,6 +934,24 @@ function recipes(s, st) {
   return h;
 }
 
+// Suche im Fenster: nur passende Karten behalten, leere Überschriften und Hilfetexte weg
+const FIND = '.pcard, .icell, .row';
+export function sieve(root, q) {
+  let hits = 0;
+  for (const el of root.querySelectorAll(FIND)) {
+    if (el.parentElement?.closest(FIND)) continue;
+    if (match((el.querySelector('.pc-name, .tx > b, b') || el).textContent, q)) hits++; else el.remove();
+  }
+  for (const el of root.querySelectorAll('.tip, .note, .pattools, details.keep:not(:has(.icell))')) el.remove();
+  for (const el of root.querySelectorAll('.pgrid, .itemgrid, .apps')) if (!el.querySelector(FIND)) el.remove();
+  for (const [sel, stop] of [['h3, .ghead', 'h2, h3, .ghead'], ['h2.sres', 'h2']]) for (const h of root.querySelectorAll(sel)) {
+    const nx = h.nextElementSibling;
+    if (!nx || nx.matches(stop)) h.remove();
+  }
+  if (!hits) root.prepend(Object.assign(document.createElement('div'), { className: 'note', textContent: `Nichts gefunden für „${q}“ – vielleicht anders schreiben?` }));
+  return hits;
+}
+
 export class Panels {
   has(name) { return !!PANELS[name]; } // gibt es so ein Fenster? (Handy-Apps ohne eigene Zuordnung)
   constructor(cb) {
@@ -944,15 +969,28 @@ export class Panels {
         if (a.ui) cb.ui(a.ui, a); else cb.act(a);
       } else if (b.dataset.ui) cb.ui(b.dataset.ui, b.dataset);
     });
+    const sq = $('psearch').querySelector('input');
+    sq.addEventListener('input', () => this.search(sq.value));
+    $('psearch').querySelector('button').onclick = () => { this.search(''); sq.focus(); };
     $('ptabs').addEventListener('click', e => {
       const b = e.target.closest('button');
       if (!b) return;
+      if (this.q) this.search(''); // Reiter antippen = Suche beenden
       this.tab = b.dataset.tab;
       this.sig = null;
       $('pbody').scrollTop = 0;
     });
   }
+  search(v) {
+    this.q = v.trim();
+    const box = $('psearch'), inp = box.querySelector('input');
+    if (inp.value !== v) inp.value = v;
+    box.classList.toggle('q', !!this.q);
+    this.sig = null;
+    $('pbody').scrollTop = 0;
+  }
   show(kind, tab) {
+    if (kind !== this.open && this.q) this.search(''); // jedes Fenster startet ohne Suche
     if (kind !== this.open) this.back = kind !== 'phone' && (this.open === 'phone' || !!(this.open && this.back)); // aus dem Handy geöffnet: ← führt zurück
     $('pback').classList.toggle('hidden', !this.back);
     this.open = kind;
@@ -985,7 +1023,13 @@ export class Panels {
     this.sig = sig;
     this.sigOpen = this.open;
     const body = $('pbody'), y = body.scrollTop;
-    body.innerHTML = PANELS[this.open](s, g, this.tab);
+    g.shopQ = this.q || '';
+    const tpl = document.createElement('template'); // erst unsichtbar bauen und sieben: ausgeblendete Bilder laden gar nicht erst
+    tpl.innerHTML = this.q && this.open === 'shop' ? TABS.shop.map(([t, l]) => `<h2 class="sres">${l}</h2>` + SHOP[t](s, g)).join('') : PANELS[this.open](s, g, this.tab);
+    const n = tpl.content.querySelectorAll(FIND).length;
+    $('psearch').classList.toggle('hidden', !this.q && !(n >= 10 && /🪙|🏅/.test(tpl.innerHTML)) && this.open !== 'shop'); // Suche nur bei Läden und langen Listen mit Preisen
+    if (this.q) sieve(tpl.content, this.q);
+    body.replaceChildren(tpl.content);
     fillIcons(body);
     body.scrollTop = y;
     $('pmoney').textContent = s.money.toLocaleString('de-DE');

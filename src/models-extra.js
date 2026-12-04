@@ -91,6 +91,8 @@ export const PLACE_X = {
   },
   // Sprinkler: kleiner Pfosten mit Drehdüse, im Sternsprinkler golden mit Stern
   sprinkler: () => [C(0.22, 0.26, 0.08, 0x8a8e98, 0, 0.04, 0, 16), C(0.05, 0.06, 0.4, METAL, 0, 0.28, 0, 10), C(0.12, 0.08, 0.08, 0x6cb4ff, 0, 0.5, 0, 12), ...[0, 1, 2].map(i => C(0.018, 0.018, 0.22, METAL, Math.cos(i * 2.1) * 0.1, 0.53, Math.sin(i * 2.1) * 0.1, 6, 0, -i * 2.1, H)), B(0.04, 0x6cb4ff, 0, 0.57, 0)],
+  futterautomat: () => [X(0.5, 0.12, 0.5, 0x8a8e98, 0, 0.06, 0), ...[[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]].map(([x, z]) => C(0.03, 0.03, 0.5, 0x8a6a4a, x, 0.35, z, 6)), // Futtersilo auf Stelzen mit Rinne
+    C(0.26, 0.26, 0.5, 0xf2c14e, 0, 0.82, 0, 14), K(0.27, 0.22, 0xd96a4a, 0, 1.18, 0, 14), K(0.26, 0.2, 0xe0b040, 0, 0.47, 0, 14, PI), X(0.62, 0.08, 0.2, 0xa87449, 0, 0.16, 0.36), X(0.56, 0.05, 0.14, 0xf2d27a, 0, 0.21, 0.36), C(0.03, 0.03, 0.3, 0xa8b0b8, 0, 0.3, 0.22, 6, 0.9), X(0.2, 0.14, 0.02, 0xfff3e0, 0, 0.84, 0.26)],
   sternsprinkler: () => [[C(0.24, 0.28, 0.08, 0xc9a26b, 0, 0.04, 0, 16), C(0.06, 0.07, 0.45, BRASS, 0, 0.3, 0, 10), C(0.14, 0.09, 0.08, 0xffd23f, 0, 0.55, 0, 12), ...[0, 1, 2, 3].map(i => C(0.02, 0.02, 0.28, BRASS, Math.cos(i * H) * 0.12, 0.58, Math.sin(i * H) * 0.12, 6, 0, -i * H, H))], [star(0.12, 0, 0, 0.75, 0, 0.04)]],
   // Sternenrakete (Belohnung für 5 Sterne): Rakete auf einem kleinen Startgestell
   sternenrakete: () => [[X(0.7, 0.1, 0.7, WOODD, 0, 0.05, 0), ...[0, 1, 2].map(i => C(0.025, 0.025, 0.55, DARK, Math.cos(i * 2.1) * 0.22, 0.34, Math.sin(i * 2.1) * 0.22, 6, 0, 0, Math.cos(i * 2.1) * -0.3)),

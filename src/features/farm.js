@@ -46,6 +46,21 @@ export function farm(s, a, out) {
   }
   return false;
 }
+// 🌾 Futterautomat: jeden Morgen alle Hoftiere bis 4 Felder weit füttern – erst aus der Lagerkiste, dann aus den Taschen
+export const FEED_R = 4;
+export function autoFeed(s) {
+  const feeders = Object.entries(s.obj || {}).filter(([, o]) => o?.k === 'futterautomat').map(([k]) => k.split(',').map(Number));
+  let n = 0;
+  if (feeders.length) for (const [k, o] of Object.entries(s.obj)) {
+    if (!FARM_FOOD[o?.k] || o.fed === s.day) continue;
+    const [x, z] = k.split(',').map(Number);
+    if (!feeders.some(([fx, fz]) => Math.abs(fx - x) <= FEED_R && Math.abs(fz - z) <= FEED_R)) continue;
+    const inBox = FARM_FOOD[o.k].find(f => s.box?.[f] > 0), inBag = !inBox && FARM_FOOD[o.k].find(f => s.inv?.[f] > 0);
+    if (inBox) { if (!--s.box[inBox]) delete s.box[inBox]; } else if (!inBag || !S.takeInvX(s, inBag, 1)) continue;
+    o.fed = s.day; n++;
+  }
+  return n;
+}
 // Ernte mit Glücks-Bonus (aus state.use aufgerufen)
 export function farmHarvest(s, o, p, out) {
   const n = p.n + (farmHappy(o) >= 5 ? 1 : 0), extra = farmHappy(o) >= 10 && o.k !== 'schafweide' && Math.random() < (o.k === 'kuhweide' ? 0.3 : 0.15) ? (o.k === 'kuhweide' ? 'kaese' : 'goldei') : null;

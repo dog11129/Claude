@@ -27,7 +27,7 @@ test('Laden: neue Felder kommen dazu, nichts wird verteilt; der Begrüßungsbrie
   assert.equal(JSON.stringify(s.u19), once); assert.equal(s.mail.length, mails);
   s.u19 = { open: 5, pension: { cash: -3, book: 'x' }, betr: { wald: { lv: 99, box: 7 }, toString: 1, mond: { lv: 1 } }, hang: [] };
   S.migrate(s);
-  assert.equal(s.u19.pension.cash, 0); assert.deepEqual(s.u19.pension.book, []); assert.equal(s.u19.betr.wald.lv, 3); assert.deepEqual(Object.keys(s.u19.betr), ['wald']);
+  assert.equal(s.u19.pension.cash, 0); assert.deepEqual(s.u19.pension.book, []); assert.equal(s.u19.betr.wald.lv, 5); assert.deepEqual(Object.keys(s.u19.betr), ['wald']);
   assert.equal(E.tick19(s), true); assert.equal(E.tick19(s), false);
   S.migrate(s);
   assert.equal(E.tick19(s), false, 'auch nach dem Laden nicht noch einmal');
@@ -129,9 +129,15 @@ test('Betriebe: bauen, ausbauen, jeden Morgen Ertrag in der Kiste (höchstens dr
   assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'sell' }).ok, true);
   assert.ok(worth > 0 && s.money >= m2 + worth && s.money < m2 + worth + 5000, 'zum normalen Verkaufspreis');
   assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, true); assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, true);
-  assert.equal(E.betrLv(s, 'wald'), 3); assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, false, 'größte Stufe');
+  assert.equal(E.betrLv(s, 'wald'), 3);
   night(s);
   assert.deepEqual(s.u19.betr.wald.box, E.BETRIEBE.wald.out[2]);
+  // Stufe 4 und 5 (Stufe 5 braucht auch Kristalle), danach ist Schluss
+  Object.assign(s.inv, { holz: 500, stein: 500, eisen: 100 }); s.money += 400000;
+  assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, true); assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, false, 'ohne Kristalle');
+  s.inv.kristall = 2;
+  assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, true);
+  assert.equal(E.betrLv(s, 'wald'), 5); assert.equal(act(s, { t: 'betrieb19', id: 'wald', op: 'build' }).ok, false, 'größte Stufe');
   for (const a of [{ id: 'mond', op: 'build' }, { id: 'toString', op: 'take' }, { id: 'wiese', op: 'take' }, { id: 'wald', op: 'klauen' }, { id: null }]) assert.equal(act(s, { t: 'betrieb19', ...a }).ok, false, JSON.stringify(a));
   // alles, was die Betriebe liefern, gibt es und lässt sich verkaufen; die Ausbaustufen lohnen sich
   for (const [id, B] of Object.entries(E.BETRIEBE)) { assert.ok(AREAS[id], id); let last = 0; for (const o of B.out) { const v = Object.entries(o).reduce((t, [k, n]) => { assert.ok(ITEMS[k]?.sell > 0, k); return t + ITEMS[k].sell * n; }, 0); assert.ok(v > last, id); last = v; } }

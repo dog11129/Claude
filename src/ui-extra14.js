@@ -34,7 +34,7 @@ function pension(s) {
   return h;
 }
 function betriebe(s) {
-  let h = hero('🏭 Betriebe', 'Liefern jeden Tag von allein', 'In jedem Gebiet könnt ihr einen Betrieb bauen und zweimal ausbauen. Was er herstellt, wartet bis zu drei Tage in der Kiste – abholen oder gleich verkaufen, auch von unterwegs.');
+  let h = hero('🏭 Betriebe', 'Liefern jeden Tag von allein', 'In jedem Gebiet könnt ihr einen Betrieb bauen und bis Stufe 5 ausbauen – ab Stufe 4 liefert er sogar etwas Besonderes dazu. Was er herstellt, wartet bis zu drei Tage in der Kiste – abholen oder gleich verkaufen, auch von unterwegs.');
   for (const [id, B] of Object.entries(E.BETRIEBE)) {
     const A = AREAS[id], lv = E.betrLv(s, id), W = s.u19?.betr?.[id], next = E.BETRIEB_COST[lv], mats = E.BETRIEB_MATS[lv];
     if (!s.areas?.[id]) { h += row(B.icon, B.name, `${A.icon} ${A.name} ist noch nicht freigeschaltet (Rathaus)`); continue; }
@@ -42,6 +42,11 @@ function betriebe(s) {
     const can = mats && s.money >= next && Object.entries(mats).every(([k, n]) => (s.inv[k] || 0) >= n), box = goods(W?.box);
     h += row(B.icon, `${B.name}${lv ? ` <span class="lv">Stufe ${lv}</span>` : ''}`, (lv ? `${A.icon} ${A.name} · täglich ${out(lv)}` : `${A.icon} ${A.name} · liefert täglich ${out(1)}`) + ` · heute dort: ${E.areaToday(id, s.day)}`);
     h += `<div class="pattools">${lv ? btn(`📦 Abholen${box ? '' : ' (leer)'}`, { t: 'betrieb19', id, op: 'take' }, 'pink', !box) + btn('🪙 Verkaufen', { t: 'betrieb19', id, op: 'sell' }, 'white', !box) : ''}${mats ? btn(`${lv ? '⬆️ Ausbauen' : '🔨 Bauen'} · 🪙 ${fmt(next)} · ${need}`, { t: 'betrieb19', id, op: 'build' }, 'white', !can) : '<span class="lv">größte Stufe</span>'}</div>`;
+    if (lv >= E.AUTO_LV) {
+      const a = W?.auto || '', seg = (v, l) => btn(l, { t: 'betrieb19', id, op: 'auto', v }, a === v ? 'pink' : 'white', a === v);
+      h += `<div class="pattools"><span class="lv">🚚 Lieferdienst</span>${seg('', '✋ Selbst abholen')}${seg('box', '🧰 In die Lagerkiste')}${seg('sell', '🪙 Gleich verkaufen')}</div>`;
+      if (W?.last?.day === s.day) h += `<div class="note">🚚 Heute früh: ${W.last.sold != null ? `für ${fmt(W.last.sold)} Taler verkauft` : `${W.last.boxed} Sachen in die Lagerkiste gebracht${box ? ' – der Rest passte nicht mehr hinein' : ''}`}</div>`;
+    } else if (lv) h += `<div class="note">🚚 Ab Stufe ${E.AUTO_LV}: Lieferdienst bringt alles jeden Morgen in die Lagerkiste oder verkauft es.</div>`;
     if (box) h += `<div class="note">In der Kiste: ${box}</div>`;
   }
   return h;

@@ -13,6 +13,7 @@ import { AREAS, NODES, nodeToday, pathX } from './areas.js';
 import { WORKS } from './features/areas2.js';
 import { stuff, keep } from './extras17.js';
 import { note, fmt } from './features/util.js';
+import { autoFeed } from './features/farm.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const own = (t, k) => (typeof k === 'string' && Object.hasOwn(t, k) ? t[k] : null); // Eingaben kommen von Mitspielern
@@ -154,12 +155,13 @@ export function pension19(s, a, out) {
 }
 
 // ---------- 🏭 Betriebe in den drei Gebieten ----------
-export const BETRIEBE = {
-  wald: { name: 'Sägewerk', icon: '🪚', out: [{ holz: 8, harz: 1 }, { holz: 14, harz: 2 }, { holz: 22, harz: 4 }] },
-  wiese: { name: 'Imkerei', icon: '🍯', out: [{ honig: 2 }, { honig: 3 }, { honig: 5 }] },
-  hoehle: { name: 'Schmelzhütte', icon: '⚒️', out: [{ stein: 5, eisen: 1 }, { stein: 8, eisen: 2 }, { stein: 12, eisen: 4 }] },
+export const BETRIEBE = { // Stufe 4 und 5: mehr von allem und etwas Besonderes dazu
+  wald: { name: 'Sägewerk', icon: '🪚', out: [{ holz: 8, harz: 1 }, { holz: 14, harz: 2 }, { holz: 22, harz: 4 }, { holz: 32, harz: 6, kiefernzapfen: 2 }, { holz: 45, harz: 9, kiefernzapfen: 4 }] },
+  wiese: { name: 'Imkerei', icon: '🍯', out: [{ honig: 2 }, { honig: 3 }, { honig: 5 }, { honig: 7 }, { honig: 9, kleehonig: 2 }] },
+  hoehle: { name: 'Schmelzhütte', icon: '⚒️', out: [{ stein: 5, eisen: 1 }, { stein: 8, eisen: 2 }, { stein: 12, eisen: 4 }, { stein: 16, eisen: 6 }, { stein: 22, eisen: 9, kristall: 1 }] },
 };
-export const BETRIEB_COST = [10000, 28000, 62000], BETRIEB_MATS = [{ holz: 20, stein: 10 }, { holz: 40, stein: 30, eisen: 5 }, { holz: 60, stein: 50, eisen: 15 }], BOX_DAYS = 3;
+export const BETRIEB_COST = [10000, 28000, 62000, 120000, 220000], BOX_DAYS = 3;
+export const BETRIEB_MATS = [{ holz: 20, stein: 10 }, { holz: 40, stein: 30, eisen: 5 }, { holz: 60, stein: 50, eisen: 15 }, { holz: 100, stein: 80, eisen: 30 }, { holz: 150, stein: 120, eisen: 50, kristall: 2 }];
 export const betrLv = (s, id) => s.u19?.betr?.[id]?.lv | 0;
 export const betriebBlocked = (s, id, lx, lz) => betrLv(s, id) > 0 && Math.hypot(lx - WORKS[id][0], lz - WORKS[id][1]) < 1.25;
 // Tafel am Eingang jedes Gebiets: was dort heute wächst (für alle gleich, steht fest je Tag)
@@ -182,7 +184,25 @@ function betriebMorning(s) {
     const W = U.betr[id], lv = W?.lv | 0;
     if (!lv || !s.areas?.[id]) continue;
     for (const [item, n] of Object.entries(B.out[lv - 1])) W.box[item] = Math.min(n * BOX_DAYS, (W.box[item] || 0) + n); // die Kiste fasst drei Tage
+    if (lv >= AUTO_LV && W.auto) deliver(s, W);
   }
+}
+// 🚚 Lieferdienst (ab Stufe 3): jeden Morgen alles in die Lagerkiste im Haus bringen oder gleich verkaufen
+export const AUTO_LV = 3;
+function deliver(s, W) {
+  const items = Object.entries(W.box).filter(([id, n]) => n > 0 && ITEMS[id]);
+  if (W.auto === 'sell') {
+    const sum = items.reduce((t, [id, n]) => t + S.price(s, id) * n, 0);
+    s.money += sum; s.stats.earned = (s.stats.earned || 0) + sum;
+    W.box = {}; W.last = { day: s.day, sold: sum };
+    return;
+  }
+  const cap = S.boxCap(s); let n = 0;
+  for (const [id, c] of items) {
+    if (!s.box[id] && Object.keys(s.box).length >= cap) continue; // passt nicht mehr: bleibt in der Betriebskiste
+    s.box[id] = (s.box[id] || 0) + c; n += c; delete W.box[id];
+  }
+  W.last = { day: s.day, boxed: n };
 }
 export function betrieb19(s, a, out) {
   const B = own(BETRIEBE, a.id), U = need(s);
@@ -200,6 +220,12 @@ export function betrieb19(s, a, out) {
     if (!lv) for (const [item, n] of Object.entries(B.out[0])) W.box[item] = n; // am ersten Tag liegt schon etwas bereit
     out.msg = lv ? `${B.icon} ${B.name} ausgebaut – Stufe ${W.lv}!` : `${B.icon} ${B.name} gebaut! Ab morgen liefert ${a.id === 'wiese' ? 'sie' : a.id === 'wald' ? 'es' : 'sie'} jeden Tag von allein.`;
     out.snd = 'level';
+    return true;
+  }
+  if (a.op === 'auto') { // Lieferdienst ein-/umstellen: '' aus, 'box' in die Lagerkiste, 'sell' verkaufen
+    if (lv < AUTO_LV || !['', 'box', 'sell'].includes(a.v)) return false;
+    W.auto = a.v;
+    out.msg = a.v ? `🚚 ${B.name}: ab morgen ${a.v === 'box' ? 'jeden Morgen in die Lagerkiste' : 'jeden Morgen gleich verkauft'}.` : `🚚 ${B.name}: Lieferdienst aus – ihr holt selbst ab.`;
     return true;
   }
   const items = Object.entries(W.box).filter(([id, n]) => n > 0 && ITEMS[id]);
@@ -271,11 +297,12 @@ export function migrate19(s) {
   for (const k of ['cash', 'total', 'nights']) P[k] = Number.isFinite(P[k]) && P[k] > 0 ? Math.floor(P[k]) : 0;
   P.book = Array.isArray(P.book) ? P.book.filter(e => e && typeof e === 'object' && LODGES.includes(e.id)).slice(0, 12) : [];
   U.betr = obj(U.betr);
-  for (const id of Object.keys(U.betr)) { const W = U.betr[id]; if (!Object.hasOwn(BETRIEBE, id) || !W || typeof W !== 'object') { delete U.betr[id]; continue; } W.lv = Math.min(BETRIEB_COST.length, Math.max(0, W.lv | 0)); W.box = obj(W.box); }
+  for (const id of Object.keys(U.betr)) { const W = U.betr[id]; if (!Object.hasOwn(BETRIEBE, id) || !W || typeof W !== 'object') { delete U.betr[id]; continue; } W.lv = Math.min(BETRIEB_COST.length, Math.max(0, W.lv | 0)); W.box = obj(W.box); if (!['box', 'sell'].includes(W.auto)) delete W.auto; if (W.last && typeof W.last !== 'object') delete W.last; }
   const H = U.hang = obj(U.hang);
   H.pick = obj(H.pick); H.crate = obj(H.crate); H.sold = obj(H.sold);
 }
 export function morning19(s) {
+  autoFeed(s); // 🌾 Futterautomat (Hof)
   pensionMorning(s);
   betriebMorning(s);
   hangMorning(s);

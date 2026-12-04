@@ -163,7 +163,7 @@ function betrieb(id, lv) {
     for (let i = 0; i < lv * 3; i++) p.push(M.box(0.3, 0.05, 1.3, i % 2 ? 0xe6c595 : 0xdcb983, 1.72 + (i % 2) * 0.02, 0.03 + i * 0.055, 0));
   } else if (id === 'wiese') { // Imkerei: Honighäuschen und bunte Bienenkästen
     p.push(M.box(1.4, 1.1, 1.1, 0xfff0b8, 0, 0.55, -0.3), M.box(1.6, 0.1, 0.9, 0xf2a84a, 0, 1.3, -0.62, 0, -0.6), M.box(1.6, 0.1, 0.9, 0xf2a84a, 0, 1.3, 0.02, 0, 0.6), M.box(0.5, 0.8, 0.05, 0xb08a58, 0, 0.4, 0.26), M.cyl(0.22, 0.22, 0.04, 0xf2a84a, 0, 1.25, 0.28, 6, PI / 2), M.cyl(0.14, 0.14, 0.05, 0xffd23f, 0, 1.25, 0.3, 6, PI / 2));
-    for (let i = 0; i < lv + 1; i++) { const x = -1.6 + i * 0.75 + (i > 1 ? 1.0 : 0), c = [0xffb7c8, 0xaed6f5, 0xa8e2cf, 0xffe39a][i]; p.push(M.box(0.5, 0.26, 0.5, c, x, 0.34, 0.9), M.box(0.5, 0.26, 0.5, 0xfff3e0, x, 0.6, 0.9), M.box(0.6, 0.06, 0.6, 0x8a6a4a, x, 0.76, 0.9), M.box(0.04, 0.2, 0.04, 0x8a6a4a, x - 0.2, 0.1, 0.9), M.box(0.04, 0.2, 0.04, 0x8a6a4a, x + 0.2, 0.1, 0.9), M.box(0.2, 0.03, 0.02, 0x4a3a3a, x, 0.3, 1.16)); }
+    for (let i = 0; i < lv + 1; i++) { const x = -1.6 + i * 0.75 + (i > 1 ? 1.0 : 0), c = [0xffb7c8, 0xaed6f5, 0xa8e2cf, 0xffe39a, 0xcdb8f5, 0xffc9a8][i % 6]; p.push(M.box(0.5, 0.26, 0.5, c, x, 0.34, 0.9), M.box(0.5, 0.26, 0.5, 0xfff3e0, x, 0.6, 0.9), M.box(0.6, 0.06, 0.6, 0x8a6a4a, x, 0.76, 0.9), M.box(0.04, 0.2, 0.04, 0x8a6a4a, x - 0.2, 0.1, 0.9), M.box(0.04, 0.2, 0.04, 0x8a6a4a, x + 0.2, 0.1, 0.9), M.box(0.2, 0.03, 0.02, 0x4a3a3a, x, 0.3, 1.16)); }
     p.push(M.cyl(0.12, 0.1, 0.18, 0xe58e66, 1.0, 0.09, 0.3, 8), M.ball(0.12, 0xff8fab, 1.0, 0.26, 0.3), M.cyl(0.12, 0.1, 0.18, 0xe58e66, -1.0, 0.09, 0.3, 8), M.ball(0.12, 0xffe39a, -1.0, 0.26, 0.3));
   } else { // Schmelzhütte: Ofen mit Schornstein und Glut, Amboss, Erzlore
     p.push(M.cyl(0.75, 0.85, 1.1, 0x8a8490, 0, 0.55, -0.2, 9), M.cyl(0.5, 0.75, 0.5, 0x7a7480, 0, 1.3, -0.2, 9), M.cyl(0.22, 0.26, 0.9, 0x6a6470, 0.1, 1.95, -0.3, 8), M.box(0.5, 0.42, 0.1, 0x3a3440, 0, 0.42, 0.56));
@@ -171,6 +171,8 @@ function betrieb(id, lv) {
     p.push(M.box(0.5, 0.2, 0.26, 0x55505a, 1.3, 0.5, 0.5), M.box(0.26, 0.4, 0.2, 0x6a6470, 1.3, 0.2, 0.5), M.box(0.7, 0.06, 0.3, 0x55505a, 1.3, 0.63, 0.5));
     p.push(M.box(0.8, 0.4, 0.6, 0x6a4a3a, -1.4, 0.4, 0.5), ...[[-0.3, 0.28], [0.3, 0.28], [-0.3, -0.28], [0.3, -0.28]].map(([x, z]) => M.cyl(0.12, 0.12, 0.06, 0x3a3440, -1.4 + x, 0.14, 0.5 + z, 10, PI / 2)), ...Array.from({ length: lv * 2 + 1 }, (_, i) => M.ball(0.13, [0x9a948a, 0xc8a070, 0x8a7ad8][i % 3], -1.6 + (i % 3) * 0.2, 0.66 + Math.floor(i / 3) * 0.12, 0.4 + (i % 2) * 0.2, 1, 0.8, 1, 6)));
   }
+  if (lv >= 4) p.push(M.cyl(0.04, 0.04, 2.4, 0x8a6a4a, 2.1, 1.2, -1.1, 6), M.box(0.62, 0.36, 0.03, lv >= 5 ? 0xffd23f : 0xff8fab, 2.43, 2.15, -1.1), M.box(0.9, 0.5, 0.05, 0xfff3e0, -0.2, 0.25, 1.5)); // Wimpel und Lieferschild (Stufe 4)
+  if (lv >= 5) gl.push(M.ball(0.15, 0xffd23f, 2.1, 2.48, -1.1)); // goldene Leuchtkugel (Stufe 5)
   return [p, gl];
 }
 // Verschönerung der bestehenden Gebiete: Laternen entlang des Wegs (leuchten nachts), zwei Bänke und eine Tafel am Eingang

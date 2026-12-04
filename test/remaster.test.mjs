@@ -14,7 +14,7 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const CODE_ONLY = new Set([]); // Inselleben 16–23 sind seit dem Lauf vom 01.12.2026 in place3/furniture3/items3
+const CODE_ONLY = new Set(['grosskiste', 'futterautomat']); // Inselleben 16–23 sind seit dem Lauf vom 01.12.2026 in place3/furniture3/items3
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
@@ -95,7 +95,7 @@ test('Welt-Stücke aus Inselleben 19–23 (world3.glb): Bucht, Hang, Häuschen, 
   assert.ok(JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')).includes('world3'));
   for (const n of ['zone_bucht19', 'zone_hang19', 'drift20', 'bunting20', 'picknick20', 'musik20', 'areadeko19_wald']) assert.ok(names.has(n), n);
   for (const c of E19.COTS) for (const b of [0, 1]) assert.ok(names.has(`cot19_${c.id}_${b}`), c.id + b);
-  for (let lv = 0; lv <= E19.BETRIEB_COST.length; lv++) assert.ok(names.has('betrieb19_wald_' + lv), 'wald' + lv);
+  for (let lv = 0; lv <= 3; lv++) assert.ok(names.has('betrieb19_wald_' + lv), 'wald' + lv); // Stufe 4–5 baut bis zum nächsten Blender-Lauf der Code
   for (let st = 1; st <= E22.STAGES.length; st++) assert.ok(names.has('bluete22_' + st), 'Blüteninsel ' + st);
 });
 

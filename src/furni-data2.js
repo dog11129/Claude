@@ -12,6 +12,28 @@ export const FURN_SETS = {
 };
 for (const [k, ic, n] of SERIES25) FURN_SETS[k] ||= [ic, n]; // Inselleben 25: zehn Serien für jedes Zimmer (furni-data25.js)
 export const SET_MIN = 4, SET_BONUS = 1500;
+// Laden-Suche: Groß/klein und ä/ae egal
+export const norm = t => String(t).toLowerCase().replace(/<[^>]*>/g, '').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss');
+export const match = (name, q) => norm(name).includes(norm(q));
+// Möbel nach Zimmern: aus Art, Serie und Name abgeleitet (ein Stück gehört genau in ein Zimmer)
+export const ROOMS = [['wohnen', '🛋️', 'Wohnzimmer', '#ffd9c2'], ['schlafen', '🛏️', 'Schlafzimmer', '#d9e4ff'], ['kueche', '🍳', 'Küche & Essen', '#ffe9a8'], ['bad', '🛁', 'Bad', '#c9ecf5'], ['kinder', '🧸', 'Kinderzimmer', '#ffd0e0'],
+  ['arbeit', '🎨', 'Arbeiten & Hobby', '#e9dcff'], ['garten', '🪴', 'Pflanzen & Wintergarten', '#d9f2e0'], ['licht', '💡', 'Lampen', '#fff1b8'], ['wand', '🖼️', 'Wand', '#f2e6c9'], ['teppich', '🟫', 'Teppiche', '#ead2bd'], ['deko', '🏺', 'Deko', '#f7dce8']];
+const ROOM_MEMO = new Map();
+export function roomOf(id, f) {
+  let r = ROOM_MEMO.get(id);
+  if (r) return r;
+  const n = f.name, c = f.cat;
+  r = f.set === 'kinder' || /Kaufladen|Teddy|Schaukelpferd|Bauklötze|Spielzeug|Spielzelt|Puppenhaus|Eisenbahn|Maltafel|Hochbett|Kinder/.test(n) ? 'kinder'
+    : c === 'bad' || f.set === 'bad' || f.bath || /Zuber/.test(n) ? 'bad'
+    : f.set === 'atelier' || f.set === 'musik' || /Schreibtisch|Drehstuhl|Aktenschrank|Zeichentisch|Nähtisch|Forschertisch|Webstuhl|Schreibmaschine|Staffelei|Klavier|Harfe|Cello|Pinnwand|Kreidetafel/.test(n) ? 'arbeit'
+    : c === 'kueche' || f.cook || f.set === 'cafe' || /Esstisch|Bistro|Barhocker|Stuhl$|Bauerntisch|Eckbank/.test(n) && !/Schaukelstuhl/.test(n) ? 'kueche'
+    : c === 'betten' && !/Bücherregal|Sideboard|Regal/.test(n) || /Nachttisch|Frisiertisch|Wäschekorb/.test(n) ? 'schlafen'
+    : c === 'pflanzen' || f.set === 'garten' || f.set === 'wintergarten' ? 'garten'
+    : c === 'licht' ? 'licht' : c === 'wand' ? 'wand' : c === 'teppiche' ? 'teppich'
+    : c === 'sitzen' || c === 'tische' || c === 'betten' || /Garderobe/.test(n) ? 'wohnen' : 'deko';
+  ROOM_MEMO.set(id, r);
+  return r;
+}
 // [id, Name, Icon, Preis, Level, Kategorie, Breite, Tiefe, Extras]
 const L = [
   // 🏡 Landhaus

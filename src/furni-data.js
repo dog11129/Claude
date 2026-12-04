@@ -41,6 +41,7 @@ export const FURNITURE = {
   wandregal:      { name: 'Wandregal',       icon: '🪵', buy: 150,  lvl: 1, cat: 'wand',     w: 1, d: 1, solid: false, wall: true, craft: { holz: 4 } },
   wanduhr:        { name: 'Wanduhr',         icon: '🕰️', buy: 380,  lvl: 2, cat: 'wand',     w: 1, d: 1, solid: false, wall: true },
   kiste:          { name: 'Lagerkiste',      icon: '🧰', buy: 600,  lvl: 1, cat: 'deko',     w: 1, d: 1, solid: true, store: true, craft: { holz: 10, eisen: 1 } },
+  grosskiste:     { name: 'Große Vorratstruhe', icon: '🧰', buy: 8500, lvl: 8, cat: 'deko',   w: 2, d: 1, solid: true, store: true, craft: { holz: 60, eisen: 8 } }, // 250 Sorten statt 40
   // Neue eigene Möbel
   kristalllampe:  { name: 'Kristalllampe',   icon: '🔮', buy: 0,    lvl: 1, cat: 'licht',    w: 1, d: 1, solid: true, glow: true, craft: { amethyst: 2, kristall: 1, eisen: 1 } },
   pilzlampe:      { name: 'Pilzlampe',       icon: '🍄', buy: 0,    lvl: 1, cat: 'licht',    w: 1, d: 1, solid: true, glow: true, craft: { fliegenpilz: 2, holz: 3 } },

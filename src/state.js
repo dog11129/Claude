@@ -365,7 +365,9 @@ export function buildingAt(x, z) {
 
 export const inPond = pondAt;
 
-export const boxCap = s => Object.values(s.home?.items || {}).filter(o => o?.k === 'kiste').length * 40;
+// Platz der gemeinsamen Kiste: jede Kiste in irgendeinem Zimmer zählt (Große Vorratstruhe = 250 Sorten)
+export const BOX_SIZE = { kiste: 40, piratentruhe: 40, grosskiste: 250 };
+export const boxCap = s => [s.home, ...Object.values(s.xrooms || {})].reduce((t, h) => Object.values(h?.items || {}).reduce((a, o) => a + (BOX_SIZE[o?.k] || 0), t), 0);
 export function canPlace(s, x, z) {
   const k = key(x, z);
   return grass(x, z) && !gateAt(x, z) && !buildingAt(x, z) && !s.tiles[k] && !s.obj[k] && !resAt(s, k) && !s.digs?.includes(k) && !s.weeds?.[k] && !s.shells?.[k] && !s.ground?.[k] && !s.capsules?.some(c => c.k === k && !c.opened)
@@ -1103,13 +1105,14 @@ const ACTIONS = {
   },
   fish(s, a, out) {
     if (!isWater(a.x, a.z) && !isWater(a.x + 0.4, a.z) && !isWater(a.x - 0.4, a.z) && !isWater(a.x, a.z + 0.4) && !isWater(a.x, a.z - 0.4)) return false;
-    const l = s.up.rod - 1, sea = seasonOf(s.day), where = waterKind(a.x, a.z);
+    const l = Math.min(2, s.up.rod - 1), sea = seasonOf(s.day), where = waterKind(a.x, a.z); // Fischtabellen kennen 3 Stufen; 4–5 bringen Doppelfang
     let pool = FISH.filter(f => (!f[5] || f[5].includes(sea)) && X.wxOk(s, f[8]) && (f[6] === where || (where === 'pond' && f[6] === 'river' && f[0] === 'barsch')));
     if (Number.isInteger(a.size)) { const sized = pool.filter(f => f[7] === a.size && (f[4][l] || 0) > 0); if (sized.length) pool = sized; } // Schattengröße verrät den Fisch
     const gold = s.inv.goldangel > 0 || (s.inv.regenwurm > 0 && takeInv(s, 'regenwurm', 1)); // Goldangel oder Regenwurm: seltene Fische beißen öfter
     const lk = E15.lucky(s, 'fish') ? 1.7 : 1; // Tagesglück aus dem Glückskeks
-    const f = weighted(pool, f => (f[4][l] || 0) * (gold && f[3] >= 1000 ? 1.8 : 1) * (f[3] >= 1000 ? lk : 1) * (f[8] ? 2 : 1)), id = f[0];
+    const f = weighted(pool, f => (f[4][l] || 0) * (gold && f[3] >= 1000 ? 1.8 : 1) * (f[3] >= 1000 ? lk * (s.up.rod >= 5 ? 1.5 : 1) : 1) * (f[8] ? 2 : 1)), id = f[0];
     addInv(s, id, 1);
+    if (s.up.rod >= 4 && id !== 'schatz' && Math.random() < (s.up.rod >= 5 ? 0.4 : 0.2)) { addInv(s, id, 1); out.msg = `🎣 ${s.up.rod >= 5 ? 'Diamantangel' : 'Goldene Angel'}: zwei ${ITEMS[id].name} auf einmal!`; }
     collect(s, id, out);
     s.stats.fish++;
     questEvent(s, 'fish', 1, out);
@@ -1611,7 +1614,7 @@ const ACTIONS = {
     const n = Math.floor(a.n), cap = boxCap(s);
     if (!has(ITEMS, a.item) || !(n >= 1 && n <= 9999)) return false;
     if (!cap) { out.msg = 'Stellt erst eine Kiste ins Haus.'; return false; }
-    if (!s.box[a.item] && Object.keys(s.box).length >= cap) { out.msg = `Die Kiste ist voll (${cap} Sorten). Noch eine Kiste aufstellen!`; return false; }
+    if (!s.box[a.item] && Object.keys(s.box).length >= cap) { out.msg = `Die Kiste ist voll (${cap} Sorten). Noch eine Kiste oder eine Große Vorratstruhe aufstellen!`; return false; }
     if (!takeInv(s, a.item, n)) return false;
     s.box[a.item] = (s.box[a.item] || 0) + n;
     out.snd = 'place';
@@ -2235,7 +2238,7 @@ function resolveBase(s, me, sel, at) {
   if (t && t.c && stage(t.c) === 3) return { a: { t: 'harvest', x, z }, label: `${CROPS[t.c.k].icon} ${isFlower(t.c.k) ? 'Pflücken' : 'Ernten'}`, tiles: one };
   if (ITEMS[sel]?.sapling) return treeSpotOk(s, x, z, ITEMS[sel].palm) ? { a: { t: 'replant', x, z, item: sel }, label: `${ITEMS[sel].icon} ${ITEMS[sel].name.replace(' (Ballen)', '')} einpflanzen`, tiles: one } : { label: ITEMS[sel].palm ? 'Hier ist kein Platz für eine Palme' : 'Hier ist kein Platz für einen Baum', tiles: one, bad: true };
   if (sel === 'spade') return { label: '🪏 Vor einen Baum oder eine Palme stellen', tiles: one };
-  if (ITEMS[sel]?.seed) return canPlace(s, x, z) ? { a: { t: 'plant', x, z, item: sel }, label: `${ITEMS[sel].icon} Pflanzen`, tiles: one } : { label: 'Hier kann man nichts pflanzen', tiles: one };
+  if (ITEMS[sel]?.seed) return canPlace(s, x, z) && !s.paths?.[key(x, z)] ? { a: { t: 'plant', x, z, item: sel }, label: `${ITEMS[sel].icon} Pflanzen`, tiles: one } : { label: s.paths?.[key(x, z)] ? 'Auf dem Weg wächst nichts – daneben auf den Rasen pflanzen' : 'Hier kann man nichts pflanzen', tiles: one };
   if (PLACE[sel]) return { label: '🔨 Aufstellen geht im Baumodus', tiles: one };
   return E20.resolveDrift20(s, x, z) || { label: '', tiles: one }; // Treibgut am Strand (Inselleben 20) – nur, wenn hier sonst nichts ist
 }

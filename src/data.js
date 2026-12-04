@@ -537,6 +537,7 @@ export const PLACE = {
   // Gärtnerei-Technik, Feuerwerk, Muster, Handel
   gewaechshaus: { name: 'Gewächshaus',  icon: '🏡', buy: 6800, lvl: 3, kind: 'deco', solid: 1, garden: 1, desc: 'Beete bis 2 Felder rundherum wachsen das ganze Jahr wie in ihrer Saison' },
   sprinkler:  { name: 'Sprinkler',      icon: '💦', buy: 1800, lvl: 2, kind: 'deco', solid: 1, garden: 1, desc: 'Gießt die 8 Beete rundherum von ganz allein' },
+  futterautomat: { name: 'Futterautomat', icon: '🌾', buy: 5200, lvl: 6, kind: 'deco', solid: 1, garden: 1, desc: 'Füttert jeden Morgen alle Hoftiere bis 4 Felder weit – mit Futter aus der Lagerkiste oder euren Taschen' },
   sternsprinkler: { name: 'Sternsprinkler', icon: '⭐', buy: 6500, lvl: 5, kind: 'deco', solid: 1, garden: 1, glow: 1, desc: 'Gießt alle Beete bis 2 Felder rundherum' },
   sternenrakete: { name: 'Sternenrakete', icon: '🚀', lvl: 1, kind: 'deco', solid: 1, glow: 1, desc: 'Für 5 Inselsterne: antippen = Feuerwerk am Abend' },
   fahne:      { name: 'Inselfahne',     icon: '🚩', buy: 600, lvl: 1, kind: 'deco', solid: 1, desc: 'Zeigt euer eigenes Muster (🎨 Muster-Editor)' },
@@ -753,8 +754,8 @@ export const UPGRADES = {
             desc: l => `Gießt ${AREA_NAME[l]}` },
   boots:  { tab: 'tools', name: 'Laufschuhe', icon: '👟', start: 1, cost: [600, 2000, 5000, 50000], req: [1, 3, 6, 49],
             desc: l => `Tempo ${Math.round(SPEED[l] / SPEED[1] * 100)}%${l > 1 ? ' · jede Person stellt ihr Tempo in ⚙️ Optionen ➜ 🎮 Steuerung selbst ein' : ''}` },
-  rod:    { tab: 'tools', name: 'Angel', icon: '🎣', start: 1, cost: [1200, 4800], req: [2, 5],
-            desc: l => ['', 'Einfache Angel', 'Seltenere Fische, schnellerer Biss', 'Profi-Angel: Haie & Schätze!'][l] },
+  rod:    { tab: 'tools', name: 'Angel', icon: '🎣', start: 1, cost: [1200, 4800, 26000, 68000], req: [2, 5, 21, 31],
+            desc: l => ['', 'Einfache Angel', 'Seltenere Fische, schnellerer Biss', 'Profi-Angel: Haie & Schätze!', 'Goldene Angel: mehr Zeit beim Anbiss, manchmal zwei Fische', 'Diamantangel: oft zwei Fische, seltene beißen öfter'][l] },
   // Inselleben 21: Meisterwerkzeuge aus der Schmiede Funkenflug (Neue Gasse)
   axe:    { tab: 'smith', name: 'Axt', icon: '🪓', start: 1, cost: [3500, 12000, 30000, 75000], req: [7, 15, 23, 33],
             desc: l => ['', 'Einfache Axt', 'Stahlaxt: öfter doppelt Holz', 'Meisteraxt: oft doppelt, manchmal dreifach', 'Goldene Axt: meistens doppelt, oft dreifach', 'Diamantaxt: immer doppelt, meistens dreifach'][l] },
