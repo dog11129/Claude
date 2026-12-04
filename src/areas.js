@@ -47,6 +47,8 @@ export const KEEP = {
 // ore (Erz hauen), spot (Fundstelle: Baumstumpf, Kleefeld, Kristallnest – einmal am Tag durchstöbern)
 const LAYOUT = { wald: [['pine', 24], ['spot', 6], ['mush', 18], ['berry', 9]], wiese: [['hive', 5], ['spot', 6], ['bloom', 26], ['berry', 9]], hoehle: [['ore', 18], ['spot', 6]] };
 export const NODES = {};
+// Antippen/Anklicken: Säule [Radius, Höhe] je Art – jede Art in LAYOUT braucht einen Eintrag (fehlte 'spot', warf am PC bei jeder Mausbewegung)
+export const NODE_PICK = { pine: [0.8, 3.6], ore: [0.62, 1.3], hive: [0.55, 1.3], berry: [0.5, 0.95], mush: [0.42, 0.6], bloom: [0.42, 0.75], spot: [0.55, 0.7] };
 for (const [id, list] of Object.entries(LAYOUT)) {
   const A = AREAS[id], r = rng(id.length * 7919 + id.charCodeAt(0) + 13), out = [], used = new Set();
   const big = kind => kind === 'pine' || kind === 'ore' || kind === 'hive';

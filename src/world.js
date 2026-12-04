@@ -75,6 +75,8 @@ const GLOW_DAY = C(0xd8cfa8), GLOW_NIGHT = C(0xffd65a).multiplyScalar(2.6);
 const SUN_DAY = C(0xfff6e8), SUN_DUSK = C(0xff9a50), SUN_MOON = C(0x7f9cff);
 const HEMI_DAY = C(0xeef8ff), HEMI_NIGHT = C(0x6f82c8), GROUND_DAY = C(0x7fb85a), GROUND_NIGHT = C(0x34446e);
 const WET = C(0x9a9098), WHITE = C(0xffffff);
+// Billige Prüfsumme über die Schlüssel (und Textwerte) eines Objekts – statt JSON.stringify/join in jedem Bild (spart Speichermüll)
+const keySum = (o, vals) => { let h = 0, n = 0; for (const k in o) { n++; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; const v = vals && o[k]; if (typeof v === 'string') for (let i = 0; i < v.length; i++) h = (h * 31 + v.charCodeAt(i)) | 0; } return n + ':' + h; };
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const angDiff = (a, b) => ((b - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -623,7 +625,7 @@ export class World {
 
   // ---------- Gras (instanziert, wiegt im Wind) ----------
   syncGrass(s) {
-    const per = this.season === 'winter' ? 0 : this.Q.grass, sig = `${per}|${this.season}|${Object.keys(s.obj).join()}|${Object.keys(s.tiles).length}|${Object.keys(s.paths || {}).length}`;
+    const per = this.season === 'winter' ? 0 : this.Q.grass, sig = `${per}|${this.season}|${keySum(s.obj)}|${keySum(s.tiles)}|${keySum(s.paths)}`;
     if (sig === this.grassSig) return;
     this.grassSig = sig;
     if (this.grass) { this.scene.remove(this.grass); this.grass.dispose(); this.grass = null; }
@@ -971,7 +973,10 @@ export class World {
     const things = [[this.objs, 0.5], [this.wildM, 0.55], [this.crops, 0.45], [this.pickM, 0.42], [this.groundM, 0.42], [this.digM, 0.42]];
     for (const [map, r] of things) for (const e of map?.values() || []) {
       if (!e.m.visible || !e.m.parent) continue;
-      col(e.x, e.z, r, height(e), { x: e.x, z: e.z, kind: 'thing', m: e.m });
+      const h = height(e), hit = { x: e.x, z: e.z, kind: 'thing', m: e.m };
+      col(e.x, e.z, r, h, hit);
+      // Baumkronen: so breit wie sichtbar (nur oben), sonst geht ein Klick auf den Kronenrand auf den Boden dahinter
+      if (map === this.wildM && e.kind !== 'rock' && h > 1.2) { const R = Math.min(1, Math.max(r, Math.min(e.fw, e.fd) * 0.4)), drop = M.curveDrop(this.camera, e.x, e.z); B.min.set(e.x - R, h * 0.45 - drop, e.z - R); B.max.set(e.x + R, h - drop, e.z + R); if (ray.intersectBox(B, v)) { const d = v.distanceToSquared(ray.origin); if (d < bd) { bd = d; best = hit; } } }
     }
     for (const [x, z, r, h] of this.zones?.picks(this.target, this.lastS) || []) col(x, z, r, h, { x, z, kind: 'thing' }); // Kiefern, Bambus & Co. in den anderen Gebieten
     for (const m of this.festG?.children || []) { // Fest-Deko und Turnierstand
@@ -1234,11 +1239,11 @@ export class World {
     this.wildM ||= new Map();
     const all = spots(s);
     for (const [k, e] of this.wildM) if (!all[k]) { this.scene.remove(e.m); this.wildM.delete(k); } // ausgegraben
-    for (const [k, kind] of Object.entries(all)) {
-      const fr = kind === 'rock' ? '' : fruitOf(s, k);
-      const left = s.res?.[k] ?? 3, ready = kind !== 'rock' && fruitReady(s, k), sig = kind + fr + this.season + (left > 0) + ready;
+    for (const k in all) { // ohne Object.entries und Text-Signatur: läuft jedes Bild für alle Bäume
+      const kind = all[k], fr = kind === 'rock' ? '' : fruitOf(s, k);
+      const left = s.res?.[k] ?? 3, ready = kind !== 'rock' && fruitReady(s, k);
       let e = this.wildM.get(k);
-      if (e && e.sig !== sig) { this.scene.remove(e.m); e = null; }
+      if (e && (e.kind !== kind || e.fr !== fr || e.season !== this.season || e.alive !== left > 0 || e.ready !== ready)) { this.scene.remove(e.m); e = null; }
       if (!e) {
         const [x, z] = k.split(',').map(Number);
         const m = N.wild(kind, this.season, left, fr, ready);
@@ -1246,7 +1251,7 @@ export class World {
         m.rotation.y = (x * 3 + z) % 6;
         if (kind !== 'rock' && !m.userData.asset) m.children[0].material = WIND_TREE;
         this.scene.add(m);
-        e = { m, sig, x, z };
+        e = { m, kind, fr, season: this.season, alive: left > 0, ready, x, z };
         this.wildM.set(k, e);
       }
       if (e.shake > 0) { e.shake -= 1 / 60; e.m.rotation.z = Math.sin(e.shake * 40) * 0.06 * e.shake; }
@@ -1539,7 +1544,7 @@ export class World {
 
   // ---------- Insel-Designer: selbst verlegte Wege ----------
   syncPaths(s) {
-    const mpx = s.patterns?.[s.pathPat]?.px || '', sig = JSON.stringify(s.paths || {}) + mpx;
+    const mpx = s.patterns?.[s.pathPat]?.px || '', sig = keySum(s.paths, true) + mpx;
     if (sig === this.pathSig) return;
     this.pathSig = sig;
     if (!this.pathM) {

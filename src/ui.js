@@ -1,5 +1,5 @@
 // Fenster-Inhalte (Laden, Lager, Aufträge, Freunde, Einstellungen). Reines HTML, Klicks gehen an Callbacks.
-import { CROPS, ITEMS, PLACE, UPGRADES, EMOTE_LIST, AREA_NAME, ACHIEVEMENTS, needXp, SEASONS, RECIPES, ALBUM, BUGS, FOSSILS, FISH, SHELLS, SEA, SOCIAL, STORY, DAILY, MUSEUM, MUSEUM_ALL, isFlower, PAVE, WEEKDAYS, weekday, TURNIP_STACK, DIY_IDS, FESTS, BIRTHDAYS, NPC_DATA, NPC_IDS } from './data.js';
+import { CROPS, ITEMS, PLACE, UPGRADES, SPEED, walkLevel, EMOTE_LIST, AREA_NAME, ACHIEVEMENTS, needXp, SEASONS, RECIPES, ALBUM, BUGS, FOSSILS, FISH, SHELLS, SEA, SOCIAL, STORY, DAILY, MUSEUM, MUSEUM_ALL, isFlower, PAVE, WEEKDAYS, weekday, TURNIP_STACK, DIY_IDS, FESTS, BIRTHDAYS, NPC_DATA, NPC_IDS } from './data.js';
 import { settingsHtml } from './menu.js';
 import { boxCap, AREAS } from './state.js';
 import { itemIcon, fillIcons } from './icons.js';
@@ -721,7 +721,7 @@ const PANELS = {
     return h;
   },
   settings(s, g, tab) {
-    if (['look', 'options', 'ctrl', 'sound'].includes(tab)) return settingsHtml(g.settings, g.touch, tab === 'options' ? 'gfx' : tab);
+    if (['look', 'options', 'ctrl', 'sound'].includes(tab)) return (tab === 'ctrl' ? walkSpeedHtml(s, g) : '') + settingsHtml(g.settings, g.touch, tab === 'options' ? 'gfx' : tab);
     if (tab === 'help') {
       const sec = (title, body, open) => `<details class="help"${open ? ' open' : ''}><summary>${title}</summary><div>${body}</div></details>`;
       return sec('🎮 Steuerung', `💻 <b>PC:</b> WASD/Pfeiltasten laufen · Klick = hinlaufen & benutzen · E/Leertaste = Aktion · 1–9 Werkzeug · Mausrad Zoom · rechte Maustaste ziehen oder Z/C = Kamera drehen · Enter Chat · B Laden · I Taschen · O Inselbuch · Q Emotes · P Fotomodus<br><br>
@@ -1007,6 +1007,13 @@ const TOOLS = {
 };
 // Werkzeuge ohne eigenes Blender-Bild bekommen das gerenderte Item-Bild
 const TOOL_ITEM = { spade: ['baumschaufel', 'Baumschaufel: Bäume & Palmen ausgraben und woanders einpflanzen'], kite: ['drache', 'Drachen steigen lassen'], bike: ['fahrrad', 'Fahrrad: auf- und absteigen'], bino: ['fernglas', 'Fernglas: nach Vögeln Ausschau halten'], detect: ['detektor', 'Metalldetektor: piept, je näher ein vergrabener Schatz ist – wo es glitzert, graben'], pony: ['ponystall', 'Pony: auf- und absteigen'], graft: ['veredelmesser', 'Veredelungsmesser: eine zweite Obstsorte aufpfropfen'], tandem: ['tandem', 'Tandem: auf- und absteigen, Freunde sitzen hinten auf'], sled: ['schlitten', 'Schlitten: im Winter auf- und absteigen'] };
+export function walkSpeedHtml(s, g) {
+  const B = s.up?.boots || 1;
+  if (B < 2) return '';
+  const cur = walkLevel(s, g.settings), btn = l => `<button data-set="walk" data-v="${l === B ? 0 : l}" class="${l === cur ? 'on' : ''}">${Math.round(SPEED[l] / SPEED[1] * 100)} %</button>`;
+  return `<section class="setbox"><h3 class="sethead">👟 Lauftempo</h3><div class="set"><b>Wie schnell läufst du?<br><small>Gilt nur für dich auf diesem Gerät – höchstens so schnell, wie eure 👟 Laufschuhe erlauben</small></b><div class="seg">${Array.from({ length: B }, (_, i) => btn(i + 1)).join('')}</div></div></section>`;
+}
+let SAPLINGS = null;
 export function hotbarItems(s) {
   // Aufstellen, Einrichten und Wege legen geht jetzt im 🔨 Baumodus
   const items = ['hand', 'net', 'shovel', 'axe', 'can', 'sling'];
@@ -1023,7 +1030,8 @@ export function hotbarItems(s) {
   if (s.inv.kompost > 0) items.push('kompost');
   if (ponyHappy(s) && Object.values(s.obj || {}).some(o => o?.k === 'ponystall')) items.push('pony');
   for (const k of Object.keys(CROPS)) if (s.inv['s_' + k] > 0) items.push('s_' + k);
-  for (const [id, it] of Object.entries(ITEMS)) if (it.sapling && s.inv[id] > 0) items.push(id);
+  SAPLINGS ||= Object.keys(ITEMS).filter(id => ITEMS[id].sapling); // einmal statt bei jedem Aufruf über alle Items
+  for (const id of SAPLINGS) if (s.inv[id] > 0) items.push(id);
   return items;
 }
 export function slotHtml(s, id, i, sel) {

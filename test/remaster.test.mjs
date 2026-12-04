@@ -84,7 +84,7 @@ test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbau
 
 test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => {
   const names = new Set(roots(glb('world2')));
-  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_bambus', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone13_cave_hoehle', 'zone13_path_wald', 'zone13_brook', 'zone9_deer',
+  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_bambus', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone13_cave_hoehle', 'zone9_deer',
     'zone_depth_0', 'gate_wald', 'gate_wald_open', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest', 'bambus_clump_0_cut']) assert.ok(names.has(n), n);
   const pre = ['zone_', 'zone13_', 'zone9_', 'fair_', 'gate_', 'ride_', 'wild_', 'moor_', 'bambus_', 'graft_', 'move_box', 'fish_bobber', 'eiernest_nest'];
   for (const n of names) assert.ok(pre.some(p => n.startsWith(p)), n);

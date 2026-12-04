@@ -51,7 +51,7 @@ export function blocked19(s, x, z) {
   return boxHit(SHED, lx, lz) || boxHit(CART, lx, lz) || TREES.some(t => Math.hypot(lx - t.x, lz - t.z) < 0.5);
 }
 export function resolve19(s, me, sel, at) {
-  const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9, id = zone19(pz), P = PLACES[id], [lx, lz] = local(id, px, pz), U = need(s);
+  const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9, id = zone19(me.z), P = PLACES[id], [lx, lz] = local(id, px, pz), U = need(s);
   if (lz > P.d + 0.9 && Math.abs(lx) <= 1.3) return { go: 'pier', label: '⛵ Zurück zur Insel', tiles: [] };
   if (id === 'bucht') {
     if (boxHit(RECEPTION, lx, lz, 0.8)) return { ui: 'pension19', label: U.pension.cash > 0 ? `🛎️ Rezeption · ${fmt(U.pension.cash)} Taler in der Kasse` : '🛎️ Rezeption', tiles: [] };

@@ -72,6 +72,40 @@ MAT.onBeforeCompile = cozy;
 MAT.customProgramCacheKey = () => 'cozy';
 export const GLOW = new THREE.MeshBasicMaterial({ color: 0xffe27a });
 
+// Flache Bänder entlang von Linien (Wege, Bäche) als EIN Netz mit runden Enden und etwas dunklerem Rand –
+// statt vieler übereinanderliegender Scheiben. lines: [[[x, z], …], halbe Breite, Farbe, Randfarbe, Höhe]
+export function ribbon(lines) {
+  const pos = [], col = [], idx = [];
+  const vert = (x, y, z, c) => { pos.push(x, y, z); col.push(c.r, c.g, c.b); return pos.length / 3 - 1; };
+  const tri = (a, b, c) => { // immer nach oben zeigend, egal in welcher Reihenfolge
+    const ux = pos[b * 3] - pos[a * 3], uz = pos[b * 3 + 2] - pos[a * 3 + 2], vx = pos[c * 3] - pos[a * 3], vz = pos[c * 3 + 2] - pos[a * 3 + 2];
+    if (uz * vx - ux * vz > 0) idx.push(a, b, c); else idx.push(a, c, b);
+  };
+  for (const [pts, w, cc, rc = cc, y = 0] of lines) {
+    const c = new THREE.Color(cc), r = new THREE.Color(rc), off = [-w, -w * 0.72, w * 0.72, w], C = [r, c, c, r];
+    let prev = null;
+    pts.forEach(([x, z], i) => {
+      const [ax, az] = pts[Math.max(0, i - 1)], [bx, bz] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / l, tz = (bz - az) / l, nx = -tz, nz = tx;
+      const row = off.map((o, j) => vert(x + nx * o, y, z + nz * o, C[j]));
+      if (prev) for (let j = 0; j < 3; j++) { tri(prev[j], row[j], prev[j + 1]); tri(prev[j + 1], row[j], row[j + 1]); }
+      prev = row;
+      if (i && i < pts.length - 1) return;
+      const s = i ? 1 : -1, mid = vert(x, y, z, c); // runde Kappe am Anfang und Ende
+      let last = row[0];
+      for (let k = 1; k <= 8; k++) { const a = k / 8 * Math.PI, v = vert(x + (-nx * Math.cos(a) + tx * s * Math.sin(a)) * w, y, z + (-nz * Math.cos(a) + tz * s * Math.sin(a)) * w, r); tri(mid, last, v); last = v; }
+    });
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, MAT);
+  m.receiveShadow = true;
+  return m;
+}
+
 function mk(g, c, x, y, z, rx = 0, ry = 0, rz = 0) {
   if (rx) g.rotateX(rx);
   if (ry) g.rotateY(ry);

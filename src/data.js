@@ -752,7 +752,7 @@ export const UPGRADES = {
   can:    { tab: 'tools', name: 'Gießkanne', icon: '💧', start: 1, cost: [800, 2500, 6000, 60000], req: [2, 4, 7, 47],
             desc: l => `Gießt ${AREA_NAME[l]}` },
   boots:  { tab: 'tools', name: 'Laufschuhe', icon: '👟', start: 1, cost: [600, 2000, 5000, 50000], req: [1, 3, 6, 49],
-            desc: l => `Tempo ${Math.round(SPEED[l] / SPEED[1] * 100)}%` },
+            desc: l => `Tempo ${Math.round(SPEED[l] / SPEED[1] * 100)}%${l > 1 ? ' · jede Person stellt ihr Tempo in ⚙️ Optionen ➜ 🎮 Steuerung selbst ein' : ''}` },
   rod:    { tab: 'tools', name: 'Angel', icon: '🎣', start: 1, cost: [1200, 4800], req: [2, 5],
             desc: l => ['', 'Einfache Angel', 'Seltenere Fische, schnellerer Biss', 'Profi-Angel: Haie & Schätze!'][l] },
   // Inselleben 21: Meisterwerkzeuge aus der Schmiede Funkenflug (Neue Gasse)
@@ -773,6 +773,8 @@ export const UPGRADES = {
 };
 export const AREA_NAME = ['', '1 Feld', '3 Felder', '3×3 Felder', '5×5 Felder', '7×7 Felder'];
 export const SPEED = [0, 4, 5, 6, 7.2, 8.4];
+// Lauftempo: jede Person wählt für sich (Einstellung auf dem eigenen Gerät), höchstens bis zu den gekauften Laufschuhen; 0 = immer das schnellste
+export const walkLevel = (s, st) => Math.min(s.up?.boots || 1, st?.walk || s.up?.boots || 1);
 export const fieldSize = () => '';
 
 export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jede Stufe gleich lang (bis Level 50)

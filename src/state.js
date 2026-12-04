@@ -862,10 +862,18 @@ export const fruitReady = (s, k) => !(s.fruit?.[k] > s.day);
 // neu gepflanzte in s.trees.add – so bleibt die Grundverteilung alter Spielstände unangetastet.
 export const resAt = (s, k) => s.trees?.add?.[k]?.kind || (s.trees?.rm?.[k] ? null : RES_SPOTS[k] || null);
 export const fruitOf = (s, k) => s.trees?.add?.[k]?.fruit || TREE_FRUIT[k] || 'apfel';
+// Wird mehrmals pro Bild gebraucht: Ergebnis merken, solange sich ausgegrabene/gepflanzte Bäume nicht ändern (nur lesen!)
+let spotMemo = null, spotSig = '', spotS = null;
 export function spots(s) {
+  let h = 0, n = 0;
+  for (const k in s.trees?.rm) { n++; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) | 0; }
+  for (const k in s.trees?.add) { const v = k + s.trees.add[k]?.kind; n++; for (let i = 0; i < v.length; i++) h = (h * 31 + v.charCodeAt(i)) | 0; }
+  const sig = n + ':' + h;
+  if (spotMemo && spotS === s && spotSig === sig) return spotMemo;
   const o = {};
-  for (const [k, v] of Object.entries(RES_SPOTS)) if (!s.trees?.rm?.[k]) o[k] = v;
+  for (const k in RES_SPOTS) if (!s.trees?.rm?.[k]) o[k] = RES_SPOTS[k];
   for (const [k, v] of Object.entries(s.trees?.add || {})) o[k] = v.kind;
+  spotMemo = o; spotS = s; spotSig = sig;
   return o;
 }
 // Darf hier ein Baum (oder eine Palme) gepflanzt werden? Nicht direkt neben andere Bäume, Felsen oder Gebäude.

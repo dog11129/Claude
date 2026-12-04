@@ -1,7 +1,7 @@
 // Spielablauf: Menü, Steuerung, Host/Gast-Logik, Speichern.
 import { World, esc, cropInfo } from './world.js';
 import * as S from './state.js';
-import { SPAWN, SPEED, EMOTES, ITEMS, CROPS, ANIMALS, PLACE, BUILDINGS, MAP, ACHIEVEMENTS, SEASONS, SOCIAL, STORY, RES_SPOTS, TREE_FRUIT, PAVE, WEEKDAYS, weekday, FOSSILS, FESTS, CONTEST_SECS } from './data.js';
+import { SPAWN, SPEED, walkLevel, EMOTES, ITEMS, CROPS, ANIMALS, PLACE, BUILDINGS, MAP, ACHIEVEMENTS, SEASONS, SOCIAL, STORY, RES_SPOTS, TREE_FRUIT, PAVE, WEEKDAYS, weekday, FOSSILS, FESTS, CONTEST_SECS } from './data.js';
 const FOSSIL_IDS = FOSSILS.map(f => f[0]);
 import * as net from './net.js';
 import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote } from './audio.js';
@@ -2866,7 +2866,7 @@ function gameFrame(dt, now) {
     if (me.pose) standUp(me);
     const swim = (s.inv.neopren || 0) > 0 && !S.inside(me);
     me.run = !me.sw && (keys.has('shift') || Math.hypot(joy.x, joy.y) > 0.92);
-    const sp = SPEED[s.up.boots] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1) * (1 + E27.lvB(s, 'walk') / 100);
+    const sp = SPEED[walkLevel(s, settings)] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1) * (1 + E27.lvB(s, 'walk') / 100);
     const free = (x, z) => E14.terraPass(s, me.x, me.z, x, z) && ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, z + b, swim)); // auf Hügel nur über Treppen
     const stuck = !free(me.x, me.z);
     if (!iceMove(me, wx * sp, wz * sp, free)) { // auf dem Eis rutscht man (client/fun2.js)
@@ -2891,7 +2891,9 @@ function gameFrame(dt, now) {
 
   // Ziel: Maus (wenn gerade bewegt), sonst Feld vor der Figur
   // Maus zeigt auf etwas: das wird zum Ziel (E / Klick), solange man nicht mit der Tastatur weiterläuft
-  const aim = G.hover && G.hover.t > (G.keyWalk || 0) && !busy() && !G.fishing && !G.skyView && !G.build ? aimAt(G.hover.cx, G.hover.cy) : null;
+  let aim = null;
+  try { aim = G.hover && G.hover.t > (G.keyWalk || 0) && !busy() && !G.fishing && !G.skyView && !G.build ? aimAt(G.hover.cx, G.hover.cy) : null; }
+  catch (e) { if (!G.aimErr) { G.aimErr = 1; console.error(e); } } // ein Fehler beim Zielen mit der Maus darf nie das ganze Bild anhalten (so „hing“ es am PC in den Gebieten)
   G.aim = aim;
   G.ctx = G.build ? updateBuild() : G.fishing || busy() ? null : aim?.near ? aim.r : context(me, null);
   const shown = aim && usable(aim.r) ? aim.r : G.ctx;

@@ -8,7 +8,7 @@ import { building } from './buildings.js';
 import { placeable } from './nature.js';
 import { tex, model } from './assets.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT, TROPIC_TREES, TOURS, TOUR_ICON, shopOpen, concertNow } from './newleaf.js';
-import { AREAS, NODES, nodeToday, nodeUses, pathX, CAVE_LAKE } from './areas.js';
+import { AREAS, NODES, NODE_PICK, nodeToday, nodeUses, pathX, CAVE_LAKE } from './areas.js';
 import { decorateArea13, spotModel } from './world-extra10.js';
 import { cropModel } from './nature.js';
 import { crop } from './plants.js';
@@ -200,10 +200,8 @@ function buildArea(id) {
   floor.rotation.x = -Math.PI / 2; floor.position.set(X, -0.02, Z); floor.receiveShadow = true; g.add(floor);
   // Weg: schlängelt sich vom Eingang (Süden) durch die Mitte bis zum Nordrand; in der Höhle führt er gerade zur Mitte
   const pp = [];
-  for (let lz = D + 1.4; lz >= (A.cave ? -0.6 : -D - 1); lz -= 0.55) pp.push(M.cyl(1.12, 1.12, 0.02, A.cave ? 0x7a7088 : 0xf2deb0, X + pathX(id, Math.min(lz, D)), 0.002, Z + lz, 12));
-  const pathM = bm('zone13_path_' + id, pp, [], false);
-  pathM.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
-  g.add(pathM);
+  for (let lz = D + 1.4; lz >= (A.cave ? -0.6 : -D - 1); lz -= 0.55) pp.push([X + pathX(id, Math.min(lz, D)), Z + lz]);
+  g.add(M.ribbon([[pp, 1.12, A.cave ? 0x7a7088 : 0xf2deb0, A.cave ? 0x6a6078 : 0xe2c896, 0.012]])); // ein Band statt ~50 Scheiben
   const rnd = (i => () => ((i = Math.imul(i, 48271) % 2147483647) / 2147483647))(id.length * 999 + 7), occ = g.userData.occ = []; // Bäume, die durchsichtig werden, wenn sie die Figur verdecken
   if (A.cave) {
     // Felswände rundherum, leuchtende Kristalle, ein kleiner See
@@ -747,8 +745,8 @@ export class Zones {
     if (target.x < -150) {
       let id = null, bd = Infinity;
       for (const [k, A] of Object.entries(AREAS)) { const d = Math.abs(target.z - A.z); if (d < bd) { bd = d; id = k; } }
-      const A = AREAS[id], H = { pine: [0.6, 3.6], ore: [0.62, 1.3], hive: [0.55, 1.3], berry: [0.5, 0.95], mush: [0.42, 0.6], bloom: [0.42, 0.75] };
-      for (const n of NODES[id]) out.push([A.x + n.x, A.z + n.z, ...H[n.kind]]);
+      const A = AREAS[id];
+      for (const n of NODES[id]) out.push([A.x + n.x, A.z + n.z, ...(NODE_PICK[n.kind] || [0.5, 1])]);
       out.push(...picks9(id));
       for (const t of decoTrees(id, s)) out.push([t.x, t.z, 0.8, 3.4]);
     } else if (target.z < -1050) for (const [x, z] of CLUMPS) out.push([BAMBUS.x + x, BAMBUS.z + z, 0.95, 3.4]);

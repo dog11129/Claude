@@ -36,10 +36,10 @@ export function decorateArea13(g, id, put) {
     for (let i = 0; i < 16; i++) parts.push(M.cyl(1.2 + rnd() * 1.3, 1.2, 0.012, i % 2 ? 0x5fa04c : 0x76ad58, (rnd() * 2 - 1) * W, -0.012, (rnd() * 2 - 1) * D, 12));
     parts.push(M.cyl(3.2, 3.2, 0.014, 0x93d472, 0, -0.008, 0, 20));
     // Bach quer durch den Wald, mit Steinen am Ufer
-    const water = [];
-    for (let x = -W - 4; x <= W + 4; x += 0.5) water.push(M.cyl(0.82, 0.82, 0.02, 0x8fd0f0, x, -0.004, BROOK_Z(x), 10));
-    for (let x = -W - 4; x <= W + 4; x += 0.9) water.push(M.cyl(0.5, 0.5, 0.02, 0xb8e6fa, x + 0.2, -0.002, BROOK_Z(x + 0.2) + Math.sin(x * 3) * 0.2, 8));
-    g.add(bm('zone13_brook', at(water, X, Z), [], false));
+    const bed = [], shine = []; // zwei Bänder statt ~120 Scheiben
+    for (let x = -W - 4; x <= W + 4; x += 0.5) bed.push([X + x, Z + BROOK_Z(x)]);
+    for (let x = -W - 3.6; x <= W + 3.6; x += 0.3) shine.push([X + x, Z + BROOK_Z(x) + Math.sin(x * 1.7) * 0.18]);
+    g.add(M.ribbon([[bed, 0.82, 0x8fd0f0, 0x7cc0e4, 0.006], [shine, 0.42, 0xb8e6fa, 0x9fdaf6, 0.009]]));
     for (let i = 0; i < 22; i++) { const x = (rnd() * 2 - 1) * (W + 2), s = rnd() < 0.5 ? -1 : 1, r = 0.12 + rnd() * 0.16; if (Math.abs(x - pathX(id, BROOK_Z(x))) > 1.6) parts.push(M.ball(r, i % 3 ? 0xa9a199 : 0xc8c0b8, x, r * 0.3, BROOK_Z(x) + s * (0.75 + rnd() * 0.3), 1.2, 0.6, 1, 7)); }
     // Holzbrücke, wo der Weg den Bach kreuzt
     let bz = -5.2; for (let k = 0; k < 6; k++) bz = BROOK_Z(pathX(id, bz));
