@@ -885,7 +885,7 @@ export class World {
     if (t.html !== html) { t.el.innerHTML = html; t.html = html; t.w = null; }
     if (t.cls !== cls) { t.el.className = 'tag ' + cls; t.cls = cls; t.w = null; }
     const p = this.project(x, y, z);
-    t.el.style.display = p ? '' : 'none';
+    if (t.vis !== !!p) { t.el.style.display = p ? '' : 'none'; t.vis = !!p; } // nur bei Änderung anfassen
     if (p) {
       let px = p[0];
       if (cls === 'chat') { // Sprechblasen bleiben ganz im Bild (schmale Handys)
@@ -893,7 +893,8 @@ export class World {
         const half = t.w / 2 + 6, W = this.labels.clientWidth || innerWidth;
         px = Math.min(Math.max(px, half), Math.max(half, W - half));
       }
-      t.el.style.transform = `translate(${px}px, ${p[1]}px) translate(-50%, -100%)`;
+      const tf = `translate(${px}px, ${p[1]}px) translate(-50%, -100%)`;
+      if (t.tf !== tf) { t.el.style.transform = tf; t.tf = tf; }
     }
     t.used = true;
   }

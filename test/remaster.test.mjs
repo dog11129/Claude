@@ -128,3 +128,18 @@ test('Figuren: alle Nachbarn, Besucher und Hüte haben Blender-Teile', async () 
   for (const h of A.LOOKS.hat.map(o => (Array.isArray(o) ? o[0] : o)).filter(h => h !== 'none' && !CODE_ONLY.has(h))) assert.ok(names.has('av_hat_' + h), h);
 });
 
+
+test('compact(): Modell-Geometrie braucht weniger Speicher und bleibt gleich', async () => {
+  const THREE = await import('../vendor/three.module.min.js'), { compact } = await import('../src/assets.js');
+  const g = new THREE.SphereGeometry(1, 12, 8), n = g.attributes.normal.array.slice();
+  g.setIndex(new THREE.BufferAttribute(Uint32Array.from(g.index.array), 1));
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4).fill(0.25), 4));
+  compact(g);
+  assert.ok(g.index.array instanceof Uint16Array);
+  assert.ok(g.attributes.normal.array instanceof Int16Array && g.attributes.normal.normalized);
+  assert.ok(g.attributes.color.array instanceof Uint16Array && g.attributes.color.normalized);
+  for (let i = 0; i < g.attributes.normal.count; i++) assert.ok(Math.abs(g.attributes.normal.getY(i) - n[i * 3 + 1]) < 1e-4);
+  assert.ok(Math.abs(g.attributes.color.getX(0) - 0.25) < 1e-4);
+  compact(g); // zweimal schadet nicht (geteilte Geometrie)
+  assert.ok(g.attributes.normal.array instanceof Int16Array);
+});

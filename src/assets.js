@@ -48,6 +48,20 @@ function fineWorld(o) {
     if (Math.hypot(a.x - b.x, a.z - b.z) > 3 || Math.hypot(b.x - c.x, b.z - c.z) > 3 || Math.hypot(a.x - c.x, a.z - c.z) > 3) { o.geometry = fine(o.geometry, 2, true, m, true); return; }
   }
 }
+// Speicher sparen (rund ein Viertel): Eckpunkt-Nummern als 16 Bit, Normalen und Farben als normierte 16-Bit-Ganzzahlen –
+// genauer als die Draco-Kompression (8 Bit) ohnehin liefert, also ohne sichtbaren Unterschied
+const NORM = { normal: Int16Array, color: Uint16Array };
+export function compact(geo) {
+  const ix = geo.index;
+  if (ix?.array instanceof Uint32Array && geo.attributes.position.count <= 65535) geo.setIndex(new THREE.BufferAttribute(Uint16Array.from(ix.array), 1));
+  for (const [k, T] of Object.entries(NORM)) {
+    const a = geo.attributes[k];
+    if (!(a?.array instanceof Float32Array) || a.isInterleavedBufferAttribute) continue;
+    const s = T === Int16Array ? 32767 : 65535, lo = T === Int16Array ? -1 : 0, out = new T(a.array.length);
+    for (let i = 0; i < out.length; i++) out[i] = Math.round(Math.min(1, Math.max(lo, a.array[i])) * s);
+    geo.setAttribute(k, new THREE.BufferAttribute(out, a.itemSize, true));
+  }
+}
 function register(gltf, file) {
   for (const root of [...gltf.scene.children]) {
     const names = new Set();
@@ -56,6 +70,7 @@ function register(gltf, file) {
       names.add(o.name);
       if (!o.isMesh) return;
       if (file.startsWith('world') && !o.name.includes('__glow')) fineWorld(o);
+      compact(o.geometry);
       const glow = o.name.includes('__glow') || o.parent?.name?.includes('__glow');
       o.material = glow ? GLOW_VC : OUTDOOR;
       o.castShadow = !glow;

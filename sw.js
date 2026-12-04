@@ -16,7 +16,14 @@ self.addEventListener('fetch', e => {
   // Nach einem Update nie alte und neue Dateien mischen: beim Server nachfragen, ob sich etwas geändert hat (sonst kurz 304)
   const fresh = r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(r, { cache: 'no-cache' });
   e.respondWith(fetch(fresh).then(res => {
-    if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
+    if (res.ok && res.type === 'basic') e.waitUntil(keep(r, res.clone()));
     return res;
   }).catch(async () => (await caches.match(r, { ignoreSearch: true })) || (r.mode === 'navigate' ? caches.match('./') : Response.error())));
 });
+// Nur Geändertes neu in den Speicher schreiben (sonst bei jedem Start alle Modelle noch einmal)
+const tag = res => res && (res.headers.get('etag') || res.headers.get('last-modified'));
+async function keep(r, res) {
+  const c = await caches.open(CACHE), old = await c.match(r);
+  if (old && tag(res) && tag(old) === tag(res)) return;
+  await c.put(r, res);
+}
