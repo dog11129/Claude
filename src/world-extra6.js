@@ -7,7 +7,7 @@ import { bm, bmv } from './blend.js';
 import { placeable } from './nature.js';
 import { model } from './assets.js';
 import { itemModel } from './itemmodels.js';
-import { AREAS, NODES } from './areas.js';
+import { AREAS, NODES, CAVE_LAKE } from './areas.js';
 import * as E from './extras9.js';
 
 const hourOf = s => 6 + s.dayTime * 18;
@@ -95,7 +95,7 @@ export function decorateArea9(g, id) {
     U.critters = [0xfff6ee, 0xc8a07a, 0xe8e0d8].map((c, i) => ({ m: put(g, BUNNY(c), X - 6 + i * 5, Z + 2), x: X - 6 + i * 5, z: Z + 2, tx: 0, tz: 0, sp: 1.2, k: 'bunny' }));
   } else {
     // Wasserfall in den See, Glühwurm-Punkte an den Wänden, Fledermäuse, Kristalle zum Anschlagen, Klangstein
-    const lx = -W + 2.2, lz = -D + 2;
+    const lx = CAVE_LAKE[0] - 1.2, lz = CAVE_LAKE[1] - 1; // fällt in den See
     parts.push(M.ball(1.3, 0x6e6478, lx - 0.4, 2.2, lz - 1.6, 1.3, 1.6, 0.8, 8), M.ball(0.5, 0x7e748a, lx + 0.6, 0.25, lz - 1.2, 1.2, 0.5, 1, 7));
     const fall = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 2.6, 1, 8), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide }));
     fall.position.set(X + lx - 0.2, 1.3, Z + lz - 1.1); g.add(fall); U.fall = fall;

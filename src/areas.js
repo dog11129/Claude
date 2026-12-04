@@ -15,7 +15,7 @@ export const AREAS = {
     desc: 'Eine weite, bunte Wiese hinter dem Blumentor: Windmühle, Seerosenteich, Bienenstöcke mit Honig, Himbeeren, Kleefelder und seltene Wiesenblumen.',
   },
   hoehle: {
-    name: 'Kristallhöhle', icon: '💎', x: -300, z: -70, w: 13, d: 9, lvl: 6, cost: 35000, mats: { stein: 40, eisen: 10 },
+    name: 'Kristallhöhle', icon: '💎', x: -300, z: -70, w: 18, d: 13, lvl: 6, cost: 35000, mats: { stein: 40, eisen: 10 },
     gate: [14, -15], gateName: 'Höhleneingang', ground: 0x6d6478, cave: true,
     desc: 'Ein Höhleneingang in der Klippe: eine große Grotte mit leuchtendem See, Erzadern mit Eisen, Gold und Edelsteinen und funkelnden Kristallnestern – jeden Tag neu.',
   },
@@ -46,25 +46,32 @@ export const KEEP = {
 // Was in den Gebieten steht. kind: pine (hacken/schütteln), mush (Pilz pflücken), berry (Beeren), hive (Honig), bloom (Blumensamen),
 // ore (Erz hauen), spot (Fundstelle: Baumstumpf, Kleefeld, Kristallnest – einmal am Tag durchstöbern)
 const LAYOUT = { wald: [['pine', 24], ['spot', 6], ['mush', 18], ['berry', 9]], wiese: [['hive', 5], ['spot', 6], ['bloom', 26], ['berry', 9]], hoehle: [['ore', 18], ['spot', 6]] };
+// Die Höhle ist größer geworden (vorher 13 × 9): die alten Knoten bleiben, wo sie waren (Stände, Fundstellen, Nachbarn sind
+// darum herum gesetzt), die neuen kommen nur in den neuen Rand
+const GROWN = { hoehle: { was: [13, 9], more: [['ore', 20], ['spot', 4]] } };
 export const NODES = {};
 // Antippen/Anklicken: Säule [Radius, Höhe] je Art – jede Art in LAYOUT braucht einen Eintrag (fehlte 'spot', warf am PC bei jeder Mausbewegung)
 export const NODE_PICK = { pine: [0.8, 3.6], ore: [0.62, 1.3], hive: [0.55, 1.3], berry: [0.5, 0.95], mush: [0.42, 0.6], bloom: [0.42, 0.75], spot: [0.55, 0.7] };
 for (const [id, list] of Object.entries(LAYOUT)) {
-  const A = AREAS[id], r = rng(id.length * 7919 + id.charCodeAt(0) + 13), out = [], used = new Set();
+  const A = AREAS[id], r = rng(id.length * 7919 + id.charCodeAt(0) + 13), out = [], used = new Set(), G = GROWN[id];
   const big = kind => kind === 'pine' || kind === 'ore' || kind === 'hive';
-  const free = (x, z, kind) => !used.has(x + ',' + z) && Math.abs(x - pathX(id, z)) > (big(kind) ? 1.7 : 1.05) && !(Math.abs(x) <= 2 && z >= A.d - 3)
-    && !(id !== 'hoehle' && z <= -A.d + 2 && Math.abs(x) <= 3) && !(id === 'hoehle' && z <= -A.d + 2) && !(id === 'wald' && Math.abs(z - BROOK_Z(x)) < (big(kind) ? 1.9 : 1.2))
-    && !KEEP[id].some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + (big(kind) ? 0.8 : 0)) && !areaBlock(id, x, z, big(kind) ? 1.6 : 0.9);
-  for (const [kind, n] of list) {
-    for (let i = 0, t = 0; i < n && t < 4000; t++) {
-      const x = Math.round((r() * 2 - 1) * (A.w - 1)), z = Math.round((r() * 2 - 1) * (A.d - 1));
-      if (!free(x, z, kind)) continue;
-      if (big(kind)) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) used.add((x + dx) + ',' + (z + dz));
-      else used.add(x + ',' + z);
-      out.push({ kind, x, z, i: out.length });
-      i++;
+  const fill = (w, d, list, ok = () => true) => {
+    const free = (x, z, kind) => !used.has(x + ',' + z) && Math.abs(x - pathX(id, z)) > (big(kind) ? 1.7 : 1.05) && !(Math.abs(x) <= 2 && z >= d - 3)
+      && !(id !== 'hoehle' && z <= -d + 2 && Math.abs(x) <= 3) && !(id === 'hoehle' && z <= -d + 2) && !(id === 'wald' && Math.abs(z - BROOK_Z(x)) < (big(kind) ? 1.9 : 1.2))
+      && !KEEP[id].some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + (big(kind) ? 0.8 : 0)) && !areaBlock(id, x, z, big(kind) ? 1.6 : 0.9);
+    for (const [kind, n] of list) {
+      for (let i = 0, t = 0; i < n && t < 4000; t++) {
+        const x = Math.round((r() * 2 - 1) * (w - 1)), z = Math.round((r() * 2 - 1) * (d - 1));
+        if (!ok(x, z) || !free(x, z, kind)) continue;
+        if (big(kind)) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) used.add((x + dx) + ',' + (z + dz));
+        else used.add(x + ',' + z);
+        out.push({ kind, x, z, i: out.length });
+        i++;
+      }
     }
-  }
+  };
+  fill(G ? G.was[0] : A.w, G ? G.was[1] : A.d, list);
+  if (G) fill(A.w, A.d, G.more, (x, z) => Math.abs(x) > G.was[0] - 1 || Math.abs(z) > G.was[1] - 1);
   NODES[id] = out;
 }
 export const nodeAt = (id, x, z) => NODES[id]?.find(n => n.x === x && n.z === z) || null;

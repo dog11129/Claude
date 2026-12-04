@@ -7,11 +7,14 @@ import * as M from './models.js';
 import { model as asset, GLOW_VC } from './assets.js';
 
 export const REG = new Map();
+// Blender-Fassungen, die nicht mehr passen (Kristallhöhle seit Inselleben 31 größer, Felswand jetzt eckig) – bis zum nächsten
+// Blender-Lauf aus den Grundformen
+const STALE = new Set(['zone13_cave_hoehle', 'zone13_extra_hoehle', 'zone13_decor_hoehle', 'areadeko19_hoehle']);
 function make(name, parts, glow = [], shadow = true, vc = false) {
   if (globalThis.KUSCHEL_CAPTURE) {
     if (!REG.has(name)) REG.set(name, { parts: parts.filter(Boolean), glow: glow.filter(Boolean), vc, shadow });
   } else {
-    const own = asset(name);
+    const own = !STALE.has(name) && asset(name);
     if (own) {
       if (!shadow) own.traverse(o => { o.castShadow = false; });
       return own;

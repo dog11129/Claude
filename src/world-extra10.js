@@ -79,7 +79,7 @@ export function decorateArea13(g, id, put) {
       parts.push(M.ball(r, i % 2 ? 0x6e6478 : 0x7e748a, x, r * 0.35, z, 1.2, 0.7, 1, 7)); if (i % 3 === 0) glow.push(M.cone(0.08, 0.5, [0x9ff0ff, 0xc9a8ff, 0x8fd4ff][i % 3], x, 0.35, z, 5, 0, 0, (i % 2 ? 1 : -1) * 0.3)); }
     for (let i = 0; i < 5; i++) glow.push(M.ball(0.05, 0x9ff0ff, CAVE_LAKE[0] + Math.cos(i * 1.4) * 1.3, 0.05, CAVE_LAKE[1] + Math.sin(i * 1.4) * 1.3, 1, 0.5, 1, 6));
     // Kristallgruppen an den Wänden
-    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + 0.2, x = Math.cos(a) * (W - 0.4), z = Math.sin(a) * (D - 0.4); if (z > D - 2 && Math.abs(x) < 3) continue;
+    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + 0.2, x = Math.cos(a) * (W - 0.4), z = Math.sin(a) * (D - 0.4); if ((z > D - 2 && Math.abs(x) < 3) || NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.6)) continue;
       parts.push(M.ball(0.45, 0x5a5068, x, 0.14, z, 1.2, 0.5, 1, 8));
       for (let k = 0; k < 4; k++) glow.push(M.cone(0.1 - k * 0.012, 0.9 - k * 0.16, [0xc9a8ff, 0x8fd4ff, 0xff9ad8, 0x9ff0ff][(i + k) % 4], x + (k - 1.5) * 0.17, 0.5 - k * 0.07, z + (k % 2) * 0.14, 5, (rnd() - 0.5) * 0.5, 0, (k - 1.5) * 0.22)); }
     // Lore auf einem Stück Gleis
@@ -89,7 +89,7 @@ export function decorateArea13(g, id, put) {
     parts.push(M.ball(0.2, 0x8a8094, cx - 0.15, 0.78, cz, 1, 0.7, 1, 7), M.ball(0.16, 0x7a7084, cx + 0.2, 0.76, cz + 0.1, 1, 0.7, 1, 7));
     glow.push(M.cone(0.07, 0.24, 0xffd96a, cx + 0.05, 0.9, cz - 0.12, 5), M.cone(0.06, 0.2, 0xc9a8ff, cx - 0.2, 0.9, cz + 0.12, 5, 0, 0, 0.4));
     // Glühwürmchen an der Decke
-    for (let i = 0; i < 60; i++) glow.push(M.ball(0.035 + rnd() * 0.02, i % 4 ? 0xbfe8ff : 0xe8d0ff, (rnd() * 2 - 1) * W, 3.4 + rnd() * 1.6, (rnd() * 2 - 1) * D, 1, 1, 1, 5));
+    for (let i = 0; i < 90; i++) glow.push(M.ball(0.035 + rnd() * 0.02, i % 4 ? 0xbfe8ff : 0xe8d0ff, (rnd() * 2 - 1) * W, 3.4 + rnd() * 1.6, (rnd() * 2 - 1) * D, 1, 1, 1, 5));
   }
   if (parts.length || glow.length) g.add(bmv('zone13_extra_' + id, at(parts, X, Z), at(glow, X, Z)));
 }
