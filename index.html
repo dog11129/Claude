@@ -565,6 +565,7 @@ body.skyview #skybtn { background: #7f8fd8; }
 #bcats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
 #bcats button { flex: 0 0 auto; border: 0; border-radius: 14px; padding: 6px 11px; background: #fff; box-shadow: 0 2px 0 #efdcc6; font: inherit; font-size: 13px; font-weight: 700; color: #6a4a3a; cursor: pointer; }
 #bcats button.on { background: #ffb3c8; color: #fff; box-shadow: 0 2px 0 #e88aa6; }
+#bsearch { width: 100%; box-sizing: border-box; margin: 0 0 6px; padding: 6px 12px; border: 2px solid #f3e2cf; border-radius: 14px; font: inherit; font-size: 14px; background: #fff; color: #6a4a3a; }
 #bitems { display: flex; gap: 6px; overflow-x: auto; min-height: 70px; align-items: stretch; scrollbar-width: thin; }
 #bitems button { flex: 0 0 auto; width: 74px; border: 3px solid #fff; border-radius: 16px; background: radial-gradient(circle at 40% 30%, #fff 0 45%, #fff6ec); box-shadow: 0 2px 0 #efdcc6; position: relative; padding: 2px 2px 4px; cursor: pointer; font: inherit; }
 #bitems button.on { border-color: #ff8fb1; transform: translateY(-3px); }
@@ -827,6 +828,7 @@ button.ck15{animation:adv15 1.6s ease-in-out infinite}.ck15.open{transform:rotat
     <div id="bhead"><b id="btitle">🔨 Baumodus</b><span id="bhint">Tippe auf ein Feld</span><button class="btn small white" id="bpick" title="Aufheben (X)">✋ Aufheben</button><button class="btn small white" id="brot" title="Drehen (R)">🔄 Drehen</button><button class="btn small pink" id="bdone" title="Fertig (G / Esc)">✔ Fertig</button></div>
     <div id="bconfirm" class="hidden"><span id="bcname"></span><button class="btn small white" id="bcrot" title="Drehen (R)">🔄 Drehen</button><button class="btn small pink" id="bcok" title="Hinstellen (Enter)">✔ Hier hinstellen</button><button class="btn small white" id="bcno" title="Abbrechen (Esc)">✖</button></div>
     <div id="bcats"></div>
+    <input id="bsearch" class="hidden" type="search" maxlength="30" placeholder="🔍 Möbel suchen …" autocomplete="off">
     <div id="bitems"></div>
   </div>
 </div>

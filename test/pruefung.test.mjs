@@ -29,7 +29,7 @@ T('Möbelladen: Filterknopf überdeckt die Schildchen nicht mehr (kein „undefi
   assert.ok(a > 0 && !/\bchip = \(v, l\)/.test(ui.slice(a, a + 3000)));
 });
 T('Strandgrill: das Fenster erfährt, an welchem Grill man steht', () => assert.match(src('main.js'), /if \(r\.grill\) G\.grillK = r\.grill;/));
-T('Riesengemüse: der Spielername reist bei der Ernte mit', () => assert.match(src('main.js'), /'surf', 'harvest'\]\.includes\(a\.t\)/));
+T('Riesengemüse: der Spielername reist bei der Ernte mit', () => assert.match(src('main.js'), /'surf', 'harvest', 'hunt'\]\.includes\(a\.t\)/));
 
 // ---------- Haus & Zimmer ----------
 const withFlocke = () => { const s = fresh(); s.obj['5,5'] = { k: 'nachbarhaus', r: 0, who: 'flocke' }; s.residents = { flocke: { day: 1, home: '5,5', f: 200 } }; return s; };

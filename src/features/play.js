@@ -31,8 +31,9 @@ export function hunt(s, a, out) {
     if (!Number.isFinite(a.x) || !Number.isFinite(a.z) || !ITEMS[a.item] || ITEMS[a.item].gear || !(s.inv[a.item] > 0) || clue.length < 3) return false;
     if (s.hunts.filter(h => !h.found).length >= HUNT_MAX) { out.msg = '🔍 Gerade sind genug Schätze versteckt.'; return false; }
     S.takeInvX(s, a.item, 1);
-    s.hunts.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 999), who: me, by: String(a.name || 'Gast').slice(0, 16), x: Math.round(a.x * 2) / 2, z: Math.round(a.z * 2) / 2, item: a.item, clue, day: s.day });
-    out.msg = '🔍 Versteckt! Die anderen sehen jetzt deinen Hinweis (Handy ➜ Natur & Entdecken ➜ Suche).';
+    const love = String(a.love || '').trim().slice(0, 400); // Liebesbrief, den erst die Finderin liest
+    s.hunts.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 999), who: me, by: String(a.name || 'Gast').slice(0, 16), x: Math.round(a.x * 2) / 2, z: Math.round(a.z * 2) / 2, item: a.item, clue, day: s.day, ...(love ? { love } : {}), ...(a.home ? { home: 1 } : {}) });
+    out.msg = a.home ? '🎁 Im Haus versteckt! Dein Hinweis steht im Handy ➜ Suche – wer davor steht, findet die Überraschung.' : '🔍 Versteckt! Die anderen sehen jetzt deinen Hinweis (Handy ➜ Natur & Entdecken ➜ Suche).';
     out.snd = 'till';
     return true;
   }
@@ -42,7 +43,13 @@ export function hunt(s, a, out) {
     h.found = s.day; h.finder = String(a.name || 'Gast').slice(0, 16);
     S.addInvX(s, h.item, 1);
     out.got = h.item;
-    out.msg = `🔍 Gefunden! ${ITEMS[h.item].icon} ${ITEMS[h.item].name} – versteckt von ${h.by}.`;
+    out.msg = `${h.home ? '🎁 Eine Überraschung' : '🔍 Gefunden'}! ${ITEMS[h.item].icon} ${ITEMS[h.item].name} – versteckt von ${h.by}.`;
+    if (h.love) { // der Brief liegt gleich im Briefkasten und geht von selbst auf
+      s.mail.push({ kind: 'letter', from: h.by, to: h.finder, text: h.love, item: null, n: 1, paper: 4, day: s.day, arrive: s.day });
+      (s.diary ||= []).push({ day: s.day, icon: '🎁', text: `${h.finder} hat ${h.by}s Überraschung gefunden` });
+      out.msg += ' 💌 Ein Brief lag dabei!';
+      out.loveNote = 1;
+    }
     out.fx.push({ x: h.x, z: h.z, txt: '🎉', k: 'coin' });
     out.snd = 'fanfare';
     s.hunts = s.hunts.filter(x => !x.found || s.day - x.found < 3);

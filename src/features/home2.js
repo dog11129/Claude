@@ -45,13 +45,15 @@ export const XROOMS = {
     gift: ['roehrenfernseher', 'Für eure Filmabende! Popcorn müsst ihr selbst machen – aber ich komme gern vorbei.', 'Euer Bruno'] },
   ballsaal: { name: 'Ballsaal', art: 'Der', icon: '💃', z0: -810, size: [9, 7], wall: 'pfingstrosen', floor: 'parkett', price: 250000, house: 5, need: 41, item: 'tuer_ballsaal', go: '🚪 In den Ballsaal',
     gift: ['grammophon', 'Ein Ballsaal braucht Musik! Legt eine Platte auf und tanzt – ich habe es mir genau so vorgestellt.', 'Eure Lotte'] },
+  // Inselleben 28 „Wohnzauber“: das Wohnstudio hinter dem Möbelhaus (Einrichtung in s.u28.room, Möbel aus dem Katalog – extras28.js)
+  studio: { name: 'Wohnstudio', art: 'Das', icon: '🎨', z0: -850, size: [9, 7], wall: 'vanille', floor: 'dielen' },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
 export const XGROW = [30000, 60000, 120000, 240000];
 export const XGROW_LVL = [0, 0, 22, 43]; // die dritte Vergrößerung ab Insel-Level 22, die vierte ab 43 (Inselleben 22/23)
 export const xsize = (id, h) => XROOMS[id].size.map(n => n + 2 * Math.min(XGROW.length, Math.max(0, XROOMS[id].price || XROOMS[id].cot ? h?.lv | 0 : 0)));
 export const xroomAt = z => (z > -30 ? null : Object.keys(XROOMS).reduce((b, id) => (Math.abs(XROOMS[id].z0 - z) < Math.abs(XROOMS[b].z0 - z) ? id : b), 'attic'));
-export const xroomOpen = (s, id) => id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];
+export const xroomOpen = (s, id) => id === 'studio' ? (s.level | 0) >= 5 : id === 'tree' ? Object.values(s.obj || {}).some(o => o?.k === 'baumhaus') : !!s.xrooms?.[id];
 export const xroomBlank = id => ({ wall: XROOMS[id].wall, floor: XROOMS[id].floor, items: {}, rugs: {}, walls: {} });
 export function xroom(s, a, out) {
   const X = XROOMS[a.id];
@@ -71,7 +73,7 @@ export function xroom(s, a, out) {
 // ---------- Möbel lackieren (Farbpinsel, Baumodus im Haus) ----------
 export const TINTS = ['#ffffff', '#ffc4d0', '#c4dcff', '#cdf0c4', '#fff0a8', '#e0ccff', '#b8b8c0', '#ffd0a8'];
 export function hpaint(s, a, out) {
-  if (!(s.inv.farbpinsel > 0) || !Number.isInteger(a.x) || !Number.isInteger(a.z) || !Number.isInteger(a.c) || a.c < 0 || a.c >= TINTS.length) return false;
+  if (!(s.inv.farbpinsel > 0 || a.room === 'studio') || !Number.isInteger(a.x) || !Number.isInteger(a.z) || !Number.isInteger(a.c) || a.c < 0 || a.c >= TINTS.length) return false;
   const R = a.room ? S.roomOf(s, a.room) : S.roomOf(s), h = S.homeAt(s, a.x, a.z, 'tops', R) || S.homeAt(s, a.x, a.z, false, R) || S.homeAt(s, a.x, a.z, true, R); // zuerst, was obenauf steht
   if (!h) return false;
   if (a.c) h.o.c = a.c; else delete h.o.c;

@@ -14,7 +14,7 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const CODE_ONLY = new Set([]); // zuletzt nachgebaut am 04.12.2026: place7/furniture7/items7 und world6
+const CODE_ONLY = new Set([]); // zuletzt nachgebaut am 04.12.2026: place7/furniture7/items7, world6 und furniture8
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
@@ -108,7 +108,7 @@ test('Grenzen und gewachsene Gebiete aus Inselleben 31 (world5.glb) ersetzen die
 
 test('Nachbau vom 04.12.2026: Gemüse, Pokale und Welt-Stücke kommen aus place7/items7/world6', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));
-  for (const p of ['place7', 'furniture7', 'items7', 'world6']) assert.ok(packs.indexOf(p) > packs.indexOf('world5'), p);
+  for (const p of ['place7', 'furniture7', 'items7', 'world6', 'furniture8']) assert.ok(packs.indexOf(p) > packs.indexOf('world5'), p);
   const items = new Set(roots(glb('items7'))), place = new Set(roots(glb('place7'))), world = new Set(roots(glb('world6')));
   for (const id of ['karotte', 'paprika', 's_gurke', 'kaese', 'phoenixfeder']) assert.ok(items.has('item_' + id), id);
   for (const id of ['angelpokal', 'kaeferpokal', 'futterautomat']) assert.ok(place.has(id), id);

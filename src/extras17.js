@@ -12,8 +12,8 @@ import { addLove } from './features/love.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const need = s => { if (!s.h17?.mom?.done) migrate17(s); return s.h17; }; // Inseln, die nie geladen wurden (Tests)
-const ownRoom = (s, id) => id === null || (typeof id === 'string' && Object.hasOwn(XROOMS, id) && xroomOpen(s, id)); // null = das Haus selbst
-export const roomIds = s => [null, ...Object.keys(XROOMS).filter(id => xroomOpen(s, id))];
+export const ownRoom = (s, id) => id === null || (typeof id === 'string' && id !== 'studio' && Object.hasOwn(XROOMS, id) && xroomOpen(s, id)); // null = das Haus selbst
+export const roomIds = s => [null, ...Object.keys(XROOMS).filter(id => id !== 'studio' && xroomOpen(s, id))]; // das Wohnstudio gehört Bruno
 export const roomName = id => (id ? `${XROOMS[id].icon} ${XROOMS[id].name}` : '🏡 Haus');
 // alles, was in einem Zimmer steht, liegt und hängt
 export const stuff = R => [R.items, R.rugs, R.walls, R.tops].flatMap(m => Object.values(m || {})).filter(o => FURNITURE[o?.k]);
@@ -22,7 +22,7 @@ export const stuff = R => [R.items, R.rugs, R.walls, R.tops].flatMap(m => Object
 // Wer die Seite seit Tagen offen hat, spielt noch mit altem Code – der kennt die Anbauten nicht und räumt sie beim Laden aus
 // s.xrooms. Deshalb hängt jeder Anbau zusätzlich in s.h17.safe (dasselbe Objekt, also immer aktuell; h17 lässt alter Code in
 // Ruhe). Fehlt ein Anbau in s.xrooms, kommt er samt Einrichtung von dort zurück.
-const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree'].includes(id)); // die kennt eine alte Fassung nicht
+const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree', 'studio'].includes(id)); // die kennt eine alte Fassung nicht
 export function keep(s) {
   const safe = s.h17.safe = obj(s.h17.safe), rooms = s.xrooms = obj(s.xrooms);
   for (const id of ANBAU) {

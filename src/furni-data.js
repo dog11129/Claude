@@ -409,6 +409,18 @@ Object.assign(FURNITURE, {
   laterne_gold: { name: 'Goldene Wunschlaterne', icon: '✨', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'i24', excl: 1, sell: 1500 },
 });
 
+// Inselleben 28 „Wohnzauber“: Designer-Kollektion aus dem Wohnstudio (Designpunkte – extras28.js)
+Object.assign(FURNITURE, {
+  ds_bluetenwand: { name: 'Blütenwand', icon: '🌸', buy: 0, lvl: 1, cat: 'wand', w: 2, d: 1, solid: false, wall: true, rare: 'ds28', excl: 1, sell: 1500 },
+  ds_lichtervorhang: { name: 'Lichtervorhang', icon: '✨', buy: 0, lvl: 1, cat: 'licht', w: 2, d: 1, solid: false, wall: true, glow: true, rare: 'ds28', excl: 1, sell: 2000 },
+  ds_traumkommode: { name: 'Pastell-Traumkommode', icon: '🎀', buy: 0, lvl: 1, cat: 'betten', w: 2, d: 1, solid: true, rare: 'ds28', excl: 1, sell: 2500 },
+  ds_kuschelnest: { name: 'Kuschelnest', icon: '🪺', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 2, solid: true, sit: true, rare: 'ds28', excl: 1, sell: 3000 },
+  ds_mondschaukel: { name: 'Mondschaukel', icon: '🌙', buy: 0, lvl: 1, cat: 'sitzen', w: 1, d: 1, solid: true, sit: true, glow: true, rare: 'ds28', excl: 1, sell: 3500 },
+  ds_baumbank: { name: 'Blütenbaum-Bank', icon: '🌳', buy: 0, lvl: 1, cat: 'sitzen', w: 2, d: 2, solid: true, sit: true, rare: 'ds28', excl: 1, sell: 4500 },
+  ds_rosenhimmelbett: { name: 'Rosen-Himmelbett', icon: '🌹', buy: 0, lvl: 1, cat: 'betten', w: 2, d: 2, solid: true, bed: true, rare: 'ds28', excl: 1, sell: 6000 },
+  ds_goldfeder: { name: 'Goldene Feder', icon: '🪶', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'ds28', excl: 1, sell: 8000 },
+});
+
 for (const [k, v] of Object.entries(FURN25)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 25: 250 Möbel in zehn Serien und 100 Deko-Sachen
 
 // Deko auf Möbeln (Inselleben 18): top = Höhe der Abstellfläche (Zahl, oder je Kachel eine Liste), small = passt darauf,

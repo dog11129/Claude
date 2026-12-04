@@ -955,6 +955,10 @@ export const ACHIEVEMENTS = [
   ['wohnideen', '💡', 'Wohnberatung', 'Alle zwölf Wohnideen umgesetzt', s => Object.keys(s.h17?.ideen || {}).length >= 12, 10000],
   ['daheim30', '🏡', 'Am schönsten ist es daheim', '30 gemütliche Momente zu Hause erlebt', s => (s.stats.homemoments || 0) >= 30, 3000],
   ['tierfund', '🐾', 'Fleißiges Pfötchen', 'Das Haustier war zehnmal auf Entdeckungstour', s => (s.stats.pettours || 0) >= 10, 1200],
+  // Inselleben 28 „Wohnzauber“: Wohnstudio
+  ['studio1', '🎨', 'Erster Entwurf', 'Im Wohnstudio das erste Zimmer für einen Nachbarn eingerichtet', s => (s.u28?.n || 0) >= 1, 2000],
+  ['studio5s', '🌟', 'Fünf Sterne', 'Ein Zimmer im Wohnstudio mit fünf Sternen abgegeben', s => (s.u28?.log || []).some(e => e?.stars >= 5), 5000],
+  ['studio25', '🛋️', 'Einrichtungsprofis', '25 Zimmer im Wohnstudio eingerichtet', s => (s.u28?.n || 0) >= 25, 15000],
 ].map(([id, icon, name, desc, test, reward]) => ({ id, icon, name, desc, test, reward }));
 
 // Rezepte: Werkbank (craft) und Küche (cook)

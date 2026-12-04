@@ -94,6 +94,14 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🎨 Neu: Wohnzauber (Inselleben 28) – Einrichten ohne Ende
+- **Wohnstudio im Möbelhaus (ab Level 5):** Jeden Tag wünschen sich drei Nachbarn ein Zimmer zu einem Thema – Leseecke, Traumküche, Sternenzimmer, Kleiner Dschungel, Romantisches Schlafzimmer und 13 weitere. Im Studio steht im 🔨 Baumodus **der ganze Möbelkatalog** bis zum eigenen Level bereit – nichts davon muss man besitzen, nichts landet in der Tasche, und lackieren geht ohne Farbpinsel. Unter „⭐ Passend“ steht, was zum Wunsch passt, und oben gibt es eine 🔍 Suche.
+- **Abgeben** im Handy ➜ Wohnen & Stil ➜ 🎨 Wohnstudio (oder bei Biber Bruno im Möbelhaus): bis zu ⭐⭐⭐⭐⭐ je nach erfüllten Wünschen, genug Stücken und Stil (vier Stücke einer Serie oder eigene Tapete/Boden). Dafür gibt es Taler, Herzen beim Nachbarn, Erfahrung und Designpunkte.
+- **Designer-Kollektion:** Acht Stücke gibt es nur hier, mit der Post ab 5 bis 180 Designpunkten: Blütenwand, Lichtervorhang, Pastell-Traumkommode, Kuschelnest, Mondschaukel, Blütenbaum-Bank, Rosen-Himmelbett und die Goldene Feder – alle in Blender modelliert.
+- **Gefällt euch das Zimmer?** Mit „🛒 Alles kaufen“ kommt alles, was im Studio steht, zum Ladenpreis in die Tasche – oder einzelne Stücke. Zu zweit richtet ihr dasselbe Studio gemeinsam ein.
+- **🎁 Überraschung im Haus:** Die Schnitzeljagd (Handy ➜ Suche) geht jetzt auch drinnen in allen eigenen Zimmern. Dazu passt ein 💌 Liebesbrief, den man erst beim Finden liest: Wer davor steht, sieht „🎁 Hier wartet eine Überraschung!“, und der Brief geht gleich auf. Liegt etwas für dich versteckt, zeigt die Suche-App einen Punkt.
+- Drei neue Erfolge (Erster Entwurf, Fünf Sterne, Einrichtungsprofis) und ein Eintrag im 📘 Inselführer.
+
 ### ⭐ Neu: Meisterweg (Inselleben 27) – jedes Level bis 50 lohnt sich
 - **Dauerhafte Boni:** Jedes Level ab 2 legt reihum einen Bonus obendrauf, der für immer bleibt – bis Level 50: ⭐ +21 % Erfahrung, 💰 +14 % Verkaufspreise, 🌱 +28 % schnelleres Wachstum, 🧺 28 % Chance auf eine Extra-Ernte, 💌 +28 % Lohn für Wünsche, 🪵 35 % Chance auf Extra-Holz, 👟 +14 % schneller laufen.
 - **Titel** alle 5 Level: vom 🐣 Inselküken über 🌻 Gartenherzen und 🦁 Inselhelden bis zu den 👑 Inselmajestäten.

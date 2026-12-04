@@ -8,7 +8,7 @@ export const TANK_MAX = 4;
 export const tankOk = (kind, id) => (kind === 'fish' ? ALBUM.fish.includes(id) || ALBUM.sea.includes(id) : ALBUM.bug.includes(id));
 // Ein Becken im eigenen Haus (auch Dachboden, Keller, Baumhaus)
 export function tankAt(s, x, z, room) {
-  if (room && !XROOMS[room]) return null;
+  if (room && (!XROOMS[room] || room === 'studio')) return null; // im Wohnstudio gehört nichts hinein
   const R = S.roomOf(s, room || null), h = S.homeAt(s, x, z, false, R);
   return h && FURNITURE[h.o.k]?.tank ? h : null;
 }

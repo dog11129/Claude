@@ -22,6 +22,7 @@ import * as E20 from './extras20.js';
 import * as E21 from './extras21.js';
 import * as E22 from './extras22.js';
 import * as E27 from './extras27.js';
+import * as E28 from './extras28.js';
 import { needXp, MAX_LEVEL } from './data.js';
 import * as photos from './photos.js';
 import * as XS from './extras.js';
@@ -440,7 +441,7 @@ function handleAct(id, a) {
     a = { ...a, to: to.key };
   }
   const who = G.players[id]?.key || 'host';
-  const out = S.act(G.s, a && ['fish', 'bug', 'contest', 'letter', 'diary', 'riddle', 'cookin', 'stalladd', 'stallswap', 'fwstart', 'castle', 'snow14', 'kitescore', 'game', 'photoentry', 'sternbild', 'wed', 'surf', 'harvest'].includes(a.t) ? { ...a, by: id, name: G.players[id]?.name } : a, who);
+  const out = S.act(G.s, a && ['fish', 'bug', 'contest', 'letter', 'diary', 'riddle', 'cookin', 'stalladd', 'stallswap', 'fwstart', 'castle', 'snow14', 'kitescore', 'game', 'photoentry', 'sternbild', 'wed', 'surf', 'harvest', 'hunt'].includes(a.t) ? { ...a, by: id, name: G.players[id]?.name } : a, who);
   S.bindInv(G.s, 'host');
   if (out.ok && a?.t === 'talk' && Object.keys(G.players).length === 1) S.questEvent(G.s, 'hug', 1, out); // allein auf der Insel: Plaudern zählt für die Quest „Zu zweit“ (sonst bliebe die Geschichte dort stehen)
   if (duelName(G.s, who, G.players[id]?.name)) G.dirty = true; // Duell der Woche: Namen merken
@@ -453,7 +454,7 @@ function handleAct(id, a) {
   const pl = G.players[id];
   if (out.xpGain > 0 && pl) out.fx.push({ x: pl.x + 0.45, z: pl.z, txt: `+${out.xpGain} ⭐` }); // Erfahrung sichtbar machen
   if (out.fx.length) { G.net?.broadcast({ t: 'fx', fx: out.fx }); showFx(out.fx); }
-  const res = { t: 'res', ok: out.ok, msg: out.msg, snd: out.snd, caught: out.caught, newAlbum: out.newAlbum, reaction: out.reaction, learned: out.learned, got: out.got, contest: out.contest, bday: out.bday, cookVotes: out.cookVotes, taleSay: out.taleSay, taleReady: out.taleReady, ride: out.ride, duel: out.duel, rate14: out.rate14, salon14: out.salon14, x15: x15(out) };
+  const res = { t: 'res', ok: out.ok, msg: out.msg, snd: out.snd, caught: out.caught, newAlbum: out.newAlbum, reaction: out.reaction, learned: out.learned, got: out.got, contest: out.contest, bday: out.bday, cookVotes: out.cookVotes, taleSay: out.taleSay, taleReady: out.taleReady, ride: out.ride, duel: out.duel, rate14: out.rate14, salon14: out.salon14, loveNote: out.loveNote, x15: x15(out) };
   if (id === G.me) onRes(res); else G.net?.send(id, res);
   if (out.levelUp) { G.net?.broadcast({ t: 'lvl', l: out.levelUp }); onLevel(out.levelUp); }
   if (out.master) { G.net?.broadcast({ t: 'master', text: out.master }); onMaster(out.master); }
@@ -669,6 +670,7 @@ function onRes(r) {
   onRes14(r); // Bewertung der Nachbarn, Salon
   onRes15(r); // Schmuck und Kostüme gleich anziehen, Türchen, Glückskeks
   if (r.reaction && G.talk) giftAnswer(r.reaction, r.bday);
+  if (r.loveNote) setTimeout(() => { if (!G?.ready) return; panels.show('mail'); setTimeout(() => [...document.querySelectorAll('#pbody .letter')].at(-1)?.scrollIntoView({ block: 'start' }), 300); }, 1400); // Überraschung gefunden: der Brief geht gleich auf
   if (r.contest) { const me = G.players[G.me]; world.float(me.x, me.z, `🏆 ${r.contest}`, 2.2, { cls: 'big' }); bump('contestpill', 'pop'); }
   if (r.snd) play(r.snd);
   else if (r.msg && !r.ok) play('fail');
@@ -1489,6 +1491,7 @@ updOrient();
 const panels = new Panels({
   act: a => send(a),
   async ui(kind, d) {
+    if (kind === 'go28') { if (E28.studioOpen(G.s)) travel('xroom:studio'); return; } // Inselleben 28: ins Wohnstudio
     if (kind === 'go22') { if (E22.stage(G.s)) travel('bluete'); return; } // Inselleben 22: mit dem Boot zur Blüteninsel
     if (kind.startsWith('p:')) { panels.show(kind.slice(2)); return; } // Inselleben 22: ein anderes Fenster öffnen (z. B. Fassade aus dem Gartenhof)
     if (kind === 'go19') { if (E19.open19(G.s, d.to)) travel(d.to); return; } // Inselleben 19: mit dem Boot zur Sonnenbucht / zum Sonnenhang
@@ -1859,8 +1862,9 @@ function select(id, quiet) {
 const OUT_CATS = [['deko', '🏮 Deko'], ['zaeune', '🚧 Zäune'], ['garten', '🌳 Garten'], ['projekte', '🏗️ Projekte'], ['wege', '🧱 Wege'], ['gelaende', '⛰️ Gelände'], ['haus', '🏠 Haus']]; // ✋ Aufheben: eigener Knopf oben (#bpick)
 const IN_CATS = [['alle', '🏠 Alle'], ['sitzen', '🪑 Sitzen'], ['tische', '🍽️ Tische'], ['betten', '🛏️ Betten'], ['licht', '💡 Licht'], ['deko', '🧸 Deko'], ['pflanzen', '🪴 Pflanzen'], ['kueche', '🍳 Küche'], ['bad', '🛁 Bad'], ['teppiche', '🟫 Teppiche'], ['wand', '🖼️ Wand'], ['lackieren', '🖌️ Lackieren']];
 function buildList(b) {
-  const inv = G.s.inv;
-  if (b.inside) return Object.keys(FURNITURE).filter(id => inv[id] > 0 && (b.cat === 'alle' || FURNITURE[id].cat === b.cat));
+  const inv = G.s.inv, q = (b.q || '').trim().toLowerCase(), hit = id => !q || FURNITURE[id].name.toLowerCase().includes(q);
+  if (b.inside && b.room === E28.STUDIO) return Object.keys(FURNITURE).filter(id => E28.inCatalog(G.s, id) && hit(id) && (b.cat === 'passend' ? E28.fits(G.s, id) : b.cat === 'alle' || FURNITURE[id].cat === b.cat)); // Wohnstudio: der ganze Katalog
+  if (b.inside) return Object.keys(FURNITURE).filter(id => inv[id] > 0 && hit(id) && (b.cat === 'alle' || FURNITURE[id].cat === b.cat));
   const kind = id => PLACE[id]?.kind;
   if (b.cat === 'projekte') return Object.keys(PLACE).filter(id => inv[id] > 0 && (kind(id) === 'project' || kind(id) === 'site'));
   const fz = id => PLACE[id].fence || PLACE[id].gate;
@@ -1878,9 +1882,10 @@ function openBuild(cat) {
   if (me.pose) standUp(me);
   const inside = zone === 'home', room = inside ? S.roomIdAt(me.z) : null;
   if (room && !V.XROOMS[room] && S.hearts(G.s, room) < 3) { toast('🔨 Hier darfst du erst ab 3 Herzen einrichten.'); return; }
-  G.build = { inside, room, z0: room ? S.roomOf(G.s, room).z0 : 0, cat: cat || (inside ? 'alle' : 'deko'), item: null, r: 0, mode: 'place', path: G.pathType || 'erde', zoom: world.zoom };
+  G.build = { inside, room, z0: room ? S.roomOf(G.s, room).z0 : 0, cat: cat || (room === E28.STUDIO && G.s.u28?.cur ? 'passend' : inside ? 'alle' : 'deko'), item: null, r: 0, mode: 'place', path: G.pathType || 'erde', zoom: world.zoom };
   world.zoom = Math.max(world.zoom, inside ? 1.15 : 1.45);
   document.body.classList.add('building');
+  $('bsearch').value = '';
   $('buildbar').classList.remove('hidden');
   G.buildSig = null;
   renderBuild();
@@ -1928,6 +1933,7 @@ function renderBuild() {
   const list = b.mode === 'place' ? buildList(b) : [];
   if (b.want && list.includes(b.want)) { b.item = b.want; b.want = null; } // gerade aufgehoben: gleich wieder hinstellen
   if (b.mode === 'place' && !b.item && list.length) b.item = list[0];
+  const studio = b.inside && b.room === E28.STUDIO, more = list.length - 160; // Wohnstudio: der Katalog ist lang – den Rest findet die Suche
   if (b.mode === 'place' && b.item && !list.includes(b.item)) b.item = list[0] || null;
   const sig = JSON.stringify([b.cat, b.item, b.path, b.terra, b.mode, list.map(id => [id, G.s.inv[id]])]);
   $('bpick').classList.toggle('on', b.mode === 'remove');
@@ -1935,16 +1941,17 @@ function renderBuild() {
   if (sig === G.buildSig) return;
   G.buildSig = sig;
   $('btitle').textContent = b.inside ? '🔨 Einrichten' : '🔨 Baumodus';
-  $('bcats').innerHTML = (b.inside ? IN_CATS : OUT_CATS).map(([id, l]) => `<button data-cat="${id}" class="${id === b.cat ? 'on' : ''}">${l}</button>`).join('');
+  $('bsearch').classList.toggle('hidden', !b.inside);
+  $('bcats').innerHTML = (studio ? [['passend', '⭐ Passend'], ...IN_CATS] : b.inside ? IN_CATS : OUT_CATS).map(([id, l]) => `<button data-cat="${id}" class="${id === b.cat ? 'on' : ''}">${l}</button>`).join('');
   let h = '';
   if (b.mode === 'house') h = `<div class="bnote">🏠 <b>Haus umziehen:</b> Tippe auf einen freien Platz – dort erscheint euer Haus als Vorschau (mit Briefkasten). Ein Umzug kostet ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler aus der Inselkasse, drinnen bleibt alles, wie es ist.</div>`;
-  else if (b.mode === 'paint') h = `<div class="bnote">🖌️ ${G.s.inv.farbpinsel > 0 ? 'Tippe auf ein Möbelstück – jedes Antippen gibt ihm die nächste Farbe (8 Farben, die letzte ist wieder natur).' : 'Dafür braucht ihr einen <b>Farbpinsel</b> aus dem Krämerladen 🛒.'}</div>`;
+  else if (b.mode === 'paint') h = `<div class="bnote">🖌️ ${G.s.inv.farbpinsel > 0 || studio ? 'Tippe auf ein Möbelstück – jedes Antippen gibt ihm die nächste Farbe (8 Farben, die letzte ist wieder natur).' : 'Dafür braucht ihr einen <b>Farbpinsel</b> aus dem Krämerladen 🛒.'}</div>`;
   else if (b.mode === 'remove') h = `<div class="bnote">✋ <b>Aufheben:</b> Tippe auf etwas, um es einzupacken – so oft du willst. Nochmal „✋ Aufheben“ drücken zum Aufstellen. ${b.inside ? 'Möbel kommen in deine Tasche.' : 'Deko kommt in deine Tasche, Inselprojekte auch – so kannst du sie woanders neu aufstellen. Baustellen geben die Spenden zurück.'}</div>`;
   else if (b.mode === 'terra') h = [['w', '💧', `Wasser · ${E14.TERRA_COST.w} Taler`], ['h', '⛰️', `Hügel · ${E14.TERRA_COST.h} Taler`], ['none', '🧹', 'Einebnen']].map(([k, ic, l]) => `<button data-terra="${k}" class="${(b.terra || 'w') === k ? 'on' : ''}"><span class="iic emo">${ic}</span><small>${l}</small></button>`).join('')
     + '<div class="bnote">💧 Wasser-Kacheln nebeneinander werden zum Teich oder Bach – darüber passen Stege (Deko). ⛰️ Auf Hügel kommt man nur über eine Treppe (Deko, drehen!).</div>';
   else if (b.mode === 'pave') h = Object.entries(PAVE).map(([k, p]) => `<button data-path="${k}" class="${b.path === k ? 'on' : ''}"><span class="iic emo" style="color:${p.col ? '#' + p.col.toString(16).padStart(6, '0') : ''}">${p.icon}</span><small>${p.name}</small></button>`).join('') + `<button data-path="none" class="${b.path === 'none' ? 'on' : ''}"><span class="iic emo">🧹</span><small>Weg entfernen</small></button>`;
-  else if (!list.length) h = `<div class="bnote">${b.inside ? 'Keine Möbel in deiner Tasche. Kauft welche im Krämerladen 🛒 oder baut sie an der Werkbank 🔨. Auf ein aufgestelltes Möbelstück tippen hebt es auf.' : b.cat === 'projekte' ? 'Wählt im 🏛️ Rathaus ein Projekt – dann liegt hier der Bauplatz-Pflock. Abgebaute Projekte landen auch hier.' : 'Hier ist gerade nichts in deiner Tasche. Deko gibt es im Krämerladen 🛒 und an der Werkbank 🔨.'}</div>`;
-  else h = list.map(id => `<button data-item="${id}" class="${b.item === id ? 'on' : ''}" title="${esc(ITEMS[id].name)}">${itemIcon(id)}<small>${esc(ITEMS[id].name)}</small><span class="n">${G.s.inv[id]}</span></button>`).join('');
+  else if (!list.length) h = `<div class="bnote">${b.q ? `Nichts gefunden für „${esc(b.q)}“.` : studio ? (b.cat === 'passend' ? 'Erst im Handy ➜ Wohnstudio einen Auftrag annehmen – dann stehen hier die passenden Möbel.' : 'Hier gibt es (noch) nichts – höhere Level bringen mehr Möbel.') : b.inside ? 'Keine Möbel in deiner Tasche. Kauft welche im Krämerladen 🛒 oder baut sie an der Werkbank 🔨. Auf ein aufgestelltes Möbelstück tippen hebt es auf.' : b.cat === 'projekte' ? 'Wählt im 🏛️ Rathaus ein Projekt – dann liegt hier der Bauplatz-Pflock. Abgebaute Projekte landen auch hier.' : 'Hier ist gerade nichts in deiner Tasche. Deko gibt es im Krämerladen 🛒 und an der Werkbank 🔨.'}</div>`;
+  else h = list.slice(0, studio ? 160 : list.length).map(id => `<button data-item="${id}" class="${b.item === id ? 'on' : ''}" title="${esc(ITEMS[id].name)}">${itemIcon(id)}<small>${esc(ITEMS[id].name)}</small>${studio ? '' : `<span class="n">${G.s.inv[id]}</span>`}</button>`).join('') + (studio && more > 0 ? `<div class="bnote">… und ${more} weitere – einfach oben suchen 🔍</div>` : '');
   $('bitems').innerHTML = h;
   fillIcons($('bitems'));
 }
@@ -1967,6 +1974,7 @@ $('bcrot').onclick = rotateBuild;
 $('bcok').onclick = confirmBuild;
 $('bcno').onclick = cancelBuild;
 $('bcats').onclick = e => { const t = e.target.closest('button'); if (t && G?.build) { setBuildCat(t.dataset.cat); renderBuild(); play('click'); } };
+$('bsearch').oninput = e => { if (G?.build) { G.build.q = e.target.value; G.buildSig = null; renderBuild(); } };
 $('bitems').onclick = e => {
   const t = e.target.closest('button');
   if (!t || !G?.build) return;
@@ -1992,7 +2000,7 @@ function buildCtx(at) {
   }
   if (b.mode === 'paint') { // Möbel lackieren (Farbpinsel)
     const R = S.roomOf(G.s, b.room || null), h = S.homeAt(G.s, x, z, 'tops', R) || S.homeAt(G.s, x, z, false, R) || S.homeAt(G.s, x, z, true, R), one = [[x + S.HOME_X, z + R.z0]];
-    if (!(G.s.inv.farbpinsel > 0)) return { label: '🖌️ Erst einen Farbpinsel kaufen', tiles: one, bx: x, bz: z };
+    if (!(G.s.inv.farbpinsel > 0) && b.room !== E28.STUDIO) return { label: '🖌️ Erst einen Farbpinsel kaufen', tiles: one, bx: x, bz: z };
     if (!h) return { label: '🖌️ Auf ein Möbelstück tippen', tiles: one, bx: x, bz: z };
     const c = ((h.o.c || 0) + 1) % V.TINTS.length;
     return { a: { t: 'hpaint', x, z, c, ...(b.room ? { room: b.room } : {}) }, label: `🖌️ ${FURNITURE[h.o.k]?.name || ''} lackieren`, tiles: S.footprint(h.o.k, h.x, h.z, h.o.r).map(([i, j]) => [i + S.HOME_X, j + R.z0]), bx: x, bz: z };

@@ -50,6 +50,7 @@ function moebel(s) {
     h += '<h3>⭐ Stück der Woche</h3>' + row(itemIcon(W), FURNITURE[W].name, lock ? `Ab ${E.TIER_NAME[2]} (Level ${E.tierLvl('moebel', 2)}) bringt Bruno jede Woche ein seltenes Stück mit.` : got ? 'Diese Woche schon gekauft – nächste Woche gibt es etwas anderes.' : 'Gibt es sonst nur als Belohnung im Traumhaus. Nur diese Woche!',
       got ? '<span class="lv">✓</span>' : btn(`🪙 ${fmt(E.WEEKLY_PRICE)}`, { t: 'moebel21', op: 'weekly' }, 'pink', lock || s.money < E.WEEKLY_PRICE), lock);
   }
+  h += '<h3>🎨 Wohnstudio</h3>' + row('🎨', 'Hinten im Laden: das Wohnstudio', 'Die Nachbarn wünschen sich Zimmer – ihr richtet mit meinem ganzen Katalog ein, ohne etwas zu kaufen.', `${btn('📋 Aufträge', { ui: 'p:studio28' }, 'white')} ${btn('🚪 Hinein', { ui: 'go28' })}`);
   return h + '<div class="note">💡 Gekauft ➜ im Haus den 🔨 Baumodus öffnen. Vier verschiedene Kirschblüten-Stücke im Haus = Serien-Bonus beim Wohnwert.</div>';
 }
 

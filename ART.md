@@ -170,3 +170,11 @@ mit den 300 neuen Namen und `SUFFIX = '6'` ➜ `furniture6.glb`; Icons mit `icon
 Grundformen (der Stern `starP` aus Kegeln und einer Kugel – `dump-shapes.mjs` kennt keine Extrude-Formen). Lauf:
 `node tools/dump-shapes.mjs`, dann `blender-run.py shapes_data.py,shapes.py '{"OUT": …}'` ➜ `characters.glb`, mit
 Draco wie oben nach `assets/models/`. Dabei kamen auch `room_window`/`room_window_f` im aktuellen Stand mit.
+
+## Inselleben 28 „Wohnzauber“: Designer-Kollektion (04.12.2026)
+
+Acht Belohnungsmöbel `ds_*` (Vorlagen in `src/models-28.js`). Lauf: `node tools/dump-models.mjs`, `remaster.py` mit
+`ONLY_MODELS` = die acht Namen und `SUFFIX = '8'` ➜ `furniture8.glb` (Draco wie oben, in `packs.json` hinten); Icons mit
+`icons2.py` (`PACKDIR` = Ordner nur mit dem neuen, unkomprimierten Paket, `ONLY` = dieselben Namen) ➜
+`import-icons.py --rand`; danach `tools/furni-tops.cjs` (Traumkommode und Himmelbett als Abstellfläche, Goldene Feder als
+kleine Deko). Blütenwand, Baumbank und Himmelbett wurden auf 4000 Dreiecke ausgedünnt.

@@ -116,7 +116,7 @@ export const GUIDE = [
   ['Garten', '🐴', 'Ponyhof', 'Ponystall (Krämerladen, ab Level 3): taufen, füttern, striegeln – dann in der Leiste das Pony wählen und ausreiten.', s => has(s, 'ponystall')],
   ['Insel', '🐾', 'Haustierschule', 'Handy ➜ Natur & Entdecken ➜ Tierschule: jeden Tag einen Trick üben, nach drei Tagen sitzt er. Ab drei Tricks gibt es eine Show.', s => Object.keys(s.petschool || {}).length > 0],
   ['Feste & Spiele', '🏅', 'Inselolympiade', 'Handy ➜ Feste & Spaß ➜ Olympiade: Sackhüpfen, Eierlauf und Weitwurf gegen die Bestwerte der Nachbarn.', s => Object.keys(s.olymp || {}).length > 0],
-  ['Feste & Spiele', '🔍', 'Schnitzeljagd', 'Handy ➜ Natur & Entdecken ➜ Suche: etwas auf der Insel verstecken und einen Hinweis schreiben – die anderen suchen.', s => (s.hunts || []).length > 0],
+  ['Feste & Spiele', '🔍', 'Schnitzeljagd', 'Handy ➜ Natur & Entdecken ➜ Suche: etwas auf der Insel oder als Überraschung im Haus verstecken, einen Hinweis (und gern einen Liebesbrief) schreiben – die anderen suchen.', s => (s.hunts || []).length > 0],
   ['Feste & Spiele', '🎬', 'Freiluftkino', 'Rathaus-Projekt: abends eure Fotos als Diashow mit den Nachbarn.', s => has(s, 'freiluftkino')],
   ['Feste & Spiele', '🎭', 'Inseltheater', 'Rathaus-Projekt Bühne: Stücke mit den Nachbarn aufführen – die Sätze in die richtige Reihenfolge bringen.', s => Object.keys(s.theater?.best || {}).length > 0],
   ['Unterwegs', '🚂', 'Bimmelbahn', 'Rathaus-Projekt Bahnhof: einmal rund um die Insel fahren.', s => has(s, 'bahnhof')],
@@ -170,6 +170,7 @@ export const GUIDE = [
   ['Zu Hause', '🧁', 'Süßes backen', 'Am Herd: Herzkekse, Erdbeer-Cupcakes, Rosen-Macarons und die Herzchentorte – verschenkt gibt es Herzpunkte.', s => ['herzkekse', 'cupcake', 'macarons', 'herzchentorte'].some(k => (s.catalog || {})[k])],
   ['Zu zweit', '📅', 'Unser Tag', 'Im Herzensbuch eintragen, seit wann ihr zusammen seid: Tage zählen, Monatstage mit Post und Herzchenregen, Jahrestag mit Feuerwerk.', s => !!s.couple],
   ['Zu zweit', '🕯️', 'Dinner bei Kerzenschein', 'Dinnertisch für zwei aus dem Möbelkatalog: zusammen davorstehen, etwas zu essen dabeihaben – einmal am Tag.', s => (s.dinner11?.n || 0) > 0],
+  ['Kreativ', '🎨', 'Wohnstudio', 'Möbelhaus Hobelspan in der Neuen Gasse (ab Level 5) oder Handy ➜ Wohnen & Stil ➜ Wohnstudio: Zimmerwünsche der Nachbarn mit Brunos ganzem Katalog einrichten. Sterne bringen Taler, Herzen und Designpunkte für die Designer-Kollektion.', s => (s.u28?.n || 0) > 0],
   ['Zu Hause', '🕹️', 'Greifautomat', 'Aus dem Möbelkatalog: Kuscheltiere angeln – zehn Sorten, der goldene Teddy ist ganz selten.', s => (s.claw11?.n || 0) > 0],
 ];
 export function guideList(s) {

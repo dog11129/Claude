@@ -9,7 +9,7 @@ import { XROOMS, xroomOpen } from './features/home2.js';
 import { note, fmt } from './features/util.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-const ownRoom = (s, id) => id === null || (typeof id === 'string' && Object.hasOwn(XROOMS, id) && xroomOpen(s, id));
+const ownRoom = (s, id) => id === null || (typeof id === 'string' && id !== 'studio' && Object.hasOwn(XROOMS, id) && xroomOpen(s, id));
 export const storeOf = (s, id) => (id ? (S.roomOf(s, id), s.xrooms[id]) : s.home); // roomOf legt das Baumhaus-Zimmer an, falls noch niemand oben war
 
 // ---------- 🪟 Fenster, Vorhänge, Licht ----------

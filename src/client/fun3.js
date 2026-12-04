@@ -5,6 +5,7 @@ import * as V from '../extras5.js';
 import * as E19 from '../extras19.js';
 import { CLOUD } from '../cloud.js';
 import { zoneOf } from '../newleaf.js';
+import { ownRoom } from '../extras17.js';
 import { openGame, endGame } from './fun2.js';
 import { pianoNote } from '../audio.js';
 
@@ -25,8 +26,9 @@ export function uiV(kind, d) {
   if (kind === 'huntitem') { G.huntItem = d.id; C.panels.sig = null; }
   if (kind === 'hide') {
     const m = me();
-    if (zoneOf(m) !== 'island') { C.toast('🔍 Verstecken geht auf eurer Insel.'); return; }
-    C.send({ t: 'hunt', op: 'hide', x: m.x, z: m.z, item: G.huntItem, clue: $('huntclue')?.value || '', name: C.profile.name });
+    const home = zoneOf(m) === 'home';
+    if (!(zoneOf(m) === 'island' || (home && ownRoom(G.s, S.roomIdAt(m.z))))) { C.toast('🔍 Verstecken geht auf eurer Insel und bei euch im Haus.'); return; }
+    C.send({ t: 'hunt', op: 'hide', x: m.x, z: m.z, item: G.huntItem, clue: $('huntclue')?.value || '', love: $('huntlove')?.value || '', ...(home ? { home: 1 } : {}), name: C.profile.name });
     G.huntItem = null; C.panels.close();
   }
   if (kind === 'cinema') startCinema();
@@ -51,13 +53,14 @@ export function uiV(kind, d) {
 
 // ---------- Orte: Extra-Zimmer, Hochsee ----------
 export function travelV(where) {
-  if (where.startsWith('xroom:')) { const X = V.XROOMS[where.slice(6)]; if (!X) return null; return [S.HOME_X, X.z0 + S.roomOf(C.G.s, where.slice(6)).size[1] / 2 - 0.8, Math.PI, `${X.icon} ${X.name}`, 'door']; }
+  if (where.startsWith('xroom:')) { const id = where.slice(6), X = V.XROOMS[id]; if (!X) return null; return [S.HOME_X, X.z0 + S.roomOf(C.G.s, id).size[1] / 2 - 0.8, Math.PI, id === 'studio' ? '🎨 Wohnstudio – im 🔨 Baumodus stehen alle Möbel aus Brunos Katalog bereit. Abgeben im Handy ➜ Wohnstudio.' : `${X.icon} ${X.name}`, 'door']; }
   if (where === 'deepsea') return [V.DEEPSEA.x, V.DEEPSEA.z + 2.6, Math.PI, '🎣 Auf hoher See! An die Reling gehen und die Angel auswerfen.', 'splash'];
   return null;
 }
 // Aus einem Extra-Zimmer hinaus: vor die Treppe im Haus bzw. vors Baumhaus
 export function exitV(room) {
   if (!V.XROOMS[room]) return null;
+  if (room === 'studio') return [-18.5, -302.6]; // Wohnstudio: vor die Tür des Möbelhauses in der Neuen Gasse
   if (V.XROOMS[room].cot) { const c = E19.COTS.find(q => q.id === room); return [E19.PLACES.bucht.x + c.x, E19.PLACES.bucht.z + c.z + E19.COT_D + 0.8]; } // Ferienhaus: vor die Tür in der Sonnenbucht
   if (room === 'tree') { const t = Object.entries(C.G.s.obj || {}).find(([, o]) => o?.k === 'baumhaus'); if (!t) return null; const [x, z] = t[0].split(',').map(Number); return [x, z + 1.6]; }
   for (const id of [null, ...Object.keys(V.XROOMS)]) { // die Tür kann im Haus oder in einem anderen eigenen Zimmer stehen

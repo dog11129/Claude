@@ -67,13 +67,14 @@ export const PANELS_V = {
   },
   hunt(s, g) {
     const me = myKey(g), open = (s.hunts || []).filter(h => !h.found);
-    let h = hero('🔍 Schnitzeljagd', 'Versteckt & gesucht', 'Versteck etwas aus deiner Tasche genau da, wo du gerade stehst, und schreib einen Hinweis. Die anderen suchen – wer davor steht, sieht „Hier ist etwas versteckt!“.');
+    let h = hero('🔍 Schnitzeljagd', 'Versteckt & gesucht', 'Versteck etwas aus deiner Tasche genau da, wo du gerade stehst – draußen auf der Insel oder als 🎁 Überraschung bei euch im Haus – und schreib einen Hinweis. Wer davor steht, findet es. Ein Liebesbrief dazu wird erst beim Finden gelesen.');
     const others = open.filter(x => x.who !== me), mine = open.filter(x => x.who === me);
-    h += '<h3>Hinweise zum Suchen</h3>' + (others.length ? others.map(x => row('🧩', `„${esc(x.clue)}“`, `von ${esc(x.by)} · Tag ${x.day}`)).join('') : '<div class="note">Gerade ist nichts versteckt.</div>');
+    h += '<h3>Hinweise zum Suchen</h3>' + (others.length ? others.map(x => row(x.home ? '🎁' : '🧩', `„${esc(x.clue)}“`, `von ${esc(x.by)} · ${x.home ? 'irgendwo im Haus' : 'auf der Insel'}${x.love ? ' · mit Brief 💌' : ''} · Tag ${x.day}`)).join('') : '<div class="note">Gerade ist nichts versteckt.</div>');
     if (mine.length) h += '<h3>Deine Verstecke</h3>' + mine.map(x => row(itemIcon(x.item), ITEMS[x.item]?.name || x.item, `„${esc(x.clue)}“ · noch nicht gefunden`)).join('');
     const inv = Object.entries(s.inv || {}).filter(([id, n]) => n > 0 && ITEMS[id] && !ITEMS[id].gear).slice(0, 30), sel = g.huntItem;
     h += `<h3>Etwas verstecken</h3><div class="pattools">${inv.map(([id]) => btn(ITEMS[id].icon, { ui: 'v:huntitem', id }, sel === id ? 'pink' : 'white')).join('')}</div>`;
     h += `<input id="huntclue" maxlength="120" placeholder="Hinweis, z. B. „Wo die Frösche quaken …“" style="width:100%;font:inherit;border-radius:12px;border:2px solid var(--line);padding:8px">`;
+    h += `<textarea id="huntlove" maxlength="400" rows="3" placeholder="💌 Liebesbrief dazu (freiwillig) – wird erst beim Finden gelesen" style="width:100%;font:inherit;border-radius:12px;border:2px solid var(--line);padding:8px;margin-top:6px"></textarea>`;
     h += btn('🔍 Hier verstecken', { ui: 'v:hide' }, 'pink', !sel);
     return h;
   },
