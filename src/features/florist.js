@@ -1,5 +1,5 @@
 // Teil von extras5.js – Blumenladen: jeden Tag zwei Strauß-Bestellungen nach Farben, aus eigenen Blumen gebunden.
-import { CROPS, ITEMS, NPC_IDS, NPC_DATA } from '../data.js';
+import { CROPS, NPC_IDS, NPC_DATA } from '../data.js';
 import * as S from '../state.js';
 import { fmt } from './util.js';
 

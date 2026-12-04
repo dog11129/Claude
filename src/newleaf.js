@@ -96,7 +96,6 @@ export const WARDROBE = {
   zipfel: { name: 'Zipfelmütze', icon: '🧶', knit: 1 },
   ballkleid: { name: 'Ballkleid', icon: '👗', price: 5800, top: true }, // Kleid statt Hut (Aussehen ➜ Outfit)
 };
-export const isPremiumHat = id => !!WARDROBE[id];
 
 // ---------- Club: Lieder vom Samstagskonzert ----------
 export const SONGS = [

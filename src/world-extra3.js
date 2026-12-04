@@ -7,10 +7,9 @@ import { bm, bmv } from './blend.js';
 import { makeNpc } from './npc.js';
 import * as E from './extras6.js';
 import { ITEMS, NPC_IDS } from './data.js';
-import { FURNITURE } from './furni-data.js';
-import { spots, fruitOf, zoneOf } from './state.js';
+import './furni-data.js';
+import { spots, zoneOf } from './state.js';
 
-const put = (g, m, x, z, ry = 0) => { m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
 const hashC = id => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return new THREE.Color().setHSL((h % 360) / 360, 0.7, 0.6); };
 
 // ---------- Tandem unter der Figur ----------

@@ -1,9 +1,9 @@
 // Fenster-Inhalte (Laden, Lager, Aufträge, Freunde, Einstellungen). Reines HTML, Klicks gehen an Callbacks.
-import { CROPS, ITEMS, PLACE, UPGRADES, SPEED, walkLevel, EMOTE_LIST, AREA_NAME, ACHIEVEMENTS, needXp, SEASONS, RECIPES, ALBUM, BUGS, FOSSILS, FISH, SHELLS, SEA, SOCIAL, STORY, DAILY, MUSEUM, MUSEUM_ALL, isFlower, PAVE, WEEKDAYS, weekday, TURNIP_STACK, DIY_IDS, FESTS, BIRTHDAYS, NPC_DATA, NPC_IDS } from './data.js';
+import { CROPS, ITEMS, PLACE, UPGRADES, SPEED, walkLevel, EMOTE_LIST, AREA_NAME, ACHIEVEMENTS, needXp, SEASONS, RECIPES, ALBUM, BUGS, FOSSILS, FISH, SHELLS, SEA, SOCIAL, STORY, DAILY, MUSEUM, MUSEUM_ALL, isFlower, PAVE, WEEKDAYS, weekday, DIY_IDS, FESTS, NPC_DATA, NPC_IDS } from './data.js';
 import { settingsHtml } from './menu.js';
 import { boxCap, AREAS } from './state.js';
 import { itemIcon, fillIcons } from './icons.js';
-import { price, upgradeInfo, seasonOf, hearts, halfDay, turnipSeller, turnipPrice, festOf, birthdayOf, contestOpen, daySea } from './state.js';
+import { price, upgradeInfo, seasonOf, hearts, halfDay, turnipSeller, turnipPrice, festOf, birthdayOf, contestOpen } from './state.js';
 import { NPCS, letter, requestLine, npcLine } from './npc.js';
 import { FURNITURE, WALLS, FLOORS, styleDef } from './furni-data.js';
 import { esc } from './world.js';
@@ -33,8 +33,8 @@ import { VOLCANO_PRICE, VOLCANO_LVL } from './extras4.js';
 import { TRIP_KINDS, TRIP_PRICE, tripLayout } from './trips.js';
 import { guideList } from './guide.js';
 import { grouped } from './groups.js';
-import { RIDE_PRICE, SKY_GIFTS, GARDEN_BUGS, GRILL_OF, grillParty, C4_W, C4_H, PHOTO_THEMES, photoTheme, BRIGHT, NWISH, ECHO_SYMS } from './extras3.js';
-import { REEF_DECO, reefScore, castleScore, CASTLE_MAX, SHELL_IDS, beachKind, beachOpen, cableBuilt, TALES } from './extras2.js';
+import { RIDE_PRICE, SKY_GIFTS, GARDEN_BUGS, GRILL_OF, grillParty, C4_W, C4_H, PHOTO_THEMES, photoTheme, ECHO_SYMS } from './extras3.js';
+import { REEF_DECO, reefScore, castleScore, CASTLE_MAX, SHELL_IDS, beachOpen, cableBuilt } from './extras2.js';
 import { VISITORS, vhearts, MEL_NOTES, MEL_DEFAULT, WEATHER, WEEK_GOALS, catalogPrice, catalogOk, annivToday, cookDay, cookOpen, nightOpen, STALL_MAX } from './extras.js';
 import {
   PROJECTS, ORDS, ORD_PRICE, ord, WARDROBE, SONGS, TOURS, MEDAL_SHOP, BOAT_PRICE, STREET_SHOPS, TROPIC_HUT, shopHours, shopOpen, concertNow,

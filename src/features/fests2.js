@@ -2,7 +2,7 @@
 import { NPC_IDS } from '../data.js';
 import { PLAZA } from '../island.js';
 import * as S from '../state.js';
-import { who, hour, fmt, note } from './util.js';
+import { who, hour, fmt } from './util.js';
 
 export const festIs = (s, k) => S.festOf(s.day) === k;
 export const paradeTime = s => festIs(s, 'laternen') && hour(s) >= 18 && hour(s) < 22.5;
@@ -15,7 +15,6 @@ export const FW_COLORS = [['rosa', 0xff6b8a], ['gold', 0xffd23f], ['himmel', 0x7
 export const FW_SHAPES = [['kugel', 'Kugel', '🔴'], ['herz', 'Herz', '💗'], ['stern', 'Stern', '⭐'], ['ring', 'Ring', '⭕'], ['weide', 'Trauerweide', '🌿']];
 export const FW_HEIGHTS = [['tief', 'tief', 8], ['mittel', 'mittel', 11], ['hoch', 'hoch', 14]];
 export const GYM_GOAL = 10;
-export const GYM_MOVES = ['⬆️', '⬇️', '⬅️', '➡️'];
 const near = (me, at, px, pz, r = 1.3) => Math.hypot(px - at[0], pz - at[1]) < r;
 export function resolveFests(s, me, at) {
   if (S.zoneOf(me) !== 'island') return null;

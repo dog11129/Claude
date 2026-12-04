@@ -5,7 +5,6 @@ import * as M from './models.js';
 import { bm } from './blend.js';
 import * as V from './extras5.js';
 
-const put = (g, m, x, z, ry = 0) => { m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
 const objPos = (s, k) => { const e = Object.entries(s.obj || {}).find(([, o]) => o?.k === k); return e ? e[0].split(',').map(Number) : null; };
 
 // ---------- Pony ----------

@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import * as M from './models.js';
 import { bm, bmv } from './blend.js';
 import { placeable } from './nature.js';
-import { model } from './assets.js';
+import './assets.js';
 import { itemModel } from './itemmodels.js';
 import { AREAS, NODES, CAVE_LAKE } from './areas.js';
 import * as E from './extras9.js';

@@ -12,7 +12,6 @@ export * from './features/dream.js';
 export * from './features/surf.js';
 
 export const DREAM_Z = 4500;                 // alles dahinter (z > 4500) ist die Traumwelt
-export const inDream = p => p.z > DREAM_Z;
 export const blocked8 = (s, x, z) => blockedDream(s, x, z);
 export const resolveZone8 = (s, me, sel, at) => resolveDream(s, me, sel, at);
 

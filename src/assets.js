@@ -69,7 +69,6 @@ function register(gltf, file) {
 }
 
 export const hasModel = name => LIB.has(name);
-export const modelNames = () => [...LIB.keys()];
 
 // Kopie eines Modells (Geometrie wird geteilt); Animationen starten mit zufälligem Versatz
 export function model(name) {

@@ -1,9 +1,9 @@
 // Teil von extras3.js (siehe dort für den Ablauf: Aktionen, Laden, Morgen).
-import { ITEMS, NPC_DATA, NPC_IDS, CROPS, BUGS, FISH } from '../data.js';
-import { FURNITURE } from '../furni-data.js';
+import { ITEMS, NPC_IDS, FISH } from '../data.js';
+import '../furni-data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
-import { rnd, pick, fmt, hour, who, note, shuffle, near } from './util.js';
+import { hour } from './util.js';
 
 // =====================================================================
 // Grillabend: am Strandgrill grillen – ab 17:30 Uhr und drei Leckereien kommen die Nachbarn dazu

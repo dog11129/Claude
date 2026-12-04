@@ -1,5 +1,5 @@
 // Teil von extras5.js – Inselolympiade, Schnitzeljagd, Freiluftkino, Inseltheater, Bimmelbahn.
-import { ITEMS, NPC_IDS, NPC_DATA } from '../data.js';
+import { ITEMS, NPC_IDS } from '../data.js';
 import { coast } from '../island.js';
 import * as S from '../state.js';
 import { who, hour, fmt } from './util.js';

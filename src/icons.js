@@ -2,7 +2,7 @@
 // klein gerendert und als Bild gemerkt. Bis das Bild fertig ist, steht das Emoji da.
 import * as THREE from '../vendor/three.module.min.js';
 import { ITEMS, PLACE, CROPS } from './data.js';
-import { FURNITURE } from './furni-data.js';
+import './furni-data.js';
 import { model as asset, snow } from './assets.js';
 import { makeFurniture } from './furniture.js';
 import { placeable, cropModel, fruitModel, shell } from './nature.js';

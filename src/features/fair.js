@@ -1,6 +1,6 @@
 // Teil von extras6.js – Jahrmarkt hinter der Bummelgasse: Riesenrad, Karussell, Losbude, Entenangeln, Süßigkeiten.
 import { ITEMS } from '../data.js';
-import { FURNITURE } from '../furni-data.js';
+import '../furni-data.js';
 import * as S from '../state.js';
 import { who, hour, fmt, rnd, pick } from './util.js';
 
@@ -88,7 +88,6 @@ export function fair(s, a, out) {
   }
   return false;
 }
-export const isFairPrize = id => FURNITURE[id]?.rare === 'fair';
 // Riesenrad & Karussell drehen sich nach der Weltzeit – Welt und Fahrgast rechnen gleich
 export const WHEEL = { hub: 3.5, r: 2.7, n: 8, period: 24, dz: 0.5 };
 export const CAROUSEL = { r: 1.35, n: 6, period: 9 };

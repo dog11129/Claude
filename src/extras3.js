@@ -56,6 +56,5 @@ export function morningZ(s) {
   if (s.game && s.game.win != null) s.game = null; // win kann 0 sein (erster Spieler)
   if (s.depth) s.depth.got = {}; // Edelsteinadern sind morgens wieder voll
 }
-export function tickZ(s) { return false; }
 
 export const Z_ACTIONS = { ride, skygift, rideshot, wreck, game, photoentry, grill, sternbild: constellation, nwish, depth };

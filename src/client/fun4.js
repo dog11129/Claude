@@ -6,7 +6,7 @@ import { STREET, zoneOf } from '../newleaf.js';
 import { NPC_DATA } from '../data.js';
 import { PLAZA } from '../island.js';
 import { openGame, endGame } from './fun2.js';
-import { pianoNote, instNote } from '../audio.js';
+import { instNote } from '../audio.js';
 
 let C = null;
 const $ = id => document.getElementById(id);

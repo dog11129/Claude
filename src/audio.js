@@ -180,7 +180,6 @@ export function speak(ch, v = {}, end = '') {
   o.start(t);
   o.stop(t + dur + 0.03);
 }
-export function blip(base) { speak('a', { pitch: base }); }
 
 export function play(name) {
   if (!ctx || !audio.sound) return;
@@ -479,5 +478,3 @@ export function setMusic(vol) {
   song = null;
   musicTimer = setInterval(pump, 60);
 }
-// Für Tests: läuft die Musik?
-export const musicState = () => ({ ctx: ctx?.state || null, hour: song?.hour ?? null, lead: song?.lead || null, place: song?.place || null });

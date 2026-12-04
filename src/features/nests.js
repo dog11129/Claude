@@ -3,7 +3,6 @@ import * as S from '../state.js';
 import { pick, note } from './util.js';
 
 export const NEST_BIRDS = [['kohlmeise', 'Kohlmeise'], ['blaumeise', 'Blaumeise'], ['spatz', 'Spatz'], ['rotkehlchen', 'Rotkehlchen']];
-export const NEST_STAGES = ['leer', 'eingezogen', 'Eier', 'Küken', 'flügge'];
 export const NEST_DAYS = [1, 1, 2, 2]; // Tage bis zur nächsten Stufe
 const treeNear = (s, x, z) => Object.entries(S.spots(s)).some(([k, v]) => v === 'tree' && Math.hypot(+k.split(',')[0] - x, +k.split(',')[1] - z) <= 3.5);
 export function nestMorning(s) {

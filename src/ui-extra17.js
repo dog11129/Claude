@@ -1,7 +1,7 @@
 // Fenster für Inselleben 22 „Rund ums Haus“: die letzten drei Läden der Neuen Gasse – Gartenhof Rosenbogen
 // (Gartenschmuck, Fassade, Blütenblätter-Tausch), Farbenladen Pinselstrich (Tapeten, Böden, Lichtstimmungen) und
 // Reisebüro Fernweh (Blüteninsel mit drei Ausbaustufen).
-import { ITEMS, PLACE } from './data.js';
+import { PLACE } from './data.js';
 import { WALLS, FLOORS, LIGHTS } from './furni-data.js';
 import { buyPrice, shopOpen, shopHours } from './newleaf.js';
 import * as E21 from './extras21.js';

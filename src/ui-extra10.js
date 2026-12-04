@@ -1,7 +1,7 @@
 // Fenster für Inselleben 14 „Lieblingsplätze“: Liebesschlösser, Hase, Schneemann, Saisonkatalog, Lieferdienst, Salon,
 // Hausfassade und Outfit-Speicherplätze.
 import { PLACE, ITEMS, SEASONS, SEASON_IDS, NPC_DATA } from './data.js';
-import { FURNITURE } from './furni-data.js';
+import './furni-data.js';
 import { itemIcon } from './icons.js';
 import * as S from './state.js';
 import * as X from './extras.js';

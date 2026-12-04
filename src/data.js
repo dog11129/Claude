@@ -1,5 +1,5 @@
 // Spielinhalte der Insel: Pflanzen, Obst, Fische, Insekten, Muscheln, Fossilien, Deko, Ausbau, Quests.
-import { MAP, MAP0, SPAWN, POND, PATHS, grass, sand, onPath, onPlaza, rng, walkable, OLD, LOBES, newLand } from './island.js';
+import { MAP, MAP0, SPAWN, POND, grass, sand, onPath, onPlaza, rng, OLD, LOBES, newLand } from './island.js';
 export { MAP, SPAWN, POND };
 
 export const DAY = 420;          // Sekunden pro Spieltag
@@ -74,7 +74,6 @@ for (const c of Object.values(CROPS)) c.sea ||= ALL;
 export const isFlower = k => !!CROPS[k] && CROPS[k].cat === 'fruit';
 
 export const ANIMALS = {};       // Nutztiere gibt es auf der Insel nicht mehr
-export const ANIMAL_NAMES = [];
 export const PENS = {};
 
 // Feste Gebäude: Fläche in Kacheln (x0..x1, z0..z1), was beim Benutzen passiert.
@@ -744,7 +743,6 @@ export const ICES = [
   ['mango', 'Mango-Sorbet', '🥭', { mango: 1, zucker: 1 }, 950], ['kokos', 'Kokoseis', '🥥', { kokosnuss: 1, milch: 1 }, 540], ['lavendel', 'Lavendel-Honig-Eis', '💜', { lavendel: 1, honig: 1, milch: 1 }, 1200],
 ];
 for (const [id, name, icon, , sell] of ICES) ITEMS['eis_' + id] = { name, icon, sell, cat: 'dish', xp: 3 };
-export const MACHINE_CAP = 20;
 
 // Ausbau: cost[i] = Preis für die nächste Stufe, req[i] = benötigtes Insel-Level.
 export const UPGRADES = {
@@ -776,16 +774,10 @@ export const AREA_NAME = ['', '1 Feld', '3 Felder', '3×3 Felder', '5×5 Felder'
 export const SPEED = [0, 4, 5, 6, 7.2, 8.4];
 // Lauftempo: jede Person wählt für sich (Einstellung auf dem eigenen Gerät), höchstens bis zu den gekauften Laufschuhen; 0 = immer das schnellste
 export const walkLevel = (s, st) => Math.min(s.up?.boots || 1, st?.walk || s.up?.boots || 1);
-export const fieldSize = () => '';
 
 export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jede Stufe gleich lang (bis Level 50)
 export const MAX_LEVEL = 50; // Inselleben 23 „Gipfelglück“: bis Level 50
 
-export const HATS = [
-  ['straw', '👒 Strohhut'], ['cap', '🧢 Mütze'], ['flowers', '🌼 Blumenkranz'],
-  ['bunny', '🐰 Hasenohren'], ['crown', '👑 Krone'], ['none', '🙂 Ohne'],
-];
-export const COLORS = ['#ff8fab', '#ffb86b', '#ffe066', '#8fd694', '#6cc4ff', '#b39cff', '#ff6b6b', '#f5f5f5'];
 export const EMOTE_LIST = [['❤️', 'Liebe'], ['👋', 'Winken'], ['😂', 'Lachen'], ['😮', 'Staunen'], ['🎉', 'Jubeln'], ['🥰', 'Verliebt'], ['😘', 'Küsschen'], ['💃', 'Tanzen'],
   ['👏', 'Klatschen'], ['🎵', 'Singen'], ['👍', 'Super'], ['✨', 'Drehen'], ['😊', 'Schüchtern'], ['🙈', 'Verlegen'], ['🤔', 'Grübeln'], ['😢', 'Traurig'], ['😡', 'Grummelig'], ['😴', 'Müde'], ['💤', 'Schlafen'], ['🍀', 'Glück'], ['🐾', 'Haustier-Trick']];
 export const EMOTES = EMOTE_LIST.map(e => e[0]);

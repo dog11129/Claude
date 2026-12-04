@@ -11,8 +11,6 @@ const big = (icon, label, sub, data, cls = '', dis = false) => `<button class="b
 const hero = (who, title, text) => `<div class="quest-hero"><div class="qh-top"><span class="qh-chap">${who}</span><b>${title}</b></div><p>${text}</p></div>`;
 const row = (icon, title, sub, buttons = '') => `<div class="row"><div class="ic">${icon}</div><div class="tx"><b>${title}</b><small>${sub}</small></div><div class="bt">${buttons}</div></div>`;
 const npc = id => `${NPC_DATA[id]?.icon || ''} ${NPC_DATA[id]?.name || id}`;
-const fmt = n => Math.round(n).toLocaleString('de-DE');
-const hour = s => 6 + s.dayTime * 18;
 
 export const TITLES_V = { compost: '🟫 Komposter', pottery: '🏺 Töpferscheibe', florist: '💐 Blumenladen', pony: '🐴 Ponyhof', petschool: '🐾 Haustierschule', olympia: '🏅 Inselolympiade', hunt: '🔍 Schnitzeljagd', cinema: '🎬 Freiluftkino', theater: '🎭 Inselbühne', train: '🚂 Bimmelbahn', lighthouse: '🗼 Leuchtturm', penpal: '📮 Brieffreunde', party: '🎉 Geburtstagsparty' };
 export const APPS_V = [['florist', '💐', 'Blumen', '#ffc8e0'], ['petschool', '🐾', 'Tierschule', '#f0d8b0'], ['olympia', '🏅', 'Olympiade', '#c8e0ff'], ['hunt', '🔍', 'Suche', '#d8f0c0'], ['penpal', '📮', 'Post', '#ffd8a8'], ['party', '🎉', 'Party', '#ffd0f0']];

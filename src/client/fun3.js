@@ -12,7 +12,6 @@ let C = null;
 const $ = id => document.getElementById(id);
 const me = () => C.G.players[C.G.me];
 export function initFun3(ctx) { C = ctx; setInterval(postTick, 40000); }
-export const rideOn = () => !!C?.G?.train;
 
 // ---------- Knöpfe ----------
 export function uiV(kind, d) {

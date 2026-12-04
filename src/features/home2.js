@@ -2,7 +2,7 @@
 import { ITEMS, CROPS } from '../data.js';
 import { FURNITURE, POT_FORMS, POT_GLAZES } from '../furni-data.js';
 import * as S from '../state.js';
-import { who, note, fmt } from './util.js';
+import { note, fmt } from './util.js';
 
 // Extra-Zimmer liegen wie das Haus bei x = 300, aber nördlich (z < -30)
 export const XROOMS = {

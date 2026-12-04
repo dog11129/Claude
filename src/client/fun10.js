@@ -1,7 +1,7 @@
 // Inselleben 14 im Browser: Outfit-Speicherplätze (liegen auf dem Gerät), Liebesschloss-Text, Hasen-Name, Hausnummer,
 // Kuscheln zu zweit, Sternguck-Decke, Bewertung durch die Nachbarn. Logik beim Host: src/extras14.js.
 import { LOOKS, cleanLook } from '../avatar.js';
-import { PLACE } from '../data.js';
+import '../data.js';
 import { salonKey } from '../salon-data.js';
 
 let C = null;
@@ -89,5 +89,3 @@ export function tick14(dt) {
   const h = 6 + s.dayTime * 18;
   if (s.starNight && h >= 19 && h < 19.5 && G.starToast !== s.day) { G.starToast = s.day; C.toast(s.starShower ? '🌠 Sternschnuppen-Schauer heute Nacht! Schaut nach oben und wünscht euch etwas.' : '🌠 Heute Nacht fallen Sternschnuppen – schaut nach oben!'); }
 }
-export const terraName = k => (k === 'none' ? ['🧹', 'Einebnen'] : null);
-export const cuddleLabel = k => PLACE[k]?.name;

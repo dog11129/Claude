@@ -2,9 +2,9 @@
 // Stempelrallye, Inselcafé, Bibliothek, Inselradio, Gästebuch, Modenschau, Gartenwettbewerb, Riesengemüse.
 // Die Teile liegen in src/features/ – hier werden Aktionen, Orte, Tagesaufgaben und alte Spielstände zusammengesteckt.
 import { snow, isWinter } from './features/winter.js';
-import { bird, tide, TIDE_POOLS, tidePoolAt, tideLow } from './features/nature2.js';
-import { canoe, canoeAt, GROTTO, grottoBlocked, resolveGrotto } from './features/canoe.js';
-import { volc, VOLCANO, volcBlocked, resolveVolcano } from './features/volcano.js';
+import { bird, tide, tidePoolAt, tideLow } from './features/nature2.js';
+import { canoe, canoeAt, grottoBlocked, resolveGrotto } from './features/canoe.js';
+import { volc, volcBlocked, resolveVolcano } from './features/volcano.js';
 import { golf } from './features/golf.js';
 import { dance } from './features/dance.js';
 import { capsule, capsuleAt } from './features/capsule.js';
@@ -99,7 +99,6 @@ export function morningW(s) {
   if (isContestDay(s.day)) gardenJudge(s);
   if (S.festOf(s.day) === 'kuerbis') giantWeigh(s);
 }
-export function tickW(s) { return false; }
 
 export const W_ACTIONS = { snow, bird, tide, canoe, volc, golf, dance, capsule, stamp, cafe, library, radio, guestbook, fashion, giant };
 export { giantHarvest };

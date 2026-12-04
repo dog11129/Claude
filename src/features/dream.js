@@ -22,7 +22,6 @@ export const STAR_N = 10;
 export const DREAM_HOUR = 18;          // ab dann kann man im Bett träumen
 export const DREAM_SHOP = [['traumfaenger', 6], ['traummobile', 8], ['wolkenlampe', 10], ['mondteppich', 12], ['traumschaf', 15]];
 export const dreamOk = s => hour(s) >= DREAM_HOUR;
-const isle = id => DREAM_ISLES.find(I => I.k === id);
 const segD = (px, pz, [x1, z1, x2, z2]) => { const dx = x2 - x1, dz = z2 - z1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / (dx * dx + dz * dz))); return Math.hypot(px - x1 - dx * t, pz - z1 - dz * t); };
 export const onDream = (lx, lz) => DREAM_ISLES.some(I => Math.hypot(lx - I.x, lz - I.z) < I.r - 0.45) || DREAM_BRIDGES.some(b => segD(lx, lz, b) < BRIDGE_W);
 // Sterne der Nacht (für alle gleich): fest pro Spieltag

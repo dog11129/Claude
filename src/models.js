@@ -313,25 +313,6 @@ export function scenery(isFree, h = () => 0, season = 'summer', plateau = () => 
   return model(p, [], false);
 }
 
-// Zaun um Feld und Gehege (Optik)
-export function fences(rects) {
-  const p = [];
-  for (const [x0, z0, x1, z1, gap] of rects) {
-    const post = (x, z) => p.push(box(0.1, 0.45, 0.1, WOOD, x, 0.22, z));
-    for (let x = x0; x <= x1 + 0.01; x += 1) { post(x, z0); post(x, z1); }
-    for (let z = z0 + 1; z < z1 - 0.01; z += 1) { post(x0, z); post(x1, z); }
-    const rail = (x, z, w, d) => p.push(box(w, 0.06, d, 0xb5844f, x, 0.32, z));
-    for (const z of [z0, z1]) {
-      const mid = (x0 + x1) / 2, half = (x1 - x0) / 2 - 0.8;
-      if (gap === z) { rail((x0 + mid - 0.8) / 2, z, half, 0.05); rail((mid + 0.8 + x1) / 2, z, half, 0.05); }
-      else rail(mid, z, x1 - x0, 0.05);
-    }
-    rail(x0, (z0 + z1) / 2, 0.05, z1 - z0);
-    rail(x1, (z0 + z1) / 2, 0.05, z1 - z0);
-  }
-  return model(p);
-}
-
 // Geschenkballon: drei bunte Ballons mit Päckchen
 export function balloon() {
   return cachedModel('balloon', balloonParts);

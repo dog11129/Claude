@@ -1,7 +1,7 @@
 // Spielablauf: Menü, Steuerung, Host/Gast-Logik, Speichern.
 import { World, esc, cropInfo } from './world.js';
 import * as S from './state.js';
-import { SPAWN, SPEED, walkLevel, EMOTES, ITEMS, CROPS, ANIMALS, PLACE, BUILDINGS, MAP, ACHIEVEMENTS, SEASONS, SOCIAL, STORY, RES_SPOTS, TREE_FRUIT, PAVE, WEEKDAYS, weekday, FOSSILS, FESTS, CONTEST_SECS } from './data.js';
+import { SPAWN, SPEED, walkLevel, EMOTES, ITEMS, CROPS, PLACE, BUILDINGS, MAP, ACHIEVEMENTS, SEASONS, SOCIAL, STORY, PAVE, WEEKDAYS, weekday, FOSSILS, FESTS } from './data.js';
 const FOSSIL_IDS = FOSSILS.map(f => f[0]);
 import * as net from './net.js';
 import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote } from './audio.js';
@@ -11,7 +11,7 @@ import { Editor, settingsHtml, setOwnedHats, PRESETS, SETTING_DEFAULTS } from '.
 import { cleanLook, randomLook } from './avatar.js';
 import { NPCS, npcLine, giftReply, festLine } from './npc.js';
 import { isWater, isSea, isBeach, walkable, coast, cliffZ, inRiver, onBridge, inPond, onPier, PATHS, PLAZA } from './island.js';
-import { zoneOf, clampPos, STREET, TROPIC, TOURS, BOAT_PRICE, shopOpen, concertNow } from './newleaf.js';
+import { zoneOf, clampPos, STREET, TROPIC, TOURS, BOAT_PRICE } from './newleaf.js';
 import { loadAssets, loadTextures } from './assets.js';
 import { FLOORS, WALLS, FURNITURE, topAt, NO_TEX } from './furni-data.js';
 import * as backup from './backup.js';
@@ -28,7 +28,7 @@ import * as XS from './extras.js';
 import * as PAT from './patterns.js';
 import { TRIP, TRIP_PRICE } from './trips.js';
 import { REEF, REEF_BUOY, cableBuilt, cableStop, taleState, beachOpen, beachKind } from './extras2.js';
-import { initFun2, uiW, travelW, contextW, executeW, updateW, iceMove, gameOn, setSled } from './client/fun2.js';
+import { initFun2, uiW, travelW, contextW, executeW, updateW, iceMove, gameOn } from './client/fun2.js';
 import { APP_PANELS_W } from './ui-extra.js';
 import { initFun3, uiV, travelV, exitV, contextV, executeV, updateV, trainContext, endTrain } from './client/fun3.js';
 import { APP_PANELS_V } from './ui-extra2.js';
@@ -50,9 +50,9 @@ import { APP_PANELS_8 } from './ui-extra5.js';
 import { initPad, pollPad } from './client/pad.js';
 import * as E6 from './extras6.js';
 import * as V from './extras5.js';
-import { initFun, autoQuality, startRide, updateRide, photoEntry, drawStars, setBike, startKite, kitePull, updateKite, endKite } from './client/fun.js';
+import { initFun, autoQuality, startRide, updateRide, drawStars, setBike, startKite, kitePull, updateKite, endKite } from './client/fun.js';
 import { DEPTH, DEPTH_LV, DEPTH_UP, DEPTH_DOOR, DEPTH_STAIRS, ECHO_NOTES } from './extras3.js';
-import { WRECK, WRECK_BUOY, RIDE_SECS, ridePos, skyGiftTimes, wishNow, BRIGHT, STAR_SECTORS, PHOTO_THEMES, photoTheme } from './extras3.js';
+import { WRECK, WRECK_BUOY, wishNow, STAR_SECTORS, PHOTO_THEMES, photoTheme } from './extras3.js';
 
 const $ = id => document.getElementById(id);
 const store = {

@@ -2,7 +2,7 @@
 import { ITEMS, NPC_IDS, NPC_DATA } from '../data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
-import { rnd, pick, shuffle } from './util.js';
+import './util.js';
 
 export const VOLCANO = { x: 0, z: 3200, r: 15 };
 export const VOLCANO_PRICE = 1500;

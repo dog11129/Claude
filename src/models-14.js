@@ -168,7 +168,6 @@ export const SNOW_DECO = {
   scarf: () => [T(0.19, 0.05, RED, 0, 1.03, 0), X(0.09, 0.3, 0.04, RED, 0.13, 0.88, 0.17, 0.15, 0, -0.15), X(0.091, 0.04, 0.041, WHITE, 0.14, 0.78, 0.185, 0.15, 0, -0.15)],
   hat: () => [C(0.2, 0.2, 0.025, 0x3b3b4a, 0, 1.36, 0, 12), C(0.13, 0.14, 0.2, 0x3b3b4a, 0, 1.47, 0, 12), C(0.142, 0.142, 0.05, RED, 0, 1.4, 0, 12)],
 };
-export const snowmanParts = (lv, d = {}) => [...snowBodyParts(lv), ...Object.keys(SNOW_DECO).filter(k => d[k]).flatMap(k => SNOW_DECO[k]())];
 export const snowPileParts = () => [dome(0.4, SNOW, 0, 0, 0, 0.7), dome(0.22, 0xeaf3ff, 0.26, 0, 0.18, 0.7), dome(0.18, SNOW, -0.28, 0, -0.14, 0.7), B(0.03, 0xffffff, 0.05, 0.3, 0.05)];
 export const lockParts = c => [X(0.085, 0.07, 0.035, c, 0, 0, 0), T(0.028, 0.008, 0xd0d4dc, 0, 0.038, 0, 0, 0, PI), B(0.012, 0x3b3b40, 0, -0.005, 0.02)];
 export const salonParts = () => [[X(2.3, 0.06, 1.3, 0xf7e3ea, 0, 0.03, 0), ...[[-1.08, -0.58], [1.08, -0.58], [-1.08, 0.58], [1.08, 0.58]].map(([x, z]) => C(0.04, 0.045, 1.9, WHITE, x, 0.98, z, 8)), soft(2.5, 0.16, 1.5, ROSE, 0, 2.0, 0, 0.4),

@@ -1,7 +1,7 @@
 // Inselleben-Erweiterungen: Inselzeitung, Fotobuch, Jahrestage, Möbelkatalog, Wochenziele, Wetter.
 // Alles hier läuft beim Host (bzw. allein) in der Spiellogik und wird mit dem Spielstand gespeichert.
 // Achtung: state.js importiert dieses Modul und umgekehrt – darum werden state.js-Funktionen nur in Funktionen benutzt.
-import { ITEMS, PLACE, NPC_IDS, NPC_DATA, WEEKDAYS, weekday, FESTS, SEASONS } from './data.js';
+import { ITEMS, PLACE, NPC_IDS, NPC_DATA, weekday, FESTS, SEASONS } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import * as S from './state.js';
 import * as Y from './extras2.js';

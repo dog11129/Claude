@@ -1,7 +1,7 @@
 // Teil von extras5.js – Brieffreunde (Post an andere Inseln über den Verbindungsserver) und Geburtstagsparty.
 import { ITEMS, NPC_IDS, NPC_DATA, BIRTHDAYS } from '../data.js';
 import * as S from '../state.js';
-import { who, note, fmt } from './util.js';
+import { note, fmt } from './util.js';
 
 // ---------- Brieffreunde ----------
 // Absenden: Host nimmt die Sache aus der Tasche und legt den Brief in den Postausgang; der Browser des Hosts schickt ihn ab.

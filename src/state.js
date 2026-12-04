@@ -35,18 +35,13 @@ import * as E24 from './extras24.js';
 import * as E27 from './extras27.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
-import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, MUSHROOMS, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
+import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME } from './areas.js';
 export { AREAS, NODES, areaOf };
-import {
-  PROJECTS, STREET, TROPIC, zoneOf, STREET_SHOPS, streetWalk, streetShopAt, TROPIC_HUT, TROPIC_TREES, onDock, tropicWalk, tropicTree,
-  ORDS, ORD_PRICE, ord, awakeHours, sellFactor, buyPrice, WARDROBE, SONGS, TOURS, tourTargets, MEDAL_SHOP, BOAT_PRICE, concertNow, shopOpen,
-  homeScore, hhaRank, islandScore, fmt,
-} from './newleaf.js';
+import { PROJECTS, STREET, TROPIC, zoneOf, STREET_SHOPS, streetWalk, streetShopAt, TROPIC_HUT, TROPIC_TREES, onDock, tropicWalk, tropicTree, ORDS, ORD_PRICE, ord, awakeHours, sellFactor, buyPrice, WARDROBE, SONGS, TOURS, tourTargets, MEDAL_SHOP, BOAT_PRICE, concertNow, homeScore, hhaRank, islandScore, fmt } from './newleaf.js';
 export { zoneOf, STREET, TROPIC };
 
 export const key = (x, z) => x + ',' + z;
 export const seasonOf = day => SEASON_IDS[Math.floor((day - 1) / SEASON_LEN) % 4];
-export const inSeason = (s, k) => CROPS[k].sea.includes(seasonOf(s.day));
 const rnd = n => Math.floor(Math.random() * n);
 const pick = arr => arr[rnd(arr.length)];
 
@@ -327,8 +322,6 @@ export const stage = c => {
   return c.g >= g ? 3 : Math.min(2, Math.floor(c.g / g * 3));
 };
 
-export const inField = () => false;
-
 // ---------- Haus umziehen: Haus & Briefkasten an einen neuen Platz (Versatz in s.housePos) ----------
 // Die Baumverteilung (RES_SPOTS) rechnet weiter mit dem alten Platz, damit alle Bäume der Spielstände bleiben.
 const HOUSE0 = { house: { ...BUILDINGS.house }, mail: { ...BUILDINGS.mail } };
@@ -589,8 +582,6 @@ function newTurnips(s) {
   }
   s.turnip = { day: s.day, buy, p: p.map(v => Math.max(9, v)) };
 }
-export const capacity = () => 0;
-export const animalCount = () => 0;
 
 export function upgradeInfo(s, id) {
   const u = UPGRADES[id], l = s.up[id], i = l - u.start, max = u.start + u.cost.length;

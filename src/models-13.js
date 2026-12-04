@@ -26,7 +26,7 @@ function soft(w, h, d, c, x = 0, y = 0, z = 0, e = 0.3, ry = 0) {
 const WOOD = 0xd9a86c, WOODD = 0xa87449, WOODL = 0xeac894, CREAM = 0xfff3e0, WHITE = 0xffffff, PINK = 0xffb7c8, ROSE = 0xff8fab, MINT = 0xa8e2cf, SKY = 0xaed6f5,
   LILA = 0xcdb8f5, BUTTER = 0xffe39a, LEAF = 0x6cc06a, DLEAF = 0x4fa156, DARK = 0x4a3a3a, METAL = 0xb8c4d0, GLASS = 0xd8f0ff, TERRA = 0xd98a5c, RATTAN = 0xd9b07a, RATTAND = 0xb88a54,
   JUTE = 0xe2cfa4, WATER = 0x8fd0f0, STONE = 0xc8c0b8, RED = 0xe8445e;
-const BLOOMS = [ROSE, BUTTER, LILA, WHITE, 0xff9a5c, 0xff6b8a], ROPE = 0xd9c49a, IRON = 0x3d3f4a, BAMBOO = 0x8fcf5a, BAMBOOD = 0x6fae42, HEDGE = 0x5fae58, HEDGED = 0x4c9a4e, STONED = 0xa9a199;
+const ROPE = 0xd9c49a, IRON = 0x3d3f4a, BAMBOO = 0x8fcf5a, BAMBOOD = 0x6fae42, HEDGE = 0x5fae58, HEDGED = 0x4c9a4e, STONED = 0xa9a199;
 const fl = (c, x, y, z, r = 0.05) => [B(r, c, x, y, z, 1, 0.6, 1, 8, 5), B(r * 0.38, 0xffd23f, x, y + r * 0.4, z, 1, 0.7, 1, 6, 4)];
 const ring = (n, r, fn, off = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU + off; return fn(Math.cos(a) * r, Math.sin(a) * r, i, a); }).flat();
 const turn = (parts, a) => parts.map(p => (p.g.rotateY(a), p)); // Teile um die Kachelmitte drehen

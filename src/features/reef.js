@@ -1,9 +1,9 @@
 // Teil von extras2.js (siehe dort für den Ablauf: Aktionen, Laden, Morgen).
-import { ITEMS, PLACE, NPC_IDS, NPC_DATA, weekday, DAY, SHELLS } from '../data.js';
+import { ITEMS } from '../data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
-import { AREAS, nodeAt, inArea } from '../areas.js';
-import { rnd, pick, fmt, hour, who, note, shuffle, near } from './util.js';
+import '../areas.js';
+import { note } from './util.js';
 
 // =====================================================================
 // Korallenriff: An der Riffboje abtauchen (Neoprenanzug), unten sammeln und 14 Plätze selbst gestalten.

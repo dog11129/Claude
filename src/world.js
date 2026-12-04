@@ -56,17 +56,17 @@ import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js
 import { detect21 } from './world-extra16.js';
 import { koiBridgeY } from './extras22.js';
 import { npcOverride20 } from './world-extra15.js';
-import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, TREE_FRUIT, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
+import { PLACE, ANIMALS, ITEMS, CROPS, MAP, RES_SPOTS, NPC_IDS, BUILDINGS, PAVE, FEST_DECO, CONTEST_AT, FESTS } from './data.js';
 import { grass as onGrass } from './island.js';
 import { nightOpen, NIGHT_AT } from './extras.js';
-import { REEF_BUOY, cableBuilt, cableStop, taleMark, farmHappy, CASTLE_MAX } from './extras2.js';
-import { WRECK_BUOY, grillParty, BRIGHT, STAR_SECTORS, gardenBugs } from './extras3.js';
+import { REEF_BUOY, cableBuilt, cableStop, taleMark, farmHappy } from './extras2.js';
+import { WRECK_BUOY, grillParty, BRIGHT, gardenBugs } from './extras3.js';
 import { itemModel } from './itemmodels.js';
 import { AREAS } from './areas.js';
 import { patMesh, patTexture } from './patterns.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT } from './newleaf.js';
-import { topHeight, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, nroomZ, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
-import { bridgeY, coast, cliffZ, CLIFF_H, riverX, RIVER_W, BRIDGES, BRIDGE_W, POND, inPond, PIER, PATHS, onPath, PLAZA, onPlaza, grass, rng, COAST_GLSL } from './island.js';
+import { topHeight, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
+import { bridgeY, coast, cliffZ, CLIFF_H, riverX, RIVER_W, POND, PATHS, onPath, PLAZA, onPlaza, grass, rng, COAST_GLSL } from './island.js';
 
 const C = h => new THREE.Color(h);
 const SKY_TOP = [C(0x4fb3f6), C(0x3a4f96), C(0x14224d)], SKY_HOR = [C(0xd2f0ff), C(0xffb88f), C(0x34507e)];
@@ -137,7 +137,6 @@ function windy(base, amp) {
 const WIND_CROP = windy(M.MAT, 0.09), WIND_TREE = windy(M.MAT, 0.012);
 const CLOUD_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
 CLOUD_MAT.defines = { NO_CURVE: '' };
-const SKY_MATS = [];
 
 export const QUALITY = {
   low: { ratio: 1, shadows: 0, bloom: false, grass: 0, lights: 0 },

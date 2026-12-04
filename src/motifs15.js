@@ -103,7 +103,6 @@ const DRAW = [
     for (const [bx, by, s, c] of [[90, 150, 0.32, '#ffb86b'], [410, 130, 0.26, '#b39cff']]) { blob(g, bx, by, 60 * s, 70 * s, c); g.fillStyle = '#b98d5e'; g.fillRect(bx - 8 * s, by + 84 * s, 16 * s, 12 * s); }
   },
 ];
-export const MOTIFS = DRAW.length;
 export const MOTIF_W = 480, MOTIF_H = 320;
 export function drawMotif(g, m, W = MOTIF_W, H = MOTIF_H) {
   g.save();

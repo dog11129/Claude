@@ -1,9 +1,9 @@
 // Teil von extras2.js (siehe dort für den Ablauf: Aktionen, Laden, Morgen).
-import { ITEMS, PLACE, NPC_IDS, NPC_DATA, weekday, DAY, SHELLS } from '../data.js';
+import '../data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
 import { AREAS, nodeAt, inArea } from '../areas.js';
-import { rnd, pick, fmt, hour, who, note, shuffle, near } from './util.js';
+import './util.js';
 
 // =====================================================================
 // Seilbahn (Rathaus-Projekt): Station auf der Insel, Haltestellen in den freigeschalteten Gebieten.

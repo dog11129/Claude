@@ -8,7 +8,6 @@ import { koiNeedsWater } from './pure15.js';
 export const HILL_H = 0.55, TERRA_COST = { w: 30, h: 50 }, TERRA_MAX = 400;
 export const TERRA_NAME = { w: ['💧', 'Wasser graben'], h: ['⛰️', 'Hügel aufschütten'] };
 const key = (x, z) => x + ',' + z;
-export const terraAt = (s, x, z) => s.terra?.[key(Math.round(x), Math.round(z))] || null;
 // Wo darf man graben oder aufschütten? Freies Gras, nicht auf Dorfwegen oder dem Dorfplatz, nicht direkt an Gebäuden.
 export function terraOk(s, x, z) {
   if (s.tmap?.spot === key(x, z) || !S.canPlace(s, x, z) || onPath(x, z, 0.6) || onPlaza(x, z, 0.8) || s.paths?.[key(x, z)]) return false;
