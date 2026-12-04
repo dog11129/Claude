@@ -7,18 +7,21 @@ import { TRIP, tripLayout } from './trips.js';
 // Park-Miller-Zufall (exakt gerechnet: Werte immer zwischen 0 und 1 – früher rutschten durch Überlauf Bäume mitten ins Gebiet)
 const lcg = seed => (i => () => ((i = (i * 48271) % 2147483647) / 2147483647))(seed);
 
-// Baumring um Kiefernwald und Blütenwiese (gleiche Reihenfolge der Zufallszahlen wie früher in zones.js)
+// Baumreihe gleich hinter dem Zaun von Kiefernwald und Blütenwiese (areaborder.js), rundherum alle ~2,4 m;
+// frei bleiben der Ausgang im Süden und das Tor im Norden. Von drinnen aus kann man jeden Baum über den Zaun erreichen.
 const edgeMemo = {};
 export function areaEdge(id) {
   if (edgeMemo[id]) return edgeMemo[id];
-  const A = AREAS[id], W = A.w, D = A.d, out = [];
+  const A = AREAS[id], out = [];
   if (!A.cave) {
-    const rnd = lcg(id.length * 999 + 7);
-    for (let i = 0; i < 70; i++) {
-      const a = i / 70 * Math.PI * 2, r = 1 + rnd() * 0.6, rx = (W + 1.5) * r * Math.cos(a), rz = (D + 1.5) * r * Math.sin(a);
-      if (rz > D && Math.abs(rx) < 2.4) continue;
-      if (id !== 'wald' && i % 2) { out.push({ k: 'bush', x: rx * 0.9, z: rz * 0.9 }); continue; }
-      out.push({ k: id === 'wald' ? 'pine' : 'blossom', x: rx, z: rz, s: 1 + rnd() * 0.4, ry: rnd() * 6 });
+    const rnd = lcg(id.length * 999 + 7), W = A.w + 1.9, D = A.d + 1.9, pts = [];
+    for (let i = 0; i <= 14; i++) pts.push([-W + 2 * W * i / 14, -D, i], [-W + 2 * W * i / 14, D, i]);
+    for (let i = 1; i < 10; i++) pts.push([-W, -D + 2 * D * i / 10, i], [W, -D + 2 * D * i / 10, i]);
+    for (const [x, z, i] of pts) {
+      if (Math.abs(x) < 3.2 && Math.abs(z) === D) continue;
+      const px = x + (rnd() - 0.5) * 0.4, pz = z + (rnd() - 0.5) * 0.4;
+      if (id !== 'wald' && i % 2) { out.push({ k: 'bush', x: px, z: pz }); continue; }
+      out.push({ k: id === 'wald' ? 'pine' : 'blossom', x: px, z: pz, s: 1 + rnd() * 0.4, ry: rnd() * 6 });
     }
   }
   return (edgeMemo[id] = out);

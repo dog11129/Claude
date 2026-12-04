@@ -23,6 +23,7 @@ import { BAMBUS, CLUMPS } from './features/bamboo.js';
 import { MOOR, REEDS } from './features/moor.js';
 import { decorateArea9, updateArea9, picks9 } from './world-extra6.js';
 import { areaEdge, tripEdge, TROPIC_PALMS, STREET_TREES, decoTrees } from './decotrees.js';
+import { areaBorder } from './areaborder.js';
 
 function canvasTex(w, h, paint, rep) {
   const c = document.createElement('canvas');
@@ -195,8 +196,7 @@ function mushroom(kind) {
 }
 function buildArea(id) {
   const A = AREAS[id], g = new THREE.Group(), X = A.x, Z = A.z, W = A.w, D = A.d;
-  const stoneT = tex('floor_stein', (W * 2 + 18) / 2.2, (D * 2 + 18) / 2.2);
-  const floor = new THREE.Mesh(M.flat(W * 2 + 18, D * 2 + 18), new THREE.MeshLambertMaterial(A.cave ? { color: 0x8a7f9a, map: stoneT } : { color: A.ground, map: tex('grass', W + 9, D + 9) }));
+  const floor = new THREE.Mesh(M.flat(W * 2 + 18, D * 2 + 18), new THREE.MeshLambertMaterial(A.cave ? { color: 0x7a7090, map: tex('path', (W * 2 + 18) / 4, (D * 2 + 18) / 4) } : { color: A.ground, map: tex('grass', W + 9, D + 9) })); // Höhle: Kies statt Fliesen
   floor.rotation.x = -Math.PI / 2; floor.position.set(X, -0.02, Z); floor.receiveShadow = true; g.add(floor);
   // Weg: schlängelt sich vom Eingang (Süden) durch die Mitte bis zum Nordrand; in der Höhle führt er gerade zur Mitte
   const pp = [];
@@ -204,15 +204,9 @@ function buildArea(id) {
   g.add(M.ribbon([[pp, 1.12, A.cave ? 0x7a7088 : 0xf2deb0, A.cave ? 0x6a6078 : 0xe2c896, 0.012]])); // ein Band statt ~50 Scheiben
   const rnd = (i => () => ((i = Math.imul(i, 48271) % 2147483647) / 2147483647))(id.length * 999 + 7), occ = g.userData.occ = []; // Bäume, die durchsichtig werden, wenn sie die Figur verdecken
   if (A.cave) {
-    // Felswände rundherum, leuchtende Kristalle, ein kleiner See
+    // Felswand: areaborder.js · hier Kristalle an der Decke, Tropfsteine, Leuchtpilze, ein kleiner See
     const parts = [], glow = [];
-    for (let i = 0; i < 90; i++) {
-      const a = i / 90 * Math.PI * 2, rx = (W + 1.6) * Math.cos(a), rz = (D + 1.4) * Math.sin(a);
-      if (rz > D && Math.abs(rx) < 2.2) continue; // Ausgang
-      parts.push(M.ball(1.1 + rnd() * 0.9, rnd() < 0.5 ? 0x6e6478 : 0x7e748a, rx, 0.6 + rnd() * 1.4, rz, 1, 1.4 + rnd(), 1, 7));
-      if (i % 5 === 0) glow.push(M.cone(0.14, 0.7, [0xc9a8ff, 0x8fd4ff, 0xff9ad8][i % 3], rx * 0.93, 0.5 + rnd(), rz * 0.93, 5, (rnd() - 0.5) * 0.6, 0, (rnd() - 0.5) * 0.6));
-    }
-    for (let i = 0; i < 14; i++) glow.push(M.cone(0.06, 0.5 + rnd() * 0.5, 0xbfa8ff, (rnd() * 2 - 1) * W * 1.1, 2.6 + rnd(), (rnd() * 2 - 1) * D, 5, Math.PI));
+    for (let i = 0; i < 14; i++) glow.push(M.cone(0.06, 0.5 + rnd() * 0.5, 0xbfa8ff, (rnd() * 2 - 1) * (W - 1), 2.6 + rnd(), (rnd() * 2 - 1) * (D - 1), 5, Math.PI));
     // Tropfsteine und Leuchtpilze auf dem Boden
     for (let i = 0; i < 40; i++) {
       const x = (rnd() * 2 - 1) * (W - 0.5), z = (rnd() * 2 - 1) * (D - 0.5);
@@ -231,11 +225,12 @@ function buildArea(id) {
       parts.push(M.cyl(0.04, 0.05, 1.1, 0x45332f, sx + 1.1, 0.55, sz + 0.7, 6));
       glow.push(M.box(0.16, 0.2, 0.16, 0xffb04a, sx + 1.1, 1.2, sz + 0.7));
     }
-    g.add(bmv('zone13_cave_' + id, parts.map(q => (q.g.translate(X, 0, Z), q)), glow.map(q => (q.g.translate(X, 0, Z), q))));
+    g.add(bmv('zone31_cave_' + id, // neuer Name: das alte Blender-Modell (zone13_cave_) hat noch die runde Felswand
+      parts.map(q => (q.g.translate(X, 0, Z), q)), glow.map(q => (q.g.translate(X, 0, Z), q))));
     const lake = new THREE.Mesh(new THREE.CircleGeometry(CAVE_LAKE[2], 40), new THREE.MeshLambertMaterial({ color: 0x4f8fd8, transparent: true, opacity: 0.85, emissive: 0x16335a }));
     lake.rotation.x = -Math.PI / 2; lake.position.set(X + CAVE_LAKE[0], 0.02, Z + CAVE_LAKE[1]); g.add(lake);
   } else {
-    // Rand: dichter Wald bzw. Hecken mit Blumen
+    // Rand: Baumreihe hinter Zaun & Hecke (decotrees.js); Zaun, Felswand und Kulisse baut areaborder.js
     for (const e of areaEdge(id)) { // Baumring (decotrees.js) – die nahen Bäume kann man schütteln und hacken
       if (e.k === 'bush') { put(g, placeable('hortensie'), X + e.x, Z + e.z); continue; }
       const m = id === 'wald' ? (model('pine') || N.wild('tree', 'summer', 3)) : N.wild('tree', 'spring', 3);
@@ -258,6 +253,7 @@ function buildArea(id) {
   }
   g.userData.dyn = dyn;
   g.userData.lights = A.cave ? NODES[id].filter((n, i) => i % 3 === 0).map(n => [X + n.x, Z + n.z]) : [];
+  g.add(areaBorder(id)); // sichtbare Grenze statt unsichtbarer Wand
   decorateArea13(g, id, put); // Inselleben 13: Bach & Lichtung, Teich & Mühle, See & Kristalle
   decorateArea9(g, id); // Inselleben 9: Natur, Tiere, Bewohner, Ereignisse
   return g;

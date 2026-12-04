@@ -4,6 +4,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as M from './models.js';
 import { bmv } from './blend.js';
+import { placeBorder } from './areaborder.js';
 import * as E from './extras19.js';
 import { XROOMS, xroomOpen } from './features/home2.js';
 import { AREAS, NODES, pathX, areaBlock } from './areas.js';
@@ -73,7 +74,7 @@ function buildBucht() {
   parts.push(M.ball(0.26, 0xff8fab, -4.6, 0.26, 3.0), M.ball(0.262, 0xffffff, -4.6, 0.26, 3.0, 1, 1, 0.34), M.cone(0.4, 0.45, 0xe6cf9a, 3.4, 0.22, 2.6, 4, 0, PI / 4), M.cyl(0.14, 0.16, 0.3, 0xe6cf9a, 3.0, 0.15, 2.9, 7), M.cone(0.16, 0.2, 0xe6cf9a, 3.0, 0.4, 2.9, 7), M.box(0.02, 0.3, 0.02, 0x8a6a4a, 3.4, 0.6, 2.6), M.box(0.16, 0.1, 0.01, 0xe8707a, 3.48, 0.7, 2.6));
   for (const [x, z, c] of [[-10, -6.8, 0xffc9d6], [-1.5, -7.0, 0xffffff], [6.5, -7.1, 0xffe39a], [10, 4.2, 0xffc9d6], [-10.2, 5.2, 0xffffff], [2.2, 5.6, 0xf2a84a]]) parts.push(M.ball(0.1, c, x, 0.03, z, 1.2, 0.4, 1));
   for (const [x, z] of [[-1.3, 6.5], [1.3, 6.5], [-1.3, 2.4], [1.3, 2.4], [-8, 0.2], [8, 0.2], [-1.3, -2.4], [1.3, -2.4]]) lantern(x, z, parts, glow);
-  g.add(bmv('zone_bucht19', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))));
+  g.add(bmv('zone_bucht19', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))), placeBorder('bucht', P)); // Felsen & Seilzaun zeigen, wo die Bucht endet
   g.userData = { foam, cots: {}, lights: [[X, Z + 6.5], [X, Z + 2.4], [X - 8, Z + 0.2], [X + 8, Z + 0.2], [X, Z - 2.4]] };
   return g;
 }
@@ -130,7 +131,7 @@ function buildHang() {
   for (let z = P.d + 0.5; z <= P.d + 2.3; z += 0.46) parts.push(M.box(1.5, 0.07, 0.4, Math.round(z * 10) % 2 ? 0xc89a66 : 0xb88a58, 0, 0.14, z));
   for (const s of [-1, 1]) for (const z of [P.d + 0.9, P.d + 2.2]) parts.push(M.cyl(0.08, 0.09, 0.8, 0x8a6a4a, s * 0.8, 0.1, z, 7));
   for (const [x, z] of [[-1.5, 6.6], [1.5, 6.6], [-1.5, 0], [1.5, 0], [-1.5, -6.4], [1.5, -6.4]]) lantern(x, z, parts, glow);
-  g.add(bmv('zone_hang19', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))));
+  g.add(bmv('zone_hang19', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))), placeBorder('hang', P)); // Zaun auch an den Seiten
   // Früchte je Baum: sichtbar, solange heute noch nicht gepflückt wurde
   const fruits = E.TREES.map((T, i) => {
     const c = FRUIT_COL[T.fruit], m = bmv('hangfruit19_' + T.fruit, [[0.5, 1.3, 0.45], [-0.45, 1.55, 0.4], [0.15, 1.9, 0.5], [-0.2, 1.25, 0.62], [0.62, 1.7, -0.05], [-0.62, 1.4, -0.2]].map(([x, y, z]) => M.ball(0.11, c, x, y, z)));

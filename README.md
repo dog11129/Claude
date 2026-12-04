@@ -42,6 +42,13 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
+### 🌲 Schönere Insel-Erweiterungen mit sichtbaren Grenzen
+- **Keine unsichtbaren Wände mehr:** Genau dort, wo man nicht weiterkommt, steht jetzt etwas – im Kiefernwald ein Holzzaun mit Torpfosten und Laternen am Ausgang, auf der Blütenwiese ein weißer Lattenzaun mit Blütenhecke, in der Kristallhöhle eine Felswand mit Kristallen und Leuchtmoos am Fuß. Am Sonnenhang hat der Lattenzaun jetzt auch links und rechts eine Hecke, die Sonnenbucht wird seitlich von Felsen eingerahmt und hat im Süden einen Seilzaun mit Dünengras.
+- **Kulisse statt leerer Fläche:** Hinter dem Zaun wächst dichter Wald in drei Reihen bzw. ein Blütenhain; die Höhle ist ringsum von Fels umschlossen (kein Himmel mehr hinter der Wand), der Boden ist Kies statt Fliesen. Zur Kamera hin bleibt alles niedrig, damit man immer hineinsieht.
+- **Saum am Rand:** Gräser, Blümchen und Kiesel innen am Zaun, Unterholz mit Farnen und Fliegenpilzen dahinter.
+- Die Randbäume stehen jetzt als Reihe hinter dem Zaun – man kann sie weiterhin über den Zaun schütteln und mit der Axt hacken.
+- Zaun, Hecke, Felsen und Kulisse sind je Ort ein einziges Netz: gleich viele Zeichenaufrufe wie vorher (auf der Wiese sogar weniger).
+
 ### 🛒 Laden nach Zimmern, Suche, große Truhe & mehr Automatik
 - **🔍 Suchleiste in den Läden:** Krämerladen, Möbelhaus, Gärtnerei, Kuriositäten, Saisonkatalog, Taschen & Verkauf und alle anderen langen Listen mit Preisen haben oben ein Suchfeld. Groß/klein und ä/ae sind egal. Im Krämerladen sucht es über alle Reiter auf einmal (z. B. „lampe“ zeigt alle Lampen, „apfel“ den Apfelbaum); ein Reiter antippen beendet die Suche.
 - **🏠 Möbel nach Zimmern:** Der Möbel-Reiter startet mit großen Bildern: Wohnzimmer, Schlafzimmer, Küche & Essen, Bad, Kinderzimmer, Arbeiten & Hobby, Pflanzen & Wintergarten, Lampen, Wand, Teppiche, Deko – antippen zeigt alles für dieses Zimmer. Darunter: Tapete & Boden, Zum Abstellen, Mit Abstellfläche und die Serien. Die Startseite lädt damit statt über 1000 Karten nur 15 Bilder.
