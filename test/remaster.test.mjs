@@ -84,7 +84,7 @@ test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbau
 
 test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => {
   const names = new Set(roots(glb('world2')));
-  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_bambus', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone13_cave_hoehle', 'zone9_deer',
+  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_bambus', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone9_deer',
     'zone_depth_0', 'gate_wald', 'gate_wald_open', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest', 'bambus_clump_0_cut']) assert.ok(names.has(n), n);
   const pre = ['zone_', 'zone13_', 'zone9_', 'fair_', 'gate_', 'ride_', 'wild_', 'moor_', 'bambus_', 'graft_', 'move_box', 'fish_bobber', 'eiernest_nest'];
   for (const n of names) assert.ok(pre.some(p => n.startsWith(p)), n);
@@ -93,9 +93,9 @@ test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => 
 test('Welt-Stücke aus Inselleben 19–23 (world3.glb): Bucht, Hang, Häuschen, Betriebe, Inseltrubel, alle Stufen der Blüteninsel', async () => {
   const names = new Set(roots(glb('world3'))), E19 = await import('../src/extras19.js'), E22 = await import('../src/extras22.js');
   assert.ok(JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')).includes('world3'));
-  for (const n of ['zone_bucht19', 'zone_hang19', 'drift20', 'bunting20', 'picknick20', 'musik20', 'areadeko19_wald']) assert.ok(names.has(n), n);
+  for (const n of ['zone_bucht19', 'zone_hang19', 'drift20', 'bunting20', 'picknick20', 'musik20']) assert.ok(names.has(n), n); // Höhle und Randdeko stehen seit Inselleben 31 in world5
   for (const c of E19.COTS) for (const b of [0, 1]) assert.ok(names.has(`cot19_${c.id}_${b}`), c.id + b);
-  for (let lv = 0; lv <= 3; lv++) assert.ok(names.has('betrieb19_wald_' + lv), 'wald' + lv); // Stufe 4–5 baut bis zum nächsten Blender-Lauf der Code
+  for (let lv = 0; lv <= 3; lv++) assert.ok(names.has('betrieb19_wald_' + lv), 'wald' + lv); // Stufe 4–5 in world6
   for (let st = 1; st <= E22.STAGES.length; st++) assert.ok(names.has('bluete22_' + st), 'Blüteninsel ' + st);
 });
 
@@ -114,6 +114,11 @@ test('Nachbau vom 04.12.2026: Gemüse, Pokale und Welt-Stücke kommen aus place7
   for (const id of ['angelpokal', 'kaeferpokal', 'futterautomat']) assert.ok(place.has(id), id);
   for (let i = 24; i < 44; i++) assert.ok(world.has('zone_ore_' + i), 'zone_ore_' + i);
   for (const n of ['betrieb19_wald_5', 'betrieb19_hoehle_4', 'ride_surfboard', 'zone_digmark', 'zone_dream']) assert.ok(world.has(n), n);
+});
+
+test('Pakete schleppen keine ersetzten Modelle mit (sonst: python3 tools/prune-packs.py)', () => {
+  const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')), seen = new Map();
+  for (const p of packs) for (const n of roots(glb(p))) { assert.ok(!seen.has(n), `${n} steht in ${seen.get(n)} und ${p}`); seen.set(n, p); }
 });
 
 test('Figuren: alle Nachbarn, Besucher und Hüte haben Blender-Teile', async () => {

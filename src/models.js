@@ -44,25 +44,49 @@ export const disc = (r, seg = 48, step = 1.5) => new THREE.RingGeometry(0, r, se
 // xz: nur waagrechte Ausdehnung zählt (senkrechte Wände brauchen keine Unterteilung); m: Matrix für die Längenmessung
 export function fine(geo, max = 1.5, xz = false, m = null, flatOnly = false) {
   const src = geo.index ? geo.toNonIndexed() : geo, names = ['position', ...Object.keys(src.attributes).filter(n => n !== 'position')];
-  const A = names.map(n => src.attributes[n]), size = A.map(a => a.itemSize), out = A.map(() => []);
-  const get = (a, i, k) => [a.getX, a.getY, a.getZ, a.getW][k].call(a, i);
-  const vert = i => A.map((a, j) => Array.from({ length: size[j] }, (_, k) => get(a, i, k)));
-  const P = new THREE.Vector3(), Q = new THREE.Vector3(), R = new THREE.Vector3();
-  const lying = t => { P.fromArray(t[0][0]); Q.fromArray(t[1][0]); R.fromArray(t[2][0]); if (m) { P.applyMatrix4(m); Q.applyMatrix4(m); R.applyMatrix4(m); } return Math.abs(Q.sub(P).cross(R.sub(P)).normalize().y) >= 0.6; };
-  const len = (a, b) => { P.fromArray(a[0]); Q.fromArray(b[0]); if (m) { P.applyMatrix4(m); Q.applyMatrix4(m); } return xz ? Math.hypot(P.x - Q.x, P.z - Q.z) : P.distanceTo(Q); };
-  const mid = (a, b) => a.map((v, j) => v.map((x, k) => (x + b[j][k]) / 2));
-  const stack = [];
-  for (let i = 0; i + 2 < A[0].count; i += 3) stack.push([vert(i), vert(i + 1), vert(i + 2)]);
+  const A = names.map(n => src.attributes[n]), size = A.map(a => a.itemSize), S = size.reduce((s, x) => s + x, 0), n0 = A[0].count;
+  // Alle Eckpunkte (sämtliche Attribute hintereinander) in einem Vorrat, dazu ihre Lage nach m – ohne Zwischen-Objekte
+  let pool = new Float64Array(Math.max(16, n0 * 2) * S), wp = new Float64Array(pool.length / S * 3), nv = 0;
+  const P = new THREE.Vector3(), Q = new THREE.Vector3(), R = new THREE.Vector3(), GET = ['getX', 'getY', 'getZ', 'getW'];
+  const place = v => { P.set(pool[v * S], pool[v * S + 1], pool[v * S + 2]); if (m) P.applyMatrix4(m); wp[v * 3] = P.x; wp[v * 3 + 1] = P.y; wp[v * 3 + 2] = P.z; };
+  let o = 0;
+  for (; nv < n0; nv++) {
+    for (let j = 0; j < A.length; j++) {
+      const a = A[j], sz = size[j];
+      if (a.isInterleavedBufferAttribute || a.normalized) for (let k = 0; k < sz; k++) pool[o++] = a[GET[k]](nv);
+      else for (let k = 0, arr = a.array, b = nv * sz; k < sz; k++) pool[o++] = arr[b + k];
+    }
+    place(nv);
+  }
+  const at = (V, v) => V.set(wp[v * 3], wp[v * 3 + 1], wp[v * 3 + 2]);
+  const len = (a, b) => { at(P, a); at(Q, b); return xz ? Math.hypot(P.x - Q.x, P.z - Q.z) : P.distanceTo(Q); };
+  const lying = (a, b, c) => { at(P, a); at(Q, b); at(R, c); return Math.abs(Q.sub(P).cross(R.sub(P)).normalize().y) >= 0.6; };
+  const mid = (a, b) => {
+    if ((nv + 1) * S > pool.length) { const p = new Float64Array(pool.length * 2); p.set(pool); pool = p; const w = new Float64Array(wp.length * 2); w.set(wp); wp = w; }
+    for (let c = 0; c < S; c++) pool[nv * S + c] = (pool[a * S + c] + pool[b * S + c]) / 2;
+    place(nv);
+    return nv++;
+  };
+  const stack = [], done = [];
+  for (let i = 0; i + 2 < n0; i += 3) stack.push(i, i + 1, i + 2);
   let guard = 400000;
   while (stack.length && guard-- > 0) {
-    const t = stack.pop(), e = [len(t[0], t[1]), len(t[1], t[2]), len(t[2], t[0])], k = e.indexOf(Math.max(...e));
-    if (e[k] <= max || (flatOnly && !lying(t))) { for (const v of t) v.forEach((x, j) => out[j].push(...x)); continue; }
-    const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], ab = mid(a, b);
-    stack.push([a, ab, c], [ab, b, c]);
+    const t2 = stack.pop(), t1 = stack.pop(), t0 = stack.pop();
+    const e0 = len(t0, t1), e1 = len(t1, t2), e2 = len(t2, t0), mx = Math.max(e0, e1, e2);
+    if (mx <= max || (flatOnly && !lying(t0, t1, t2))) { done.push(t0, t1, t2); continue; }
+    // längste Kante a–b halbieren (bei Gleichstand die erste)
+    const [a, b, c] = e0 === mx ? [t0, t1, t2] : e1 === mx ? [t1, t2, t0] : [t2, t0, t1], ab = mid(a, b);
+    stack.push(a, ab, c, ab, b, c);
   }
-  for (const t of stack) for (const v of t) v.forEach((x, j) => out[j].push(...x));
+  for (const v of stack) done.push(v);
   const g = new THREE.BufferGeometry();
-  names.forEach((n, j) => g.setAttribute(n, new THREE.Float32BufferAttribute(out[j], size[j])));
+  let off = 0;
+  names.forEach((n, j) => {
+    const sz = size[j], arr = new Float32Array(done.length * sz);
+    for (let i = 0; i < done.length; i++) for (let k = 0; k < sz; k++) arr[i * sz + k] = pool[done[i] * S + off + k];
+    g.setAttribute(n, new THREE.BufferAttribute(arr, sz));
+    off += sz;
+  });
   if (g.attributes.normal) { const nr = g.attributes.normal; for (let i = 0; i < nr.count; i++) { P.fromBufferAttribute(nr, i).normalize(); nr.setXYZ(i, P.x, P.y, P.z); } }
   g.computeBoundingSphere();
   return g;
