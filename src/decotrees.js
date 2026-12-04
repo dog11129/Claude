@@ -14,9 +14,9 @@ export function areaEdge(id) {
   if (edgeMemo[id]) return edgeMemo[id];
   const A = AREAS[id], out = [];
   if (!A.cave) {
-    const rnd = lcg(id.length * 999 + 7), W = A.w + 1.9, D = A.d + 1.9, pts = [];
-    for (let i = 0; i <= 14; i++) pts.push([-W + 2 * W * i / 14, -D, i], [-W + 2 * W * i / 14, D, i]);
-    for (let i = 1; i < 10; i++) pts.push([-W, -D + 2 * D * i / 10, i], [W, -D + 2 * D * i / 10, i]);
+    const rnd = lcg(id.length * 999 + 7), W = A.w + 1.9, D = A.d + 1.9, nx = Math.round(W / 1.2), nz = Math.round(D / 1.25), pts = [];
+    for (let i = 0; i <= nx; i++) pts.push([-W + 2 * W * i / nx, -D, i], [-W + 2 * W * i / nx, D, i]);
+    for (let i = 1; i < nz; i++) pts.push([-W, -D + 2 * D * i / nz, i], [W, -D + 2 * D * i / nz, i]);
     for (const [x, z, i] of pts) {
       if (Math.abs(x) < 3.2 && Math.abs(z) === D) continue;
       const px = x + (rnd() - 0.5) * 0.4, pz = z + (rnd() - 0.5) * 0.4;

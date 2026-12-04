@@ -180,7 +180,7 @@ export function updateArea9(world, s, id, t, g) {
     if (sunny && Math.random() < 0.06) world.burst(tg.x + (Math.random() - 0.5) * 14, tg.z + (Math.random() - 0.5) * 10, 'petal', 2.5); // Pusteblumen-Flusen
   } else {
     U.fall.material.opacity = 0.5 + Math.sin(t * 6) * 0.08;
-    if (Math.random() < 0.2) world.burst(X - A.w + 2.0, Z - A.d + 1.3, 'splash', 0.05);
+    if (Math.random() < 0.2) world.burst(X + CAVE_LAKE[0] - 1.4, Z + CAVE_LAKE[1] - 1.7, 'splash', 0.05); // unter dem Wasserfall
     if (Math.random() < 0.03) world.burst(X + (Math.random() * 2 - 1) * (A.w - 1), Z + (Math.random() * 2 - 1) * (A.d - 1), 'drop', 2.6);
     U.bats.forEach((m, i) => { const p = m.userData.p, a = t * (0.7 + (i % 3) * 0.15) + p; m.position.set(X + Math.cos(a) * (3 + i % 3 * 1.5), 3.2 + Math.sin(t * 2 + p) * 0.4, Z + Math.sin(a) * (2 + i % 2)); m.rotation.y = -a; m.userData.wings.forEach((w, k) => { w.rotation.x = (k ? 1 : -1) * Math.sin(t * 18 + p) * 0.7; }); });
     const lit = world.chime9 && world.chime9.until > world.time ? world.chime9.i : -1;

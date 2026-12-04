@@ -835,15 +835,15 @@ ITEMS.goldbluete = { name: 'Goldene Blüte', icon: '🌼', sell: 1800, cat: 'mis
 // Inselleben 24 „Inselzauber“: je Insel-Erweiterung fünf versteckte Entdeckungen (Entdeckerbuch, extras24.js)
 // [id, Name, Icon, Verkaufspreis, Ort, x, z (lokal), wann (any|night|morning|evening|sun|rain), ab Level (Blüteninsel: ab Ausbaustufe), Hinweis]
 export const DISC24 = [
-  ['mondpilz', 'Mondpilz', '🍄', 450, 'wald', -12, -8, 'night', 1, 'Leuchtet nur nachts – ganz hinten links zwischen alten Wurzeln.'],
+  ['mondpilz', 'Mondpilz', '🍄', 450, 'wald', -17, -11, 'night', 1, 'Leuchtet nur nachts – ganz hinten links zwischen alten Wurzeln.'],
   ['hufeisen', 'Altes Hufeisen', '🧲', 380, 'wald', -4, -7, 'any', 1, 'Am Bach hat vor langer Zeit jemand etwas verloren.'],
-  ['harzherz', 'Harz-Herz', '🧡', 520, 'wald', 13, 6, 'sun', 1, 'Wenn die Sonne warm auf die Rinde scheint, tropft am rechten Waldrand etwas Goldenes.'],
+  ['harzherz', 'Harz-Herz', '🧡', 520, 'wald', 17, 5, 'sun', 1, 'Wenn die Sonne warm auf die Rinde scheint, tropft am rechten Waldrand etwas Goldenes.'],
   ['feenglocke', 'Feenglöckchen', '🔔', 1500, 'wald', -9, 4, 'morning', 20, 'Am frühen Morgen klingelt es leise links neben dem Weg.'],
-  ['liebesbrief', 'Alter Liebesbrief', '💌', 3000, 'wald', 6, -9, 'evening', 35, 'Am Abend, ganz hinten im Wald, in einem hohlen Stamm.'],
-  ['regenbogenfeder', 'Regenbogenfeder', '🪶', 500, 'wiese', -13, -9, 'rain', 1, 'Nur bei Regen oder Schnee – hinten links, weit hinter dem Teich.'],
+  ['liebesbrief', 'Alter Liebesbrief', '💌', 3000, 'wald', 6, -13, 'evening', 35, 'Am Abend, ganz hinten im Wald, in einem hohlen Stamm.'],
+  ['regenbogenfeder', 'Regenbogenfeder', '🪶', 500, 'wiese', -17, -12, 'rain', 1, 'Nur bei Regen oder Schnee – hinten links, weit hinter dem Teich.'],
   ['tauperle', 'Tauperle', '💧', 420, 'wiese', -6, -3, 'morning', 1, 'Morgens glitzert es zwischen Teich und Weg.'],
   ['muehlenmuenze', 'Mühlenmünze', '🪙', 380, 'wiese', 13, -9, 'any', 1, 'Der Müller hat hinter seiner Mühle einmal etwas fallen lassen.'],
-  ['goldklee', 'Goldenes Kleeblatt', '🍀', 1500, 'wiese', 12, 9, 'sun', 20, 'Bei Sonnenschein, vorne rechts in der Ecke der Wiese.'],
+  ['goldklee', 'Goldenes Kleeblatt', '🍀', 1500, 'wiese', 17, 12, 'sun', 20, 'Bei Sonnenschein, vorne rechts in der Ecke der Wiese.'],
   ['gluehglas', 'Glühwürmchenglas', '🫙', 3000, 'wiese', -12, 2, 'night', 35, 'Nachts leuchtet es links mitten in der Wiese.'],
   ['kristallschnecke', 'Kristallschnecke', '🐌', 450, 'hoehle', 16, -11, 'any', 1, 'Ganz hinten rechts kriecht etwas Funkelndes die Wand hinauf.'],
   ['hoehlenbild', 'Höhlenbild-Scherbe', '🖼️', 420, 'hoehle', -17, 3, 'morning', 1, 'Morgens fällt Licht durch eine Spalte links an der Wand.'],

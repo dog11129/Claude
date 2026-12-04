@@ -42,6 +42,14 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 
 **Neu aus Blender (01.12.2026):** Alle Möbel, Deko-Stücke, Gegenstände und Icons aus Inselleben 16–23 (rund 170 Stücke), die sechs Läden der Neuen Gasse in allen Stufen, Sonnenbucht, Sonnenhang, Ferienhäuschen, Betriebe, die Blüteninsel in allen fünf Stufen und die acht Tapeten und Böden aus dem Farbenladen sind jetzt richtig modelliert bzw. als Textur gemalt – mit runden Kanten und weichen Schatten wie der Rest der Insel (siehe `ART.md`).
 
+### 🌳 Größerer Wald, größere Wiese, Moor und Bambushain mit Grenzen
+- **Kiefernwald und Blütenwiese sind größer:** 41 × 31 statt 31 × 23 Felder. Alles Bisherige steht am gewohnten Platz, im neuen Randbereich kommen je 30 Stellen dazu – im Wald 12 Kiefern, 10 Pilze, 5 Beerensträucher und 3 Fundstellen, auf der Wiese 2 Bienenstöcke, 14 Blumen, 5 Beerensträucher und 3 Fundstellen. Entdeckungen „ganz hinten“ oder „in der Ecke“ liegen jetzt am neuen Rand.
+- **Mehr los auf dem Boden:** Im Wald Moosflecken, Waldboden, Laubhäufchen, Farne und bemooste Steine; auf der Wiese hellere Grasflecken, Kleeinseln mit Blüten und bunte Blumengrüppchen. Weg, Bach und Teich bleiben frei.
+- **Seerosenmoor:** Knüppelzaun mit Rohrkolben genau an der Grenze, dahinter Büsche, Birken und Fichten. **Bambushain:** Bambuszaun auch an den Seiten und hinten, dahinter eine dichte Bambuswand, vorne niedrige Farne.
+- **🌙 Torlaternen am Waldausgang** leuchten nachts. Die **Schmelzhütte** steht wieder an ihrem alten Platz in der Höhle.
+- **Grafik „Niedrig“:** Die hinteren Baumreihen und die kleinen Pflanzen am Boden fallen weg – nur Zaun, erste Baumreihe und flache Flecken bleiben.
+- **Blender:** Höhle, Grenzen und Randdeko der gewachsenen Gebiete gibt es als neue Blender-Fassung (world5).
+
 ### 🌲 Schönere Insel-Erweiterungen mit sichtbaren Grenzen
 - **Keine unsichtbaren Wände mehr:** Genau dort, wo man nicht weiterkommt, steht jetzt etwas – im Kiefernwald ein Holzzaun mit Torpfosten und Laternen am Ausgang, auf der Blütenwiese ein weißer Lattenzaun mit Blütenhecke, in der Kristallhöhle eine Felswand mit Kristallen und Leuchtmoos am Fuß. Am Sonnenhang hat der Lattenzaun jetzt auch links und rechts eine Hecke, die Sonnenbucht wird seitlich von Felsen eingerahmt und hat im Süden einen Seilzaun mit Dünengras.
 - **Kulisse statt leerer Fläche:** Hinter dem Zaun wächst dichter Wald in drei Reihen bzw. ein Blütenhain; die Höhle ist ringsum von Fels umschlossen (kein Himmel mehr hinter der Wand), der Boden ist Kies statt Fliesen. Zur Kamera hin bleibt alles niedrig, damit man immer hineinsieht.

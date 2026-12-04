@@ -9,6 +9,7 @@ import { ITEMS, NPC_IDS } from './data.js';
 import { AREAS } from './areas.js';
 import { zoneOf, seasonOf } from './state.js';
 import { MOOR_BIRCHES } from './decotrees.js';
+import { placeBorder } from './areaborder.js';
 
 const at = (q, X, Z) => (q.g.translate(X, 0, Z), q);
 const hour = s => 6 + s.dayTime * 18;
@@ -39,7 +40,7 @@ function buildMoor() {
   parts.push(...[-1.4, 1.4].map(x => M.cyl(0.1, 0.12, 2.2, 0x7a5432, x, 1.1, E.MOOR.d + 0.6, 6)), M.box(3.1, 0.4, 0.12, 0xa07448, 0, 2.15, E.MOOR.d + 0.6));
   // Laternen am Steg
   for (const z of [E.MOOR.d - 1.5, P.z + P.rz + 1.3, P.z - P.rz - 1.3]) for (const x of [-1.05, 1.05]) { parts.push(M.cyl(0.04, 0.04, 1.2, 0x5a4a3a, x, 0.6, z, 6), M.box(0.2, 0.05, 0.2, 0x3a2a1a, x, 1.42, z)); glow.push(M.box(0.15, 0.2, 0.15, 0xffd890, x, 1.3, z)); }
-  g.add(bmv('zone_moor', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))));
+  g.add(bmv('zone_moor', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))), placeBorder('moor', E.MOOR)); // sichtbare Grenze (Inselleben 31)
   // bewegliche Teile
   const pads = E.LILIES.map(([x, z], i) => { const m = bm('moor_pad_' + i, [M.cyl(0.42, 0.42, 0.03, 0x4f9a3c, 0, 0, 0, 14), M.box(0.3, 0.035, 0.06, 0x4f8f90, 0.22, 0, 0, i)], [], false); m.position.set(X + x, 0.05, Z + z); m.rotation.y = i * 1.3; g.add(m); return m; });
   const blooms = E.LILIES.map(([x, z]) => { const m = bm('moor_bloom', [...Array.from({ length: 8 }, (_, k) => M.ball(0.09, k % 2 ? 0xffb7d0 : 0xffd8e6, Math.cos(k / 8 * Math.PI * 2) * 0.1, 0.06, Math.sin(k / 8 * Math.PI * 2) * 0.1, 1, 0.5, 1.6)), M.ball(0.05, 0xffe27a, 0, 0.1, 0)], [], false); m.position.set(X + x + 0.12, 0.06, Z + z - 0.05); g.add(m); return m; });
@@ -117,7 +118,7 @@ function buildBambus() {
   parts.push(M.box(E.BAMBUS.w * 2 + 1.6, 0.04, 0.04, 0x6a8a3a, 0, 0.7, E.BAMBUS.d + 0.8));
   parts.push(...[-1.3, 1.3].map(x => M.cyl(0.13, 0.15, 2.6, 0xc8503a, x, 1.3, E.BAMBUS.d + 0.8, 8)), M.box(3.6, 0.2, 0.26, 0x3a2a2a, 0, 2.7, E.BAMBUS.d + 0.8), M.box(3.0, 0.14, 0.18, 0xc8503a, 0, 2.3, E.BAMBUS.d + 0.8));
   for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; parts.push(...bambooClump(Math.cos(a) * (E.BAMBUS.w + 3), Math.sin(a) * (E.BAMBUS.d + 3), 5, i, false)); }
-  g.add(bmv('zone_bambus', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))));
+  g.add(bmv('zone_bambus', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))), placeBorder('bambus', E.BAMBUS));
   const pipe = bm('bambus_pipe', [M.cyl(0.06, 0.06, 1.0, 0x8fbf5a, 0, 0, 0, 7, 0, 0, Math.PI / 2), M.cyl(0.03, 0.03, 0.3, 0x6a4a2a, 0, -0.15, 0, 5)]);
   pipe.position.set(X + fx - 0.2, 0.62, Z + fz - 0.4); g.add(pipe);
   const host = makeNpc('wanda'); host.position.set(X + T.x + 1.2, 0, Z + T.z + T.d + 0.9); host.rotation.y = 0.3; g.add(host);

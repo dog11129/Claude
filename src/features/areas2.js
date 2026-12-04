@@ -2,7 +2,7 @@
 // die es nur dort gibt. Ein Bewohner pro Gebiet (Eule Oskar, Hummel Hilde, Maulwurf Grubi) tauscht sie gegen eigene
 // Möbel und Deko. Dazu Ereignisse: weißer Hirsch am Morgen, Pilzkreis in der Nacht, Schmetterlingstanz, Kristallklang.
 import { ITEMS } from '../data.js';
-import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z, OBJ24 } from '../areas.js';
+import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z, OBJ24, sizeWas } from '../areas.js';
 import * as X from '../extras.js';
 import { hour } from './util.js';
 import { areaTreesInside } from '../decotrees.js';
@@ -34,8 +34,8 @@ export const STAG_AT = [1.6, -1.4], RING_AT = [-7, -1], SWARM_AT = [4, -4.6];
 export const CHIME_STONE = [-5, 2], CHIME_CRYSTALS = [[-7, 3], [-5, 5], [-3, 3]];
 export const CHIME_LEN = 4;
 // Sitzplätze: umgefallene Baumstämme im Wald, die Schaukel am alten Baum auf der Wiese
-export const LOGS9 = [[-AREAS.wald.w + 0.8, 2.5, 0.3], [AREAS.wald.w - 0.9, -3.2, -0.5]];
-export const SWING9 = [-AREAS.wiese.w - 0.25, -AREAS.wiese.d + 4];
+export const LOGS9 = [[-sizeWas('wald')[0] + 0.8, 2.5, 0.3], [sizeWas('wald')[0] - 0.9, -3.2, -0.5]]; // am alten Rand – sie bleiben liegen
+export const SWING9 = [-sizeWas('wiese')[0] - 0.25, -sizeWas('wiese')[1] + 4];
 // feste Dinge, an denen man nicht durchlaufen kann
 const SOLID9 = { wald: [CREATURES.wald.at], wiese: [CREATURES.wiese.at], hoehle: [CREATURES.hoehle.at, CHIME_STONE, ...CHIME_CRYSTALS] };
 export const blockedArea9 = (id, tx, tz) => !!SOLID9[id]?.some(([x, z]) => x === tx && z === tz);
@@ -60,8 +60,8 @@ for (const [id, A] of Object.entries(AREAS)) {
   const busy = busyOf(id, A), ok = (x, z) => Math.abs(x - pathX(id, z)) > 2.6 && !(id === 'wald' && Math.abs(z - BROOK_Z(x)) < 2.8) && !areaBlock(id, x, z, 2.2)
     && !KEEP[id].some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8) && !busy.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 2.7)
     && !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < (['pine', 'ore', 'hive'].includes(n.kind) ? 2.4 : 1.9));
-  const x1 = A.cave ? A.w - 6 : A.w - 3, z1 = A.cave ? A.d - 6 : A.d - 3; // in der Höhle weiter innen: am Rand verdecken die Wandfelsen die Sicht
-  search: for (let z = z1; z >= -A.d + 3; z--) for (let x = x1; x >= -x1; x--) if (ok(x, z)) { WORKS[id] = [x, z]; break search; }
+  const [w, d] = sizeWas(id), x1 = A.cave ? w - 6 : w - 3, z1 = A.cave ? d - 6 : d - 3; // in der Höhle weiter innen: am Rand verdecken die Wandfelsen die Sicht
+  search: for (let z = z1; z >= -d + 3; z--) for (let x = x1; x >= -x1; x--) if (ok(x, z)) { WORKS[id] = [x, z]; break search; }
   WORKS[id] ||= [A.w - 3, A.d - 3];
 }
 export const SPOTS9 = {};

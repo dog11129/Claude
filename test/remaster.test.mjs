@@ -99,6 +99,13 @@ test('Welt-Stücke aus Inselleben 19–23 (world3.glb): Bucht, Hang, Häuschen, 
   for (let st = 1; st <= E22.STAGES.length; st++) assert.ok(names.has('bluete22_' + st), 'Blüteninsel ' + st);
 });
 
+test('Grenzen und gewachsene Gebiete aus Inselleben 31 (world5.glb) ersetzen die alten Fassungen', () => {
+  const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')), names = new Set(roots(glb('world5')));
+  assert.ok(packs.indexOf('world5') > packs.indexOf('world3'), 'hinter world2/world3, damit es die alten Fassungen ersetzt');
+  for (const id of ['wald', 'wiese', 'hoehle', 'hang', 'bucht', 'moor', 'bambus']) assert.ok(names.has('zone31_border_' + id), id);
+  for (const n of ['zone31_far_wald', 'zone31_far_wiese', 'zone13_cave_hoehle', 'zone13_extra_hoehle', 'zone13_decor_hoehle', 'areadeko19_hoehle', 'zone13_extra_wald', 'zone13_decor_wiese', 'areadeko19_wald', 'areadeko19_wiese']) assert.ok(names.has(n), n);
+});
+
 test('Figuren: alle Nachbarn, Besucher und Hüte haben Blender-Teile', async () => {
   const N = await import('../src/npc.js'), A = await import('../src/avatar.js');
   const names = new Set(roots(glb('characters')));

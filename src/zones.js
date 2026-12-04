@@ -252,7 +252,8 @@ function buildArea(id) {
   }
   g.userData.dyn = dyn;
   g.userData.lights = A.cave ? NODES[id].filter((n, i) => i % 3 === 0).map(n => [X + n.x, Z + n.z]) : [];
-  g.add(areaBorder(id)); // sichtbare Grenze statt unsichtbarer Wand
+  const border = areaBorder(id); // sichtbare Grenze statt unsichtbarer Wand
+  g.add(border); g.userData.lights.push(...border.userData.lights); g.userData.far = border.userData.far;
   decorateArea13(g, id, put); // Inselleben 13: Bach & Lichtung, Teich & Mühle, See & Kristalle
   decorateArea9(g, id); // Inselleben 9: Natur, Tiere, Bewohner, Ereignisse
   return g;
@@ -588,6 +589,7 @@ export class Zones {
     let here = null;
     if (where === 'area') { let bd = Infinity; for (const [id, A] of Object.entries(AREAS)) { const d = Math.abs(target.z - A.z); if (d < bd) { bd = d; here = id; } } }
     for (const id of Object.keys(AREAS)) if (this.areas[id]) this.areas[id].visible = id === here;
+    const far = this.areas[here]?.userData.far; if (far) far.visible = world.quality !== 'low'; // hintere Baumreihen nur ab „Mittel“
     if (!where) {
       this.syncGates(world, s);
       for (const [id, A] of Object.entries(AREAS)) if (Math.hypot(A.gate[0] - target.x, A.gate[1] - target.z) < 9) world.tag('gate' + id, `${A.icon} ${A.name}${s.areas?.[id] ? '' : ' · 🔒'}`, A.gate[0], 2.6, A.gate[1], 'name npc');

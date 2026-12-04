@@ -5,12 +5,12 @@ import { rng } from './island.js';
 
 export const AREAS = {
   wald: {
-    name: 'Kiefernwald', icon: '🌲', x: -300, z: 0, w: 15, d: 11, lvl: 4, cost: 18000, mats: { holz: 30, stein: 10 },
+    name: 'Kiefernwald', icon: '🌲', x: -300, z: 0, w: 20, d: 15, lvl: 4, cost: 18000, mats: { holz: 30, stein: 10 },
     gate: [-17, -15], gateName: 'Waldtreppe', ground: 0x6fb556,
     desc: 'Eine Treppe hinauf aufs Klippenplateau: ein großer Wald mit Bach und Lichtung, hohen Kiefern (Harz & Zapfen), Pilzen, Blaubeeren und alten Baumstümpfen.',
   },
   wiese: {
-    name: 'Blütenwiese', icon: '🌼', x: -300, z: 70, w: 15, d: 11, lvl: 5, cost: 25000, mats: { holz: 20, stein: 20 },
+    name: 'Blütenwiese', icon: '🌼', x: -300, z: 70, w: 20, d: 15, lvl: 5, cost: 25000, mats: { holz: 20, stein: 20 },
     gate: [15, 6], gateName: 'Blumentor', ground: 0x8fd067,
     desc: 'Eine weite, bunte Wiese hinter dem Blumentor: Windmühle, Seerosenteich, Bienenstöcke mit Honig, Himbeeren, Kleefelder und seltene Wiesenblumen.',
   },
@@ -21,10 +21,19 @@ export const AREAS = {
   },
 };
 export const AREA_IDS = Object.keys(AREAS);
+// Inselleben 31: die Gebiete sind gewachsen. Alles, was schon da war, bleibt an seinem Platz (Stände, Fundstellen, Nachbarn
+// sind darum herum gesetzt); neue Knoten kommen nur in den neuen Rand
+const GROWN = {
+  wald: { was: [15, 11], more: [['pine', 12], ['spot', 3], ['mush', 10], ['berry', 5]] },
+  wiese: { was: [15, 11], more: [['hive', 2], ['spot', 3], ['bloom', 14], ['berry', 5]] },
+  hoehle: { was: [13, 9], more: [['ore', 20], ['spot', 4]] },
+};
+export const sizeWas = id => GROWN[id]?.was || [AREAS[id].w, AREAS[id].d]; // Größe vor dem Wachsen (Betriebe, Weg)
 
 // ---------- Inselleben 13: die Gebiete neu gebaut – größer, mit geschwungenem Weg, Bach, Teich, Mühle und See ----------
 // Der Weg schlängelt sich vom Eingang (Süden) durch die Mitte bis zum Nordrand; in der Höhle führt er gerade hinein.
-export const pathX = (id, lz) => (AREAS[id].cave ? 0 : (id === 'wald' ? 2.4 : -2.2) * Math.sin((AREAS[id].d - lz) / (2 * AREAS[id].d) * Math.PI * 2));
+// Seit die Gebiete gewachsen sind, läuft der Weg im neuen Rand gerade zum Eingang bzw. zum Tor im Norden.
+export const pathX = (id, lz) => { const d = sizeWas(id)[1]; return AREAS[id].cave || Math.abs(lz) > d ? 0 : (id === 'wald' ? 2.4 : -2.2) * Math.sin((d - lz) / (2 * d) * Math.PI * 2); };
 export const BROOK_Z = x => -5.2 + Math.sin(x * 0.45) * 1.1;                 // Bach im Kiefernwald (zum Durchwaten)
 export const POND = [-9.5, -5.5, 2.3], MILL = [10.5, -7.5, 1.7], CAVE_LAKE = [-9.6, -6, 2.5], CAMPFIRE = [-1.7, 1.2], CART = [9.6, 6.2];
 export const MEADOW_FENCE = [-1.5, -2.5, -3.5, -4.5, -5.5].flatMap(k => { const z = 11 + k; return [[pathX('wiese', z) - 1.9, z], [pathX('wiese', z) + 1.9, z]]; }); // Lattenzaun am Wiesenweg
@@ -39,16 +48,13 @@ export const OBJ24 = { wald: { stand: [4, 9], work: [2, -9] }, wiese: { stand: [
 export const areaBlock = (id, lx, lz, pad = 0) => !!AREA_BLOCK[id]?.some(([x, z, r]) => Math.hypot(lx - x, lz - z) < r + pad);
 // Plätze, die frei bleiben (Lichtung, Bewohner, Ereignisse aus Inselleben 9)
 export const KEEP = {
-  wald: [[0, 0, 2.6], [1.6, -1.4, 2.2], [-7, -1, 2.2], [4, 4, 1.8], [-4, 3, 1.3], [7, -2, 1.3]],
-  wiese: [[0, 0, 2.2], [4, -4.6, 2], [-6, 6, 1.8], [5, 4.5, 1.6], [-2, -3, 1.3], [6, 1, 1.3]],
+  wald: [[0, 0, 2.6], [1.6, -1.4, 2.2], [-7, -1, 2.2], [4, 4, 1.8], [-4, 3, 1.3], [7, -2, 1.3], [-14.2, 2.5, 1.2], [14.1, -3.2, 1.2]], // die letzten zwei: Baumstämme am alten Rand
+  wiese: [[0, 0, 2.2], [4, -4.6, 2], [-6, 6, 1.8], [5, 4.5, 1.6], [-2, -3, 1.3], [6, 1, 1.3], [-15.9, -7, 1.9]], // zuletzt: Schaukelbaum am alten Rand
   hoehle: [[0, 0, 2], [-5, 2, 1.8], [-7, 3, 1.3], [-5, 5, 1.3], [-3, 3, 1.3], [6, 5, 1.8], [3, -1, 1.3], [-2, 5, 1.3]],
 };
 // Was in den Gebieten steht. kind: pine (hacken/schütteln), mush (Pilz pflücken), berry (Beeren), hive (Honig), bloom (Blumensamen),
 // ore (Erz hauen), spot (Fundstelle: Baumstumpf, Kleefeld, Kristallnest – einmal am Tag durchstöbern)
 const LAYOUT = { wald: [['pine', 24], ['spot', 6], ['mush', 18], ['berry', 9]], wiese: [['hive', 5], ['spot', 6], ['bloom', 26], ['berry', 9]], hoehle: [['ore', 18], ['spot', 6]] };
-// Die Höhle ist größer geworden (vorher 13 × 9): die alten Knoten bleiben, wo sie waren (Stände, Fundstellen, Nachbarn sind
-// darum herum gesetzt), die neuen kommen nur in den neuen Rand
-const GROWN = { hoehle: { was: [13, 9], more: [['ore', 20], ['spot', 4]] } };
 export const NODES = {};
 // Antippen/Anklicken: Säule [Radius, Höhe] je Art – jede Art in LAYOUT braucht einen Eintrag (fehlte 'spot', warf am PC bei jeder Mausbewegung)
 export const NODE_PICK = { pine: [0.8, 3.6], ore: [0.62, 1.3], hive: [0.55, 1.3], berry: [0.5, 0.95], mush: [0.42, 0.6], bloom: [0.42, 0.75], spot: [0.55, 0.7] };

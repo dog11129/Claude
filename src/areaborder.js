@@ -4,15 +4,16 @@
 // Bildrand. Alles in einem Netz je Gebiet (plus Leuchtteile), damit es keine zusätzlichen Zeichenaufrufe kostet.
 import * as M from './models.js';
 import { bmv } from './blend.js';
-import { AREAS } from './areas.js';
+import { AREAS, NODES, KEEP, OBJ24, pathX, areaBlock, BROOK_Z } from './areas.js';
+import { DISC24 } from './data.js';
 
 const GAP_S = 1.6; // Ausgang im Süden (areas.js areaExit: |x| ≤ 1.2)
 const GAP_N = { wald: 1.3, wiese: 1.0 }; // Bambustor bzw. Steg ins Moor am Nordrand (bamboo.js, moor.js)
 const lcg = seed => (i => () => ((i = (i * 48271) % 2147483647) / 2147483647))(seed);
 
 // Strecken im Abstand off hinter dem begehbaren Rand, ohne die Lücken: [x0, z0, x1, z1, nx, nz] (n = nach außen)
-function sides(id, off, gs = GAP_S, gn = GAP_N[id] || 0) {
-  const A = AREAS[id], W = A.w + 0.4 + off, D = A.d + 0.4 + off, out = [];
+function sides(id, off, gs = GAP_S, gn = GAP_N[id] || 0, A = AREAS[id]) {
+  const W = A.w + 0.4 + off, D = A.d + 0.4 + off, out = [];
   for (const [z, gap, nz] of [[-D, gn, -1], [D, gs, 1]]) if (gap) out.push([-W, z, -gap, z, 0, nz], [gap, z, W, z, 0, nz]); else out.push([-W, z, W, z, 0, nz]);
   out.push([-W, -D, -W, D, -1, 0], [W, -D, W, D, 1, 0]);
   return out;
@@ -51,7 +52,7 @@ function hem(id, rnd, cols, parts) {
   });
 }
 
-function wald(A, rnd, parts, glow) {
+function wald(A, rnd, parts, glow, far) {
   const fence = sides('wald', 0.35);
   ground(A, 0.35, 0x4c8f40, parts);
   // Holzzaun: Pfosten alle 1,8 m, zwei Querbalken; am Ausgang zwei dicke Torpfosten mit Laternen
@@ -69,12 +70,13 @@ function wald(A, rnd, parts, glow) {
   // Dichter Wald: drei Reihen Kiefern nach hinten immer höher; im Süden (zur Kamera hin) nur kleine Bäume und Büsche
   [[3.1, 2.3, 3.6], [5.2, 2.5, 4.8], [7.6, 2.4, 6]].forEach(([off, step, h], row) => along(sides('wald', off, 2.6 + row, 2.0), step, (x, z, nx, nz, i) => {
     const jx = (rnd() - 0.5) * 1.0, jz = (rnd() - 0.5) * 1.0;
-    if (nz === 1) return row ? bush(x + jx, z + jz, 0.6 + rnd() * 0.4, [0x3f8a3f, 0x4a9248][i % 2], parts) : pine(x + jx, z + jz, 1.8 + rnd() * 0.5, i, parts);
-    pine(x + jx, z + jz, h * (0.85 + rnd() * 0.35), i + row, parts);
+    const to = row ? far : parts; // hintere Reihen: bei Grafik „Niedrig“ ausgeblendet
+    if (nz === 1) return row ? bush(x + jx, z + jz, 0.6 + rnd() * 0.4, [0x3f8a3f, 0x4a9248][i % 2], to) : pine(x + jx, z + jz, 1.8 + rnd() * 0.5, i, to);
+    pine(x + jx, z + jz, h * (0.85 + rnd() * 0.35), i + row, to);
   }));
 }
 
-function wiese(A, rnd, parts) {
+function wiese(A, rnd, parts, glow, far) {
   const fence = sides('wiese', 0.25).filter(s => s[5] !== 1); // im Süden steht schon ein Lattenzaun (world-extra6.js)
   const W = A.w + 0.65, D = A.d + 0.6;
   fence.push([-W, D, -A.w + 0.1, D, 0, 1], [A.w - 0.1, D, W, D, 0, 1]); // ... an die Seitenzäune anschließen
@@ -92,8 +94,9 @@ function wiese(A, rnd, parts) {
   // Blütenhaine dahinter; im Süden niedrige Blütenbüsche
   [[3.0, 2.6, 3.4], [5.4, 2.8, 4.2], [7.8, 2.6, 5]].forEach(([off, step, h], row) => along(sides('wiese', off, 2.8 + row, 1.8), step, (x, z, nx, nz, i) => {
     const jx = (rnd() - 0.5) * 1.2, jz = (rnd() - 0.5) * 1.2;
-    if (nz === 1) { bush(x + jx, z + jz, 0.5 + rnd() * 0.3, 0x5aa850, parts); for (let k = 0; k < 3; k++) parts.push(M.ball(0.1, cols[(i + k + row) % 5], x + jx + (rnd() - 0.5) * 0.8, 0.75, z + jz + (rnd() - 0.5) * 0.8, 1, 0.7, 1, 5)); return; }
-    (i + row) % 3 === 2 ? pine(x + jx, z + jz, h * 1.1, i, parts) : blossom(x + jx, z + jz, h * (0.85 + rnd() * 0.3), i + row, parts);
+    const to = row ? far : parts;
+    if (nz === 1) { bush(x + jx, z + jz, 0.5 + rnd() * 0.3, 0x5aa850, to); for (let k = 0; k < 3; k++) to.push(M.ball(0.1, cols[(i + k + row) % 5], x + jx + (rnd() - 0.5) * 0.8, 0.75, z + jz + (rnd() - 0.5) * 0.8, 1, 0.7, 1, 5)); return; }
+    (i + row) % 3 === 2 ? pine(x + jx, z + jz, h * 1.1, i, to) : blossom(x + jx, z + jz, h * (0.85 + rnd() * 0.3), i + row, to);
   }));
 }
 
@@ -144,14 +147,75 @@ function bucht(P, rnd, parts) {
     for (let x = GAP_S + 0.8; x < W; x += 1.3 + rnd()) for (let j = 0; j < 3; j++) parts.push(M.cone(0.05, 0.4 + rnd() * 0.25, 0x9ab86a, s * x + (j - 1) * 0.1, 0.2, P.d + 0.9, 4, (j - 1) * 0.3, 0, (j - 1) * 0.3));
   }
 }
+// Seerosenmoor (moor.js MOOR, begehbar bis |x| ≤ w, |z| ≤ d): Knüppelzaun mit Rohrkolben, dahinter Büsche, Birken und Fichten; Tor im Süden steht schon
+const birch = (x, z, h, parts) => parts.push(M.cyl(0.08 * h / 3, 0.11 * h / 3, h, 0xf2efe6, x, h / 2, z, 6), M.box(0.1, 0.04, 0.02, 0x333333, x, h * 0.35, z + 0.09), M.box(0.08, 0.03, 0.02, 0x333333, x, h * 0.6, z + 0.08),
+  M.ball(h * 0.33, 0x8fbf5a, x, h * 1.08, z, 1, 1.2, 1, 7), M.ball(h * 0.22, 0x7fb04e, x + h * 0.12, h * 0.9, z + h * 0.08, 1, 1, 1, 6));
+const cattail = (x, z, rnd, parts) => { for (let j = 0; j < 4; j++) { const h = 0.8 + rnd() * 0.5, a = j * 1.7 + rnd(), px = x + Math.cos(a) * 0.12, pz = z + Math.sin(a) * 0.12; parts.push(M.cyl(0.015, 0.02, h, 0x8a9a4a, px, h / 2, pz, 4)); if (j % 2) parts.push(M.cyl(0.04, 0.04, 0.18, 0x7a4a2a, px, h, pz, 5)); } };
+function moor(P, rnd, parts) {
+  const fence = sides(null, 0.1, 1.55, 0, P), D = P.d + 0.5;
+  ground(P, 0.1, 0x5f8a48, parts);
+  rails(fence, [0.32, 0.6], 0.06, 0.06, 0x8a6a48, parts);
+  along(fence, 1.5, (x, z) => parts.push(M.cyl(0.06, 0.08, 0.85, 0x6a4a2e, x, 0.42, z, 6)));
+  along(sides(null, -0.25, 2.4, 0, P), 1.7, (x, z, nx, nz, i) => i % 2 ? cattail(x, z, rnd, parts) : parts.push(M.cone(0.05, 0.35 + rnd() * 0.15, 0x7a9a4a, x, 0.17, z, 4, 0.2, 0, -0.2), M.cone(0.05, 0.3, 0x8aa85a, x + 0.1, 0.15, z, 4, -0.2, 0, 0.25)));
+  along(sides(null, 1.1, 2.4, 0, P), 1.2, (x, z, nx, nz) => bush(x + nx * rnd() * 0.4, z + nz * rnd() * 0.4, 0.42 + rnd() * 0.25, rnd() < 0.5 ? 0x5f8a44 : 0x6a9450, parts));
+  along(sides(null, 3.2, 99, 0, P).filter(q => q[5] !== 1), 2.4, (x, z, nx, nz, i) => { if (z > D - 1) return; const px = x + nx * rnd(), pz = z + nz * rnd(); i % 3 === 1 ? pine(px, pz, 3.2 + rnd(), i, parts) : birch(px, pz, 2.6 + rnd() * 0.8, parts); });
+  along(sides(null, 6.2, 99, 0, P).filter(q => q[5] !== 1), 2.8, (x, z, nx, nz, i) => { if (z > D - 2) return; const px = x + nx * rnd() * 1.5, pz = z + nz * rnd() * 1.5; i % 2 ? pine(px, pz, 4.4 + rnd() * 1.4, i, parts) : birch(px, pz, 3.2 + rnd(), parts); });
+}
+// Bambushain (bamboo.js BAMBUS, Südzaun und Tor stehen schon): Bambuszaun an den drei anderen Seiten, dahinter eine dichte Bambuswand
+const stalks = (x, z, h, rnd, parts) => { for (let i = 0; i < 5; i++) { const a = i * 1.3 + rnd(), r = 0.1 + (i % 3) * 0.13, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, hh = h * (0.7 + rnd() * 0.4);
+  parts.push(M.cyl(0.05, 0.06, hh, i % 2 ? 0x7fbf4a : 0x6aac3e, bx, hh / 2, bz, 5), M.ball(0.32, 0x8fd068, bx, hh, bz, 1, 0.45, 1.3, 6), M.ball(0.24, 0x9adb72, bx + 0.15, hh - 0.5, bz, 1.3, 0.4, 0.8, 5)); } };
+function bambus(P, rnd, parts) {
+  const fence = sides(null, 0.4, 99, 0, P).filter(q => q[5] !== 1);
+  ground(P, 0.4, 0x4f8a3e, parts);
+  rails(fence, [0.3, 0.7], 0.04, 0.04, 0x6a8a3a, parts);
+  along(fence, 0.5, (x, z) => parts.push(M.cyl(0.04, 0.04, 0.9 + (Math.abs(x * 7 + z * 3) % 1) * 0.12, 0x8fbf5a, x, 0.45, z, 6)));
+  along(sides(null, 1.8, 99, 0, P).filter(q => q[5] !== 1), 2.1, (x, z, nx, nz) => stalks(x + nx * rnd() * 0.5, z + nz * rnd() * 0.5, 4.6 + rnd() * 1.2, rnd, parts));
+  along(sides(null, 4.4, 99, 0, P).filter(q => q[5] !== 1), 2.4, (x, z, nx, nz) => stalks(x + nx * rnd(), z + nz * rnd(), 5.6 + rnd() * 1.5, rnd, parts));
+  for (const s of [-1, 1]) for (let x = 2.2; x < P.w + 3; x += 1.1 + rnd() * 0.6) for (let j = 0; j < 3; j++) parts.push(M.cone(0.06, 0.4 + rnd() * 0.2, 0x5aa04a, s * x + (j - 1) * 0.1, 0.2, P.d + 1.6 + rnd() * 0.6, 4, (j - 1) * 0.3, 0, (j - 1) * 0.3)); // Farn vor dem Südzaun (niedrig, die Kamera schaut von Süden)
+}
+// Boden innen abwechslungsreicher: flache Flecken (Moos, Laub, Kleeinseln) immer, Farne, Blumen und Steine nicht auf „Niedrig“
+function inner(id, A, rnd, flat, fine) {
+  const wald = id === 'wald', disc = DISC24.filter(d => d[4] === id).map(d => [d[5], d[6]]);
+  const spot = (r, solid) => {
+    for (let t = 0; t < 60; t++) {
+      const x = (rnd() * 2 - 1) * (A.w - 1.2 - r), z = (rnd() * 2 - 1) * (A.d - 1.2 - r);
+      if (Math.abs(x - pathX(id, z)) < 1.4 + r || areaBlock(id, x, z, 0.3 + r) || (wald && Math.abs(z - BROOK_Z(x)) < 0.9 + r)) continue;
+      if (solid && (KEEP[id].some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr) || NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 0.9 + r)
+        || [...Object.values(OBJ24[id]), ...disc].some(([ox, oz]) => Math.hypot(ox - x, oz - z) < 1.5))) continue;
+      return [x, z];
+    }
+    return null;
+  };
+  const patch = (r, c, sx, h = 0.004) => { const p = spot(r * Math.max(1, sx), false); if (!p) return; const q = M.cyl(r, r, 0.01, c, 0, 0, 0, 16); q.g.scale(1, 1, sx); q.g.rotateY(rnd() * 3); q.g.translate(p[0], h, p[1]); flat.push(q); return p; };
+  const tuft = (x, z, c) => { for (let j = 0; j < 3; j++) fine.push(M.cone(0.05, 0.28 + rnd() * 0.15, c, x + (j - 1) * 0.08, 0.14, z + (j % 2) * 0.06, 4, (j - 1) * 0.3, 0, (j - 1) * 0.25)); };
+  const stone = (c, moss) => { const p = spot(0.3, true); if (!p) return; const r = 0.14 + rnd() * 0.16, ry = rnd() * 3; fine.push(rock(r, c, p[0], 0.04, p[1], 1.3, 0.6, 1, ry)); if (moss) fine.push(rock(r * 0.85, moss, p[0], 0.04 + r * 0.32, p[1], 1.2, 0.28, 0.9, ry)); };
+  for (let i = 0; i < 26; i++) { const p = spot(0.2, true); if (p) tuft(p[0], p[1], wald ? 0x4a9a42 : 0x6ab852); }
+  if (wald) {
+    for (let i = 0; i < 24; i++) patch(0.5 + rnd() * 0.8, [0x3f7f36, 0x4e8c3a, 0x6e7a3a, 0x8a7048][i % 4], 0.6 + rnd() * 0.5);
+    for (let i = 0; i < 16; i++) { const p = spot(0.4, false); if (p) for (let j = 0; j < 6; j++) { const q = M.box(0.13, 0.008, 0.09, [0xc8742c, 0xd9a03a, 0xa0522d][(i + j) % 3], 0, 0, 0); q.g.rotateY(rnd() * 3); q.g.translate(p[0] + (rnd() - 0.5) * 0.6, 0.008 + j * 0.002, p[1] + (rnd() - 0.5) * 0.6); flat.push(q); } }
+    for (let i = 0; i < 18; i++) { const p = spot(0.35, true); if (p) for (let j = 0; j < 6; j++) { const a = j * 1.05 + rnd() * 0.3, t = 0.75 + rnd() * 0.2; fine.push(M.cone(0.06, 0.5 + rnd() * 0.15, j % 2 ? 0x3d8a3a : 0x4f9c44, p[0] + Math.cos(a) * 0.12, 0.2, p[1] + Math.sin(a) * 0.12, 4, Math.sin(a) * t, 0, -Math.cos(a) * t)); } }
+    for (let i = 0; i < 12; i++) stone(0x8a8a80, 0x5a9a44);
+  } else {
+    for (let i = 0; i < 22; i++) patch(0.7 + rnd() * 0.9, [0x9ad56e, 0x74b856, 0xa8dc78][i % 3], 0.6 + rnd() * 0.5);
+    const cols = [0xff8fb0, 0xffd84a, 0xb68cff, 0xffffff, 0xff6a5a, 0x7ab8ff];
+    for (let i = 0; i < 10; i++) { const p = patch(0.4 + rnd() * 0.3, 0x5fa84a, 1, 0.006); if (p) for (let j = 0; j < 4; j++) fine.push(M.ball(0.035, 0xffffff, p[0] + (rnd() - 0.5) * 0.5, 0.05, p[1] + (rnd() - 0.5) * 0.5, 1, 0.7, 1, 5)); }
+    for (let i = 0; i < 24; i++) { const p = spot(0.45, true); if (!p) continue; const c1 = cols[i % 6], c2 = cols[(i + 2) % 6];
+      for (let j = 0; j < 6; j++) { const x = p[0] + (rnd() - 0.5) * 0.8, z = p[1] + (rnd() - 0.5) * 0.8, h = 0.2 + rnd() * 0.14; fine.push(M.cyl(0.01, 0.012, h, 0x58b04c, x, h / 2, z, 4), M.ball(0.055, j % 3 ? c1 : c2, x, h + 0.02, z, 1, 0.6, 1, 6)); } }
+    for (let i = 0; i < 6; i++) stone(0xb8b0a8);
+  }
+}
 const finish = (name, parts, glow, X, Z) => { const to = q => (q.g.translate(X, 0, Z), q); return bmv(name, parts.map(to), glow.map(to), false); };
 export function areaBorder(id) {
-  const A = AREAS[id], parts = [], glow = [];
-  (id === 'wald' ? wald : id === 'wiese' ? wiese : hoehle)(A, lcg(id.length * 3131 + 31), parts, glow);
-  return finish('zone31_border_' + id, parts, glow, A.x, A.z);
+  const A = AREAS[id], parts = [], glow = [], far = [];
+  (id === 'wald' ? wald : id === 'wiese' ? wiese : hoehle)(A, lcg(id.length * 3131 + 31), parts, glow, far);
+  if (!A.cave) inner(id, A, lcg(id.length * 577 + 11), parts, far);
+  const m = finish('zone31_border_' + id, parts, glow, A.x, A.z);
+  if (far.length) m.add(m.userData.far = finish('zone31_far_' + id, far, [], A.x, A.z));
+  m.userData.lights = id === 'wald' ? [-1, 1].map(s => [A.x + s * GAP_S, A.z + A.d + 0.75]) : []; // Torlaternen leuchten nachts
+  return m;
 }
-export function placeBorder(id, P) { // Sonnenhang & Sonnenbucht (world-extra14.js)
+export function placeBorder(id, P) { // Sonnenhang & Sonnenbucht (world-extra14.js), Seerosenmoor & Bambushain (world-extra4.js)
   const parts = [];
-  (id === 'hang' ? hang : bucht)(P, lcg(id.length * 717 + 3), parts);
+  ({ hang, bucht, moor, bambus })[id](P, lcg(id.length * 717 + 3), parts);
   return finish('zone31_border_' + id, parts, [], P.x, P.z);
 }
