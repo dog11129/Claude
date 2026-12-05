@@ -795,7 +795,7 @@ Object.assign(PANELS, {
       h += hero('🦌 Rosi, Rathaus', 'Inselprojekte', 'Als Bürgermeister bestimmt ihr, was auf der Insel gebaut wird! Projekt aussuchen ➜ 🔨 Baumodus ➜ „Projekte“ ➜ Bauplatz-Pflock 🚩 auf freien Rasen stecken (mit einer Kachel Platz drumherum) ➜ am Schild Taler spenden ➜ am nächsten Morgen wird eingeweiht. Fertige Projekte könnt ihr im Baumodus unter „Abbauen“ wieder einpacken und woanders aufstellen.');
       if (site) {
         const [, o] = site, P = PROJECTS[o.p], paid = o.paid || 0;
-        h += row(P.icon, `Baustelle: ${P.name}`, `${money(paid)} von ${money(P.cost)}<div class="bar"><i style="width:${Math.min(1, paid / P.cost) * 100}%"></i></div>${paid >= P.cost ? '✅ Bezahlt – morgen früh steht es!' : 'Spenden könnt ihr direkt am Bauschild.'}`, '');
+        h += row(P.icon, `Baustelle: ${P.name}`, `${money(paid)} von ${money(P.cost)}<div class="bar"><i style="width:${Math.min(1, paid / P.cost) * 100}%"></i></div>${paid >= P.cost ? '✅ Bezahlt – morgen früh steht es!' : 'Spenden könnt ihr direkt am Bauschild.'}`, btn('Abbrechen', { t: 'unplan' }, 'white'));
       } else if (s.mayor.plan) {
         const P = PROJECTS[s.mayor.plan];
         h += row('🚩', `Geplant: ${P.icon} ${P.name}`, 'Nehmt den Bauplatz-Pflock aus der Leiste und steckt ihn auf freien Rasen.', btn('Absagen', { t: 'unplan' }, 'white'));

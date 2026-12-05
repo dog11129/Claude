@@ -1799,10 +1799,13 @@ Object.assign(ACTIONS, {
     out.snd = 'level';
     return true;
   },
-  unplan(s, a, out) {
-    if (!s.mayor.plan || !takeInv(s, 'baustelle', 1)) return false;
+  unplan(s, a, out) { // Projekt absagen – egal, wer den Pflock in der Tasche hat (oder ob er schon steckt: Spenden gehen zurück)
+    const site = siteOf(s);
+    if (!s.mayor.plan && !site) return false;
+    if (site) { s.money += site[1].paid || 0; delete s.obj[site[0]]; }
+    for (const inv of [...Object.values(s.pinv), s.box]) delete inv.baustelle;
     s.mayor.plan = null;
-    out.msg = 'Projekt abgesagt.';
+    out.msg = site?.[1].paid > 0 ? `Projekt abgebrochen – ${fmt(site[1].paid)} Taler Spenden sind zurück in der Inselkasse.` : 'Projekt abgesagt.';
     return true;
   },
   fund(s, a, out) { // Spenden an der Baustelle

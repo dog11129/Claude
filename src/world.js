@@ -2135,7 +2135,9 @@ export class World {
     this.syncConsts(s, info.night || 0, !!opt.sky);
     this.syncSkyGifts(opt.skyGifts);
     if (this.animations !== false) tickAssets(dt);
-    snow.value += ((this.season === 'winter' ? 0.85 : 0) - snow.value) * Math.min(1, dt * 2);
+    const sv = this.season === 'winter' && !indoors ? 0.85 : 0; // drinnen liegt kein Schnee auf den Möbeln
+    snow.value = indoors === this.snowIn ? snow.value + (sv - snow.value) * Math.min(1, dt * 2) : sv; // an der Haustür sofort, sonst weich (Jahreszeitenwechsel)
+    this.snowIn = indoors;
     { // Rathausuhr und Wanduhren zeigen die Spielzeit (bzw. die echte Uhrzeit)
       const h = s.real ? (d => d.getHours() + d.getMinutes() / 60)(new Date()) : 6 + s.dayTime * 18;
       for (const c of [this.clock, ...[...(this.furnM?.values() || [])].map(e => e.clock)]) {

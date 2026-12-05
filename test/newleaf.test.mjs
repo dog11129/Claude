@@ -44,6 +44,31 @@ test('Inselprojekt: planen, abstecken, spenden, am Morgen fertig', () => {
   assert.equal(s.obj[x + ',' + z].k, 'sonnenuhr');
 });
 
+test('Inselprojekt absagen: geht auch, wenn jemand anders den Pflock hat oder er schon steckt', () => {
+  const s = newFarm();
+  s.money = 100000; s.level = 5;
+  assert.ok(!act(s, { t: 'unplan' }).ok, 'ohne Projekt nichts abzusagen');
+  // Mitspielerin plant, der Pflock liegt in IHRER Tasche – absagen kann trotzdem jede:r
+  assert.ok(act(s, { t: 'plan', id: 'sonnenuhr' }, 'u_abc123').ok);
+  assert.equal(s.pinv.u_abc123.baustelle, 1);
+  assert.ok(act(s, { t: 'unplan' }, 'host').ok);
+  assert.equal(s.mayor.plan, null); assert.ok(!s.pinv.u_abc123.baustelle, 'Pflock ist weg');
+  // Pflock in der Lagerkiste oder verloren: das Projekt hängt nicht mehr fest
+  assert.ok(act(s, { t: 'plan', id: 'sonnenuhr' }).ok);
+  s.box.baustelle = 1; delete s.pinv.host.baustelle;
+  assert.ok(act(s, { t: 'unplan' }).ok); assert.ok(!s.box.baustelle);
+  assert.ok(act(s, { t: 'plan', id: 'sonnenuhr' }).ok); delete s.pinv.host.baustelle;
+  assert.ok(act(s, { t: 'unplan' }).ok);
+  // Baustelle steckt schon und es wurde gespendet: abbrechen gibt die Spenden zurück
+  assert.ok(act(s, { t: 'plan', id: 'sonnenuhr' }).ok);
+  const [x, z] = siteTile(s), m0 = s.money;
+  assert.ok(act(s, { t: 'place', x, z, item: 'baustelle', r: 0 }).ok);
+  assert.ok(act(s, { t: 'fund', x, z, n: 3000 }).ok);
+  assert.ok(act(s, { t: 'unplan' }, 'u_abc123').ok);
+  assert.equal(s.money, m0, 'Spenden zurück'); assert.ok(!s.obj[x + ',' + z]); assert.equal(s.mayor.plan, null);
+  assert.ok(act(s, { t: 'plan', id: 'picknick' }).ok, 'danach geht ein neues Projekt');
+});
+
 test('Verordnungen: erste gratis, dann 20.000; Wohlstand, Schöne Insel, Nachteule', () => {
   const s = newFarm();
   s.money = 0;
