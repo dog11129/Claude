@@ -56,11 +56,18 @@ export function resolve19(s, me, sel, at) {
   if (lz > P.d + 0.9 && Math.abs(lx) <= 1.3) return { go: 'pier', label: '⛵ Zurück zur Insel', tiles: [] };
   if (id === 'bucht') {
     if (boxHit(RECEPTION, lx, lz, 0.8)) return { ui: 'pension19', label: U.pension.cash > 0 ? `🛎️ Rezeption · ${fmt(U.pension.cash)} Taler in der Kasse` : '🛎️ Rezeption', tiles: [] };
+    const wx = px - lx, wz = pz - lz; // von der Bucht zurück in die Welt
+    for (const c of COTS) if (xroomOpen(s, c.id)) { // Sonnenterrasse (zwei Liegen) und Pool neben dem Ferienhaus
+      const tx = c.x + cotSide(c.id) * COT_SIDE, bx = c.x - cotSide(c.id) * COT_SIDE;
+      if (cotUp(s, c.id) >= 1 && boxHit({ x: tx, z: c.z, w: 0.95, d: 0.9 }, lx, lz, 0.4)) return { sit: { x: wx + tx + (lx < tx ? -0.42 : 0.42), z: wz + c.z + 0.1, r: 0 }, label: '⛱️ Auf die Liege legen', tiles: [] };
+      if (cotUp(s, c.id) >= 2 && boxHit({ x: bx, z: c.z, w: 0.95, d: 0.9 }, lx, lz, 0.4)) return { sit: { x: wx + bx, z: wz + c.z, r: 0 }, little: { kind: 'bath', fx: '💦', snd: 'splash', say: ['Platsch!', 'Urlaub!'], x: wx + bx, z: wz + c.z, r: 0 }, label: '🏊 In den Pool steigen', tiles: [] };
+    }
     for (const c of COTS) if (boxHit({ ...c, w: COT_W, d: COT_D }, lx, lz, 0.9)) {
       const R = XROOMS[c.id];
       return xroomOpen(s, c.id) ? { go: 'xroom:' + c.id, label: `🚪 ${R.name}`, tiles: [] } : { ui: 'pension19', label: `🏗️ Bauplatz: ${R.name} (${fmt(R.cot)} Taler)`, tiles: [] };
     }
-    if (LOUNGERS.some(([x, z]) => Math.hypot(lx - x, lz - z) < 1.1)) return { label: '🏖️ Liegestuhl – Füße hoch!', tiles: [] };
+    const lg = LOUNGERS.find(([x, z]) => Math.hypot(lx - x, lz - z) < 1.1);
+    if (lg) return { sit: { x: wx + lg[0], z: wz + lg[1], r: 0 }, label: '🏖️ Auf die Liege – Füße hoch!', tiles: [] };
     return null;
   }
   if (boxHit(SHED, lx, lz, 0.8)) { const n = Object.values(U.hang.crate).reduce((a, b) => a + b, 0); return { ui: 'hang19', label: n ? `🧺 Erntehelfer · ${n} Früchte in der Kiste` : '🧺 Schuppen des Erntehelfers', tiles: [] }; }

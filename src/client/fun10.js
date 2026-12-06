@@ -58,9 +58,16 @@ export function onRes14(r) {
 
 // Zu zweit auf einem Kuschelplatz: nebeneinander sitzen (statt ineinander)
 export function sitSpot(sit) {
-  const a = sit.r * Math.PI / 2, side = sit.two ? (C.G.me === 'h' ? -0.24 : 0.24) : 0;
+  const a = sit.r * Math.PI / 2, ax = Math.cos(a), az = -Math.sin(a);
+  if (sit.wide) { // Sofa, Bank: auf die Hälfte, von der ich komme – sitzt dort schon jemand, auf die andere (Inselleben 31)
+    const m = me(), at = sd => [sit.x + ax * sd, sit.z + az * sd], taken = sd => Object.values(C.G.players).some(p => p !== m && p.pose === 'sit' && Math.hypot(p.x - at(sd)[0], p.z - at(sd)[1]) < 0.3);
+    let sd = (m.x - sit.x) * ax + (m.z - sit.z) * az < 0 ? -0.42 : 0.42;
+    if (taken(sd)) sd = -sd;
+    return { x: at(sd)[0], z: at(sd)[1] };
+  }
+  const side = sit.two ? (C.G.me === 'h' ? -0.24 : 0.24) : 0;
   if (sit.two) C.G.sit14 = { x: sit.x, z: sit.z, k: sit.k, t: 0, sent: false, puff: 0 };
-  return { x: sit.x + Math.cos(a) * side, z: sit.z - Math.sin(a) * side };
+  return { x: sit.x + ax * side, z: sit.z + az * side };
 }
 
 export function tick14(dt) {

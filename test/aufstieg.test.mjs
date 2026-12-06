@@ -146,7 +146,7 @@ test('Möbelhaus: Kirschblüte je nach Ladenstufe, Stück der Woche ab Stufe II 
   assert.equal(act(s, { t: 'moebel21', op: 'weekly' }).ok, false, 'einmal pro Woche');
   s.day += 7; assert.notEqual(E.weeklyPiece(s), id, 'nächste Woche ein anderes Stück'); assert.equal(act(s, { t: 'moebel21', op: 'weekly' }).ok, true);
   const ser = Object.keys(FURNITURE).filter(k => FURNITURE[k].set === 'sakura');
-  assert.equal(ser.length, 12); assert.deepEqual([...new Set(ser.map(k => FURNITURE[k].lvl))].sort((a, b) => a - b), [5, 11, 17]);
+  assert.equal(ser.length, 13); assert.deepEqual([...new Set(ser.map(k => FURNITURE[k].lvl))].sort((a, b) => a - b), [5, 11, 17]);
 });
 
 test('Kuriositäten: Sammlerstücke gegen Fundstücke, Elli kauft teurer an; exklusive Stücke kommen nicht aus Zufallsquellen', () => {

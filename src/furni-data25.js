@@ -33,6 +33,11 @@ export const SERIES25 = [
   ['rosen', '🌹', 'Rosengarten', 'Rosen', 9, 1.45],
   ['minze', '🍃', 'Pfefferminz', 'Minz', 13, 1.75],
   ['nacht', '🌃', 'Mitternacht & Gold', 'Mitternachts', 17, 1.95],
+  // Inselleben 31 „Teppichwelt“: vier weitere Serien
+  ['erdbeer', '🍓', 'Erdbeerfeld', 'Erdbeer', 4, 1.2],
+  ['sonne', '🌻', 'Sonnenblumenfeld', 'Sonnenblumen', 8, 1.4],
+  ['dschungel', '🌴', 'Dschungel', 'Dschungel', 15, 1.85],
+  ['schnee', '❄️', 'Schneekristall', 'Schneekristall', 21, 2.15],
 ];
 // [Teil, Name, Symbol, Kategorie, Breite, Tiefe, Grundpreis, Level-Zuschlag, Extras] – Zimmer stehen im Kommentar
 export const TYPES25 = [
@@ -74,6 +79,19 @@ export const TYPES25 = [
   ['wanduhr', 'Wanduhr', '🕰️', 'wand', 1, 1, 450, 0, { wall: true }],
   ['pflanze', 'Zimmerpflanze', '🪴', 'pflanzen', 1, 1, 350, 0],
   ['bild', 'Wandbild', '🖼️', 'wand', 1, 1, 380, 0, { wall: true }],
+  // Inselleben 31 „Teppichwelt“: drei weitere Teppiche (jede Serie hat nun vier) und neun Möbelarten
+  ['laeufer', 'Läufer', '🧶', 'teppiche', 1, 2, 380, 0, { rug: true }],
+  ['vorleger', 'Vorleger', '⭕', 'teppiche', 1, 1, 220, 0, { rug: true }],
+  ['wohnteppich', 'Wohnteppich', '🟪', 'teppiche', 3, 2, 1300, 1, { rug: true }],
+  ['beistelltisch', 'Beistelltisch', '🫖', 'tische', 1, 1, 340, 0],
+  ['sitzsack', 'Sitzsack', '🫘', 'sitzen', 1, 1, 420, 0, { sit: true }],
+  ['truhe', 'Truhe', '🧰', 'betten', 1, 1, 650, 0],
+  ['etagenbett', 'Etagenbett', '🛏️', 'betten', 1, 2, 2100, 2, { bed: true }],
+  ['wandregal', 'Wandregal', '📖', 'wand', 1, 1, 420, 0, { wall: true }],
+  ['paravent', 'Paravent', '🪭', 'deko', 1, 1, 620, 1],
+  ['kamin', 'Kamin', '🔥', 'licht', 1, 1, 1900, 2, { glow: true }],
+  ['tvschrank', 'Fernsehschrank', '📺', 'deko', 2, 1, 1700, 1, { glow: true }],
+  ['schuhregal', 'Schuhregal', '👟', 'betten', 1, 1, 480, 0],
 ];
 export const FURN25 = {};
 for (const [set, , , pre, lvl, f] of SERIES25) for (const [t, n, icon, cat, w, d, buy, dl, x = {}] of TYPES25) {

@@ -1,5 +1,6 @@
 // Spielinhalte der Insel: Pflanzen, Obst, Fische, Insekten, Muscheln, Fossilien, Deko, Ausbau, Quests.
 import { MAP, MAP0, SPAWN, POND, grass, sand, onPath, onPlaza, rng, OLD, LOBES, newLand } from './island.js';
+import { PLACE31 } from './furni-data31.js';
 export { MAP, SPAWN, POND };
 
 export const DAY = 420;          // Sekunden pro Spieltag
@@ -756,6 +757,7 @@ Object.assign(PLACE, {
   pizzaofen:       { name: 'Pizzaofen',        icon: '🍕', buy: 3400, lvl: 7, kind: 'deco', solid: 1, glow: 1 },
   eisfahrrad:      { name: 'Eisfahrrad',       icon: '🍦', buy: 4200, lvl: 8, kind: 'deco', solid: 1 },
 });
+Object.assign(PLACE, PLACE31); // Inselleben 31 „Teppichwelt“: 18 Deko-Sachen für draußen (furni-data31.js, Modelle: models-31.js)
 export const PROJECTS = {
   laternenpfahl: { name: 'Gaslaterne',          icon: '💡', cost: 8000,  lvl: 1, glow: 1 },
   sonnenuhr:     { name: 'Sonnenuhr',           icon: '🕰️', cost: 12000, lvl: 1 },

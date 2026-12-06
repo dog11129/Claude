@@ -1198,12 +1198,14 @@ export class World {
   }
   // Möbel eines Zimmers aufstellen (eigenes Haus: z0 = 0)
   furnSync(s, store, h, z0) {
-    const seen = new Set();
+    const seen = new Set(), below = []; // below: Teppiche, die schon liegen – was sie überlappt, liegt eine Lage höher
     for (const [map, tag] of [[h.items, 'i'], [h.rugs, 'r'], [h.walls || {}, 'w'], [h.tops || {}, 't']]) for (const [k, o] of Object.entries(map)) {
       const f = FURNITURE[o.k], px = f?.pattern ? s.patterns?.[o.p]?.px || '' : '', [x, z] = k.split(',').map(Number);
       if (!f) continue;
       const ty = tag === 't' ? topHeight(s, x, z, h) : 0; // Deko auf einem Möbel: so hoch ist dessen Abstellfläche (0 = steht auf dem Boden)
-      const id = tag + k + o.k + o.r + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k) + furnSig18(s, o.k) + (ty ? 'y' + ty : '');
+      let lay = 0;
+      if (tag === 'r') { const [w, d] = o.r % 2 ? [f.d, f.w] : [f.w, f.d]; for (const q of below) if (x < q.x + q.w && q.x < x + w && z < q.z + q.d && q.z < z + d) lay = Math.max(lay, q.lay + 1); below.push({ x, z, w, d, lay }); }
+      const id = tag + k + o.k + o.r + (lay ? 'l' + lay : '') + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k) + furnSig18(s, o.k) + (ty ? 'y' + ty : '');
       seen.add(id);
       if (store.has(id)) continue;
       const [fw, fd] = o.r % 2 ? [f.d, f.w] : [f.w, f.d];
@@ -1223,7 +1225,7 @@ export class World {
       furnPic18(m, s, o.k); // eure Namen, euer Jahrestag (world-extra13.js)
       if (ty && f.cut) { this.renderer.localClippingEnabled = true; clipAbove(m, ty); } // das eigene Tischchen bleibt unsichtbar unter der Abstellfläche
       const anim = decorFurniture(m, o, f); // Aquarium & Terrarium: Bewohner
-      m.position.set(HOME_X + x + (fw - 1) / 2, f.rug ? 0.005 : ty ? ty - (f.cut || 0) : 0, z0 + z + (fd - 1) / 2);
+      m.position.set(HOME_X + x + (fw - 1) / 2, f.rug ? 0.005 + lay * 0.022 : ty ? ty - (f.cut || 0) : 0, z0 + z + (fd - 1) / 2);
       m.rotation.y = o.r * Math.PI / 2;
       m.traverse(c => { if (c.isMesh) { c.castShadow = !f.rug; c.receiveShadow = true; } });
       this.scene.add(m);
@@ -1782,7 +1784,7 @@ export class World {
         } else if (e.trickT !== undefined) { e.pet.position.y = 0; e.pet.rotation.x = 0; e.trickT = undefined; }
       }
 
-      const top = (HAT_TOP[p.look.hat] || 1.45) - (p.pose ? 0.35 : 0) - (p.sw ? 0.75 : 0) + (p.rh > 0 ? p.rh + 0.12 : 0) + (p.bk && !p.sw || p.td || p.tp ? 0.34 : p.po && !p.sw && !p.pose ? 0.55 : p.tn ? 0.32 : 0) + (p.fh || 0); // Kopf-/Hutoberkante der Figur
+      const top = (HAT_TOP[p.look.hat] || 1.45) - (p.pose && p.pose !== 'wash' ? 0.35 : 0) - (p.sw ? 0.75 : 0) + (p.rh > 0 ? p.rh + 0.12 : 0) + (p.bk && !p.sw || p.td || p.tp ? 0.34 : p.po && !p.sw && !p.pose ? 0.55 : p.tn ? 0.32 : 0) + (p.fh || 0); // Kopf-/Hutoberkante der Figur
       if (showNames) this.tag('pn' + p.id, esc(p.name), e.x, top + 0.22, e.z, 'name' + (local ? ' me' : ''));
       if (p.chatUntil > now) this.tag('pc' + p.id, esc(p.chat), e.x, top + 0.6, e.z, 'chat');
       if (emote) this.tag('pe' + p.id, emote, e.x, top + (p.chatUntil > now ? 1.35 : 0.75), e.z, 'emote');

@@ -59,7 +59,7 @@ function spotsFor(s, id, k) {
   const R = S.roomOf(s, id), f = FURNITURE[k];
   const h = s.nhome[id] || R, clash = (m, x, z) => (m[`${x},${z}`] ? 1 : 0); // Wandschmuck nicht hinter Möbel hängen – und umgekehrt
   if (f.wall) return WALL_SPOTS.filter(([x, z]) => S.canFurnish(s, k, x, z, 0, R)).sort((a, b) => clash(h.items, ...a) - clash(h.items, ...b)).map(([x, z]) => [x, z, S.wallRot(s, x, z, R)]);
-  if (f.rug) return RUG_SPOTS.filter(([x, z]) => S.canFurnish(s, k, x, z, 0, R)).map(([x, z]) => [x, z, 0]);
+  if (f.rug) return RUG_SPOTS.filter(([x, z]) => S.canFurnish(s, k, x, z, 0, R) && !S.footprint(k, x, z, 0).some(([i, j]) => S.homeAt(s, i, j, true, R))).map(([x, z]) => [x, z, 0]); // Nachbarn legen nichts über einen Teppich, der schon da liegt
   if (f.w * f.d > 2) return [];
   return FLOOR_SPOTS.filter(([x, z, r]) => S.canFurnish(s, k, x, z, r, R) && !(S.footprint(k, x, z, r).some(([i, j]) => i === 0 && j >= 1))).sort((a, b) => clash(h.walls, a[0], a[1]) - clash(h.walls, b[0], b[1]));
 }

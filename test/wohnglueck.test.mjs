@@ -194,6 +194,6 @@ test('Vier weitere Zimmer und 48 neue Möbel: Tür, Geschenk, Modell und Icon', 
   const ids = Object.keys(FURN_18);
   assert.equal(ids.length, 48);
   for (const k of ids) { assert.ok(FURNITURE[k], k); assert.ok(existsSync(new URL(`../assets/icons/${k}.webp`, import.meta.url)), k + ' hat ein Icon'); }
-  for (const set of ['nord', 'samt']) assert.equal(Object.values(FURNITURE).filter(f => f.set === set).length, 12, set);
+  for (const set of ['nord', 'samt']) assert.equal(Object.values(FURNITURE).filter(f => f.set === set).length, 13, set); // 13.: der Läufer aus Inselleben 31
   assert.ok(Object.values(FURNITURE).filter(f => f.buy > 0 && !f.rare && Object.keys(FURN_18).some(k => FURNITURE[k] === f)).length >= 30, 'mindestens 30 neue Möbel im Laden');
 });

@@ -631,6 +631,7 @@ export function makeAvatar(look) {
     t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx = br * 0.02;
     if (held === 'box') { t.aLx = t.aRx = -0.85; t.aLz = t.aRz = -0.25; }
     if (st.pose === 'sit') { t.y = 0.13; t.rz = 0; t.tx = 0; t.lLx = t.lRx = -1.45; t.lLz = t.lRz = 0.08; t.aLx = t.aRx = -0.35; }
+    if (st.pose === 'wash') { t.aLx = t.aRx = -2.6 + Math.sin(T * 7) * 0.22; t.aLz = t.aRz = -0.2; } // unter der Dusche: Haare einschäumen
     if (st.pose === 'sleep') { t.rx = -1.5; t.y = 0.55; t.rz = 0; t.tx = 0; t.lLx = t.lRx = 0; t.aLx = t.aRx = 0; t.aLz = t.aRz = 0.15; t.hz = 0.25 + br * 0.03; eye = 0.08; }
 
     switch (st.act) {

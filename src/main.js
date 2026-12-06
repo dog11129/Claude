@@ -42,6 +42,7 @@ import { initFun8, execute10, update10, usable10 } from './client/fun8.js';
 import { initFun9, uiH, update11 } from './client/fun9.js';
 import { initFun10, uiX, onRes14, sitSpot, tick14 } from './client/fun10.js';
 import { initFun11, uiY, onRes15, tick15 } from './client/fun11.js';
+import { initFun12, doLittle, tick31 } from './client/fun12.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
 import { nhomeState, doorNote, nhomeNews } from './extras12.js';
@@ -102,6 +103,7 @@ initFun8({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => to
 initFun9({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), interrupt: () => interrupt() });
 initFun10({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close() });
 initFun11({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close(), showPanel: k => panels.show(k), panelOpen: () => panels.open });
+initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n) });
 initFun5({ get G() { return G; }, world, touch, get panels() { return panels; }, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), travel: w => travel(w), interrupt: () => interrupt(), listPhotos: async () => [...await photos.list(isleKey(), 'photo'), ...await photos.list(isleKey(), 'moment')] });
 // Alle Grafik-, Kamera- und Anzeige-Einstellungen anwenden
 function applyView() {
@@ -377,7 +379,7 @@ function hostData(id, d) {
     p.ak = ACTS.includes(d.ak) ? d.ak : null;
     p.an = Number.isInteger(d.an) ? d.an : 0;
     p.held = HELD.includes(d.held) ? d.held : null;
-    p.pose = d.pose === 'sit' || d.pose === 'sleep' || d.pose === 'dive' ? d.pose : null;
+    p.pose = d.pose === 'sit' || d.pose === 'sleep' || d.pose === 'dive' || d.pose === 'wash' ? d.pose : null; // wash: unter der Dusche (Inselleben 31)
     p.fishing = d.fishing === true;
     p.run = d.run === true;
     p.sw = d.sw === true;
@@ -1993,20 +1995,20 @@ function buildTile(at) {
 }
 function buildFront() { const me = G.players[G.me]; return { x: me.x + Math.sin(me.ry) * 1.2, z: me.z + Math.cos(me.ry) * 1.2 }; }
 function buildCtx(at) {
-  const b = G.build, [x, z] = buildTile(at);
+  const b = G.build, [x, z] = buildTile(at), pt = at && b.inside ? [at.x - S.HOME_X, at.z - b.z0] : undefined; // genauer Punkt: Teppiche liegen frei
   if (b.mode === 'house') {
     const f = S.houseFit(G.s, x, z), money = G.s.money >= S.HOUSE_MOVE_PRICE;
     return { a: f.ok && money ? { t: 'movehouse', x, z } : null, label: !f.ok ? f.why : money ? `🏠 Haus hierher · ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler` : `🏠 Zu wenig Taler in der Inselkasse (${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")})`, tiles: f.tiles || [[x, z]], bx: x, bz: z, house: f };
   }
   if (b.mode === 'paint') { // Möbel lackieren (Farbpinsel)
-    const R = S.roomOf(G.s, b.room || null), h = S.homeAt(G.s, x, z, 'tops', R) || S.homeAt(G.s, x, z, false, R) || S.homeAt(G.s, x, z, true, R), one = [[x + S.HOME_X, z + R.z0]];
+    const R = S.roomOf(G.s, b.room || null), P = pt ? { fx: pt[0], fz: pt[1] } : {}, h = S.homeAt(G.s, x, z, 'tops', R) || S.homeAt(G.s, x, z, false, R) || S.rugAt(G.s, { x, z, ...P }, R), one = [[x + S.HOME_X, z + R.z0]];
     if (!(G.s.inv.farbpinsel > 0) && b.room !== E28.STUDIO) return { label: '🖌️ Erst einen Farbpinsel kaufen', tiles: one, bx: x, bz: z };
     if (!h) return { label: '🖌️ Auf ein Möbelstück tippen', tiles: one, bx: x, bz: z };
     const c = ((h.o.c || 0) + 1) % V.TINTS.length;
-    return { a: { t: 'hpaint', x, z, c, ...(b.room ? { room: b.room } : {}) }, label: `🖌️ ${FURNITURE[h.o.k]?.name || ''} lackieren`, tiles: S.footprint(h.o.k, h.x, h.z, h.o.r).map(([i, j]) => [i + S.HOME_X, j + R.z0]), bx: x, bz: z };
+    return { a: { t: 'hpaint', x, z, c, ...P, ...(b.room ? { room: b.room } : {}) }, label: `🖌️ ${FURNITURE[h.o.k]?.name || ''} lackieren`, tiles: S.footprint(h.o.k, h.x, h.z, h.o.r).map(([i, j]) => [i + S.HOME_X, j + R.z0]), bx: x, bz: z };
   }
-  const r = S.resolveBuild(G.s, b, x, z);
-  return { ...r, bx: x, bz: z };
+  const r = S.resolveBuild(G.s, b, x, z, pt);
+  return { ...r, bx: r.at?.[0] ?? x, bz: r.at?.[1] ?? z };
 }
 // Deko auf Möbeln: Wer mit etwas Kleinem (oder zum Aufheben) auf eine Tischplatte zeigt, meint den Tisch – nicht das Feld
 // dahinter, das der Blick auf dem Boden träfe. Liefert die Mitte der getroffenen Kachel mit Abstellfläche.
@@ -2037,7 +2039,8 @@ function pickBuild(p) {
   if (b.mode === 'place') { const r = buildCtx(p); if (r.pick) { buildDo(r); return; } } // auf Aufgestelltes getippt: aufheben
   if (b.mode !== 'house' && (b.mode !== 'place' || !b.item)) { buildDo(buildCtx(p)); return; }
   const [x, z] = buildTile(p);
-  if (b.pend && b.pend.bx === x && b.pend.bz === z) { confirmBuild(); return; }
+  const rug = b.inside && b.mode === 'place' && FURNITURE[b.item]?.rug; // Teppiche liegen frei: nochmal fast auf dieselbe Stelle tippen = bestätigen
+  if (b.pend && (rug ? Math.hypot(p.x - b.pend.x, p.z - b.pend.z) < 0.3 : b.pend.bx === x && b.pend.bz === z)) { confirmBuild(); return; }
   b.pend = { x: p.x, z: p.z, bx: x, bz: z };
   play('click');
 }
@@ -2062,7 +2065,7 @@ function updateBuild() {
   if ((b.inside && (zone !== 'home' || S.roomIdAt(me.z) !== b.room)) || (!b.inside && zone !== 'island')) { closeBuild(); return null; }
   renderBuild();
   const r = buildCtx(b.pend || (G.hover ? pickAt(G.hover.cx, G.hover.cy) : null));
-  $('bhint').textContent = b.mode === 'remove' && !G.hover ? 'Tippe auf etwas zum Aufheben' : r.pick && !b.pend ? r.label : b.pend ? (b.mode === 'house' ? 'Passt es? Dann ✔ bestätigen' : 'Drehen mit 🔄 (R), dann ✔ bestätigen') : (b.mode === 'place' && b.item) || b.mode === 'house' ? 'Aufs Feld tippen – dort erscheint die Vorschau' : r.label || '';
+  $('bhint').textContent = b.mode === 'remove' && !G.hover ? 'Tippe auf etwas zum Aufheben' : r.pick && !b.pend ? r.label : b.pend ? (b.mode === 'house' ? 'Passt es? Dann ✔ bestätigen' : 'Drehen mit 🔄 (R), dann ✔ bestätigen') : b.mode === 'place' && b.inside && FURNITURE[b.item]?.rug ? 'Teppiche liegen frei: irgendwo hintippen, auch übereinander' : (b.mode === 'place' && b.item) || b.mode === 'house' ? 'Aufs Feld tippen – dort erscheint die Vorschau' : r.label || '';
   const pendOn = !!(b.pend && ((b.mode === 'place' && b.item) || b.mode === 'house'));
   $('bcrot').classList.toggle('hidden', b.mode === 'house');
   $('bconfirm').classList.toggle('hidden', !pendOn);
@@ -2075,7 +2078,7 @@ function updateBuild() {
     const f = FURNITURE[b.item], rr = r.r ?? b.r;
     if (b.inside && f) {
       const [fw, fd] = rr % 2 ? [f.d, f.w] : [f.w, f.d];
-      world.setGhost({ kind: 'furn', id: b.item, x: S.HOME_X + r.bx + (fw - 1) / 2, z: b.z0 + r.bz + (fd - 1) / 2, y: f.rug ? 0.005 : r.lift ? r.lift - (f.cut || 0) : 0, r: rr, ok: !!r.a, hold: !!b.pend }); // r.lift: Kleines kommt auf die Abstellfläche
+      world.setGhost({ kind: 'furn', id: b.item, x: S.HOME_X + r.bx + (fw - 1) / 2, z: b.z0 + r.bz + (fd - 1) / 2, y: f.rug ? 0.04 : r.lift ? r.lift - (f.cut || 0) : 0, r: rr, ok: !!r.a, hold: !!b.pend }); // r.lift: Kleines kommt auf die Abstellfläche
     } else world.setGhost({ kind: 'place', id: b.item, x: r.bx, z: r.bz, r: b.r, ok: !!r.a, hold: !!b.pend });
   } else world.setGhost(null);
   return { label: r.label, tiles: r.tiles, a: r.a, build: true, bad: !r.a };
@@ -2219,7 +2222,11 @@ function execute(r, fresh) {
     const h = 6 + G.s.dayTime * 18;
     toast(h >= 18 ? (Object.keys(G.players).length > 1 ? '😴 Gute Nacht! Wenn alle im Bett liegen, beginnt ein neuer Tag.' : '😴 Gute Nacht!') : '😴 Ein kleines Nickerchen … (Schlafen geht ab 18 Uhr bis zum Morgen)');
   } else if (r.sit) {
-    if (fresh) { Object.assign(me, { ...sitSpot(r.sit), ry: r.sit.r * Math.PI / 2, pose: 'sit' }); if (r.bath) send({ t: 'volc', op: 'bath' }); }
+    if (fresh) { Object.assign(me, { ...sitSpot(r.sit), ry: r.sit.r * Math.PI / 2, pose: 'sit' }); if (r.bath) send({ t: 'volc', op: 'bath' }); if (r.little) doLittle(r.little); }
+  } else if (r.little) { // kleine Handgriffe (Inselleben 31): unter die Dusche stellen oder kurz zupacken
+    if (!fresh) return;
+    if (r.little.kind === 'wash') Object.assign(me, { x: r.little.x, z: r.little.z, ry: r.little.r * Math.PI / 2, pose: 'wash' }); else animate('use');
+    doLittle(r.little);
   } else if (r.fish) {
     if (fresh) startFishing(me);
   } else if (r.a && (fresh || r.a.t !== 'pickup')) {
@@ -2938,6 +2945,7 @@ function gameFrame(dt, now) {
   update11();
   tick14(dt);
   tick15(dt);
+  tick31(dt);
   updateRide(dt);
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)

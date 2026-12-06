@@ -49,8 +49,8 @@ test('Garten-Deko: jedes Stück hat ein Modell in Kachelgröße', () => {
 test('Wintergarten-Serie: dreizehn Möbel im Katalog', () => {
   assert.ok(FURN_SETS.wintergarten);
   const ids = Object.keys(FURNITURE).filter(k => FURNITURE[k].set === 'wintergarten');
-  assert.equal(ids.length, 13);
-  for (const k of ids) { assert.ok(FURN_12[k], k); assert.equal(D.ITEMS[k]?.furn, k); }
+  assert.equal(ids.length, 14); // 14.: der Palmblatt-Läufer aus Inselleben 31 (Modell in models-31.js)
+  for (const k of ids) { assert.ok(FURN_12[k] || k === 'palmblattlaeufer', k); assert.equal(D.ITEMS[k]?.furn, k); }
 });
 
 test('Neue Gerichte: Rezepte gehen auf, Zutaten gibt es', () => {

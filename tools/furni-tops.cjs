@@ -12,6 +12,7 @@ const NO_SMALL = ['bistrotisch', 'zimtofen', 'teetischchen', 'servierwagen', 'ma
 const NO_TOP_END = /_(herd|wanne|waschtisch)$/; // Inselleben 25: Herd, Badewanne und Waschtisch jeder Serie
 NO_TOP.push('deckenleiter'); // Inselleben 25: die Sprossen sind keine Abstellfläche
 NO_SMALL.push('zweigvase', 'deckenkorb', 'deckenleiter', 'schirmstaender', 'zeitungskorb', 'kissenstapel', 'kaufladen', 'riesenhase', 'bodenlaterne', 'katzenhoehle'); // Inselleben 25: stehen auf dem Boden
+NO_TOP.push('mikrowelle', 'wiege', 'spielautomat', 'popcornmaschine', 'karaokeanlage'); NO_SMALL.push('staubsauger', 'bongos', 'futternaepfe'); // Inselleben 31: die Mikrowelle steht selbst auf der Arbeitsplatte
 const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf einem eigenen Tischchen (an Bildern geprüft)
 (async () => {
   const base = process.argv[2] || 'http://127.0.0.1:8080', sheets = process.argv[3];

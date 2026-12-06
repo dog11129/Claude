@@ -196,6 +196,19 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 31 „Teppichwelt“: 587 Stücke (06.12.2026, Cloud)
+
+- **Serien (496):** vier neue Serien (Erdbeerfeld, Sonnenblumenfeld, Dschungel, Schneekristall) und zwölf neue Möbelarten
+  für alle 31 Serien – Läufer, Vorleger, Wohnteppich (3×2), Beistelltisch, Sitzsack, Truhe, Etagenbett, Wandregal,
+  Paravent, Kamin, Fernsehschrank, Schuhregal. Bauplan je Möbelart in `BUILD`, Stil je Serie in `STYLE`
+  (`src/models-25.js`); `flat()` legt das Serienmotiv flach auf einen Teppich, `S.i` wechselt drei Muster durch.
+- **Einzelstücke (91):** 23 Teppiche für die älteren Serien, 50 Einzelstücke (`FURN_31`) und 18 Deko-Sachen für draußen
+  (`PLACE_31`), alle in `src/models-31.js`; Daten in `src/furni-data31.js`.
+- **Lauf:** wie bei Inselleben 29 in der Cloud (`bpy` aus pip): `node tools/dump-models.mjs`, die 587 Namen nach
+  `blender/pending.json`, `remaster.py` mit `SUFFIX = '11'` ➜ `place11.glb`, `furniture11.glb`; Draco wie gehabt;
+  Icons mit `tools/icons-cloud.py` (ein Blender-Prozess je Icon), dann `tools/import-icons.py --rand` und
+  `node tools/furni-tops.cjs`.
+
 ## Inselleben 30 „Feuer und Ferien“: Lavaschmiede, Vulkaninsel, Ferienhaus-Stufen (06.12.2026, Cloud)
 
 - **Acht Stücke:** Obsidianlaterne, Glutbrunnen (`PLACE_30`), Vulkanglas-Vase, Glutlampe, Zimmervulkan, Obsidianspiegel

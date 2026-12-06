@@ -74,7 +74,7 @@ export function xroom(s, a, out) {
 export const TINTS = ['#ffffff', '#ffc4d0', '#c4dcff', '#cdf0c4', '#fff0a8', '#e0ccff', '#b8b8c0', '#ffd0a8'];
 export function hpaint(s, a, out) {
   if (!(s.inv.farbpinsel > 0 || a.room === 'studio') || !Number.isInteger(a.x) || !Number.isInteger(a.z) || !Number.isInteger(a.c) || a.c < 0 || a.c >= TINTS.length) return false;
-  const R = a.room ? S.roomOf(s, a.room) : S.roomOf(s), h = S.homeAt(s, a.x, a.z, 'tops', R) || S.homeAt(s, a.x, a.z, false, R) || S.homeAt(s, a.x, a.z, true, R); // zuerst, was obenauf steht
+  const R = a.room ? S.roomOf(s, a.room) : S.roomOf(s), h = S.homeAt(s, a.x, a.z, 'tops', R) || S.homeAt(s, a.x, a.z, false, R) || S.rugAt(s, a, R); // zuerst, was obenauf steht
   if (!h) return false;
   if (a.c) h.o.c = a.c; else delete h.o.c;
   out.snd = 'plopp';
