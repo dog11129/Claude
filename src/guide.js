@@ -74,7 +74,7 @@ export const GUIDE = [
   ['Kreativ', '📻', 'Inselradio & Gästebuch', 'Inselradio (Möbel) mit Nachrichten und Wunschliedern; ein Gästebuch (Deko) für Grüße mit kleinen Bildern.', s => (s.radio?.log || []).length > 0 || (s.guestbook || []).length > 0],
   ['Kreativ', '🏡', 'Zuhause einrichten', 'Im Haus den 🔨 Baumodus öffnen.', s => Object.keys(s.home?.items || {}).length > 0],
   ['Kreativ', '🪜', 'Dachboden, Keller & Baumhaus', 'Ab Haus-Ausbaustufe 3: Handy ➜ Wohnen & Stil ➜ Traumhaus (je 60.000 Taler), dann die Treppe im Haus aufstellen. Das Baumhaus ist ein Rathaus-Projekt.', s => Object.keys(s.xrooms || {}).length > 0 || has(s, 'baumhaus')],
-  ['Kreativ', '🚪', 'Anbauten & größere Zimmer', 'Handy ➜ Wohnen & Stil ➜ Traumhaus: Schlafzimmer, Wohnküche, Badezimmer und Wintergarten anbauen, die Tür im Haus aufstellen. Jedes Zimmer lässt sich bis zu viermal vergrößern (das dritte Mal ab Level 22, das vierte ab Level 43).', s => ['bed', 'kitchen', 'bath', 'garden'].some(id => s.xrooms?.[id])],
+  ['Kreativ', '🚪', 'Anbauten & größere Zimmer', 'Handy ➜ Wohnen & Stil ➜ Traumhaus: Schlafzimmer, Wohnküche, Badezimmer und Wintergarten anbauen, die Tür im Haus an eine Wand hängen. Jedes Zimmer lässt sich bis zu viermal vergrößern (das dritte Mal ab Level 22, das vierte ab Level 43).', s => ['bed', 'kitchen', 'bath', 'garden'].some(id => s.xrooms?.[id])],
   ['Kreativ', '🎨', 'Musterwerkstatt', 'Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Tapete & Boden: jedes Zimmer einzeln gestalten – auch mit selbst gemischten Mustern und Farben.', s => (s.stats?.mixes || 0) > 0],
   ['Insel', '🎪', 'Tagesereignis', 'An den meisten Tagen gibt es eine gemeinsame Aufgabe (Angelfieber, Erntetag, Strandtag …) oder ein Treffen der Nachbarn. Fortschritt und Belohnung: Handy ➜ Heute.', s => (s.stats?.events || 0) > 0],
   ['Insel', '📦', 'Treibgut', 'Jeden Morgen liegen Kisten am Strand – antippen und öffnen.', s => (s.stats?.drift || 0) > 0],
@@ -96,7 +96,7 @@ export const GUIDE = [
   ['Garten', '🌾', 'Vogelscheuchen', 'Am Sonnenhang (ab Level 8) eine Vogelscheuche bauen – solange sie dort steht, gibt jeder Obstbaum ein Stück mehr.', s => Object.keys(s.u24?.scare?.built || {}).length >= 1],
   ['Zu zweit', '🏮', 'Wunschlaternen', 'Auf der Blüteninsel (ab Ausbaustufe 2) Laternen aus Blütenblättern falten und nachts zu zweit steigen lassen – ein Lichterhimmel nur für euch.', s => (s.stats?.sky24 || 0) >= 1],
   // Inselleben 25 „Wohnträume“
-  ['Zu Hause', '🛋️', 'Wohnträume', '22 Möbelserien mit je 25 Stücken für jedes Zimmer – vom Sofa über Herd und Kleiderschrank bis zur Badewanne (Krämerladen ➜ Möbel ➜ Serie wählen) – und 100 neue Deko-Sachen.', s => Object.values(s.home?.items || {}).some(o => FURN25[o?.k])],
+  ['Zu Hause', '🛋️', 'Wohnträume', '27 Möbelserien mit je 31 Stücken für jedes Zimmer – vom Sofa über Herd und Kleiderschrank bis zur Badewanne (Krämerladen ➜ Möbel ➜ Serie wählen) – und 100 neue Deko-Sachen.', s => Object.values(s.home?.items || {}).some(o => FURN25[o?.k])],
   ['Bummelgasse', '🐦', 'Fundstücke', 'Bernsteinherz, Silbertaler, Feenkrone … aus Schätzen, Treibgut und Ausgrabungen. Elster Elli zahlt mehr dafür oder tauscht Sammlerstücke.', s => Object.keys(s.u21?.found || {}).length > 0],
   ['Zu Hause', '🛎️', 'Pension', 'Ein Gästezimmer mit Bett (Handy ➜ Wohnen & Stil ➜ Traumhaus ➜ Zimmer) bringt jeden Morgen Miete – je wohnlicher, desto mehr. Kasse und Gästebuch: Handy ➜ Handel & Aufträge ➜ Einnahmen.', s => (s.u19?.pension?.nights || 0) > 0],
   ['Unterwegs', '🏖️', 'Sonnenbucht', 'Seekarte bei Käpt\'n Flossi am Steg: drei Ferienhäuser bauen und einrichten, die Gäste zahlen Miete. Wünsche der Gäste bringen die Hälfte obendrauf.', s => !!s.u19?.open?.bucht],
@@ -171,6 +171,8 @@ export const GUIDE = [
   ['Zu zweit', '📅', 'Unser Tag', 'Im Herzensbuch eintragen, seit wann ihr zusammen seid: Tage zählen, Monatstage mit Post und Herzchenregen, Jahrestag mit Feuerwerk.', s => !!s.couple],
   ['Zu zweit', '🕯️', 'Dinner bei Kerzenschein', 'Dinnertisch für zwei aus dem Möbelkatalog: zusammen davorstehen, etwas zu essen dabeihaben – einmal am Tag.', s => (s.dinner11?.n || 0) > 0],
   ['Kreativ', '🎨', 'Wohnstudio', 'Möbelhaus Hobelspan in der Neuen Gasse (ab Level 5) oder Handy ➜ Wohnen & Stil ➜ Wohnstudio: Zimmerwünsche der Nachbarn mit Brunos ganzem Katalog einrichten. Sterne bringen Taler, Herzen und Designpunkte für die Designer-Kollektion.', s => (s.u28?.n || 0) > 0],
+  // Inselleben 29 „Bunte Vielfalt“
+  ['Kreativ', '🌈', 'Bunte Vielfalt', 'Zwölf weitere Rathaus-Projekte (Herz-Denkmal bis Märchenschloss), zwanzig Deko-Sachen für draußen im Laden, fünf neue Möbelserien, dazu Sitzbank, Vitrine, Einzelbett, Wanduhr, Zimmerpflanze und Wandbild in jeder Serie. Die Türen zu den Anbauten hängen jetzt direkt an der Wand.', s => has(s, 'inseldenkmal', 'taubenschlag', 'schachfeld', 'torbogen', 'wunschbaum', 'inselkiosk', 'spielplatz', 'teepavillon', 'aussichtsturm', 'wassermuehle', 'nixenbrunnen', 'maerchenschloss') || Object.values(s.home?.walls || {}).some(o => /^tuer_/.test(o?.k))],
   ['Zu Hause', '🕹️', 'Greifautomat', 'Aus dem Möbelkatalog: Kuscheltiere angeln – zehn Sorten, der goldene Teddy ist ganz selten.', s => (s.claw11?.n || 0) > 0],
 ];
 export function guideList(s) {

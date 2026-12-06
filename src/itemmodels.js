@@ -54,6 +54,10 @@ const FISH_LOOK = {
   leuchtsalmler: [0x2a6ad8, 0xff5a6a, 0x8fd4ff, 'long', 0x6affe8], thunfisch: [0x2c4c7c, 0xe8eef4, 0xffd23f, 'fish', 0x6a8ab8],
   schwertfisch: [0x4a6a9a, 0xe8eef4, 0x3a5a8a, 'long'], mondfisch: [0xb8c4d0, 0xeef2f6, 0x9aa8b8, 'deep', 0xd8e0e8],
   segelfisch: [0x3a5aa8, 0xeef2f8, 0x2a4a98, 'long', 0x8fd4ff], goldmakrele: [0xffc83a, 0xfff2b0, 0x6ac8a0, 'long', 0x4aa890],
+  // Inselleben 29
+  stichling: [0x7aa8a0, 0xff6a5a, 0x6a9890, 'fish', 0x3a6a8a], saibling: [0x6a8a7a, 0xff9a6a, 0xff7a4a, 'fish', 0xf2e6c8], wels: [0x5a5a4a, 0xd8d2b8, 0x4a4a3a, 'long', 0x3a3a2e],
+  rotfeder: [0xc8c8a0, 0xf6f2dc, 0xe8402a, 'fish', 0xa8a880], schleie: [0x6a7a3a, 0xd8c878, 0x5a6a2e, 'deep', 0x8a9a4a], hering: [0x8ab0c8, 0xf4f8fa, 0x6a90a8, 'long', 0xc8dce8],
+  scholle: [0xa8845a, 0xf2ead8, 0x8a6a44, 'flat'], dorsch: [0x8a8a5a, 0xf0ecd8, 0x7a7a4a, 'fish', 0x5a5a3a],
 };
 // Besonderheiten einzelner Fische (Schwert, Segel, hohe Flossen)
 const FISH_EXTRA = {
@@ -139,6 +143,15 @@ function beetle(shell, body, spots, horn) {
   return p;
 }
 const BUG_MODELS = {
+  // Inselleben 29
+  pfauenauge: () => butterfly(0xb8402a, 0x8a2a1a, 0x4a8aff, 1.05),
+  admiral: () => butterfly(0x2a2222, 0x3a2a2a, 0xff5a2a, 1.05),
+  trauermantel: () => butterfly(0x4a1a22, 0x5a2a2a, 0xfff0b0, 1.15),
+  schwalbenschwanz: () => butterfly(0xffe066, 0xfff0a0, 0x2a2222, 1.25),
+  feuerkaefer: () => beetle(0xe8302a, 0x2a2222, [[0.02, 0.06], [0.02, -0.06]]),
+  maikaefer: () => beetle(0x8a5a2a, 0x2a2222, []),
+  rosenkaefer: () => beetle(0x3aa86a, 0x2a6a4a, []),
+  goldlaufkaefer: () => beetle(0xc8a83a, 0x3a6a3a, []),
   kohlweissling: () => butterfly(0xfaf8f0, 0xf0eee0, 0x3a3a3a),
   zitronenfalter: () => butterfly(0xfff070, 0xf8e860, 0xff9a3a),
   blaeuling: () => butterfly(0x6aa8ff, 0x9ac4ff, 0xffffff, 0.85),

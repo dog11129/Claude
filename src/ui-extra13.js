@@ -28,13 +28,13 @@ function myRoom(s, g) {
 
 function zimmer(s) {
   const ids = Object.keys(XROOMS).filter(id => XROOMS[id].price), built = ids.filter(id => s.xrooms?.[id]).length, [w, d] = S.roomSize(s);
-  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: im Haus aufstellen, antippen – und ihr steht drin. Jedes Zimmer lässt sich viermal vergrößern (das dritte Mal ab Level 22, das vierte ab Level 43) und wie das Haus einrichten.');
+  let h = hero('🛋️ Traumhaus', `${built} von ${ids.length} Zimmern angebaut`, 'Jedes neue Zimmer bringt eine Tür oder Treppe in die Tasche: die Tür im Haus an eine Wand hängen (die Treppe aufstellen), antippen – und ihr steht drin. Jedes Zimmer lässt sich viermal vergrößern (das dritte Mal ab Level 22, das vierte ab Level 43) und wie das Haus einrichten.');
   h += row('🏡', `Haus · Stufe ${s.up.house}`, `${w} × ${d} Felder`);
   for (const id of ids) {
     const R = XROOMS[id], x = s.xrooms?.[id];
     if (!x) { const lk = R.need > (s.level | 0); h += row(R.icon, R.name + (R.need ? ` <span class="lv">${lk ? '🔒 ' : ''}ab Level ${R.need}</span>` : ''), `${fmt(R.price)} Taler · ab Haus-Stufe ${R.house} · ${R.size[0]} × ${R.size[1]} Felder`, btn(`🪙 ${fmt(R.price)}`, { t: 'xroom', op: 'build', id }, 'pink', s.money < R.price || s.up.house < R.house || lk)); continue; }
     const [rw, rd] = xsize(id, x), cost = XGROW[x.lv | 0], gl = XGROW_LVL[x.lv | 0] || 0;
-    h += row(R.icon, `${R.name} ${done}`, `${rw} × ${rd} Felder · ${FURNITURE[R.item].name} im Haus aufstellen`, cost ? btn(`Vergrößern · 🪙 ${fmt(cost)}${gl > (s.level | 0) ? ` · ab Level ${gl}` : ''}`, { t: 'grow17', id }, 'white', s.money < cost || gl > (s.level | 0)) : 'größte Stufe');
+    h += row(R.icon, `${R.name} ${done}`, `${rw} × ${rd} Felder · ${FURNITURE[R.item].name} im Haus ${FURNITURE[R.item].door ? 'an die Wand hängen' : 'aufstellen'}`, cost ? btn(`Vergrößern · 🪙 ${fmt(cost)}${gl > (s.level | 0) ? ` · ab Level ${gl}` : ''}`, { t: 'grow17', id }, 'white', s.money < cost || gl > (s.level | 0)) : 'größte Stufe');
   }
   if (xroomOpen(s, 'tree')) h += row('🌳', `Baumhaus ${done}`, '5 × 5 Felder · draußen hinaufklettern');
   return h + row(itemIcon('farbpinsel'), 'Farbpinsel', '600 Taler · Baumodus im Haus ➜ 🎨 Lackieren', s.inv.farbpinsel > 0 ? '✓' : btn('🪙 600', { t: 'buy', id: 'farbpinsel', n: 1 }, 'pink', s.money < 600));

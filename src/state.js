@@ -292,7 +292,7 @@ export function migrate(s) {
   for (const k of ['level', 'day']) if (!Number.isInteger(s[k]) || s[k] < 1) s[k] = 1;
   s.home.walls ||= {};
   if (!s.home.tops || typeof s.home.tops !== 'object' || Array.isArray(s.home.tops)) s.home.tops = {}; // Deko auf Möbeln (Inselleben 18)
-  for (const [k, o] of Object.entries(s.home.items)) if (FURNITURE[o?.k]?.wall) { s.home.walls[k] = o; delete s.home.items[k]; }
+  for (const [k, o] of Object.entries(s.home.items)) if (FURNITURE[o?.k]?.wall && !FURNITURE[o.k].door) { s.home.walls[k] = o; delete s.home.items[k]; } // Türen, die schon frei im Raum stehen, bleiben dort (seit Inselleben 29 hängen neue an der Wand)
   rehangWalls(s);
   // Hausplatz zuerst: das Aufräumen unten muss wissen, wo das Haus JETZT steht (sonst verschwänden nach einem Umzug Deko und Beete am alten Platz)
   s.housePos = s.housePos && Number.isInteger(s.housePos.dx) && Number.isInteger(s.housePos.dz) && Math.abs(s.housePos.dx) <= MAP && Math.abs(s.housePos.dz) <= MAP ? { dx: s.housePos.dx, dz: s.housePos.dz } : null;
@@ -401,6 +401,7 @@ export function footprint(k, x, z, r) {
   return out;
 }
 const layer = (s, f, R = roomOf(s)) => f.rug ? R.rugs : f.wall ? R.walls : R.items;
+const layerOf = (s, h, R) => h.top ? R.tops : [R.items, R.walls, R.rugs].find(m => m?.[h.key] === h.o) || layer(s, FURNITURE[h.o.k], R); // wo das Stück wirklich liegt (alte Türen stehen noch auf dem Boden)
 // Deko auf Möbeln: Kleines (small) kommt auf die Abstellfläche (top) eines Möbels – eins je Kachel, nur in den eigenen Zimmern.
 // Liefert das Möbel darunter samt Höhe, wenn k auf Kachel (x, z) abgestellt werden kann.
 export function topSpot(s, k, x, z, R = roomOf(s)) {
@@ -1471,13 +1472,13 @@ const ACTIONS = {
     if (!h) return false;
     if (R.id === E28.STUDIO) { // zurück in Brunos Lager, nicht in die Tasche (was obenauf stand, auch)
       const f = FURNITURE[h.o.k];
-      delete (h.top ? R.tops : layer(s, f, R))[h.key];
+      delete layerOf(s, h, R)[h.key];
       if (!h.top && !f.rug && !f.wall) for (const [i, j] of footprint(h.o.k, h.x, h.z, h.o.r)) delete R.tops[key(i, j)];
       out.lifted = h.o.k; out.snd = 'place';
       return true;
     }
     if (fixed(h)) { out.msg = h.o.npc ? `${FURNITURE[h.o.k].icon} Das hat sich ${X.pname(R.id)} selbst ausgesucht – das bleibt hier.` : 'Das ist das Bett von ' + X.pname(R.id) + ' – das bleibt hier.'; return false; }
-    delete (h.top ? R.tops : layer(s, FURNITURE[h.o.k], R))[h.key];
+    delete layerOf(s, h, R)[h.key];
     if (!h.top && R.tops && !FURNITURE[h.o.k].rug && !FURNITURE[h.o.k].wall) for (const [i, j] of footprint(h.o.k, h.x, h.z, h.o.r)) { // was darauf stand, kommt mit in die Tasche
       const t = R.tops[key(i, j)];
       if (t) { delete R.tops[key(i, j)]; if (FURNITURE[t.k]) addInv(s, t.k, 1); }
@@ -1991,7 +1992,8 @@ function resolveHome(s, me, sel, at) {
   const lx = (at ? at.x : me.x + Math.sin(me.ry) * 0.9) - HOME_X, lz = (at ? at.z : me.z + Math.cos(me.ry) * 0.9) - R.z0;
   const x = Math.round(lx), z = Math.round(lz), [, d] = R.size, W = ([i, j]) => [i + HOME_X, j + R.z0], one = [W([x, z])];
   if (lz > (d - 1) / 2 + 0.3 && Math.abs(lx) < 0.8) return { exit: true, room: R.id, label: '🚪 Hinausgehen', tiles: [], px: lx + HOME_X, pz: lz + R.z0 };
-  const h = homeAt(s, x, z, false, R) || (sel === 'hand' && homeAt(s, x, z, 'walls', R)), base = { px: lx + HOME_X, pz: lz + R.z0 };
+  const xw = (R.size[0] - 1) / 2, hw = homeAt(s, Math.max(-xw, Math.min(xw, x)), Math.max(-(d - 1) / 2, z), 'walls', R); // wer direkt vor der Wand steht, meint die Wand an seiner Kachel
+  const h = homeAt(s, x, z, false, R) || ((sel === 'hand' || FURNITURE[hw?.o.k]?.door) && hw), base = { px: lx + HOME_X, pz: lz + R.z0 };
   const hu = huntAt(s, base.px, base.pz, me.key || s._who || 'host'); // Überraschung im Haus
   if (hu) return { ...base, a: { t: 'hunt', op: 'find', id: hu.id }, label: '🎁 Hier wartet eine Überraschung!', tiles: [] };
   if (h) {

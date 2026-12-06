@@ -178,3 +178,16 @@ Acht Belohnungsmöbel `ds_*` (Vorlagen in `src/models-28.js`). Lauf: `node tools
 `icons2.py` (`PACKDIR` = Ordner nur mit dem neuen, unkomprimierten Paket, `ONLY` = dieselben Namen) ➜
 `import-icons.py --rand`; danach `tools/furni-tops.cjs` (Traumkommode und Himmelbett als Abstellfläche, Goldene Feder als
 kleine Deko). Blütenwand, Baumbank und Himmelbett wurden auf 4000 Dreiecke ausgedünnt.
+
+## Inselleben 29 „Bunte Vielfalt“: 335 Stücke warten auf Blender (06.12.2026)
+
+Neu im Code: zwölf Inselprojekte und zwanzig Deko-Sachen (`src/models-29.js`), fünf Möbelserien und sechs Möbelarten
+(`STYLE`/`BUILD`/`MOTIF` in `src/models-25.js`, zusammen 287 Möbel), acht Fische und acht Insekten (`src/itemmodels.js`).
+Am 06.12. war weder der PC mit Blender erreichbar noch ließ sich `bpy` in der Cloud installieren – deshalb sind diese
+Stücke noch die Code-Fassung, und ihre Icons sind im Spiel gerendert (384 px, gleicher Blickwinkel wie `icons2.py`).
+Die Namen stehen in `blender/pending.json`; `test/remaster.test.mjs` nimmt genau diese Liste als „nur im Code“.
+
+Nachholen in einem Lauf: `node tools/dump-models.mjs`, `remaster.py` mit `ONLY_MODELS` = Inhalt von
+`blender/pending.json` und `SUFFIX = '9'` ➜ `place9.glb`, `furniture9.glb`, `items9.glb` (Draco, in `packs.json` hinten);
+Icons mit `icons2.py` (`ONLY` = dieselben Namen, Gegenstände ohne `item_`) ➜ `import-icons.py --rand`; danach
+`tools/furni-tops.cjs` und `blender/pending.json` auf `[]` setzen.

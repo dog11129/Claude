@@ -91,6 +91,35 @@ test('Anbauten: vier neue Zimmer mit eigener Tür, Haus-Stufe und Preis', () => 
   assert.equal(S.resolve(s, { x: S.HOME_X - 2, z: z0 + 0.9, ry: Math.PI }, 'hand').go, undefined);
 });
 
+test('Türen zu den Anbauten hängen direkt an der Wand (Inselleben 29) – alte, frei stehende Türen bleiben, wo sie sind', () => {
+  const s = fresh();
+  s.xrooms.bed = { ...V.xroomBlank?.('bed'), items: {}, rugs: {}, walls: {}, w: 0 };
+  const [w, d] = S.roomOf(s, null).size, back = -(d - 1) / 2, left = -(w - 1) / 2;
+  for (const k of Object.keys(FURNITURE)) if (k.startsWith('tuer_')) assert.ok(FURNITURE[k].wall && FURNITURE[k].door && !FURNITURE[k].solid, k);
+  assert.ok(!FURNITURE.treppe_hoch.wall, 'Treppen bleiben auf dem Boden');
+  s.inv.tuer_schlafzimmer = 1; s.inv.tuer_bad = 1;
+  assert.ok(!act(s, { t: 'hplace', x: 0, z: 0, item: 'tuer_schlafzimmer', r: 0 }).ok, 'mitten im Raum geht nicht mehr');
+  assert.ok(act(s, { t: 'hplace', x: 1, z: back, item: 'tuer_schlafzimmer', r: 0 }).ok, 'an die Rückwand');
+  assert.deepEqual(s.home.walls[`1,${back}`], { k: 'tuer_schlafzimmer', r: 0 });
+  assert.ok(act(s, { t: 'hplace', x: left, z: 0, item: 'tuer_bad', r: 0 }).ok, 'an die linke Wand');
+  assert.equal(s.home.walls[`${left},0`].r, 1);
+  // benutzen: eine Kachel davor oder direkt an der Wand stehend, egal mit welchem Werkzeug
+  assert.equal(S.resolve(s, { x: S.HOME_X + 1, z: back + 1, ry: Math.PI }, 'hand').go, 'xroom:bed');
+  assert.equal(S.resolve(s, { x: S.HOME_X + 1, z: back, ry: Math.PI }, 'water').go, 'xroom:bed', 'direkt vor der Tür');
+  assert.equal(S.resolve(s, { x: S.HOME_X + left, z: 0, ry: -Math.PI / 2 }, 'hand').go, 'xroom:bath', 'Tür an der Seitenwand');
+  // ein Möbel darf davor stehen (dann hat es Vorrang), abnehmen geht wie bei jedem Wandschmuck
+  assert.ok(act(s, { t: 'hpick', x: 1, z: back }).ok); assert.equal(s.inv.tuer_schlafzimmer, 1); assert.equal(s.home.walls[`1,${back}`], undefined);
+  // alter Stand: Türen stehen frei im Haus und im Anbau – sie bleiben beim Laden, wo sie sind, und führen weiter ins Zimmer
+  delete s.home.walls[`${left},0`]; delete s.inv.tuer_bad; delete s.inv.tuer_schlafzimmer;
+  s.home.items['2,0'] = { k: 'tuer_schlafzimmer', r: 0 }; s.home.items['0,1'] = { k: 'tuer_kueche', r: 2 }; s.xrooms.bed.items['-2,0'] = { k: 'tuer_bad', r: 3 };
+  const before = JSON.stringify([s.home.items, s.home.walls, s.xrooms.bed.items, s.xrooms.bed.walls]), m = S.migrate(JSON.parse(JSON.stringify(s)));
+  assert.equal(JSON.stringify([m.home.items, m.home.walls, m.xrooms.bed.items, m.xrooms.bed.walls]), before, 'nichts verrückt, nichts in der Tasche');
+  assert.equal(S.resolve(m, { x: S.HOME_X + 2, z: 0.9, ry: Math.PI }, 'hand').go, 'xroom:bed');
+  // aufheben und neu hinstellen: jetzt an die Wand
+  m._who = 'host'; assert.ok(act(m, { t: 'hpick', x: 2, z: 0 }).ok); assert.ok(act(m, { t: 'hplace', x: 2, z: back, item: 'tuer_schlafzimmer', r: 0 }).ok);
+  assert.ok(m.home.walls[`2,${back}`] && !m.home.items['2,0']);
+});
+
 test('Mitspieler: die Position in jedem Zimmer bleibt erhalten (auch in den neuen Anbauten und bei den Zugezogenen)', async () => {
   const { clampPos } = await import('../src/newleaf.js');
   const s = fresh();

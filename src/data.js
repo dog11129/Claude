@@ -386,6 +386,15 @@ export const FISH = [
   ['blitzaal', 'Blitzaal', '⚡', 2600, [3, 5, 7], null, 'sea', 4, 'storm'],
   ['nebelhecht', 'Nebelhecht', '🐟', 1800, [4, 6, 8], null, 'river', 4, 'fog'],
   ['sternbarsch', 'Sternbarsch', '🌟', 2200, [4, 6, 8], null, 'pond', 3, 'stars'],
+  // Inselleben 29 „Bunte Vielfalt“: acht weitere Fische
+  ['stichling', 'Stichling', '🐟', 60, [34, 24, 16], ['spring', 'summer'], 'river', 1],
+  ['saibling', 'Saibling', '🐟', 420, [10, 14, 16], ['winter', 'spring'], 'river', 3],
+  ['wels', 'Wels', '🐟', 1600, [2, 5, 8], ['summer'], 'river', 5],
+  ['rotfeder', 'Rotfeder', '🐠', 140, [28, 24, 18], null, 'pond', 2],
+  ['schleie', 'Schleie', '🐟', 380, [14, 16, 16], ['summer', 'autumn'], 'pond', 3],
+  ['hering', 'Hering', '🐟', 110, [36, 28, 20], ['autumn', 'winter', 'spring'], 'sea', 2],
+  ['scholle', 'Scholle', '🐟', 460, [12, 14, 16], null, 'sea', 3],
+  ['dorsch', 'Dorsch', '🐟', 900, [4, 8, 10], ['winter'], 'sea', 4],
 ];
 const NOT_MUSEUM = ['flaschenpost', 'schatz'];
 for (const [id, name, icon, sell] of FISH) ITEMS[id] = { name, icon, sell, cat: NOT_MUSEUM.includes(id) ? 'misc' : 'fish', xp: Math.ceil(sell / 150) };
@@ -433,6 +442,15 @@ export const BUGS = [
   ['azurjungfer', 'Azurjungfer', '🦋', 520, ['spring', 'summer'], 'moor', 26],
   ['mosaikjungfer', 'Mosaikjungfer', '🦋', 900, ['summer', 'autumn'], 'moor', 14],
   ['feuerlibelle', 'Feuerlibelle', '🦋', 1700, ['summer'], 'moor', 6],
+  // Inselleben 29 „Bunte Vielfalt“: acht weitere Insekten
+  ['pfauenauge', 'Tagpfauenauge', '🦋', 340, ['spring', 'summer'], 'day', 14],
+  ['admiral', 'Admiral', '🦋', 520, ['summer', 'autumn'], 'day', 10],
+  ['trauermantel', 'Trauermantel', '🦋', 800, ['spring', 'autumn'], 'day', 6],
+  ['schwalbenschwanz', 'Schwalbenschwanz', '🦋', 1100, ['summer'], 'day', 5],
+  ['feuerkaefer', 'Feuerkäfer', '🪲', 300, ['summer', 'autumn'], 'any', 12],
+  ['maikaefer', 'Maikäfer', '🪲', 380, ['spring'], 'night', 16],
+  ['rosenkaefer', 'Rosenkäfer', '🪲', 450, ['spring', 'summer'], 'day', 12],
+  ['goldlaufkaefer', 'Goldlaufkäfer', '🪲', 950, ['autumn'], 'night', 7],
 ];
 for (const b of BUGS) b[4] ||= ['spring', 'summer', 'autumn', 'winter'];
 
@@ -708,6 +726,29 @@ export const PLACE = {
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
+// Inselleben 29 „Bunte Vielfalt“: zwanzig Deko-Sachen für draußen (Modelle: models-29.js) – gibt es im Laden unter „Deko“
+Object.assign(PLACE, {
+  pilzstumpf:      { name: 'Pilzstumpf',       icon: '🍄', buy: 350,  lvl: 1, kind: 'deco', solid: 1 },
+  obstkiste:       { name: 'Obstkisten',       icon: '🍎', buy: 400,  lvl: 1, kind: 'deco', solid: 1 },
+  holzstapel:      { name: 'Holzstapel',       icon: '🪵', buy: 450,  lvl: 1, kind: 'deco', solid: 1 },
+  buntwindrad:     { name: 'Buntes Windrad',   icon: '🎡', buy: 500,  lvl: 1, kind: 'deco', solid: 1 },
+  regentonne:      { name: 'Regentonne',       icon: '🛢️', buy: 600,  lvl: 2, kind: 'deco', solid: 1 },
+  komposthaufen:   { name: 'Komposthaufen',    icon: '🍂', buy: 650,  lvl: 2, kind: 'deco', solid: 1 },
+  rosenkugel:      { name: 'Rosenkugel',       icon: '🔮', buy: 800,  lvl: 2, kind: 'deco', solid: 1 },
+  gartenpumpe:     { name: 'Gartenpumpe',      icon: '🚰', buy: 900,  lvl: 3, kind: 'deco', solid: 1 },
+  insektenhotel:   { name: 'Insektenhotel',    icon: '🐞', buy: 1000, lvl: 3, kind: 'deco', solid: 1 },
+  kraeuterspirale: { name: 'Kräuterspirale',   icon: '🌿', buy: 1100, lvl: 3, kind: 'deco', solid: 1 },
+  hundehuette:     { name: 'Hundehütte',       icon: '🐶', buy: 1200, lvl: 4, kind: 'deco', solid: 1 },
+  zengarten:       { name: 'Zen-Gärtchen',     icon: '🪨', buy: 1300, lvl: 4, kind: 'deco', solid: 1 },
+  feuerkorb:       { name: 'Feuerkorb',        icon: '🔥', buy: 1400, lvl: 4, kind: 'deco', solid: 1, glow: 1 },
+  wetterstation:   { name: 'Wetterstation',    icon: '🌡️', buy: 1500, lvl: 5, kind: 'deco', solid: 1 },
+  sonnensegel:     { name: 'Sonnensegel',      icon: '⛱️', buy: 1600, lvl: 5, kind: 'deco', solid: 1 },
+  gartendusche:    { name: 'Gartendusche',     icon: '🚿', buy: 1800, lvl: 5, kind: 'deco', solid: 1 },
+  trampolin:       { name: 'Trampolin',        icon: '🤸', buy: 2200, lvl: 6, kind: 'deco', solid: 1 },
+  gartenkamin:     { name: 'Gartenkamin',      icon: '♨️', buy: 2600, lvl: 6, kind: 'deco', solid: 1, glow: 1 },
+  pizzaofen:       { name: 'Pizzaofen',        icon: '🍕', buy: 3400, lvl: 7, kind: 'deco', solid: 1, glow: 1 },
+  eisfahrrad:      { name: 'Eisfahrrad',       icon: '🍦', buy: 4200, lvl: 8, kind: 'deco', solid: 1 },
+});
 export const PROJECTS = {
   laternenpfahl: { name: 'Gaslaterne',          icon: '💡', cost: 8000,  lvl: 1, glow: 1 },
   sonnenuhr:     { name: 'Sonnenuhr',           icon: '🕰️', cost: 12000, lvl: 1 },
@@ -732,6 +773,19 @@ export const PROJECTS = {
   bahnhof:       { name: 'Bimmelbahn',          icon: '🚂', cost: 56000, lvl: 4 },
   restaurant:    { name: 'Inselrestaurant',     icon: '🍽️', cost: 52000, lvl: 4 },
   kapelle:       { name: 'Inselkapelle',        icon: '💒', cost: 48000, lvl: 4 },
+  // Inselleben 29 „Bunte Vielfalt“: zwölf weitere Projekte (Modelle: models-29.js)
+  inseldenkmal:  { name: 'Herz-Denkmal',        icon: '💗', cost: 10000, lvl: 1 },
+  taubenschlag:  { name: 'Taubenschlag',        icon: '🕊️', cost: 14000, lvl: 2 },
+  schachfeld:    { name: 'Riesenschach',        icon: '♟️', cost: 16000, lvl: 2 },
+  torbogen:      { name: 'Inseltor',            icon: '🏛️', cost: 20000, lvl: 2, glow: 1 },
+  wunschbaum:    { name: 'Wunschbaum',          icon: '🎋', cost: 26000, lvl: 3, glow: 1 },
+  inselkiosk:    { name: 'Inselkiosk',          icon: '🍭', cost: 28000, lvl: 3, glow: 1 },
+  spielplatz:    { name: 'Spielplatz',          icon: '🛝', cost: 32000, lvl: 3 },
+  teepavillon:   { name: 'Teepavillon',         icon: '🍵', cost: 46000, lvl: 4, glow: 1 },
+  aussichtsturm: { name: 'Aussichtsturm',       icon: '🪜', cost: 58000, lvl: 5 },
+  wassermuehle:  { name: 'Wassermühle',         icon: '💧', cost: 62000, lvl: 5 },
+  nixenbrunnen:  { name: 'Nixenbrunnen',        icon: '🧜', cost: 76000, lvl: 6 },
+  maerchenschloss: { name: 'Märchenschloss',    icon: '🏰', cost: 120000, lvl: 8, glow: 1 },
 };
 for (const [k, p] of Object.entries(PROJECTS)) PLACE[k] = { name: p.name, icon: p.icon, lvl: p.lvl, kind: 'project', solid: 1, glow: p.glow, sit: p.sit, desc: 'Inselprojekt' };
 for (const [k, p] of Object.entries(PLACE)) ITEMS[k] = { name: p.name, icon: p.icon, buy: p.buy, lvl: p.lvl, place: k, ...(p.buy || p.kind === 'site' || p.kind === 'project' ? {} : { sell: p.sell ?? 500, cat: 'misc' }), ...(p.garden ? { garden: 1 } : {}) };

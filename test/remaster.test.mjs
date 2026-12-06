@@ -14,7 +14,8 @@ const glb = f => {
 };
 const roots = j => j.scenes[j.scene || 0].nodes.map(i => j.nodes[i].name);
 // Modelle, die es (noch) nur im Code gibt – neue Stücke kommen hier hinein, bis der nächste Blender-Lauf sie nachbaut.
-const CODE_ONLY = new Set([]); // zuletzt nachgebaut am 04.12.2026: place7/furniture7/items7, world6 und furniture8
+// Die Liste steht in blender/pending.json (Namen wie im Bauplan, Gegenstände mit „item_“) und ist zugleich ONLY_MODELS für diesen Lauf – danach wieder [].
+const CODE_ONLY = new Set(JSON.parse(readFileSync(new URL('blender/pending.json', R), 'utf8')).map(n => n.replace(/^item_/, ''))); // zuletzt nachgebaut am 04.12.2026: place7/furniture7/items7, world6 und furniture8
 
 test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen hinten', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'));

@@ -64,7 +64,7 @@ export function xroom(s, a, out) {
   s.money -= X.price;
   s.xrooms[a.id] = xroomBlank(a.id);
   S.addInvX(s, X.item, 1);
-  out.msg = `${X.icon} ${X.art} ${X.name} ist fertig! Stellt die ${FURNITURE[X.item].name} (in eurer Tasche) im Haus auf – dann geht es hinein.`;
+  out.msg = `${X.icon} ${X.art} ${X.name} ist fertig! ${FURNITURE[X.item].door ? 'Hängt' : 'Stellt'} die ${FURNITURE[X.item].name} (in eurer Tasche) im Haus ${FURNITURE[X.item].door ? 'an eine Wand' : 'auf'} – dann geht es hinein.`;
   if (X.gift) note(s, `🎁 Zur Einweihung: ${X.name}`, `Ihr Lieben,\nes hat sich herumgesprochen: Ihr habt angebaut! ${X.gift[1]}\n\n${X.gift[2]}`, X.gift[0]); // die Nachbarn schenken etwas zum neuen Zimmer
   out.snd = 'level';
   return true;

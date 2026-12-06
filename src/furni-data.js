@@ -460,6 +460,8 @@ export function styleDef(kind, id) {
 
 // ---------- Inselleben 18: Fenster, Vorhänge und Lichtstimmung je Zimmer ('' = wie bisher) ----------
 export const WINDOWS = [['', 'Sprossenfenster'], ['bogen', 'Rundbogen'], ['rund', 'Bullauge'], ['gitter', 'Rautengitter'], ['gross', 'Panoramafenster'], ['keins', 'Ohne Fenster']];
+// Türen zu den Anbauten hängen direkt an der Wand (Inselleben 29) – wie Wandschmuck, nur zum Durchgehen
+for (const [k, f] of Object.entries(FURNITURE)) if (k.startsWith('tuer_') && f.rare === 'xroom') Object.assign(f, { wall: true, solid: false, door: true });
 export const CURTAINS = [['', 'Rosa', 'ffc9d6'], ['weiss', 'Weiß', 'ffffff'], ['creme', 'Creme', 'f6e7c8'], ['gelb', 'Sonnengelb', 'ffe08a'], ['mint', 'Mint', 'bfe8d6'], ['blau', 'Himmelblau', 'b9d8f2'],
   ['flieder', 'Flieder', 'd9c8f5'], ['rot', 'Kirschrot', 'e8707a'], ['gruen', 'Tannengrün', '4f8f6a'], ['keine', 'Ohne Vorhang', null]];
 export const LIGHTS = [['', 'Tageslicht', null], ['warm', 'Kerzenschein', 'ffa860'], ['gold', 'Goldene Stunde', 'ffd070'], ['rosa', 'Rosenlicht', 'ff9ec4'], ['kuehl', 'Mondlicht', 'a8c8ff'],

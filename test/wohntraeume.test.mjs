@@ -15,9 +15,9 @@ import { MOMENTE } from '../src/extras17.js';
 
 test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben', () => {
   const ids = Object.keys(FURN25);
-  assert.equal(SERIES25.length * TYPES25.length, 550); // 250 aus Inselleben 25, 300 aus Inselleben 26
+  assert.equal(SERIES25.length * TYPES25.length, 837); // 250 aus Inselleben 25, 300 aus Inselleben 26, 287 aus Inselleben 29 (5 Serien, 6 Möbelarten)
   assert.equal(DEKO25.length, 100);
-  assert.equal(ids.length, 650);
+  assert.equal(ids.length, 937);
   const old = JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json', import.meta.url), 'utf8')).F;
   const names = new Set(Object.entries(ITEMS).filter(([k]) => !FURN25[k]).map(([, v]) => v.name)); // auch kein Name, den es außerhalb schon gibt
   for (const id of ids) {
@@ -32,7 +32,7 @@ test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben',
   for (const [k, ic, n] of SERIES25) {
     assert.deepEqual(FURN_SETS[k], [ic, n]);
     const mine = ids.filter(id => FURN25[id].set === k);
-    assert.equal(mine.length, 25, k);
+    assert.equal(mine.length, 31, k);
     for (const c of ['sitzen', 'tische', 'betten', 'licht', 'kueche', 'bad', 'teppiche', 'wand']) assert.ok(mine.some(id => FURN25[id].cat === c), `${k}: ${c}`);
   }
 });

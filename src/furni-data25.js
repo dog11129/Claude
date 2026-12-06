@@ -27,6 +27,12 @@ export const SERIES25 = [
   ['delft', '💙', 'Delfter Blau', 'Delft', 30, 2.6],
   ['loft', '🏙️', 'Stadtloft', 'Loft', 32, 2.7],
   ['mond', '🌙', 'Mondschein', 'Mondschein', 35, 2.9],
+  // Inselleben 29 „Bunte Vielfalt“: fünf weitere Serien, quer durch die Level
+  ['herbst', '🍂', 'Herbstlaub', 'Herbst', 3, 1.1],
+  ['ozean', '🌊', 'Meeresbrise', 'Meeres', 6, 1.3],
+  ['rosen', '🌹', 'Rosengarten', 'Rosen', 9, 1.45],
+  ['minze', '🍃', 'Pfefferminz', 'Minz', 13, 1.75],
+  ['nacht', '🌃', 'Mitternacht & Gold', 'Mitternachts', 17, 1.95],
 ];
 // [Teil, Name, Symbol, Kategorie, Breite, Tiefe, Grundpreis, Level-Zuschlag, Extras] – Zimmer stehen im Kommentar
 export const TYPES25 = [
@@ -61,6 +67,13 @@ export const TYPES25 = [
   // Flur
   ['spiegel', 'Spiegel', '🪞', 'wand', 1, 1, 500, 0, { wall: true }],
   ['garderobe', 'Garderobe', '🧥', 'deko', 1, 1, 700, 0],
+  // Inselleben 29 „Bunte Vielfalt“: sechs weitere Möbelarten für jede Serie
+  ['bank', 'Sitzbank', '🪑', 'sitzen', 2, 1, 1100, 1, { sit: true }],
+  ['vitrine', 'Vitrine', '🏺', 'betten', 1, 1, 1400, 1],
+  ['einzelbett', 'Einzelbett', '🛏️', 'betten', 1, 2, 1500, 1, { bed: true }],
+  ['wanduhr', 'Wanduhr', '🕰️', 'wand', 1, 1, 450, 0, { wall: true }],
+  ['pflanze', 'Zimmerpflanze', '🪴', 'pflanzen', 1, 1, 350, 0],
+  ['bild', 'Wandbild', '🖼️', 'wand', 1, 1, 380, 0, { wall: true }],
 ];
 export const FURN25 = {};
 for (const [set, , , pre, lvl, f] of SERIES25) for (const [t, n, icon, cat, w, d, buy, dl, x = {}] of TYPES25) {

@@ -148,6 +148,9 @@ function fenceMask(s, k) {
   const [x, z] = k.split(',').map(Number), f = (dx, dz) => { const q = PLACE[s.obj[(x + dx) + ',' + (z + dz)]?.k]; return q && (q.fence || q.gate) ? 1 : 0; };
   return f(0, -1) | f(1, 0) << 1 | f(0, 1) << 2 | f(-1, 0) << 3;
 }
+// Türen zu den Anbauten sind mittig auf ihrer Kachel gebaut: als Wandstück rücken sie an die Wand
+const wallDoor = (m, skip) => { if (skip) return m; const g = new THREE.Group(); m.position.z = -0.4; g.add(m); return g; };
+
 export class World {
   constructor(canvas, labels, quality = isTouch ? 'mid' : 'high') {
     this.labels = labels;
@@ -916,7 +919,7 @@ export class World {
       this.ghost = null;
       this.ghostK = k;
       if (g) {
-        const m = g.kind === 'furn' ? (model(g.id) || makeFurniture(g.id)) : g.kind === 'house' ? building('house', g.lv || 1, this.season) : placeable(g.id, true);
+        const m = g.kind === 'furn' ? wallDoor(model(g.id) || makeFurniture(g.id), !FURNITURE[g.id]?.door) : g.kind === 'house' ? building('house', g.lv || 1, this.season) : placeable(g.id, true);
         if (g.kind === 'house') this.ghostAsset = !!m.userData.asset;
         this.ghostMat ||= new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false });
         m.traverse(o => { if (o.isMesh) { o.material = this.ghostMat; o.castShadow = false; o.receiveShadow = false; o.renderOrder = 3; } });
@@ -1204,7 +1207,7 @@ export class World {
       seen.add(id);
       if (store.has(id)) continue;
       const [fw, fd] = o.r % 2 ? [f.d, f.w] : [f.w, f.d];
-      const m = furnModel18(s, o.k) || model(o.k) || makeFurniture(o.k);
+      const m = wallDoor(furnModel18(s, o.k) || model(o.k) || makeFurniture(o.k), !(tag === 'w' && f.door));
       if (f.solid && !FURN_HIT[o.k]) { // echte Form für die Kollision (ungedreht, Mitte = Modellursprung)
         const b = new THREE.Box3().setFromObject(m), pad = 0.04;
         if (Number.isFinite(b.min.x)) FURN_HIT[o.k] = [Math.max(0.12, (b.max.x - b.min.x) / 2 - pad), Math.max(0.12, (b.max.z - b.min.z) / 2 - pad), (b.max.x + b.min.x) / 2, (b.max.z + b.min.z) / 2];

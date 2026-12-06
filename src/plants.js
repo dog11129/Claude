@@ -13,6 +13,7 @@ import { PLACE_22 } from './models-22.js';
 import { PLACE_23 } from './models-23.js';
 import { PLACE_24 } from './models-24.js';
 import { PLACE_15 } from './models-15.js';
+import { PLACE_29 } from './models-29.js';
 import { CROPS } from './data.js';
 
 const PI = Math.PI, H = PI / 2, TAU = PI * 2;
@@ -876,6 +877,7 @@ Object.assign(PLACE, PLACE_22); // Inselleben 22: Gartenschmuck aus dem Gartenho
 Object.assign(PLACE, PLACE_24); // Inselleben 24: Andenken, Belohnungen, Vogelscheuchen (models-24.js)
 Object.assign(PLACE, PLACE_23); // Inselleben 23: Gartenschmuck Stufe IV/V (models-23.js)
 Object.assign(PLACE, PLACE_15); // Inselleben 15: Federballnetz, Erinnerungsbaum, Koi-Deko, geschnitzte Kürbisse, Lebkuchenhaus (models-15.js)
+Object.assign(PLACE, PLACE_29); // Inselleben 29: zwölf Inselprojekte, zwanzig Deko-Sachen für draußen (models-29.js)
 // Zaunstück passend zur Nachbarschaft (mask: 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen)
 export const fencePiece = (kind, mask) => make('fz' + kind + (mask & 15), () => fenceParts(kind, mask));
 // Tor: Rahmen und Flügel getrennt, der Flügel hängt an seiner Angel (userData.leaf dreht sich um y).

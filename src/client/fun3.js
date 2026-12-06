@@ -65,8 +65,8 @@ export function exitV(room) {
   if (room === 'tree') { const t = Object.entries(C.G.s.obj || {}).find(([, o]) => o?.k === 'baumhaus'); if (!t) return null; const [x, z] = t[0].split(',').map(Number); return [x, z + 1.6]; }
   for (const id of [null, ...Object.keys(V.XROOMS)]) { // die Tür kann im Haus oder in einem anderen eigenen Zimmer stehen
     if (id === room || (id && !V.xroomOpen(C.G.s, id))) continue;
-    const R = S.roomOf(C.G.s, id), st = Object.keys(R.items || {}).find(k => R.items[k]?.k === V.XROOMS[room].item);
-    if (st) { const [x, z] = st.split(',').map(Number); return [S.HOME_X + x, R.z0 + z + 1.1]; }
+    const R = S.roomOf(C.G.s, id), at = m => Object.keys(m || {}).find(k => m[k]?.k === V.XROOMS[room].item), st = at(R.items), wl = st ? null : at(R.walls);
+    if (st || wl) { const [x, z] = (st || wl).split(',').map(Number); return [S.HOME_X + x, R.z0 + z + (st ? 1.1 : 0)]; } // Wandtür: auf die Kachel direkt davor
   }
   return [S.HOME_X, 1];
 }

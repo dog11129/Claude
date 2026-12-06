@@ -82,6 +82,12 @@ const STYLE = {
   delft: { main: 0x2a56a8, main2: 0xf4f6fb, wood: 0xe8e4dc, woodd: 0x2a56a8, top: 0xf6f8fc, acc: 0xf4f6fb, acc2: 0x8ab0e0, metal: 0xc8ccd4, leg: 'turned', e: 0.25, shade: 'bell', motif: 'tulip', rug: 'medallion', round: true },
   loft: { main: 0x6e7378, main2: 0xb8bcc0, wood: 0x9a6a44, woodd: 0x5a3e2a, top: 0x9a6a44, acc: 0xc8743a, acc2: 0xf0e8dc, metal: 0x2e2e30, leg: 'pipe', e: 0.15, shade: 'cage', motif: 'gear', rug: 'herring', round: false },
   mond: { main: 0x2a3466, main2: 0x46508a, wood: 0xe0e4ec, woodd: 0xa8b0c4, top: 0xf2f0ea, acc: 0xf6e6a0, acc2: 0xc8d0e8, metal: 0xc8ccd8, leg: 'hairpin', e: 0.3, shade: 'moon', motif: 'moon', rug: 'night', round: true },
+  // Inselleben 29 „Bunte Vielfalt“
+  herbst: { main: 0x9a3a3a, main2: 0xe0a84a, wood: 0x9a6a40, woodd: 0x5e3a22, top: 0xb07a4a, acc: 0xf6e8cc, acc2: 0x7a8a3a, metal: 0x4a3222, leg: 'bun', e: 0.3, shade: 'woven', motif: 'acorn', rug: 'leaves', round: false },
+  ozean: { main: 0x4fb8d0, main2: 0xc8ecf2, wood: 0xe8dcc0, woodd: 0xc0ae8a, top: 0xf6f0e0, acc: 0xfdfaf0, acc2: 0x2a7a9a, metal: 0xc8c8d0, leg: 'peg', e: 0.35, shade: 'globe', motif: 'wave', rug: 'waves', round: true },
+  rosen: { main: 0xe8a0b0, main2: 0xfbe9ec, wood: 0xfaf4ec, woodd: 0xd8c8b8, top: 0xfdf8f2, acc: 0xc8486a, acc2: 0x6a9a62, metal: 0xd8b070, leg: 'curve', e: 0.4, shade: 'frill', motif: 'rose', rug: 'medallion', round: true },
+  minze: { main: 0x8fd8b8, main2: 0xfdf8f0, wood: 0x6a4630, woodd: 0x4a2e1e, top: 0xfbf4ea, acc: 0xffffff, acc2: 0x3f9a78, metal: 0xd8d8e0, leg: 'ball', e: 0.42, shade: 'drum', motif: 'mint', rug: 'dots', round: true },
+  nacht: { main: 0x2a2a34, main2: 0x44444f, wood: 0x1c1c22, woodd: 0x101014, top: 0xefe9dd, acc: 0xe0b862, acc2: 0xf2ecdf, metal: 0xe0b862, leg: 'capped', e: 0.2, shade: 'pleat', motif: 'star', rug: 'deco', round: false },
 };
 
 // Zierde, nach vorne (+z) gewandt, Mitte (x, y, z), Größe r
@@ -120,6 +126,16 @@ const MOTIF = {
     ...[-1, 1].map(s => E(r * 0.13, 0x8ab0e0, x + s * r * 0.12, y - r * 0.25, z + 0.01, 0.5, 1.4, 0.3, 0, 0, s * 0.6))],
   gear: (S, x, y, z, r) => [T(r * 0.3, r * 0.1, S.acc, x, y, z, 0), ...ring(8, r * 0.43, (a, b, i, t) => [X(r * 0.14, r * 0.16, 0.022, S.acc, x + a, y + b, z, 0, 0, t)]), C(r * 0.09, r * 0.09, 0.03, S.metal, x, y, z, 8, H)],
   moon: (S, x, y, z, r) => [T(r * 0.28, r * 0.13, S.acc, x - r * 0.05, y, z, 0, PI * 1.15, PI * 0.43), ...star(x + r * 0.35, y + r * 0.32, z + 0.01, r * 0.18, S.acc), ...star(x + r * 0.42, y - r * 0.2, z + 0.01, r * 0.11, S.acc)],
+  // Inselleben 29
+  acorn: (S, x, y, z, r) => [E(r * 0.34, S.main2, x, y - r * 0.14, z, 0.85, 1.15, 0.4), B(r * 0.36, S.woodd, x, y + r * 0.2, z + 0.004, 1, 0.55, 0.45, 10, 6), C(r * 0.04, r * 0.04, r * 0.22, S.woodd, x, y + r * 0.45, z, 5),
+    E(r * 0.3, S.acc2, x + r * 0.45, y + r * 0.22, z, 1.3, 0.6, 0.2, 0, 0, 0.6)],
+  wave: (S, x, y, z, r) => [...[-0.36, 0, 0.36].map((a, i) => T(r * 0.2, r * 0.07, i === 1 ? S.acc : S.acc2, x + a * r, y - r * 0.02, z, 0, PI)), ...[-0.18, 0.18].map(a => T(r * 0.2, r * 0.07, S.acc2, x + a * r, y - r * 0.3, z + 0.004, 0, PI)),
+    B(r * 0.1, S.acc, x + r * 0.42, y + r * 0.45, z, 1, 1, 0.5, 6, 4)],
+  rose: (S, x, y, z, r) => [...[-1, 1].map(s => E(r * 0.26, S.acc2, x + s * r * 0.42, y - r * 0.25, z, 1.5, 0.6, 0.3, 0, 0, -s * 0.6)), B(r * 0.42, S.acc, x, y, z, 1, 1, 0.4, 12, 8),
+    T(r * 0.26, r * 0.05, S.main2, x, y, z + r * 0.12, 0), T(r * 0.13, r * 0.045, S.main2, x, y, z + r * 0.16, 0), B(r * 0.07, S.main2, x, y, z + r * 0.18, 1, 1, 0.6, 6, 4)],
+  mint: (S, x, y, z, r) => [C(r * 0.5, r * 0.5, 0.02, WHITE, x, y, z, 18, H), ...ring(6, r * 0.27, (a, b, i, t) => [E(r * 0.2, S.acc2, x + a, y + b, z + 0.008, 1.3, 0.45, 0.2, 0, 0, t + 0.6)]),
+    ...[-1, 1].map(s => K(r * 0.2, r * 0.3, S.main, x + s * r * 0.68, y, z, 4, 0, 0, s * H))],
+  star: (S, x, y, z, r) => [...star(x, y, z, r * 0.55, S.acc), ...star(x + r * 0.5, y + r * 0.4, z, r * 0.2, S.acc), ...star(x - r * 0.45, y - r * 0.35, z, r * 0.16, S.acc)],
 };
 const motif = (S, x, y, z, r) => MOTIF[S.motif](S, x, y, z, r);
 
@@ -394,6 +410,25 @@ const BUILD = {
     ...[0, 1, 2, 3].map(i => C(0.012, 0.012, 0.16, S.metal, Math.cos(i * H + 0.4) * 0.06, 1.62, Math.sin(i * H + 0.4) * 0.06, 5, Math.sin(i * H + 0.4) * 0.8, 0, -Math.cos(i * H + 0.4) * 0.8)),
     soft(0.28, 0.62, 0.18, S.main, 0.13, 1.26, 0.06, 0.45), X(0.06, 0.5, 0.03, S.acc2, -0.11, 1.36, 0.1, 0, 0, 0.1), C(0.13, 0.13, 0.015, S.main2, -0.13, 1.6, -0.06, 14), C(0.07, 0.08, 0.08, S.main2, -0.13, 1.645, -0.06, 12),
     ...motif(S, 0.13, 1.3, 0.155, 0.06)],
+  // Inselleben 29: sechs weitere Möbelarten
+  bank: S => [...legs(S, 0.8, 0.22, 0.4), soft(1.8, 0.07, 0.56, S.wood, 0, 0.42, 0, 0.15), soft(1.7, 0.07, 0.5, S.main, 0, 0.48, 0.01, S.e),
+    ...[-0.84, 0.84].map(x => X(0.06, 0.5, 0.06, S.wood, x, 0.68, -0.24)), X(1.74, 0.07, 0.05, S.wood, 0, 0.9, -0.24), ...[-0.5, 0, 0.5].map(x => X(0.3, 0.3, 0.03, S.main2, x, 0.68, -0.24)),
+    soft(0.32, 0.26, 0.12, S.acc, -0.55, 0.63, -0.1, 0.45), ...motif(S, 0, 0.69, -0.215, 0.1)],
+  vitrine: S => [...legs(S, 0.36, 0.2, 0.1, -0.14), soft(0.88, 0.6, 0.54, S.main, 0, 0.4, -0.14, 0.12), X(0.9, 0.03, 0.56, S.top, 0, 0.715, -0.14),
+    X(0.84, 1.0, 0.03, S.main2, 0, 1.23, -0.39), ...[-1, 1].flatMap(s => [X(0.04, 1.0, 0.5, S.main, s * 0.42, 1.23, -0.14), X(0.04, 1.0, 0.03, S.main, s * 0.42, 1.23, 0.1), X(0.38, 0.44, 0.02, S.main2, s * 0.2, 0.4, 0.135), knob(S, s * 0.05, 0.42, 0.155)]),
+    X(0.9, 0.05, 0.56, S.wood, 0, 1.755, -0.14), X(0.8, 0.02, 0.46, S.top, 0, 1.22, -0.14),
+    C(0.07, 0.05, 0.14, S.acc, -0.2, 0.8, -0.1, 10), B(0.07, S.acc2, 0.18, 0.8, -0.1, 1, 0.8, 1, 8, 6), C(0.09, 0.09, 0.02, S.acc, 0.03, 1.24, -0.1, 12), C(0.05, 0.06, 0.1, S.main, -0.22, 1.28, -0.1, 10),
+    ...motif(S, 0, 1.86, -0.14, 0.08)],
+  einzelbett: S => [...legs(S, 0.38, 0.86, 0.14), soft(0.9, 0.24, 1.84, S.wood, 0, 0.26, 0.04, 0.15), soft(0.82, 0.2, 1.72, 0xfdfaf4, 0, 0.46, 0.06, 0.25),
+    soft(0.86, 0.12, 1.1, S.main2, 0, 0.56, 0.4, 0.4), soft(0.86, 0.08, 0.16, S.acc, 0, 0.6, -0.12, 0.5), soft(0.6, 0.14, 0.34, CREAM, 0, 0.63, -0.6, 0.45),
+    soft(0.96, 0.95, 0.1, S.main, 0, 0.78, -0.92, S.e), soft(0.96, 0.42, 0.08, S.main, 0, 0.36, 0.93, S.e), ...motif(S, 0, 1.0, -0.86, 0.13)],
+  wanduhr: S => [C(0.3, 0.3, 0.05, S.main, 0, 1.5, -0.455, S.round ? 28 : 8, H, 0, PI / 8), C(0.25, 0.25, 0.014, S.top, 0, 1.5, -0.428, 24, H),
+    ...ring(12, 0.21, (a, b, i) => [B(i % 3 ? 0.009 : 0.016, S.woodd, a, 1.5 + b, -0.42, 1, 1, 0.5, 6, 4)]), rod(0, 1.5, -0.414, 0.13, 0.009, DARK, -0.9), rod(0, 1.5, -0.412, 0.19, 0.006, DARK, 0.5),
+    B(0.02, S.metal, 0, 1.5, -0.41, 1, 1, 0.6, 8, 6), ...motif(S, 0, 1.9, -0.43, 0.09)],
+  pflanze: S => [...legs(S, 0.13, 0.13, 0.16), C(0.2, 0.15, 0.3, S.main, 0, 0.31, 0, 16), C(0.21, 0.21, 0.05, S.main2, 0, 0.45, 0, 16), C(0.18, 0.18, 0.01, 0x6a4a3a, 0, 0.476, 0, 14), ...motif(S, 0, 0.3, 0.19, 0.07),
+    ...(S.round ? [C(0.02, 0.025, 0.2, BROWN, 0, 0.56, 0, 6), B(0.26, LEAF, 0, 0.8, 0, 1, 0.9, 1, 12, 8), B(0.17, DLEAF, -0.16, 0.68, 0.08), B(0.17, DLEAF, 0.17, 0.72, -0.05), B(0.15, LEAF, 0.03, 1.0, 0.04)]
+      : ring(7, 0.07, (a, b, i, t) => [E(0.1, i % 2 ? LEAF : DLEAF, a, 0.75 + (i % 3) * 0.05, b, 0.5, 3 + (i % 3) * 0.5, 0.18, 0.22, H - t)]))],
+  bild: S => pic(CREAM, S.wood, [X(0.62, 0.14, 0.012, S.main, 0, 1.34, -0.445), ...motif(S, 0, 1.53, -0.43, 0.2)]),
 };
 
 // ---------- 100 Deko-Sachen ----------
