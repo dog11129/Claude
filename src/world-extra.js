@@ -112,8 +112,30 @@ function buildVolcano() {
   for (let i = 0; i < 7; i++) { const a = rnd() * 6.28, r = R - 1.5 - rnd() * 2; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (z > 6 && Math.abs(x) < 3) continue; parts.push(M.cyl(0.08, 0.12, 2.2, 0x8a6a48, x, 1.1, z, 6, 0.1), ...[0, 1, 2, 3, 4].map(k => M.ball(0.5, 0x3a8a3a, x + Math.cos(k * 1.26) * 0.45, 2.2, z + Math.sin(k * 1.26) * 0.45, 1.4, 0.25, 0.6, 7))); }
   for (let z = R - 1; z < R + 4; z += 0.45) parts.push(M.box(1.4, 0.07, 0.4, z % 0.9 > 0.45 ? 0xc9945e : 0xe3b47c, 0, 0.03, z));
   g.add(bmv('zone_volcano', parts.map(q => (q.g.translate(X, 0, Z), q)), glow.map(q => (q.g.translate(X, 0, Z), q))));
+  // Inselleben 30: Lavaschmiede, drei Geysire, Kochkorb an der Quelle, Fackeln am Weg, Basaltsäulen, Glutrisse, Feuerlilien
+  const p30 = [], g30 = [], F = W.VOLC_FORGE, ST = 0x8a8078, IRON = 0x4a4a52, TORCH = 0xff8a3d;
+  p30.push(M.box(F.w * 2, 1.3, F.d * 2, ST, F.x, 0.65, F.z), M.box(F.w * 2 + 0.3, 0.12, F.d * 2 + 0.3, 0x5a4a44, F.x, 1.36, F.z), M.cone(1.75, 0.7, 0x4a3a3a, F.x, 1.77, F.z, 4, 0, Math.PI / 4),
+    M.box(0.36, 1.0, 0.36, 0x6a605a, F.x - 0.6, 1.9, F.z - 0.3), M.box(0.44, 0.08, 0.44, 0x4a3a3a, F.x - 0.6, 2.42, F.z - 0.3), M.box(0.9, 0.8, 0.05, 0x2a2224, F.x - 0.3, 0.45, F.z + F.d + 0.01),
+    M.box(0.7, 0.3, 0.05, 0xc99260, F.x + 0.65, 1.0, F.z + F.d + 0.03), M.box(0.34, 0.04, 0.02, IRON, F.x + 0.65, 1.02, F.z + F.d + 0.06, 0, 0, 0.5), M.box(0.1, 0.1, 0.03, IRON, F.x + 0.78, 1.08, F.z + F.d + 0.06),
+    M.cyl(0.17, 0.2, 0.3, 0x6a4a3a, F.x + F.w + 0.4, 0.15, F.z + 0.4, 8), M.box(0.5, 0.12, 0.2, IRON, F.x + F.w + 0.4, 0.36, F.z + 0.4), M.cone(0.08, 0.2, IRON, F.x + F.w + 0.72, 0.36, F.z + 0.4, 6, 0, 0, -Math.PI / 2),
+    M.box(0.6, 0.3, 0.4, 0x7a5a3a, F.x - F.w - 0.4, 0.15, F.z + 0.4), M.box(0.5, 0.02, 0.3, 0x7ad8d0, F.x - F.w - 0.4, 0.3, F.z + 0.4));
+  g30.push(M.box(0.7, 0.45, 0.04, 0xff7a2a, F.x - 0.3, 0.36, F.z + F.d + 0.03), M.ball(0.13, 0xffd23f, F.x - 0.3, 0.26, F.z + F.d + 0.06, 1, 0.8, 0.4));
+  for (const [x, z] of W.VOLC_GEYSERS) { // flacher Sinterhügel mit Becken
+    p30.push(M.cyl(0.55, 0.8, 0.16, 0xd8ccb8, x, 0.08, z, 10), M.cyl(0.36, 0.36, 0.02, 0x9ae0e8, x, 0.165, z, 12));
+    for (let i = 0; i < 8; i++) p30.push(M.ball(0.12, i % 2 ? 0xb8ac9c : 0xc8beae, x + Math.cos(i * 0.785) * 0.5, 0.15, z + Math.sin(i * 0.785) * 0.5, 1.2, 0.6, 1, 6));
+  }
+  const [ex, ez] = W.VOLC_EGGS; // Kochkorb: Galgen mit Korb über dem Wasser
+  p30.push(M.cyl(0.035, 0.04, 1.0, 0x8a6a48, ex, 0.5, ez, 6), M.box(0.7, 0.05, 0.05, 0x8a6a48, ex - 0.3, 0.97, ez), M.cyl(0.008, 0.008, 0.6, 0xe8d6a8, ex - 0.6, 0.67, ez, 4), M.cyl(0.16, 0.11, 0.14, 0xd8b070, ex - 0.6, 0.32, ez, 10),
+    ...[[-0.05, 0], [0.05, 0.03], [0, -0.05]].map(([a, b]) => M.ball(0.05, 0xfff6e8, ex - 0.6 + a, 0.4, ez + b, 1, 1.25, 1, 7)));
+  for (const [x, z] of [[-1.3, 11.2], [1.3, 11.2], [-1.3, 8], [1.3, 8], [F.x + 2.4, F.z + 0.2]]) { p30.push(M.cyl(0.04, 0.05, 1.1, 0x6a4a3a, x, 0.55, z, 6), M.cyl(0.09, 0.05, 0.14, 0x3a2a2a, x, 1.15, z, 8)); g30.push(M.cone(0.07, 0.22, TORCH, x, 1.32, z, 6)); }
+  [[0, 0, 1.7], [-0.42, 0.3, 1.2], [0.42, 0.2, 1.35], [-0.1, 0.5, 0.8], [0.3, -0.32, 2.1], [-0.36, -0.3, 1.5]].forEach(([dx, dz, h]) => { const x = W.VOLC_BASALT[0] + dx, z = W.VOLC_BASALT[1] + dz; p30.push(M.cyl(0.24, 0.24, h, 0x4a4650, x, h / 2, z, 6), M.cyl(0.2, 0.24, 0.04, 0x5a5662, x, h + 0.02, z, 6)); });
+  [[1.2, -4.2, 0.9, 0.5], [2.3, -3.3, 1.3, 0.9], [3.6, -2.2, 1.1, 0.4], [-1.4, -4.4, 0.8, -0.6], [4.4, -1.4, 0.7, 1.2]].forEach(([x, z, l, r]) => g30.push(M.box(l, 0.02, 0.07, 0xff7a2a, x, 0.02, z, r)));
+  for (const [x, z] of [[-4.5, 5.5], [3.2, 9.4], [8.2, -1.8], [-8.6, 9.2], [6.2, 8.3]]) for (let i = 0; i < 4; i++) { const a = i * 1.57 + x, fx = x + Math.cos(a) * 0.28, fz = z + Math.sin(a) * 0.28;
+    p30.push(M.cyl(0.012, 0.012, 0.3, 0x4f9a52, fx, 0.15, fz, 4), M.ball(0.06, i % 2 ? 0xff5a3a : 0xff8a3d, fx, 0.33, fz, 1, 0.8, 1, 6), M.ball(0.025, 0xffd23f, fx, 0.37, fz, 1, 1, 1, 5)); }
+  g.add(bmv('zone_volcano30', p30.map(q => (q.g.translate(X, 0, Z), q)), g30.map(q => (q.g.translate(X, 0, Z), q))));
+  const jets = W.VOLC_GEYSERS.map(([x, z]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.26, 1, 10).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: 0xe6f8ff, transparent: true, opacity: 0.8 })); m.position.set(X + x, 0.17, Z + z); m.visible = false; g.add(m); return m; });
   const springs = W.VOLC_SPRINGS.map(([sx, sz, r]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshLambertMaterial({ color: 0x7ad8d0, transparent: true, opacity: 0.85 })); m.rotation.x = -Math.PI / 2; m.position.set(X + sx, 0.06, Z + sz); g.add(m); return m; });
-  g.userData = { springs, bathers: [], lights: [[X + vx, Z + vz + 3], [X, Z + R - 1]] };
+  g.userData = { springs, jets, bathers: [], lights: [[X + vx, Z + vz + 3], [X, Z + R - 1], [X + F.x, Z + F.z + 1.5], [X, Z + 9.6]] };
   return g;
 }
 function updateVolcano(zones, world, s, t) {
@@ -127,6 +149,15 @@ function updateVolcano(zones, world, s, t) {
   world.tag('volcdock', '⛵ Käpt\'n Flossi', X + W.VOLC_DOCK[0], 2.2, Z + W.VOLC_DOCK[1], 'name npc');
   W.VOLC_ROCKS.forEach(([x, z], i) => { if (s.volcano?.rock?.[i] !== s.day) world.tag('vrock' + i, '✨', X + x, 1.2, Z + z, 'bubble'); });
   W.VOLC_BUSHES.forEach(([x, z], i) => { if (s.volcano?.bush?.[i] !== s.day) world.tag('vbush' + i, '🦋', X + x, 1.3 + Math.sin(t * 3 + i) * 0.1, Z + z, 'bubble'); });
+  // Geysire: die Fontäne steigt, solange einer sprudelt; das Zeichen zeigt, wo heute noch ein Kristall wartet
+  W.VOLC_GEYSERS.forEach(([x, z], i) => {
+    const on = W.geyserOn(s, i), j = U.jets[i], h = on ? 2.6 + Math.sin(t * 11 + i) * 0.25 : 0.02;
+    j.scale.y += (h - j.scale.y) * Math.min(1, (world.dt || 0.016) * 7); j.visible = j.scale.y > 0.06;
+    if (on && Math.random() < 0.5) world.burst(X + x + (Math.random() - 0.5) * 0.4, Z + z + (Math.random() - 0.5) * 0.4, 'mist', 2.2);
+    if (s.volcano?.gey?.[i] !== s.day) world.tag('vgey' + i, on ? '💦' : '💨', X + x, on ? 3.1 : 1.1, Z + z, 'bubble');
+  });
+  world.tag('vforge', '⚒️ Lavaschmiede', X + W.VOLC_FORGE.x, 2.9, Z + W.VOLC_FORGE.z + W.VOLC_FORGE.d, 'name npc');
+  if ((s.volcano?.eggs | 0) < W.EGG_MAX) world.tag('veggs', '🥚', X + W.VOLC_EGGS[0] - 0.6, 1.3, Z + W.VOLC_EGGS[1], 'bubble');
 }
 function updateGrotto(zones, world, s, t) {
   const U = zones.grottoW.userData, X = W.GROTTO.x, Z = W.GROTTO.z;

@@ -106,6 +106,41 @@ test('Vulkaninsel: Überfahrt, Quelle, Obsidian, Feuerfalter', () => {
   assert.ok(!blocked(s, W.VOLCANO.x + W.VOLC_DOCK[0], W.VOLCANO.z + W.VOLC_DOCK[1]), 'Steg');
 });
 
+test('Vulkaninsel (Inselleben 30): Geysire zur rechten Zeit, Eier kochen in der Quelle, Lavaschmiede', async () => {
+  const { tick } = await import('../src/state.js');
+  const s = fresh(), V = W.VOLCANO, at0 = ([x, z], ry = 0) => ({ x: V.x + x, z: V.z + z, ry });
+  // Geysire: reihum sprudelt immer genau einer; nur dann trägt er einen hoch – einmal am Tag
+  for (const t of [0, 1.5, 3.9, 4.1, 7.9, 8.1, 11.9, 30.5]) { s.time = t; assert.equal(W.VOLC_GEYSERS.filter((_, i) => W.geyserOn(s, i)).length, 1, 'bei ' + t); }
+  s.time = 6; // Geysir 0 ruht (0–4), Geysir 2 sprudelt (4–8)
+  assert.equal(resolve(s, at0(W.VOLC_GEYSERS[0]), 'hand').a, undefined); assert.equal(act(s, { t: 'volc', op: 'geyser', i: 0 }).ok, false, 'sprudelt gerade nicht');
+  const g = resolve(s, at0(W.VOLC_GEYSERS[2]), 'hand');
+  assert.deepEqual(g.a, { t: 'volc', op: 'geyser', i: 2 });
+  const r = act(s, g.a); assert.ok(r.ok); assert.equal(r.got, 'schwefel'); assert.ok(s.inv.schwefel >= 1 && s.inv.schwefel <= 2);
+  assert.equal(act(s, g.a).ok, false, 'heute schon'); assert.ok(resolve(s, at0(W.VOLC_GEYSERS[2]), 'hand').label.includes('heute schon'));
+  for (const i of [3, -1, 1.5, 'x', null]) assert.equal(act(s, { t: 'volc', op: 'geyser', i }).ok, false);
+  // Eier: höchstens sechs am Tag, nur mit Eiern in der Tasche
+  const egg = () => resolve(s, at0([W.VOLC_EGGS[0] + 1, W.VOLC_EGGS[1]], -Math.PI / 2), 'hand');
+  assert.equal(egg().a, undefined); assert.ok(egg().label.includes('Laden')); assert.equal(act(s, { t: 'volc', op: 'egg' }).ok, false, 'ohne Eier');
+  s.inv.ei = 8;
+  assert.deepEqual(egg().a, { t: 'volc', op: 'egg' }); assert.ok(act(s, egg().a).ok);
+  assert.equal(s.inv.quellenei, W.EGG_MAX); assert.equal(s.inv.ei, 2); assert.equal(act(s, { t: 'volc', op: 'egg' }).ok, false, 'Korb voll'); assert.ok(egg().label.includes('voll'));
+  assert.ok(resolve(s, at0(W.VOLC_SPRINGS[1]), 'hand').bath, 'in der Quelle sitzt man weiter');
+  // Schmiede: Fenster an der Hütte, Material wird verbraucht, das Stück liegt in der Tasche
+  const F = W.VOLC_FORGE;
+  assert.equal(resolve(s, at0([F.x, F.z + F.d + 0.8], Math.PI), 'hand').ui, 'forge'); assert.ok(blocked(s, V.x + F.x, V.z + F.z), 'Hütte'); assert.ok(!blocked(s, V.x + F.x, V.z + F.z + F.d + 0.8));
+  assert.ok(blocked(s, V.x + W.VOLC_BASALT[0], V.z + W.VOLC_BASALT[1]), 'Basaltsäulen');
+  for (const [x, z] of [...W.VOLC_GEYSERS, [W.VOLC_EGGS[0] + 0.9, W.VOLC_EGGS[1]]]) assert.ok(!blocked(s, V.x + x, V.z + z), `frei bei ${x}/${z}`);
+  for (const [id, cost] of W.FORGE) { assert.ok(ITEMS[id] && (FURNITURE[id] || PLACE[id]), id); assert.ok(!ITEMS[id].buy, id + ' gibt es nur aus der Schmiede'); for (const m of Object.keys(cost)) assert.ok(ITEMS[m], m); }
+  s.inv.obsidian = 2; s.inv.schwefel = 0;
+  const miss = act(s, { t: 'volc', op: 'forge', i: 2 }); assert.equal(miss.ok, false); assert.ok(miss.msg.includes('Schwefelkristall')); assert.equal(s.inv.obsidian, 2, 'nichts verbraucht');
+  assert.ok(act(s, { t: 'volc', op: 'forge', i: 0 }).ok); assert.equal(s.inv.vulkanglasvase, 1); assert.ok(!(s.inv.obsidian > 0));
+  for (const i of [6, -1, 0.5, 'toString', null]) assert.equal(act(s, { t: 'volc', op: 'forge', i }).ok, false);
+  // am nächsten Morgen ist alles wieder da; Laden behält den Stand
+  const d = s.day; s.dayTime = 1; tick(s, 0.01, true); assert.equal(s.day, d + 1);
+  assert.deepEqual(s.volcano.gey, {}); assert.equal(s.volcano.eggs, 0);
+  const m = migrate(JSON.parse(JSON.stringify({ ...s, volcano: { ...s.volcano, gey: 'x' } }))); assert.deepEqual(m.volcano.gey, {});
+});
+
 test('Minigolf und Tanzabend: Ergebnisse, Rekorde, Pokale', () => {
   const s = fresh();
   const strokes = W.HOLES.map(h => h.par);

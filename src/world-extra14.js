@@ -29,8 +29,8 @@ function palm(x, z, i, parts) {
 
 // ---------- 🏖️ Sonnenbucht ----------
 const COT_COL = { cot1: [0xffd0d8, 0xe8707a], cot2: [0xfff0b8, 0xf2a84a], cot3: [0xcfe6f7, 0x4f7fc4] };
-function cottage(id, built) {
-  const p = [], gl = [], [wall, roof] = COT_COL[id], w = E.COT_W, d = E.COT_D;
+function cottage(id, built, up = 0) { // up: Ausbaustufe 0–4 (Sonnenterrasse, Pool, Obergeschoss, Luxus-Resort)
+  const p = [], gl = [], [wall, roof] = COT_COL[id], w = E.COT_W, d = E.COT_D, top = up >= 3 ? 1.3 : 0, sd = E.cotSide(id);
   if (!built) { // Bauplatz: abgesteckt, mit Schild
     for (const [x, z] of [[-w, -d], [w, -d], [-w, d], [w, d]]) p.push(M.cyl(0.05, 0.06, 0.6, 0xb08a58, x, 0.3, z, 6), M.ball(0.07, 0xe8707a, x, 0.64, z));
     p.push(M.box(w * 2, 0.02, 0.03, 0xf2e6d0, 0, 0.5, -d), M.box(w * 2, 0.02, 0.03, 0xf2e6d0, 0, 0.5, d), M.box(0.03, 0.02, d * 2, 0xf2e6d0, -w, 0.5, 0), M.box(0.03, 0.02, d * 2, 0xf2e6d0, w, 0.5, 0));
@@ -39,12 +39,34 @@ function cottage(id, built) {
   }
   p.push(M.box(w * 2 + 0.5, 0.18, d * 2 + 1.2, 0xc8a070, 0, 0.09, 0.3)); // Podest mit Veranda
   p.push(M.box(w * 2, 1.5, d * 2, wall, 0, 0.93, 0), M.box(w * 2 + 0.06, 0.1, d * 2 + 0.06, 0xffffff, 0, 1.7, 0));
-  for (const s of [-1, 1]) p.push(M.box(w * 2 + 0.5, 0.1, d + 0.55, roof, 0, 2.08, s * (d / 2 + 0.06), 0, s * 0.62));
-  p.push(M.box(w * 2 + 0.52, 0.12, 0.16, 0xffffff, 0, 2.5, 0), M.box(0.26, 0.5, 0.26, 0xf2e6d0, w - 0.6, 2.5, -0.3));
+  for (const s of [-1, 1]) p.push(M.box(w * 2 + 0.5, 0.1, d + 0.55, roof, 0, 2.08 + top, s * (d / 2 + 0.06), 0, s * 0.62));
+  p.push(M.box(w * 2 + 0.52, 0.12, 0.16, 0xffffff, 0, 2.5 + top, 0), M.box(0.26, 0.5, 0.26, 0xf2e6d0, w - 0.6, 2.5 + top, -0.3));
   p.push(M.box(0.62, 1.1, 0.06, roof, 0, 0.74, d + 0.02), M.ball(0.045, 0xe0b862, 0.2, 0.74, d + 0.07), M.box(0.74, 0.08, 0.1, 0xffffff, 0, 1.33, d + 0.03));
   for (const x of [-w + 0.6, w - 0.6]) { p.push(M.box(0.6, 0.56, 0.05, 0xffffff, x, 1.05, d + 0.02), M.box(0.7, 0.12, 0.16, 0xb08a58, x, 0.72, d + 0.08), M.ball(0.08, 0xff8fab, x - 0.18, 0.84, d + 0.1), M.ball(0.08, 0xffe39a, x, 0.86, d + 0.1), M.ball(0.08, 0xff8fab, x + 0.18, 0.84, d + 0.1)); gl.push(M.box(0.48, 0.44, 0.02, 0xfff0c0, x, 1.05, d + 0.05)); }
   for (const x of [-w - 0.1, w + 0.1]) p.push(M.cyl(0.05, 0.05, 1.5, 0xffffff, x, 0.93, d + 0.75, 6));
   p.push(M.box(w * 2 + 0.5, 0.08, 0.5, roof, 0, 1.72, d + 0.55, 0, 0.18));
+  if (up >= 1) { // Sonnenterrasse: Holzdeck mit zwei Liegen und Sonnenschirm
+    const x = sd * E.COT_SIDE;
+    p.push(M.box(1.9, 0.12, 1.8, 0xc8a070, x, 0.06, 0), M.cyl(0.03, 0.03, 1.9, 0xffffff, x, 1.0, -0.6, 6), M.cone(0.95, 0.4, roof, x, 2.05, -0.6, 8), M.ball(0.05, 0xffffff, x, 2.28, -0.6));
+    [-0.42, 0.42].forEach((dx, i) => p.push(M.box(0.5, 0.08, 1.3, 0xffffff, x + dx, 0.3, 0.1, 0, 0.12), M.box(0.46, 0.04, 1.2, i ? 0x8fd6e8 : roof, x + dx, 0.36, 0.1, 0, 0.12), M.box(0.46, 0.06, 0.4, i ? 0x8fd6e8 : roof, x + dx, 0.5, -0.5, 0, -0.6)));
+  }
+  if (up >= 2) { // Pool mit Leiter, Schwimmring und Lichtern
+    const x = -sd * E.COT_SIDE;
+    p.push(M.box(1.9, 0.16, 1.8, 0xf2ead8, x, 0.08, 0), M.box(1.5, 0.05, 1.4, 0x5fc8e8, x, 0.15, 0), ...[-0.14, 0.14].map(dx => M.cyl(0.02, 0.02, 0.5, 0xc8c8d0, x + dx, 0.36, 0.72, 5)), M.box(0.3, 0.02, 0.04, 0xc8c8d0, x, 0.5, 0.72));
+    p.push({ g: new THREE.TorusGeometry(0.17, 0.06, 6, 14).rotateX(Math.PI / 2).translate(x + 0.3, 0.2, -0.2), c: 0xff8fab });
+    for (const i of [-1, 1]) for (const j of [-1, 1]) gl.push(M.ball(0.05, 0xfff0a8, x + i * 0.85, 0.2, j * 0.8));
+  }
+  if (up >= 3) { // Obergeschoss mit zwei Fenstern und Balkon
+    p.push(M.box(w * 2, 1.3, d * 2, wall, 0, 2.4, 0), M.box(w * 2 + 0.06, 0.1, d * 2 + 0.06, 0xffffff, 0, 3.0, 0), M.box(2.2, 0.08, 0.7, 0xc8a070, 0, 1.79, d + 0.35), M.box(2.2, 0.06, 0.05, 0xffffff, 0, 2.25, d + 0.68));
+    for (let i = 0; i < 7; i++) p.push(M.box(0.05, 0.42, 0.05, 0xffffff, -1.05 + i * 0.35, 2.02, d + 0.68));
+    p.push(M.box(0.56, 0.9, 0.05, roof, 0, 2.28, d + 0.02));
+    for (const x of [-w + 0.6, w - 0.6]) { p.push(M.box(0.6, 0.56, 0.05, 0xffffff, x, 2.4, d + 0.02)); gl.push(M.box(0.46, 0.42, 0.02, 0xfff0a8, x, 2.4, d + 0.05)); }
+  }
+  if (up >= 4) { // Luxus-Resort: Palmen in Kübeln, Lichterkette, goldene Wetterfahne
+    for (const x of [-w - 0.45, w + 0.45]) { p.push(M.cyl(0.2, 0.16, 0.3, 0xfff3e0, x, 0.33, d + 0.75, 10), M.cyl(0.045, 0.06, 0.9, 0x9a7a52, x, 0.9, d + 0.75, 6)); for (let k = 0; k < 5; k++) p.push(M.ball(0.3, 0x4fa05a, x + Math.cos(k * 1.26) * 0.28, 1.4, d + 0.75 + Math.sin(k * 1.26) * 0.28, 1.3, 0.3, 0.7)); }
+    for (let i = 0; i < 9; i++) gl.push(M.ball(0.05, i % 2 ? 0xfff0a8 : 0xffc9d6, -w + i * w / 4, 1.6 - Math.sin(i / 8 * Math.PI) * 0.12, d + 0.82));
+    p.push(M.cyl(0.02, 0.02, 0.6, 0xe0b862, 0, 2.86 + top, 0, 5), M.box(0.5, 0.03, 0.03, 0xe0b862, 0, 3.0 + top, 0), M.cone(0.07, 0.18, 0xe0b862, 0.3, 3.0 + top, 0, 6, 0, 0, -Math.PI / 2), M.ball(0.06, 0xe0b862, 0, 3.18 + top, 0));
+  }
   return [p, gl];
 }
 function buildBucht() {
@@ -82,14 +104,14 @@ function updateBucht(zones, world, s, t) {
   const g = zones.bucht19, U = g.userData, P = E.PLACES.bucht, X = P.x, Z = P.z, tg = world.target;
   U.foam.position.z = Z - P.d + 1.6 + Math.sin(t * 0.9) * 0.22; U.foam.material.opacity = 0.55 + Math.sin(t * 0.9 + 1) * 0.3;
   for (const c of E.COTS) { // Bauplatz oder Haus
-    const built = xroomOpen(s, c.id), e = U.cots[c.id];
+    const up = xroomOpen(s, c.id) ? E.cotUp(s, c.id) : 0, built = xroomOpen(s, c.id) ? 1 + up : 0, e = U.cots[c.id]; // 0 Bauplatz, 1 Haus, 2–5 Ausbaustufen
     if (!e || e.built !== built) {
       if (e) g.remove(e.m);
-      const [p, gl] = cottage(c.id, built), m = bmv(`cot19_${c.id}_${built ? 1 : 0}`, p, gl);
+      const [p, gl] = cottage(c.id, built > 0, up), m = bmv(`cot19_${c.id}_${built}`, p, gl);
       m.position.set(X + c.x, 0, Z + c.z); g.add(m);
       U.cots[c.id] = { m, built };
     }
-    if (near(tg, X + c.x, Z + c.z, 10)) world.tag('cot19' + c.id, built ? `${XROOMS[c.id].icon} ${XROOMS[c.id].name.replace('Ferienhaus ', '')}` : '🏗️ Bauplatz', X + c.x, built ? 3.1 : 1.6, Z + c.z + E.COT_D, 'name npc');
+    if (near(tg, X + c.x, Z + c.z, 10)) world.tag('cot19' + c.id, built ? `${XROOMS[c.id].icon} ${XROOMS[c.id].name.replace('Ferienhaus ', '')}${up ? ' ' + E.COT_UP[up - 1][1] : ''}` : '🏗️ Bauplatz', X + c.x, built ? (up >= 3 ? 4.4 : 3.1) : 1.6, Z + c.z + E.COT_D, 'name npc');
   }
   if (near(tg, X + E.RECEPTION.x, Z + E.RECEPTION.z, 10)) world.tag('rez19', s.u19?.pension?.cash > 0 ? '🛎️ Rezeption 🪙' : '🛎️ Rezeption', X + E.RECEPTION.x, 2.6, Z + E.RECEPTION.z + E.RECEPTION.d, 'name npc');
   world.tag('pier19b', '⛵ Zur Insel', X, 1.5, Z + P.d + 2.2, 'name npc');
@@ -237,6 +259,6 @@ export const lights19 = (zones, target) => (target.z < -1650 ? zones.hang19 : zo
 // und fertig, Betriebe auf jeder Stufe und die Verschönerung jedes Gebiets
 export function __capture() {
   buildBucht(); buildHang();
-  for (const c of E.COTS) for (const built of [false, true]) bmv(`cot19_${c.id}_${built ? 1 : 0}`, ...cottage(c.id, built));
+  for (const c of E.COTS) for (let n = 0; n <= 1 + E.COT_UP.length; n++) bmv(`cot19_${c.id}_${n}`, ...cottage(c.id, n > 0, Math.max(0, n - 1)));
   for (const id of Object.keys(WORKS)) { areaDeko(id); for (let lv = 0; lv <= E.BETRIEB_COST.length; lv++) bmv(`betrieb19_${id}_${lv}`, ...betrieb(id, lv)); }
 }

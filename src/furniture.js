@@ -18,6 +18,7 @@ import { FURN_22 } from './models-22.js';
 import { FURN_23 } from './models-23.js';
 import { FURN_24 } from './models-24.js';
 import { FURN_28 } from './models-28.js';
+import { FURN_30 } from './models-29.js';
 import { FURN_25 } from './models-25.js';
 export { FURNITURE, WALLS, FLOORS };
 
@@ -456,6 +457,7 @@ for (const [k, fn] of Object.entries(FURN_18)) MAKE[k] ||= fn; // Nordlicht, Sam
 for (const [k, fn] of Object.entries(FURN_25)) MAKE[k] ||= fn; // Wohnträume: zehn Serien und 100 Deko-Sachen (models-25.js)
 for (const [k, fn] of Object.entries(FURN_24)) MAKE[k] ||= fn; // Inselzauber: Andenken, Tierfotos, Falter, Kristalllampen, Fernweh, Laternen (models-24.js)
 for (const [k, fn] of Object.entries(FURN_28)) MAKE[k] ||= fn; // Wohnzauber: Designer-Kollektion aus dem Wohnstudio (models-28.js)
+for (const [k, fn] of Object.entries(FURN_30)) MAKE[k] ||= fn; // Feuer und Ferien: vier Stücke aus der Lavaschmiede (models-29.js)
 for (const [k, fn] of Object.entries(FURN_23)) MAKE[k] ||= fn; // Sternenglanz, Sammlerstücke IV/V, Levelgeschenke 32–50, Türen (models-23.js)
 for (const [k, fn] of Object.entries(FURN_22)) MAKE[k] ||= fn; // Türen zu Atelier, Musikzimmer, Wellness-Oase, Sternwarte (models-22.js)
 for (const [k, fn] of Object.entries(FURN_21)) MAKE[k] ||= fn; // Kirschblüte, Sammlerstücke, Levelgeschenke (models-21.js)

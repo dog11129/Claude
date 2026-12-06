@@ -79,7 +79,7 @@ export function migrateW(s) {
   s.birds = objOr(s.birds, {}); s.birds.seen = objOr(s.birds.seen); s.birds.n = objOr(s.birds.n); s.birds.looks = objOr(s.birds.looks);
   s.tidepool = objOr(s.tidepool); s.tidebook = objOr(s.tidebook);
   s.grotto = objOr(s.grotto); s.grotto.fish = objOr(s.grotto.fish);
-  s.volcano = objOr(s.volcano); s.volcano.rock = objOr(s.volcano.rock); s.volcano.bush = objOr(s.volcano.bush);
+  s.volcano = objOr(s.volcano); s.volcano.rock = objOr(s.volcano.rock); s.volcano.bush = objOr(s.volcano.bush); s.volcano.gey = objOr(s.volcano.gey);
   s.golf = objOr(s.golf); s.golf.best = objOr(s.golf.best); s.golf.paid = objOr(s.golf.paid);
   s.dance = objOr(s.dance); s.dance.best = objOr(s.dance.best); s.dance.npc = objOr(s.dance.npc);
   s.capsules = Array.isArray(s.capsules) ? s.capsules.filter(c => c && typeof c.k === 'string' && /^-?\d+,-?\d+$/.test(c.k) && Number.isInteger(c.open)).map(c => ({ ...c, items: objOr(c.items) })).slice(0, 12) : [];
@@ -94,7 +94,7 @@ export function migrateW(s) {
 }
 export function morningW(s) {
   if (!s.grotto || !s.volcano || !s.giant) migrateW(s); // Spielstand ohne migrate (Tests, ganz neue Insel)
-  s.tidepool = {}; s.grotto.fish = {}; s.volcano.rock = {}; s.volcano.bush = {};
+  s.tidepool = {}; s.grotto.fish = {}; s.volcano.rock = {}; s.volcano.bush = {}; s.volcano.gey = {}; s.volcano.eggs = 0;
   guestbookMorning(s);
   if (isContestDay(s.day)) gardenJudge(s);
   if (S.festOf(s.day) === 'kuerbis') giantWeigh(s);

@@ -17,7 +17,7 @@ const goods = box => Object.entries(box || {}).filter(([id, n]) => n > 0 && ITEM
 
 function pension(s) {
   const U = s.u19 || {}, P = U.pension || { cash: 0, total: 0, nights: 0, book: [] };
-  let h = hero('🛎️ Pension', `${fmt(P.cash)} Taler in der Kasse`, `Gästezimmer und Ferienhäuser bringen jeden Morgen Miete – je wohnlicher, desto mehr. Erfüllt ihr den Wunsch des Gastes, zahlt er die Hälfte obendrauf. Bisher: ${fmt(P.nights)} Übernachtungen, ${fmt(P.total)} Taler.`);
+  let h = hero('🛎️ Pension', `${fmt(P.cash)} Taler in der Kasse`, `Gästezimmer und Ferienhäuser bringen jeden Morgen Miete – je wohnlicher, desto mehr. Erfüllt ihr den Wunsch des Gastes, zahlt er die Hälfte obendrauf. Ferienhäuser lassen sich in vier Stufen ausbauen – jede bringt deutlich mehr Miete. Bisher: ${fmt(P.nights)} Übernachtungen, ${fmt(P.total)} Taler.`);
   h += `<div class="pattools">${btn(`🪙 Kasse leeren (${fmt(P.cash)})`, { t: 'pension19', op: 'collect' }, 'pink', !(P.cash > 0))}</div>`;
   for (const id of E.LODGES) {
     const R = XROOMS[id];
@@ -26,9 +26,11 @@ function pension(s) {
         : U.open?.bucht ? row(R.icon, R.name, `Bauplatz in der Sonnenbucht · ${fmt(R.cot)} Taler`, btn(`🪙 ${fmt(R.cot)}`, { t: 'pension19', op: 'build', id }, 'pink', s.money < R.cot)) : row(R.icon, R.name, 'In der Sonnenbucht · Seekarte bei Käpt\'n Flossi am Steg');
       continue;
     }
-    const p = E.comfort(s, id), W = E.wishOf(s, id), ok = E.wishOk(s, id);
-    h += p === null ? row(R.icon, R.name, '🛏️ Kein Bett – ohne Bett kommt kein Gast')
-      : row(R.icon, `${R.name} <span class="lv">${starsOf(E.stars(p))}</span>`, `${fmt(E.rentOf(p, ok))} Taler je Nacht · Wunsch: ${W[1]} ${W[2]} ${ok ? '✓ erfüllt (+50 %)' : `– ${W[3]}`}`);
+    const p = E.comfort(s, id), W = E.wishOf(s, id), ok = E.wishOk(s, id), up = E.cotUp(s, id), N = id === 'guest' ? null : E.COT_UP[up]; // N: nächste Ausbaustufe (nur Ferienhäuser)
+    const upB = N ? btn(`${N[1]} ${N[0]} · 🪙 ${fmt(N[2])}${(s.level | 0) < N[4] ? ` · ab Level ${N[4]}` : ''}`, { t: 'pension19', op: 'up', id }, 'white', s.money < N[2] || (s.level | 0) < N[4]) : '';
+    const upT = up ? ` · ${E.COT_UP[up - 1][1]} ${E.COT_UP[up - 1][0]} (Miete ×${String(E.COT_UP[up - 1][3]).replace('.', ',')})` : '';
+    h += p === null ? row(R.icon, R.name, '🛏️ Kein Bett – ohne Bett kommt kein Gast' + upT, upB)
+      : row(R.icon, `${R.name} <span class="lv">${starsOf(E.stars(p))}</span>`, `${fmt(E.rentAt(s, id, p, ok))} Taler je Nacht${upT} · Wunsch: ${W[1]} ${W[2]} ${ok ? '✓ erfüllt (+50 %)' : `– ${W[3]}`}${N ? `<br>Ausbauen: ${N[5]} ➜ Miete ×${String(N[3]).replace('.', ',')}` : ''}`, upB);
   }
   if (P.book.length) h += '<h3>📖 Gästebuch</h3>' + P.book.map(e => row(XROOMS[e.id]?.icon || '🛎️', `${esc(e.who)} <span class="lv">${starsOf(e.stars)}</span>`, `Tag ${e.day} · ${XROOMS[e.id]?.name || ''} · ${fmt(e.rent)} Taler${e.wish ? ' · Wunsch erfüllt 💕' : ''}`)).join('');
   return h;

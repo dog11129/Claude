@@ -460,6 +460,13 @@ export function styleDef(kind, id) {
 
 // ---------- Inselleben 18: Fenster, Vorhänge und Lichtstimmung je Zimmer ('' = wie bisher) ----------
 export const WINDOWS = [['', 'Sprossenfenster'], ['bogen', 'Rundbogen'], ['rund', 'Bullauge'], ['gitter', 'Rautengitter'], ['gross', 'Panoramafenster'], ['keins', 'Ohne Fenster']];
+// Inselleben 30 „Feuer und Ferien“: aus der Lavaschmiede auf der Vulkaninsel (features/volcano.js)
+Object.assign(FURNITURE, {
+  vulkanglasvase: { name: 'Vulkanglas-Vase', icon: '🏺', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, rare: 'forge30', excl: 1, sell: 4000 },
+  glutlampe: { name: 'Glutlampe', icon: '🔥', buy: 0, lvl: 1, cat: 'licht', w: 1, d: 1, solid: true, glow: true, rare: 'forge30', excl: 1, sell: 1800 },
+  zimmervulkan: { name: 'Zimmervulkan', icon: '🌋', buy: 0, lvl: 1, cat: 'deko', w: 1, d: 1, solid: true, glow: true, rare: 'forge30', excl: 1, sell: 2800 },
+  obsidianspiegel: { name: 'Obsidianspiegel', icon: '🪞', buy: 0, lvl: 1, cat: 'wand', w: 1, d: 1, solid: false, wall: true, rare: 'forge30', excl: 1, sell: 7000 },
+});
 // Türen zu den Anbauten hängen direkt an der Wand (Inselleben 29) – wie Wandschmuck, nur zum Durchgehen
 for (const [k, f] of Object.entries(FURNITURE)) if (k.startsWith('tuer_') && f.rare === 'xroom') Object.assign(f, { wall: true, solid: false, door: true });
 export const CURTAINS = [['', 'Rosa', 'ffc9d6'], ['weiss', 'Weiß', 'ffffff'], ['creme', 'Creme', 'f6e7c8'], ['gelb', 'Sonnengelb', 'ffe08a'], ['mint', 'Mint', 'bfe8d6'], ['blau', 'Himmelblau', 'b9d8f2'],

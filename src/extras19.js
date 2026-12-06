@@ -4,7 +4,7 @@
 //  · 🏖️ Sonnenbucht: drei Ferienhäuser zum Einrichten (eigene Zimmer wie im Haus), Rezeption mit Gästebuch
 //  · 🍎 Sonnenhang: 18 Obstbäume, die jeden Tag tragen, ein Erntehelfer – und Hugos Ankauf mit Tagesgesuchen (+40 %)
 // Beide Orte liegen wie Moor und Bambushain weit im Norden (z = -1500 / -1800) und werden mit dem Boot erreicht.
-// Zustand: s.u19 = { open: { bucht, hang }, pension: { cash, total, nights, book }, betr: { wald: { lv, box } … }, hang: { pick, crate, sold } }
+// Zustand: s.u19 = { open: { bucht, hang }, pension: { cash, total, nights, book, up: { cot1: Ausbaustufe } }, betr: { wald: { lv, box } … }, hang: { pick, crate, sold } }
 import { ITEMS } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import * as S from './state.js';
@@ -46,7 +46,7 @@ export function blocked19(s, x, z) {
   if (Math.abs(lx) > P.w || Math.abs(lz) > P.d) return true;
   if (id === 'bucht') {
     if (lz < -P.d + 1.6) return true; // Wasser
-    if (COTS.some(c => xroomOpen(s, c.id) && boxHit({ ...c, w: COT_W, d: COT_D }, lx, lz))) return true;
+    if (COTS.some(c => xroomOpen(s, c.id) && (boxHit({ ...c, w: COT_W, d: COT_D }, lx, lz) || [1, 2].some(n => cotUp(s, c.id) >= n && boxHit({ x: c.x + (n === 1 ? 1 : -1) * cotSide(c.id) * COT_SIDE, z: c.z, w: 0.95, d: 0.9 }, lx, lz))))) return true;
     return boxHit(RECEPTION, lx, lz) || PALMS.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.45) || LOUNGERS.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.6);
   }
   return boxHit(SHED, lx, lz) || boxHit(CART, lx, lz) || TREES.some(t => Math.hypot(lx - t.x, lz - t.z) < 0.5);
@@ -117,12 +117,23 @@ export const rentOf = (p, wish) => Math.round((250 + stars(p) * 280 + p / 6) * (
 export const wishOf = (s, id) => WISHES[h32(Math.floor(s.day / 3), LODGES.indexOf(id) + 3) % WISHES.length]; // wechselt alle drei Tage
 export const wishOk = (s, id) => { const R = S.roomOf(s, id); return !!wishOf(s, id)[4](stuff(R), R); };
 export const lodgeOpen = (s, id) => LODGES.includes(id) && xroomOpen(s, id);
+// Ferienhäuser ausbauen (Inselleben 30): jede Stufe bringt deutlich mehr Miete und ist am Haus zu sehen. [Name, Icon, Preis, Miete ×, ab Insel-Level, was dazukommt]
+export const COT_UP = [
+  ['Sonnenterrasse', '⛱️', 25000, 2, 0, 'Holzterrasse mit Liegestühlen und Sonnenschirm'],
+  ['Pool', '🏊', 60000, 3.5, 10, 'ein eigener Pool mit Lichtern'],
+  ['Strandvilla', '🏡', 140000, 5.5, 18, 'ein Obergeschoss mit Balkon'],
+  ['Luxus-Resort', '👑', 300000, 8, 28, 'Palmengarten, Laternen und goldene Wetterfahne'],
+];
+// Terrasse (ab Stufe 1) und Pool (ab Stufe 2) stehen neben dem Haus: Terrasse außen bzw. rechts, der Pool gegenüber
+export const COT_SIDE = 2.75, cotSide = id => (id === 'cot1' ? -1 : 1);
+export const cotUp = (s, id) => Math.min(COT_UP.length, Math.max(0, s.u19?.pension?.up?.[id] | 0));
+export const rentAt = (s, id, p, wish) => Math.round(rentOf(p, wish) * (cotUp(s, id) ? COT_UP[cotUp(s, id) - 1][3] : 1) / 10) * 10;
 function pensionMorning(s) {
   const P = need(s).pension;
   for (const [i, id] of LODGES.entries()) {
     const p = lodgeOpen(s, id) ? comfort(s, id) : null;
     if (p === null) continue;
-    const wish = wishOk(s, id), rent = rentOf(p, wish);
+    const wish = wishOk(s, id), rent = rentAt(s, id, p, wish);
     P.cash += rent; P.total += rent; P.nights++;
     s.stats.rent = (s.stats.rent || 0) + rent;
     P.book.unshift({ day: s.day, id, who: GUESTS[h32(s.day, i + 11) % GUESTS.length], stars: stars(p), rent, wish: wish ? 1 : 0 });
@@ -148,6 +159,18 @@ export function pension19(s, a, out) {
     if (s.h17) keep(s); // gleich gegen ältere Spielfassungen sichern (extras17.js)
     S.addInvX(s, 'einzelbett', 1); // ohne Bett kein Gast
     out.msg = `${R.icon} ${R.name} steht! Ein Bett liegt in deiner Tasche – richtet es ein, dann kommen die ersten Gäste.`;
+    out.snd = 'level';
+    return true;
+  }
+  if (a.op === 'up') { // Ferienhaus ausbauen
+    const R = COTS.some(c => c.id === a.id) && lodgeOpen(s, a.id) ? XROOMS[a.id] : null, lv = R ? cotUp(s, a.id) : 0, N = COT_UP[lv];
+    if (!R) return false;
+    if (!N) { out.msg = `${R.icon} ${R.name} ist schon ein Luxus-Resort – mehr geht nicht.`; return false; }
+    if ((s.level | 0) < N[4]) { out.msg = `${N[1]} ${N[0]}: ab Insel-Level ${N[4]}.`; return false; }
+    if (s.money < N[2]) { out.msg = `${N[1]} ${N[0]} für ${R.name}: ${fmt(N[2])} Taler aus der Inselkasse.`; return false; }
+    s.money -= N[2];
+    (P.up ||= {})[a.id] = lv + 1;
+    out.msg = `${N[1]} ${R.name} hat jetzt ${N[5]} – die Gäste zahlen ab morgen ${String(N[3]).replace('.', ',')}-mal so viel Miete.`;
     out.snd = 'level';
     return true;
   }
@@ -295,6 +318,8 @@ export function migrate19(s) {
   U.open = obj(U.open);
   const P = U.pension = obj(U.pension);
   for (const k of ['cash', 'total', 'nights']) P[k] = Number.isFinite(P[k]) && P[k] > 0 ? Math.floor(P[k]) : 0;
+  P.up = obj(P.up);
+  for (const id of Object.keys(P.up)) { const n = Math.min(COT_UP.length, Math.max(0, P.up[id] | 0)); if (n && COTS.some(c => c.id === id)) P.up[id] = n; else delete P.up[id]; }
   P.book = Array.isArray(P.book) ? P.book.filter(e => e && typeof e === 'object' && LODGES.includes(e.id)).slice(0, 12) : [];
   U.betr = obj(U.betr);
   for (const id of Object.keys(U.betr)) { const W = U.betr[id]; if (!Object.hasOwn(BETRIEBE, id) || !W || typeof W !== 'object') { delete U.betr[id]; continue; } W.lv = Math.min(BETRIEB_COST.length, Math.max(0, W.lv | 0)); W.box = obj(W.box); if (!['box', 'sell'].includes(W.auto)) delete W.auto; if (W.last && typeof W.last !== 'object') delete W.last; }

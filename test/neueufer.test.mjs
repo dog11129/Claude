@@ -21,7 +21,7 @@ const put = (store, list) => list.forEach(([k, x, z], i) => { const f = FURNITUR
 test('Laden: neue Felder kommen dazu, nichts wird verteilt; der Begrüßungsbrief kommt einmal', () => {
   const old = S.newFarm('Alt'); delete old.u19; old.money = 444;
   const s = S.migrate(JSON.parse(JSON.stringify(old)));
-  assert.deepEqual(Object.keys(s.u19).sort(), ['betr', 'hang', 'open', 'pension']); assert.equal(s.money, 444);
+  assert.deepEqual(Object.keys(s.u19).sort(), ['betr', 'hang', 'open', 'pension']); assert.deepEqual(s.u19.pension.up, {}); assert.equal(s.money, 444);
   const once = JSON.stringify(s.u19), mails = s.mail.length;
   S.migrate(s);
   assert.equal(JSON.stringify(s.u19), once); assert.equal(s.mail.length, mails);
@@ -105,6 +105,44 @@ test('Sonnenbucht: Seekarte kaufen, Ferienhäuser bauen – eigene Zimmer, die M
   for (const c of E.COTS) assert.equal(S.blocked(fresh(), P.x + c.x, P.z + c.z + E.COT_D + 0.7), false, c.id);
   assert.equal(zoneOf({ x: P.x, z: P.z }), 'bucht'); assert.deepEqual(clampPos(P.x + 3, P.z + P.d + 2, 30), [P.x + 3, P.z + P.d + 2]);
   for (const c of E.COTS) { const R = V.XROOMS[c.id]; assert.deepEqual(clampPos(S.HOME_X, R.z0 - 4, 30), [S.HOME_X, R.z0 - 4], c.id); assert.equal(S.roomIdAt(R.z0 + 2), c.id); }
+});
+
+test('Ferienhäuser ausbauen: vier Stufen, jede bringt deutlich mehr Miete; Terrasse und Pool stehen neben dem Haus', () => {
+  const s = fresh(), P = E.PLACES.bucht, c1 = E.COTS[0];
+  act(s, { t: 'ufer19', op: 'open', id: 'bucht' });
+  assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, false, 'erst bauen');
+  act(s, { t: 'pension19', op: 'build', id: 'cot1' });
+  act(s, { t: 'hplace', item: 'einzelbett', x: -2, z: -1, r: 0, room: 'cot1' });
+  const p = E.comfort(s, 'cot1'), base = E.rentOf(p, false);
+  assert.equal(E.rentAt(s, 'cot1', p, false), base, 'ohne Ausbau wie bisher');
+  for (const id of ['guest', 'cot9', 'toString', null]) assert.equal(act(s, { t: 'pension19', op: 'up', id }).ok, false, String(id));
+  s.money = 1e6; s.level = 9;
+  assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, true);
+  assert.equal(s.money, 1e6 - E.COT_UP[0][2]); assert.equal(E.cotUp(s, 'cot1'), 1); assert.equal(E.rentAt(s, 'cot1', p, false), base * 2);
+  assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, false, 'der Pool erst ab Level 10'); assert.equal(E.cotUp(s, 'cot1'), 1);
+  s.level = 30; s.money = 100;
+  assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, false, 'zu teuer'); assert.equal(s.money, 100);
+  s.money = 1e6;
+  assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, true); // hier zahlen auch die Erfolge fürs neue Level ihre Prämie
+  const m2 = s.money;
+  for (let i = 2; i < E.COT_UP.length; i++) assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, true);
+  assert.equal(E.cotUp(s, 'cot1'), 4); assert.equal(act(s, { t: 'pension19', op: 'up', id: 'cot1' }).ok, false, 'mehr geht nicht');
+  assert.equal(s.money, m2 - E.COT_UP[2][2] - E.COT_UP[3][2]);
+  // die Miete am Morgen steigt wirklich
+  const cash = s.u19.pension.cash; night(s);
+  const e = s.u19.pension.book.find(b => b.id === 'cot1' && b.day === s.day);
+  assert.equal(e.rent, E.rentAt(s, 'cot1', E.comfort(s, 'cot1'), !!e.wish)); assert.ok(e.rent >= base * 8, `${e.rent} statt ${base}`); assert.ok(s.u19.pension.cash >= cash + e.rent);
+  // Terrasse (außen) und Pool (gegenüber) versperren den Weg, davor bleibt frei
+  const tx = c1.x + E.cotSide('cot1') * E.COT_SIDE;
+  assert.equal(S.blocked(s, P.x + tx, P.z + c1.z), true, 'Terrasse'); assert.equal(S.blocked(s, P.x + c1.x - E.cotSide('cot1') * E.COT_SIDE, P.z + c1.z), true, 'Pool');
+  assert.equal(S.blocked(s, P.x + tx, P.z + c1.z + 1.6), false); assert.equal(S.blocked(s, P.x + c1.x, P.z + c1.z + E.COT_D + 0.7), false, 'Tür bleibt frei');
+  const t = fresh(); act(t, { t: 'ufer19', op: 'open', id: 'bucht' }); act(t, { t: 'pension19', op: 'build', id: 'cot1' });
+  assert.equal(S.blocked(t, P.x + tx, P.z + c1.z), false, 'ohne Ausbau ist dort Strand');
+  // Laden: Stufen bleiben, Unsinn fliegt raus
+  const m = S.migrate(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(m.u19.pension.up, { cot1: 4 });
+  m.u19.pension.up = { cot1: 99, cot2: -3, guest: 2, toString: 1, cot3: 'x' };
+  assert.deepEqual(S.migrate(m).u19.pension.up, { cot1: 4 });
 });
 
 test('Betriebe: bauen, ausbauen, jeden Morgen Ertrag in der Kiste (höchstens drei Tage) – abholen oder verkaufen', () => {

@@ -245,6 +245,8 @@ export const ITEMS = {
   leuchtsalmler: { name: 'Leuchtsalmler',  icon: '✨', sell: 3000, cat: 'fish', xp: 9 },
   obsidian:      { name: 'Obsidian',       icon: '⬛', sell: 1800, cat: 'misc', xp: 6 },
   lavastein:     { name: 'Lavastein',      icon: '🌋', sell: 500, cat: 'mat', xp: 2 },
+  schwefel:      { name: 'Schwefelkristall', icon: '💛', sell: 400, cat: 'mat', xp: 2 },   // Inselleben 30: aus den Geysiren der Vulkaninsel, für die Lavaschmiede
+  quellenei:     { name: 'Quellen-Ei',     icon: '🥚', sell: 160, cat: 'dish', xp: 2 },    // in der heißen Quelle gekocht
   feuerfalter:   { name: 'Feuerfalter',    icon: '🦋', sell: 2600, cat: 'bug', xp: 8 },
   glutkaefer:    { name: 'Glutkäfer',      icon: '🪲', sell: 1900, cat: 'bug', xp: 6 },
   // Inselleben 5 (src/extras5.js)
@@ -726,6 +728,11 @@ export const PLACE = {
   lebkuchenhaus: { name: 'Lebkuchenhaus',    icon: '🏠', lvl: 1, kind: 'deco', solid: 1, glow: 1, light: 1.8, desc: 'Aus dem 24. Türchen' },
 };
 // Inselprojekte (Rathaus): erst einen Bauplatz abstecken, dann gemeinsam Spenden sammeln, am nächsten Morgen steht es.
+// Inselleben 30 „Feuer und Ferien“: aus der Lavaschmiede auf der Vulkaninsel (features/volcano.js)
+Object.assign(PLACE, {
+  obsidianlaterne: { name: 'Obsidianlaterne', icon: '🏮', lvl: 1, kind: 'deco', solid: 1, glow: 1, sell: 4500, desc: 'Aus der Lavaschmiede auf der Vulkaninsel' },
+  glutbrunnen:     { name: 'Glutbrunnen',     icon: '⛲', lvl: 1, kind: 'deco', solid: 1, glow: 1, sell: 11000, desc: 'Aus der Lavaschmiede auf der Vulkaninsel' },
+});
 // Inselleben 29 „Bunte Vielfalt“: zwanzig Deko-Sachen für draußen (Modelle: models-29.js) – gibt es im Laden unter „Deko“
 Object.assign(PLACE, {
   pilzstumpf:      { name: 'Pilzstumpf',       icon: '🍄', buy: 350,  lvl: 1, kind: 'deco', solid: 1 },

@@ -27,9 +27,12 @@ export function resolveWreck(s, me, sel, at) {
   if (onWreckExit(me.x - WRECK.x, me.z - WRECK.z)) return { go: 'wreckup', label: '🫧 Auftauchen', tiles: [] };
   const c = WRECK_CHESTS.findIndex(([x, z]) => Math.hypot(lx - x, lz - z) < 1.1);
   if (c >= 0) return s.wreck?.got?.[c] === s.day ? { label: '🧰 Leer – morgen wieder', tiles: [] } : { a: { t: 'wreck', op: 'chest', i: c }, label: '🧰 Truhe öffnen', tiles: [] };
-  if (Math.hypot(lx - WRECK_DOOR[0], lz - WRECK_DOOR[1]) < 1.4) return s.wreck?.open ? { label: '🚪 Die Kapitänskajüte – schon geplündert', tiles: [] } : { ui: 'wrecklock', label: '🔒 Kapitänskajüte', tiles: [] };
-  const p = WRECK_PORTS.findIndex(([x, z]) => Math.abs(lx - x) < 0.9 && Math.abs(lz - z) < 1.2);
+  const door = () => (s.wreck?.open ? { label: '🚪 Die Kapitänskajüte – schon geplündert', tiles: [] } : { ui: 'wrecklock', label: '🔒 Kapitänskajüte', tiles: [] });
+  if (Math.hypot(lx - WRECK_DOOR[0], lz - WRECK_DOOR[1]) < 1.4) return door();
+  // Angetippt: Bullaugen, Kajüte und Tür sitzen oben am Schiff – der Tipp trifft den Meeresboden erst ein Stück dahinter (im Rumpf)
+  const p = WRECK_PORTS.findIndex(([x, z]) => Math.abs(lx - x) < 0.9 && lz - z < 1.2 && lz - z > (at ? -2.4 : -1.2));
   if (p >= 0) return { label: `🪟 Bullauge ${p + 1}: ${s.wreck?.code?.[p] || '?'}`, tiles: [] };
+  if (at && lx > 4.4 && lx < 8.4 && lz > -8.6 && lz < -1.2) return door();
   return { label: '', tiles: [] };
 }
 const WRECK_LOOT = [['money', 40], ['dublone', 10], ['perle', 10], ['seeglas', 14], ['goldnugget', 8], ['flaschenpost', 8], ['koralle', 10]];

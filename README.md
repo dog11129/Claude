@@ -94,6 +94,15 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🌋 Neu: Feuer und Ferien (Inselleben 30)
+- **Ferienhäuser ausbauen:** An der Rezeption in der Sonnenbucht lässt sich jedes Ferienhaus in vier Stufen ausbauen – ⛱️ Sonnenterrasse (25.000 Taler, Miete ×2), 🏊 Pool (60.000, ×3,5, ab Level 10), 🏡 Strandvilla mit Obergeschoss und Balkon (140.000, ×5,5, ab Level 18) und 👑 Luxus-Resort (300.000, ×8, ab Level 28). Jede Stufe sieht man am Haus; Wohnlichkeit und Gästewunsch zählen weiter obendrauf.
+- **Vulkaninsel mit mehr zu tun:**
+  - 💦 **Drei Geysire:** Reihum sprudelt immer einer. Wer dann draufsteht, wird hochgetragen und bekommt einen 💛 Schwefelkristall (einmal am Tag je Geysir).
+  - 🥚 **Eier kochen:** Im Kochkorb an der östlichen Quelle werden bis zu sechs Eier am Tag zu Quellen-Eiern (verkaufen sich viermal so gut).
+  - ⚒️ **Lavaschmiede:** Aus Obsidian, Lavastein und Schwefelkristallen entstehen sechs Stücke, die es nur hier gibt: Vulkanglas-Vase, Glutlampe, Zimmervulkan, Obsidianspiegel fürs Haus, Obsidianlaterne und Glutbrunnen für draußen.
+  - Dazu Fackeln am Weg, Basaltsäulen, Glutrisse und Feuerlilien.
+- **Behoben – Schiffswrack:** Tür, Kajüte und Bullaugen lassen sich jetzt auch antippen oder anklicken. Sie sitzen oben am Schiff, der Tipp landete bisher im Rumpf und öffnete nichts; nur der Aktionsknopf direkt davor ging.
+
 ### 🌈 Neu: Bunte Vielfalt (Inselleben 29) – mehr von allem
 - **Türen an die Wand:** Die Türen zu allen Anbauten (Schlafzimmer bis Ballsaal, auch die zur Sternwarte) hängt ihr jetzt wie ein Bild direkt an eine Wand – hinten, links oder rechts. Sie nehmen keinen Platz im Raum mehr weg, und antippen geht mit jedem Werkzeug, auch wenn man direkt davor steht. Türen, die schon frei im Raum stehen, bleiben dort und führen weiter ins Zimmer – einmal aufheben und neu setzen, dann hängen sie an der Wand. Die Treppen zu Dachboden und Keller stehen weiter auf dem Boden.
 - **Zwölf neue Inselprojekte** im Rathaus (10.000 bis 120.000 Taler): 💗 Herz-Denkmal, 🕊️ Taubenschlag, ♟️ Riesenschach, 🏛️ Inseltor, 🎋 Wunschbaum, 🍭 Inselkiosk, 🛝 Spielplatz, 🍵 Teepavillon, 🪜 Aussichtsturm, 💧 Wassermühle, 🧜 Nixenbrunnen und ab Level 8 das 🏰 Märchenschloss.

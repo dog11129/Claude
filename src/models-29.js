@@ -1,4 +1,5 @@
-// Modelle für Inselleben 29 „Bunte Vielfalt“: zwölf weitere Inselprojekte und zwanzig Deko-Sachen für draußen.
+// Modelle für Inselleben 29 „Bunte Vielfalt“: zwölf weitere Inselprojekte und zwanzig Deko-Sachen für draußen –
+// und für Inselleben 30 „Feuer und Ferien“: die sechs Stücke aus der Lavaschmiede (PLACE_30, FURN_30, unten).
 // Format wie models-24.js (Grundformen, die blender/remaster.py in Blender nachbaut – siehe ART.md).
 // Zweites Feld einer Liste = leuchtende Teile. Ursprung = Mitte der Kachel am Boden, vorne = +z.
 import * as THREE from '../vendor/three.module.min.js';
@@ -154,4 +155,25 @@ export const PLACE_29 = {
   gartenpumpe: () => [X(0.7, 0.08, 0.7, STONED, 0, 0.04, 0), C(0.07, 0.09, 0.8, PUMP, 0, 0.48, -0.1, 10), C(0.1, 0.1, 0.06, PUMP, 0, 0.9, -0.1, 10), B(0.06, PUMP, 0, 0.96, -0.1), C(0.035, 0.03, 0.22, PUMP, 0, 0.74, 0.03, 8, 1.2),
     seg([0, 0.9, -0.14], [0, 1.15, -0.45], 0.02, PUMP), B(0.035, PUMP, 0, 1.15, -0.45), C(0.13, 0.1, 0.2, WOOD, 0.05, 0.18, 0.2, 10), T(0.13, 0.012, IRON, 0.05, 0.25, 0.2, H), C(0.11, 0.11, 0.01, WATER, 0.05, 0.275, 0.2, 10)],
   obstkiste: () => [...crate(0, 0, 0, RED), ...crate(0.05, 0.3, -0.02, ORANGE)],
+};
+
+// ---------- Inselleben 30: aus der Lavaschmiede auf der Vulkaninsel ----------
+const OBS = 0x2a2236, OBS2 = 0x4a3a62, LAVA = 0x4a3a38, GLUT = 0xff7a2a;
+export const PLACE_30 = {
+  obsidianlaterne: () => [[C(0.2, 0.24, 0.1, OBS, 0, 0.05, 0, 6), C(0.07, 0.1, 0.9, OBS, 0, 0.55, 0, 6), C(0.2, 0.16, 0.06, OBS2, 0, 1.03, 0, 6), ...ring(4, 0.15, (a, b) => [C(0.015, 0.015, 0.3, OBS, a, 1.21, b, 4)], PI / 4),
+    C(0.2, 0.2, 0.04, OBS2, 0, 1.37, 0, 6), K(0.24, 0.2, OBS, 0, 1.49, 0, 6), B(0.04, GOLD, 0, 1.61, 0)], [C(0.11, 0.11, 0.26, 0xff8a3d, 0, 1.2, 0, 6)]],
+  glutbrunnen: () => [[C(0.46, 0.5, 0.2, LAVA, 0, 0.1, 0, 10), T(0.42, 0.05, OBS, 0, 0.2, 0, H), C(0.12, 0.16, 0.5, 0x3a2a2a, 0, 0.45, 0, 8), C(0.22, 0.1, 0.08, OBS, 0, 0.72, 0, 10),
+    ...ring(3, 0.47, (a, b, i) => [K(0.07, 0.3 + i * 0.06, OBS2, a, 0.3, b, 5, 0, 0, a * 0.5)], 0.5)],
+    [C(0.38, 0.38, 0.03, GLUT, 0, 0.19, 0, 16), C(0.17, 0.17, 0.02, 0xffa040, 0, 0.765, 0, 12), B(0.07, YELLOW, 0, 0.84, 0, 1, 1.5, 1, 8, 6), ...ring(4, 0.2, (a, b) => [C(0.015, 0.015, 0.5, 0xff8a3d, a, 0.48, b, 5)])]],
+};
+export const FURN_30 = {
+  vulkanglasvase: () => [C(0.1, 0.07, 0.04, OBS, 0, 0.02, 0, 12), B(0.15, OBS, 0, 0.2, 0, 1, 1.15, 1, 14, 10), C(0.06, 0.09, 0.16, OBS2, 0, 0.4, 0, 12), T(0.065, 0.012, OBS, 0, 0.48, 0, H), B(0.035, 0x9a8ac8, 0.07, 0.27, 0.1, 1, 1.4, 0.5, 6, 4),
+    ...[[-0.05, 0.78, 0.2], [0.04, 0.9, -0.15], [0.02, 0.7, 0.35]].flatMap(([x, y, rz], i) => [C(0.006, 0.008, y - 0.46, DLEAF, x * 0.5, 0.46 + (y - 0.46) / 2, 0, 5, 0, 0, -rz * 0.3), ...flower(x + rz * 0.1, y, 0, 0.05, [ORANGE, RED, YELLOW][i], YELLOW, 6)])],
+  glutlampe: () => [[B(0.14, LAVA, 0, 0.1, 0, 1.1, 0.7, 1, 8, 6), B(0.09, 0x5a4642, 0.08, 0.12, 0.05, 1, 0.7, 1, 7, 5), C(0.03, 0.04, 0.3, DARK, 0, 0.32, 0, 8), T(0.1, 0.012, DARK, 0, 0.45, 0, H), T(0.1, 0.012, DARK, 0, 0.71, 0, H),
+    ...ring(4, 0.1, (a, b) => [C(0.008, 0.008, 0.26, DARK, a, 0.58, b, 4)]), K(0.11, 0.1, DARK, 0, 0.77, 0, 8)], [B(0.085, 0xff8a3d, 0, 0.58, 0, 1, 1.3, 1, 12, 9), X(0.12, 0.012, 0.014, GLUT, -0.02, 0.15, 0.13, 0, 0.3)]],
+  zimmervulkan: () => [[C(0.3, 0.32, 0.04, STONE, 0, 0.02, 0, 16), K(0.26, 0.42, 0x4a3a3a, 0, 0.25, 0, 12), C(0.08, 0.11, 0.05, 0x3a2a2a, 0, 0.44, 0, 10), ...ring(5, 0.24, (a, b, i) => [B(0.045, i % 2 ? LEAF : DLEAF, a, 0.06, b, 1, 0.7, 1, 6, 4)], 0.4),
+    B(0.03, WHITE, 0.03, 0.56, 0, 1.4, 1, 1, 6, 4), B(0.04, 0xf0f0f4, -0.02, 0.63, 0.02, 1.4, 1, 1, 6, 4)],
+    [C(0.065, 0.06, 0.02, GLUT, 0, 0.47, 0, 10), ...[0.4, 2.3, 4.4].map(a => C(0.012, 0.012, 0.22, 0xff8a3d, Math.cos(a) * 0.12, 0.33, Math.sin(a) * 0.12, 5, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5))]],
+  obsidianspiegel: () => [C(0.32, 0.32, 0.05, OBS, 0, 1.45, -0.455, 8, H, 0, PI / 8), C(0.25, 0.25, 0.012, 0x5a5a7a, 0, 1.45, -0.428, 8, H, 0, PI / 8), X(0.04, 0.22, 0.01, 0xb8b8e0, -0.09, 1.5, -0.42, 0, 0, -0.6),
+    ...ring(8, 0.285, (a, b) => [B(0.018, GOLD, a, 1.45 + b, -0.425, 1, 1, 0.6, 6, 4)], PI / 8), ...[-1, 1].map(s => K(0.05, 0.16, OBS2, s * 0.24, 1.14, -0.45, 5, 0, 0, s * 0.5 + PI))],
 };

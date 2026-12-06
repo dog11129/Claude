@@ -14,12 +14,20 @@ const npc = id => `${NPC_DATA[id]?.icon || ''} ${NPC_DATA[id]?.name || id}`;
 const fmt = n => Math.round(n).toLocaleString('de-DE');
 const SEASON_DE = { spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter' };
 
-export const TITLES_W = { nature: '🔭 Naturbuch', stamps: '📮 Stempelpass', capsule: '⏳ Zeitkapsel', golf: '⛳ Minigolf', dancegame: '💃 Tanzabend', cafe: '☕ Inselcafé', library: '📚 Bibliothek', radio: '📻 Inselradio', guestbook: '📖 Gästebuch', fashion: '👗 Modenschau', gardenc: '🌷 Garten & Riesengemüse' };
+export const TITLES_W = { forge: '⚒️ Lavaschmiede', nature: '🔭 Naturbuch', stamps: '📮 Stempelpass', capsule: '⏳ Zeitkapsel', golf: '⛳ Minigolf', dancegame: '💃 Tanzabend', cafe: '☕ Inselcafé', library: '📚 Bibliothek', radio: '📻 Inselradio', guestbook: '📖 Gästebuch', fashion: '👗 Modenschau', gardenc: '🌷 Garten & Riesengemüse' };
 export const TABS_W = { nature: [['birds', '🐦 Vögel'], ['finds', '🌊 Tümpel & Funde']], gardenc: [['contest', '🌷 Wettbewerb'], ['giant', '🎃 Riesengemüse']] };
 export const APPS_W = [['nature', '🔭', 'Naturbuch', '#b8e0a8'], ['stamps', '📮', 'Stempel', '#f7c6a0'], ['capsule', '⏳', 'Zeitkapsel', '#d8c8f0'], ['fashion', '👗', 'Mode', '#ffc0d8'], ['garden', '🌷', 'Garten', '#c8eab0']];
 export const APP_PANELS_W = { nature: ['nature'], stamps: ['stamps'], capsule: ['capsule'], fashion: ['fashion'], garden: ['gardenc'] };
 
 export const PANELS_W = {
+  forge(s) { // Lavaschmiede auf der Vulkaninsel (Inselleben 30)
+    let h = hero('⚒️ Lavaschmiede', 'Aus Glut und Stein', 'Hier wird aus Obsidian, Lavastein und Schwefelkristallen etwas Besonderes. Obsidian und Lavastein schlagt ihr mit der Schaufel aus den schwarzen Felsen, Schwefelkristalle tragen die Geysire nach oben – stellt euch drauf, wenn einer sprudelt.');
+    W.FORGE.forEach(([id, cost], i) => {
+      const need = Object.entries(cost);
+      h += row(itemIcon(id), ITEMS[id].name, need.map(([m, n]) => `${ITEMS[m].icon} ${ITEMS[m].name} ${Math.min(n, s.inv[m] | 0)}/${n}`).join(' · ') + (s.inv[id] > 0 ? ` · in der Tasche: ${s.inv[id]}` : ''), btn('⚒️ Schmieden', { t: 'volc', op: 'forge', i }, 'pink', !need.every(([m, n]) => (s.inv[m] | 0) >= n)));
+    });
+    return h;
+  },
   nature(s, g, tab) {
     if (tab === 'finds') {
       const all = [...W.TIDE_ANIMALS.map(a => a[0]), 'grottenforelle', 'kristallgrundel', 'leuchtsalmler', 'feuerfalter', 'glutkaefer'];

@@ -64,7 +64,7 @@ export const GUIDE = [
   ['Insel', '📮', 'Stempelrallye', 'Zehn Stempelpfosten auf der Insel, in der Gasse, auf der Tropeninsel und in den Gebieten. Handy ➜ Sammeln ➜ Stempel zeigt den Pass.', s => Object.keys(s.stamps || {}).length > 0],
   ['Insel', '⏳', 'Zeitkapsel', 'Handy ➜ Zu zweit ➜ Zeitkapsel: Brief und Sachen vergraben, nach 7 oder 30 Tagen mit der Schaufel ausgraben.', s => (s.capsules || []).length > 0],
   ['Unterwegs', '🛶', 'Kanu-Tour & Grotte', 'Kanu im Krämerladen kaufen, an der Flussmündung einsteigen und bis zur Grotte hinter dem Wasserfall paddeln.', s => !!s.grotto?.found],
-  ['Unterwegs', '🌋', 'Vulkaninsel', 'Mit Käpt\'n Flossi (ab Level 4): heiße Quellen, Obsidian und Feuerfalter.', s => !!s.volcano?.found],
+  ['Unterwegs', '🌋', 'Vulkaninsel', 'Mit Käpt\'n Flossi (ab Level 4): heiße Quellen, Obsidian, Feuerfalter, Geysire und die Lavaschmiede.', s => !!s.volcano?.found],
   ['Feste & Spiele', '⛳', 'Minigolf', 'Rathaus-Projekt Minigolfplatz: 9 Bahnen, Rekorde und ein Pokal für Par.', s => Object.keys(s.golf?.best || {}).length > 0],
   ['Feste & Spiele', '💃', 'Tanzabend', 'Im Mondschein-Club (abends): Rhythmus-Spiel mit drei Liedern.', s => Object.keys(s.dance?.best || {}).length > 0],
   ['Feste & Spiele', '👗', 'Modenschau', 'Handy ➜ Wohnen & Stil ➜ Mode: jeden Tag ein Thema, drei Nachbarn vergeben Sterne.', s => Object.keys(s.fashion?.last || {}).length > 0],
@@ -173,6 +173,9 @@ export const GUIDE = [
   ['Kreativ', '🎨', 'Wohnstudio', 'Möbelhaus Hobelspan in der Neuen Gasse (ab Level 5) oder Handy ➜ Wohnen & Stil ➜ Wohnstudio: Zimmerwünsche der Nachbarn mit Brunos ganzem Katalog einrichten. Sterne bringen Taler, Herzen und Designpunkte für die Designer-Kollektion.', s => (s.u28?.n || 0) > 0],
   // Inselleben 29 „Bunte Vielfalt“
   ['Kreativ', '🌈', 'Bunte Vielfalt', 'Zwölf weitere Rathaus-Projekte (Herz-Denkmal bis Märchenschloss), zwanzig Deko-Sachen für draußen im Laden, fünf neue Möbelserien, dazu Sitzbank, Vitrine, Einzelbett, Wanduhr, Zimmerpflanze und Wandbild in jeder Serie. Die Türen zu den Anbauten hängen jetzt direkt an der Wand.', s => has(s, 'inseldenkmal', 'taubenschlag', 'schachfeld', 'torbogen', 'wunschbaum', 'inselkiosk', 'spielplatz', 'teepavillon', 'aussichtsturm', 'wassermuehle', 'nixenbrunnen', 'maerchenschloss') || Object.values(s.home?.walls || {}).some(o => /^tuer_/.test(o?.k))],
+  // Inselleben 30 „Feuer und Ferien“
+  ['Unterwegs', '⚒️', 'Geysire & Lavaschmiede', 'Vulkaninsel: Wer auf einem Geysir steht, wenn er sprudelt, bekommt einen Schwefelkristall. Im Kochkorb an der Quelle werden Eier gar, und die Lavaschmiede macht aus Obsidian, Lavastein und Schwefel sechs besondere Stücke.', s => (s.volcano?.forged | 0) > 0],
+  ['Insel', '🏡', 'Ferienhäuser ausbauen', 'An der Rezeption in der Sonnenbucht: Sonnenterrasse, Pool, Strandvilla und Luxus-Resort – jede Stufe ist am Haus zu sehen und bringt deutlich mehr Miete (bis zum Achtfachen).', s => Object.keys(s.u19?.pension?.up || {}).length > 0],
   ['Zu Hause', '🕹️', 'Greifautomat', 'Aus dem Möbelkatalog: Kuscheltiere angeln – zehn Sorten, der goldene Teddy ist ganz selten.', s => (s.claw11?.n || 0) > 0],
 ];
 export function guideList(s) {

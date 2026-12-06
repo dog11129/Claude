@@ -65,7 +65,7 @@ function playNotes(notes, step) { noteT.forEach(clearTimeout); noteT = notes.map
 export function travelW(where) {
   if (where === 'grotto') { if (!C.G.s.grotto?.found) C.send({ t: 'canoe', op: 'grotto' }); return [W.GROTTO.x + W.GROTTO_UP[0], W.GROTTO.z + W.GROTTO_UP[1] - 1.2, Math.PI, C.G.s.grotto?.found ? '🌊 In der Grotte hinter dem Wasserfall.' : '', 'splash']; }
   if (where === 'grottoup') return [W.GROTTO_EXIT[0], W.GROTTO_EXIT[1], 0, '🌊 Wieder draußen am Wasserfall.', 'splash'];
-  if (where === 'volcano') return [W.VOLCANO.x + W.VOLC_DOCK[0], W.VOLCANO.z + W.VOLC_DOCK[1] - 1.6, Math.PI, '🌋 Willkommen auf der Vulkaninsel! Heiße Quellen, Obsidian (Schaufel) und Feuerfalter (Kescher).', 'splash'];
+  if (where === 'volcano') return [W.VOLCANO.x + W.VOLC_DOCK[0], W.VOLCANO.z + W.VOLC_DOCK[1] - 1.6, Math.PI, '🌋 Willkommen auf der Vulkaninsel! Heiße Quellen, Obsidian (Schaufel), Feuerfalter (Kescher), Geysire und die Lavaschmiede.', 'splash'];
   return null;
 }
 

@@ -35,6 +35,17 @@ test('Alter Spielstand: neue Felder, eigenes Haus bleibt wie es war', () => {
   assert.equal(b.game, null);
 });
 
+test('Schiffswrack: Tür, Kajüte und Bullaugen lassen sich auch antippen (sie sitzen oben am Schiff, der Tipp landet im Rumpf)', () => {
+  const s = fresh(), W = Z.WRECK, me = { x: W.x + 9, z: W.z + 2, ry: 0 }, tap = (x, z) => resolve(s, me, 'hand', { x: W.x + x, z: W.z + z });
+  assert.equal(resolve(s, { x: W.x + 7.6, z: W.z - 2.6, ry: -Math.PI / 2 }, 'hand').ui, 'wrecklock', 'davor stehen');
+  for (const [x, z] of [[6.6, -4.2], [6.9, -5.3], [5.6, -3.9], [7.2, -5.8], [5.6, -7.5]]) assert.equal(tap(x, z).ui, 'wrecklock', `Tipp bei ${x}/${z}`);
+  Z.WRECK_PORTS.forEach(([x, z], i) => assert.ok(tap(x, z - 1.4).label.startsWith(`🪟 Bullauge ${i + 1}`), 'Bullauge ' + (i + 1)));
+  assert.equal(tap(0, -3).label, '', 'mitten im Rumpf ist nichts');
+  assert.equal(resolve(s, { x: W.x + 6, z: W.z - 6, ry: 0 }, 'hand').label, '', 'hinter dem Schiff stehen und nach Norden schauen: nichts');
+  s.wreck.open = 1;
+  assert.ok(tap(6.6, -4.2).label.includes('geplündert'));
+});
+
 test('Jedes neue Teil hat ein Modell, Blumen und Gemüse sind kaufbar', () => {
   for (const [id, p] of Object.entries(PLACE)) if (['strandgrill', 'schmetterlingshaus', 'fotopokal', 'steuerrad', 'anker', 'trauerweide', 'musikbox', 'eiswagen', 'schaukel', 'seerosenbecken', 'ballonplatz'].includes(id)) assert.ok(PLACE_X[id], id);
   for (const id of ['spieltisch', 'ohrensessel', 'kachelofen', 'buddelschiff', 'schiffsglocke', 'kapitaenstruhe', 'traumlampe', 'sternenteppich']) { assert.ok(FURNITURE[id], id); assert.ok(FURN_X[id], id + ' Modell'); }

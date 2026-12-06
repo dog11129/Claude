@@ -195,3 +195,14 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 <Ausgabe> <ids.json>` gibt deshalb jedem Icon einen eigenen Prozess, der nur sein Modell lädt (`blender/icons_split.py`
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
+
+## Inselleben 30 „Feuer und Ferien“: Lavaschmiede, Vulkaninsel, Ferienhaus-Stufen (06.12.2026, Cloud)
+
+- **Acht Stücke:** Obsidianlaterne, Glutbrunnen (`PLACE_30`), Vulkanglas-Vase, Glutlampe, Zimmervulkan, Obsidianspiegel
+  (`FURN_30`, beide in `src/models-29.js`), Schwefelkristall und Quellen-Ei (`src/itemmodels.js`). Lauf wie bei
+  Inselleben 29 mit `SUFFIX = '10'` ➜ `place10.glb`, `furniture10.glb`, `items10.glb`; Icons mit `tools/icons-cloud.py`.
+- **Welt-Stücke:** `zone_volcano30` (Schmiede, Geysir-Hügel, Kochkorb, Fackeln, Basaltsäulen, Glutrisse, Feuerlilien –
+  `buildVolcano` in `src/world-extra.js`; das alte `zone_volcano` bleibt unverändert) und die Ausbaustufen der
+  Ferienhäuser `cot19_<haus>_2` … `_5` (`cottage(id, built, up)` in `src/world-extra14.js`; `_0` Bauplatz und `_1` Haus
+  wie bisher). `python3 tools/capture-world.py`, dann `remaster.py` mit `PLAN = world.json`, `PACKS = ['world']`,
+  `ONLY_MODELS` = die 13 Namen und `SUFFIX = '7'` ➜ `world7.glb`. Die Geysir-Fontänen sind bewegt und bleiben im Code.
