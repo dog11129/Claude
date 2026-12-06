@@ -18,6 +18,10 @@ try:
     for f in sorted(os.listdir(PACKDIR)):
         if f.endswith('.glb') and f[:-4] not in ('sky', 'buildings'):
             bpy.ops.import_scene.gltf(filepath=os.path.join(PACKDIR, f)); loaded.append(f)
+    if globals().get('ONLY'):  # nur die gefragten Modelle bleiben in der Szene: jedes weitere kostet bei jedem Bild Zeit (335 Modelle: 24 s je Icon statt 2 s)
+        need = {i['m'] for i in icons}
+        for o in [o for o in bpy.data.objects if o.parent is None and o.name not in need]:
+            for c in list(o.children_recursive) + [o]: bpy.data.objects.remove(c, do_unlink=True)
     # Material: Vertex-Farben (Leuchtteile leuchten in ihrer Farbe)
     def vcmat(name, glow):
         m = bpy.data.materials.get(name)
