@@ -140,6 +140,10 @@ const SHOP = {
   tools(s) {
     let h = `<div class="note">Bessere Werkzeuge: Die Gießkanne gießt mehr Blumen auf einmal (${AREA_NAME.slice(1).join(' ➜ ')}), mit der besseren Angel beißen seltene Fische.</div>`;
     for (const [id, u] of Object.entries(UPGRADES)) if (u.tab === 'tools') h += upgradeRow(s, id);
+    // Inselleben 33: Zubehör – mehr Beute, Seltenes öfter und Legenden, die es nur damit gibt
+    h += '<h3>🧰 Zubehör</h3><div class="note">Macht eure Werkzeuge ergiebiger: mehr Beute, seltene Funde öfter – und ab Stufe 2 Legenden wie Königslachs, Mondspinner oder Riesenmuschel, die es nur mit Zubehör gibt. Gilt für alle auf der Insel.</div>';
+    for (const [id, u] of Object.entries(UPGRADES)) if (u.tab === 'kit') h += upgradeRow(s, id);
+    h += '<h3>🎒 Ausrüstung</h3>';
     const ws = s.inv.neopren > 0;
     h += row('🤿', 'Neoprenanzug' + (ws ? ' <span class="lv">✓ gekauft</span>' : ''), 'Damit könnt ihr alle im Meer schwimmen und bei Luftblasen 🫧 nach Meerestieren tauchen.', ws ? '' : btn('🪙 3000', { t: 'buy', id: 'neopren', n: 1 }, 'pink', s.money < 3000));
     for (const [id, price, lv, text] of [['fernglas', 2400, 1, 'In der Leiste wählen und Ausschau halten: 20 Vögel fürs Naturbuch.'], ['schlitten', 2200, 1, 'Im Winter über den Schnee sausen – in der Leiste auf- und absteigen.'], ['kanu', 6800, 3, 'An der Flussmündung einsteigen und flussaufwärts paddeln – bis zur Grotte hinter dem Wasserfall.'], ['drache', 1800, 1, 'Am Strand steigen lassen: Im richtigen Moment ziehen, wenn eine Böe kommt. Frühlings- und Herbst-Samstage: Drachenfest!'], ['fahrrad', 4500, 2, 'Fast doppelt so schnell über die Insel – in der Leiste wählen und auf- oder absteigen.']]) {
@@ -297,9 +301,9 @@ const PANELS = {
     if (tab === 'album') {
       const n = Object.keys(s.album).filter(k => !['flaschenpost', 'schatz', 'sternsplitter'].includes(k)).length, all = ALBUM.fish.length + ALBUM.sea.length + ALBUM.bug.length + ALBUM.fossil.length + ALBUM.shell.length + ALBUM.gem.length + ALBUM.mush.length;
       const where = { river: '🏞️ Fluss', sea: '🌊 Meer', pond: '🪷 Teich' };
-      const info = { ...Object.fromEntries(FISH.map(f => [f[0], `${where[f[6]]} ${(f[5] || []).map(x => SEASONS[x][1]).join('') || ''}`])), ...Object.fromEntries(SHELLS.map(f => [f[0], '🏖️ Strand'])), ...Object.fromEntries(SEA.map(f => [f[0], '🤿 Tauchen'])),
-        ...Object.fromEntries(BUGS.map(b => [b[0], b[5] === 'tropic' ? '🏝️ Tropeninsel' : b[5] === 'moor' ? '🪷 Seerosenmoor' : b[4].map(x => SEASONS[x][1]).join('') + (b[5] === 'night' ? ' 🌙' : b[5] === 'day' ? ' ☀️' : '')])),
-        ...Object.fromEntries(FOSSILS.map(f => [f[0], 'Ausgraben'])), ...Object.fromEntries(ALBUM.gem.map(k => [k, k === 'goldnugget' ? 'Felsen & Höhle' : ['mondstein', 'topas', 'smaragd', 'regenbogenkristall'].includes(k) ? '🏮 Höhlen-Tiefen' : '💎 Kristallhöhle'])), ...Object.fromEntries(ALBUM.mush.map(k => [k, '🌲 Kiefernwald'])) };
+      const info = { ...Object.fromEntries(FISH.map(f => [f[0], `${where[f[6]]} ${(f[5] || []).map(x => SEASONS[x][1]).join('') || ''}${f[9] ? '· 🪱 Köderdose' : ''}`])), ...Object.fromEntries(SHELLS.map(f => [f[0], '🏖️ Strand'])), ...Object.fromEntries(SEA.map(f => [f[0], f[5] ? '🤿 Tauchen · 🔦 Taucherlampe' : '🤿 Tauchen'])),
+        ...Object.fromEntries(BUGS.map(b => [b[0], b[5] === 'tropic' ? '🏝️ Tropeninsel' : b[5] === 'moor' ? '🪷 Seerosenmoor' : b[4].map(x => SEASONS[x][1]).join('') + (b[5] === 'night' ? ' 🌙' : b[5] === 'day' ? ' ☀️' : '') + (b[9] ? ' · 🍯 Lockstoff' : '')])),
+        ...Object.fromEntries(FOSSILS.map(f => [f[0], 'Ausgraben'])), ...Object.fromEntries(ALBUM.gem.map(k => [k, k === 'diamant' ? '⛏️ Felsen mit der Spitzhacke' : k === 'goldnugget' ? 'Felsen & Höhle' : ['mondstein', 'topas', 'smaragd', 'regenbogenkristall'].includes(k) ? '🏮 Höhlen-Tiefen' : '💎 Kristallhöhle'])), ...Object.fromEntries(ALBUM.mush.map(k => [k, '🌲 Kiefernwald'])) };
       const sec = (t, ids) => `<h3>${t}</h3><div class="album">${ids.map(id => s.album[id]
         ? `<div class="got" title="${ITEMS[id].name}"><span>${itemIcon(id)}</span><small>${ITEMS[id].name}</small><i>${s.album[id]}×</i></div>`
         : `<div title="${info[id] || ''}"><span>❔</span><small>${info[id] || '???'}</small></div>`).join('')}</div>`;

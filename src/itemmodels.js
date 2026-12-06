@@ -58,9 +58,15 @@ const FISH_LOOK = {
   stichling: [0x7aa8a0, 0xff6a5a, 0x6a9890, 'fish', 0x3a6a8a], saibling: [0x6a8a7a, 0xff9a6a, 0xff7a4a, 'fish', 0xf2e6c8], wels: [0x5a5a4a, 0xd8d2b8, 0x4a4a3a, 'long', 0x3a3a2e],
   rotfeder: [0xc8c8a0, 0xf6f2dc, 0xe8402a, 'fish', 0xa8a880], schleie: [0x6a7a3a, 0xd8c878, 0x5a6a2e, 'deep', 0x8a9a4a], hering: [0x8ab0c8, 0xf4f8fa, 0x6a90a8, 'long', 0xc8dce8],
   scholle: [0xa8845a, 0xf2ead8, 0x8a6a44, 'flat'], dorsch: [0x8a8a5a, 0xf0ecd8, 0x7a7a4a, 'fish', 0x5a5a3a],
+  // Inselleben 33: Legenden (nur mit der Köderdose)
+  koenigslachs: [0xe07a6a, 0xf8ece2, 0xb8443a, 'long', 0xffd23f], kaiserkoi: [0xfff6ee, 0xfffaf4, 0xff7a2a, 'gold', 0xe8402a], quastenflosser: [0x3a5a8a, 0x8fb0d8, 0x2a4a7a, 'deep', 0xe8eef4],
 };
 // Besonderheiten einzelner Fische (Schwert, Segel, hohe Flossen)
 const FISH_EXTRA = {
+  koenigslachs: (L, H, ty) => [-0.07, 0, 0.07].map((dx, i) => cone(0.03, i === 1 ? 0.1 : 0.07, 0xffd23f, L * 0.45 + dx, ty + H + 0.03, 0, 5)), // Krönchen
+  kaiserkoi: (L, H, ty) => [ell(0.11, 0xe8402a, 0.12, ty + H * 0.45, 0, 1.2, 0.6, 1.5), ell(0.09, 0xff7a2a, -0.14, ty + H * 0.4, 0, 1.2, 0.6, 1.5), ell(0.05, 0x2a2222, -0.02, ty + H * 0.62, 0.02, 1.2, 0.5, 1.4)], // bunte Flecken
+  quastenflosser: (L, H, ty) => [[0.12, -1], [-0.1, -1], [-0.16, 1]].map(([x, s]) => ell(0.07, 0x2a4a7a, x, ty + s * (H + 0.03), 0.02, 0.7, 1.3, 0.5, 0, 0, 0.5)), // fleischige Quastenflossen
+
   schwertfisch: (L, H, ty) => [cone(0.026, 0.3, 0x8a9ab8, L + 0.12, ty, 0, 8, 0, 0, -PI / 2)],
   segelfisch: (L, H, ty) => [fin([[L * 0.45, ty + H * 0.8], [L * 0.2, ty + H + 0.34], [-L * 0.45, ty + H + 0.28], [-L * 0.65, ty + H * 0.7]], 0x4a7ad8, 0, 0.02), cone(0.018, 0.14, 0x8a9ab8, L + 0.05, ty, 0, 6, 0, 0, -PI / 2)],
   mondfisch: (L, H, ty) => [fin([[-L * 0.45, ty + H * 0.8], [-L * 0.7, ty + H + 0.25], [-L * 0.95, ty + H * 0.55]], 0x9aa8b8, 0, 0.03), fin([[-L * 0.45, ty - H * 0.8], [-L * 0.7, ty - H - 0.05], [-L * 0.95, ty - H * 0.55]], 0x9aa8b8, 0, 0.03)],
@@ -106,6 +112,9 @@ function lobster(c) {
   return p;
 }
 const SEA_MODELS = {
+  // Inselleben 33: Riesenmuschel (nur mit der Taucherlampe) – zwei gewellte Schalen, dazwischen der blaue Mantel
+  riesenmuschel: () => [ell(0.32, 0xe8dcc8, 0, 0.1, 0, 1.2, 0.36, 1), ell(0.3, 0xf2e8d8, 0, 0.27, -0.1, 1.15, 0.3, 0.95, -0.55), ell(0.22, 0x5a7ae8, 0, 0.17, 0.05, 1.15, 0.28, 0.8), ...[-0.24, -0.12, 0, 0.12, 0.24].map(x => ball(0.045, 0x8fd4ff, x, 0.2, 0.2 - Math.abs(x) * 0.25)), ...[-0.2, -0.07, 0.07, 0.2].map(x => ell(0.05, 0xd8c8b0, x, 0.1, 0.26 - Math.abs(x) * 0.3, 0.6, 1, 1.2))],
+
   dublone: () => [cyl(0.15, 0.15, 0.03, 0xffd23f, 0, 0.16, 0, 18, PI / 2), cyl(0.11, 0.11, 0.035, 0xf0c020, 0, 0.16, 0, 18, PI / 2), box(0.04, 0.1, 0.04, 0xffe98a, 0, 0.16, 0.02)],
   seekarte: () => [box(0.5, 0.01, 0.36, 0xf2e0b8, 0, 0.02, 0), cyl(0.03, 0.03, 0.38, 0xe8d0a0, -0.25, 0.04, 0, 8, PI / 2), cyl(0.03, 0.03, 0.38, 0xe8d0a0, 0.25, 0.04, 0, 8, PI / 2), ...[[-0.1, -0.05], [0.05, 0.08], [0.15, -0.06]].map(([x, z]) => ball(0.025, 0x6cb4ff, x, 0.03, z, 1, 0.3, 1)), box(0.05, 0.012, 0.012, 0xe8283c, 0.12, 0.03, 0.08, 0, 0.8), box(0.05, 0.012, 0.012, 0xe8283c, 0.12, 0.03, 0.08, 0, -0.8)],
   seeglas: () => [ell(0.16, 0x8fe0d0, -0.06, 0.06, 0, 1.2, 0.35, 0.9, 0, 0.4), ell(0.12, 0xa8c8ff, 0.14, 0.05, 0.06, 1.1, 0.35, 0.8, 0, -0.6), ell(0.09, 0xc8f0e0, 0.02, 0.05, -0.14, 1, 0.3, 1)],
@@ -143,6 +152,10 @@ function beetle(shell, body, spots, horn) {
   return p;
 }
 const BUG_MODELS = {
+  // Inselleben 33: Legenden (nur mit dem Lockstoff)
+  regenbogenfalter: () => [...butterfly(0xff6a8a, 0x6ab8ff, 0xffe066, 1.3), ...[-1, 1].flatMap(s => [ball(0.035, 0x8fe07a, s * 0.3, 0.42, 0.07, 1, 1, 0.3), ball(0.03, 0xc9a8ff, s * 0.14, 0.2, 0.06, 1, 1, 0.3), ball(0.03, 0xffa64a, s * 0.1, 0.44, 0.07, 1, 1, 0.3)])],
+  mondspinner: () => [...butterfly(0xc8f0c0, 0xb0e8b0, 0xfff0a0, 1.3), ...[-1, 1].map(s => ell(0.03, 0xb0e8b0, s * 0.13, 0.03, 0.03, 1, 3.2, 0.25, 0, 0, s * 0.18))], // lange Schwänzchen
+
   // Inselleben 29
   pfauenauge: () => butterfly(0xb8402a, 0x8a2a1a, 0x4a8aff, 1.05),
   admiral: () => butterfly(0x2a2222, 0x3a2a2a, 0xff5a2a, 1.05),
@@ -348,6 +361,12 @@ const dragonfly = (body, wing, eyeC) => [ell(0.026, body, -0.16, 0.26, 0, 7.5, 1
 const hybrid = (c, blush, pear, leaf = 0x6ab83a) => [ell(0.16, c, 0, 0.16, 0, 1, 0.92, 1), ...(pear ? [ell(0.1, c, 0, 0.3, 0, 1, 1.1, 1)] : []), ell(0.12, blush, 0.06, 0.17, 0.09, 1, 0.8, 0.5),
   cyl(0.01, 0.014, 0.1, 0x6a4a2a, 0, pear ? 0.44 : 0.34, 0, 5), ell(0.05, leaf, 0.05, pear ? 0.45 : 0.35, 0, 1.4, 0.3, 0.7, 0, 0, -0.4), ball(0.025, 0xffffff, -0.06, pear ? 0.34 : 0.24, 0.1)];
 const NEW_MODELS = {
+  // Inselleben 33 „Meisterbeute“
+  schwarzeperle: () => [ell(0.24, 0xc8d4e0, 0, 0.05, 0, 1.15, 0.25, 1), ell(0.22, 0xdce6f0, 0, 0.18, -0.12, 1.1, 0.22, 0.9, -1.0), ball(0.085, 0x2e2a40, 0, 0.125, 0.04), ball(0.025, 0xc8c8ff, 0.03, 0.165, 0.085)],
+  diamant: () => [[cyl(0.2, 0.11, 0.1, 0x6cc4ff, 0, 0.26, 0, 8), cone(0.11, 0.2, 0x3f9be8, 0, 0.11, 0, 8, PI), cyl(0.12, 0.2, 0.07, 0x9adcff, 0, 0.345, 0, 8), cyl(0.1, 0.1, 0.01, 0xc8ecff, 0, 0.385, 0, 8), ball(0.03, 0xffffff, 0.06, 0.39, 0.06)], []],
+  goldharz: () => [ell(0.18, 0xffc83a, 0, 0.19, 0, 1, 1.2, 1), ell(0.08, 0xfff0a0, -0.06, 0.27, 0.1, 1, 1, 0.5), ball(0.03, 0xffffff, 0.05, 0.31, 0.11), ell(0.035, 0xb8741a, 0.04, 0.12, 0.08, 1, 0.6, 1)],
+  sonnenfrucht: () => [ell(0.2, 0xffb82a, 0, 0.2, 0, 1, 0.95, 1), ell(0.12, 0xffe07a, 0.06, 0.26, 0.1, 1, 0.8, 0.5), cyl(0.012, 0.012, 0.08, 0x7a4e2e, 0, 0.42, 0, 5), ell(0.07, 0x6ab83a, 0.07, 0.44, 0, 1.4, 0.3, 0.7, 0, 0, 0.4), ...[0, 1, 2, 3, 4].map(i => ball(0.022, 0xfff6c0, Math.cos(i * 1.26) * 0.13, 0.2 + Math.sin(i * 1.26) * 0.12, 0.16))],
+
   ...ITEMS_21, // Inselleben 21: Fundstücke und Metalldetektor (models-21.js)
   ...ITEMS_22, // Inselleben 22: Blüten von der Blüteninsel (models-22.js)
   ...ITEMS_23, // Inselleben 23: Mondperle, Phönixfeder, Sternenherz (models-23.js)

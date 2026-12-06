@@ -37,6 +37,7 @@ import * as E24 from './extras24.js';
 import * as E27 from './extras27.js';
 import * as E28 from './extras28.js';
 import * as E32 from './extras32.js';
+import * as E33 from './extras33.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
@@ -1020,7 +1021,7 @@ const ACTIONS = {
     const t = s.tiles[key(a.x, a.z)];
     if (!t || !t.c || stage(t.c) < 3) return false;
     if (W4.giantHarvest(s, t, a, out)) return true; // Riesengemüse
-    const c = CROPS[t.c.k], n = (c.yield || 1) + E27.roll(s, 'crop'); // Level-Bonus: manchmal eine mehr
+    const c = CROPS[t.c.k], n = (c.yield || 1) + E27.roll(s, 'crop') + E33.cropMore(s); // Level-Bonus und Erntekorb: manchmal eine mehr
     addInv(s, t.c.k, n);
     s.stats.harvested += n;
     s.stats['h_' + t.c.k] = (s.stats['h_' + t.c.k] || 0) + n;
@@ -1147,13 +1148,15 @@ const ACTIONS = {
   fish(s, a, out) {
     if (!isWater(a.x, a.z) && !isWater(a.x + 0.4, a.z) && !isWater(a.x - 0.4, a.z) && !isWater(a.x, a.z + 0.4) && !isWater(a.x, a.z - 0.4)) return false;
     const l = Math.min(2, s.up.rod - 1), sea = seasonOf(s.day), where = waterKind(a.x, a.z); // Fischtabellen kennen 3 Stufen; 4–5 bringen Doppelfang
-    let pool = FISH.filter(f => (!f[5] || f[5].includes(sea)) && X.wxOk(s, f[8]) && (f[6] === where || (where === 'pond' && f[6] === 'river' && f[0] === 'barsch')));
+    let pool = FISH.filter(f => !f[9] && (!f[5] || f[5].includes(sea)) && X.wxOk(s, f[8]) && (f[6] === where || (where === 'pond' && f[6] === 'river' && f[0] === 'barsch')));
     if (Number.isInteger(a.size)) { const sized = pool.filter(f => f[7] === a.size && (f[4][l] || 0) > 0); if (sized.length) pool = sized; } // Schattengröße verrät den Fisch
     const gold = s.inv.goldangel > 0 || (s.inv.regenwurm > 0 && takeInv(s, 'regenwurm', 1)); // Goldangel oder Regenwurm: seltene Fische beißen öfter
     const lk = E15.lucky(s, 'fish') ? 1.7 : 1; // Tagesglück aus dem Glückskeks
-    const f = weighted(pool, f => (f[4][l] || 0) * (gold && f[3] >= 1000 ? 1.8 : 1) * (f[3] >= 1000 ? lk * (s.up.rod >= 5 ? 1.5 : 1) : 1) * (f[8] ? 2 : 1)), id = f[0];
+    const f = weighted(pool, f => (f[4][l] || 0) * (gold && f[3] >= 1000 ? 1.8 : 1) * (f[3] >= 1000 ? lk * (s.up.rod >= 5 ? 1.5 : 1) * E33.rareX(s, 'bait') : 1) * (f[8] ? 2 : 1));
+    const leg = E33.legendFish(s, where), id = leg || f[0]; // Köderdose (Inselleben 33): ganz selten beißt eine Legende
     addInv(s, id, 1);
-    if (s.up.rod >= 4 && id !== 'schatz' && Math.random() < (s.up.rod >= 5 ? 0.4 : 0.2)) { addInv(s, id, 1); out.msg = `🎣 ${s.up.rod >= 5 ? 'Diamantangel' : 'Goldene Angel'}: zwei ${ITEMS[id].name} auf einmal!`; }
+    if (!leg && id !== 'schatz' && id !== 'flaschenpost' && E33.extra(s, 'bait')) { addInv(s, id, 1); out.msg = `🪱 Köderdose: zwei ${ITEMS[id].name} auf einmal!`; }
+    else if (!leg && s.up.rod >= 4 && id !== 'schatz' && Math.random() < (s.up.rod >= 5 ? 0.4 : 0.2)) { addInv(s, id, 1); out.msg = `🎣 ${s.up.rod >= 5 ? 'Diamantangel' : 'Goldene Angel'}: zwei ${ITEMS[id].name} auf einmal!`; }
     collect(s, id, out);
     s.stats.fish++;
     questEvent(s, 'fish', 1, out);
@@ -1163,19 +1166,23 @@ const ACTIONS = {
     out.caught = id;
     out.snd = 'harvest';
     E16.record16(s, id, a.name, out); // Fang-Rekorde: Länge & Rekordbuch
+    if (leg) out.msg = `🌟 Legendär! ${ITEMS[id].icon} ${ITEMS[id].name} – so einen lockt nur die Köderdose an.${out.msg ? ' ' + out.msg : ''}`;
     contestCount(s, a.by, 'fish', out);
     return true;
   },
   bug(s, a, out) {
     const sea = seasonOf(s.day), h = hourOf(s), night = h >= 20 || h < 6;
     const garden = night ? [] : Z.gardenBugs(s, a.x, a.z); // am Schmetterlingshaus: seltene Falter bei ihren Lieblingsblumen
-    const pool = [...BUGS.filter(b => b[5] !== 'tropic' && b[5] !== 'garden' && b[5] !== 'moor' && b[4].includes(sea) && X.wxOk(s, b[7], night) && (b[5] === 'any' || (b[5] === 'night') === night)), ...garden];
+    const pool = [...BUGS.filter(b => !b[9] && b[5] !== 'tropic' && b[5] !== 'garden' && b[5] !== 'moor' && b[4].includes(sea) && X.wxOk(s, b[7], night) && (b[5] === 'any' || (b[5] === 'night') === night)), ...garden];
     if (!pool.length) { out.msg = 'Gerade sind keine Insekten unterwegs.'; return false; }
     const saph = s.inv.saphirkescher > 0; // Saphirkescher: seltene Krabbeltiere öfter
     const lk = E15.lucky(s, 'bug') ? 1.7 : 1; // Tagesglück aus dem Glückskeks
-    const [id, , icon] = weighted(pool, b => b[6] * (saph && b[3] >= 1000 ? 1.8 : 1) * (b[3] >= 1000 ? lk * E21.netRare(s) : 1) * (b[7] ? 2 : 1) * (b[5] === 'garden' ? 3 : 1));
+    const leg = E33.legendBug(s, night); // Lockstoff (Inselleben 33): ganz selten kommt eine Legende
+    const [id, , icon] = leg ? BUGS.find(b => b[0] === leg) : weighted(pool, b => b[6] * (saph && b[3] >= 1000 ? 1.8 : 1) * (b[3] >= 1000 ? lk * E21.netRare(s) * E33.rareX(s, 'lure') : 1) * (b[7] ? 2 : 1) * (b[5] === 'garden' ? 3 : 1));
     addInv(s, id, 1);
-    if (E21.netDouble(s)) { addInv(s, id, 1); out.msg = `🦋 Goldener Kescher: zwei ${ITEMS[id].name} auf einmal!`; }
+    if (leg) out.msg = `🌟 Legendär! ${icon} ${ITEMS[id].name} – angelockt vom Lockstoff.`;
+    else if (E33.extra(s, 'lure')) { addInv(s, id, 1); out.msg = `🍯 Lockstoff: zwei ${ITEMS[id].name} auf einmal!`; }
+    else if (E21.netDouble(s)) { addInv(s, id, 1); out.msg = `🦋 Goldener Kescher: zwei ${ITEMS[id].name} auf einmal!`; }
     collect(s, id, out);
     s.stats.bugs = (s.stats.bugs || 0) + 1;
     questEvent(s, 'bug', 1, out);
@@ -1194,6 +1201,8 @@ const ACTIONS = {
     if (!crystal || Math.random() < 0.6) s.res[k]--;
     const n = E21.chopN(s, crystal); // Meisteraxt aus der Schmiede (Inselleben 21)
     drop(s, a.x, a.z, { id: 'holz', n }, out, Number.isFinite(a.px) ? [a.px, a.pz] : null);
+    const rz = E33.resinDrop(s); // Harzmesser (Inselleben 33)
+    if (rz) { drop(s, a.x, a.z, { id: rz, n: 1 }, out, Number.isFinite(a.px) ? [a.px, a.pz] : null); out.msg = `🔪 Harzmesser: ${ITEMS[rz].icon} ${ITEMS[rz].name} tropft aus der Rinde!`; }
     s.stats.wood = (s.stats.wood || 0) + n;
     questEvent(s, 'chop', n, out);
     addXp(s, 1, out);
@@ -1251,6 +1260,9 @@ const ACTIONS = {
     const r = Math.random(), id = r < 0.15 ? 'eisen' : r < 0.4 ? 'lehm' : 'stein';
     drop(s, a.x, a.z, { id, n: 1 }, out); // Felsen spucken Material aus
     if (E21.shovelRock(s)) drop(s, a.x, a.z, { id: 'stein', n: 1 }, out); // Meisterschaufel: ein Stein mehr
+    if (E33.pickMore(s)) drop(s, a.x, a.z, { id, n: 1 }, out); // Spitzhacke (Inselleben 33): ein Stück mehr, manchmal ein Edelstein
+    const ore = E33.pickGem(s);
+    if (ore) { drop(s, a.x, a.z, { id: ore, n: 1 }, out); out.msg = `⛏️ Die Spitzhacke hat ${ITEMS[ore].icon} ${ITEMS[ore].name} freigelegt!`; }
     if (s.inv.rubinschaufel > 0 && Math.random() < 0.1) { const g = Math.random() < 0.6 ? 'amethyst' : Math.random() < 0.5 ? 'rubin' : 'saphir'; drop(s, a.x, a.z, { id: g, n: 1 }, out); out.msg = `💎 Die Rubinschaufel hat ${ITEMS[g].icon} ${ITEMS[g].name} freigelegt!`; }
     fx(out, a.x, a.z, '', 'dust');
     return true;
@@ -1260,9 +1272,10 @@ const ACTIONS = {
     if (!isTree(s, k)) return false;
     questEvent(s, 'shake', 1, out);
     if (fruitReady(s, k)) { // Obst fällt herunter und liegt dann vor dem Baum
-      const id = fruitOf(s, k), n = id === 'kokosnuss' ? 2 : 3;
+      const id = fruitOf(s, k), n = (id === 'kokosnuss' ? 2 : 3) + E33.fruitMore(s); // Erntekorb (Inselleben 33): mehr Obst
       s.fruit[k] = s.day + FRUIT_REGROW;
       for (let i = 0; i < n; i++) drop(s, a.x, a.z, { id, n: 1 }, out, me);
+      if (E33.sunFruit(s)) { drop(s, a.x, a.z, { id: 'sonnenfrucht', n: 1 }, out, me); out.msg = '☀️ Zwischen dem Obst leuchtet eine Sonnenfrucht!'; }
       E6.graftShake(s, k, out, it => drop(s, a.x, a.z, it, out, me)); // veredelt: zweite Sorte
       fx(out, a.x, a.z, '', 'fruit');
       out.snd = 'harvest';
@@ -1287,13 +1300,17 @@ const ACTIONS = {
     const d = s.dives[i];
     s.dives.splice(i, 1);
     newDive(s);
-    const pearl = Math.random() < 0.04, [id] = pearl ? ['perle'] : weighted(SEA, f => f[4]);
-    addInv(s, id, 1);
-    if (!pearl) collect(s, id, out);
+    const find = E33.diveFind(s), rare = E33.rareX(s, 'lamp'), [id] = find ? [find] : weighted(SEA, f => f[4] * (f[3] >= 1000 ? rare : 1)); // Perle, Riesenmuschel – sonst ein Meerestier
+    const two = !find && E33.extra(s, 'lamp'); // Taucherlampe (Inselleben 33)
+    addInv(s, id, two ? 2 : 1);
+    if (SEA.some(f => f[0] === id)) collect(s, id, out);
+    if (id === 'riesenmuschel') out.msg = '🌟 Legendär! 🐚 Eine Riesenmuschel – im Schein der Taucherlampe entdeckt.';
+    else if (id === 'schwarzeperle') out.msg = '⚫ Eine Schwarze Perle! So etwas zeigt nur die Taucherlampe.';
+    else if (two) out.msg = `🔦 Taucherlampe: zwei ${ITEMS[id].name} auf einmal!`;
     s.stats.dives = (s.stats.dives || 0) + 1;
     questEvent(s, 'dive', 1, out);
     addXp(s, ITEMS[id].xp || 2, out);
-    out.fx.push({ x: d.x, z: d.z, txt: `+1 ${ITEMS[id].icon}`, k: 'splash' });
+    out.fx.push({ x: d.x, z: d.z, txt: `+${two ? 2 : 1} ${ITEMS[id].icon}`, k: 'splash' });
     out.caught = id;
     out.snd = 'harvest';
     return true;

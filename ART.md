@@ -196,6 +196,12 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 33 „Meisterbeute“: zehn Gegenstände (07.12.2026, Cloud)
+
+- Drei Fische (`FISH_LOOK`/`FISH_EXTRA`), zwei Falter (`BUG_MODELS`), Riesenmuschel (`SEA_MODELS`), Schwarze Perle, Diamant,
+  Goldharz und Sonnenfrucht (`NEW_MODELS`) in `src/itemmodels.js`. Lauf wie zuvor mit `SUFFIX = '13'` ➜ `items13.glb`, Icons mit
+  `tools/icons-cloud.py`.
+
 ## Inselleben 32 „Lebendiges Zuhause“: Deckenlampen und Vorhänge (06.12.2026, Cloud)
 
 - **62 Stücke:** `deckenlampe` (hängt bei y ≈ 1,7–2,3, liegt mit `ceil` in der Teppich-Ebene) und `vorhang` (Wandschmuck) für

@@ -94,6 +94,14 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🧰 Neu: Meisterbeute (Inselleben 33)
+- **Zubehör für die Werkzeuge** (Krämerladen ➜ Werkzeuge), sechs Teile mit je drei Stufen – gilt für alle auf der Insel:
+  🪱 Köderdose (Angel), 🍯 Lockstoff (Kescher), ⛏️ Spitzhacke (Felsen), 🔪 Harzmesser (Axt), 🧺 Erntekorb (Beete und Obstbäume), 🔦 Taucherlampe (braucht den Neoprenanzug).
+- **Mehr:** oft ein Fisch, Insekt oder Meerestier mehr, Felsen geben ein Stück mehr, Obstbäume bis zu zwei Früchte mehr, Beete öfter eins mehr.
+- **Seltener:** Fische, Insekten und Meerestiere ab 1.000 Taler kommen bis zu 2,5-mal so oft, Perlen doppelt so oft; Felsen geben Edelsteine, Bäume Harz und Bernstein.
+- **Teurer – zehn neue Stücke, die es nur mit Zubehör gibt:** Königslachs (12.000), Kaiser-Koi (14.000), Quastenflosser (18.000), Regenbogenfalter (10.000), Mondspinner (12.000), Riesenmuschel (9.000), Schwarze Perle (20.000), Diamant (15.000), Goldharz (3.000) und Sonnenfrucht (2.500). Die Legenden stehen im Sammelalbum und dürfen ins Museum.
+- Regeln in `src/extras33.js`, Stufen in `s.up` (alte Spielstände starten auf Stufe 0).
+
 ### 🏡 Neu: Lebendiges Zuhause (Inselleben 32)
 - **Licht an, Licht aus:** Lampen, Kerzen, Kamin und Fernseher lassen sich antippen und schalten – auch die Tischlampe auf dem Tisch und die Wandlampe. Sind abends alle Lampen eines Zimmers aus, wird es schummrig.
 - **Deckenlampen und Vorhänge:** für alle 31 Serien (62 Stücke, Modelle und Icons aus Blender). Deckenlampen hängen frei im Raum, auch über Möbeln.

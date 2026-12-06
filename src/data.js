@@ -309,6 +309,11 @@ export const ITEMS = {
   mondpudding:   { name: 'Mondpudding',    icon: '🍮', sell: 2400, cat: 'dish', xp: 10 },
   regenbogeneis: { name: 'Regenbogen-Eis', icon: '🍨', sell: 2800, cat: 'dish', xp: 11 },
   perle:     { name: 'Perle',        icon: '⚪', sell: 10000, cat: 'misc', xp: 10 },
+  // Inselleben 33 „Meisterbeute“: gibt es nur mit Zubehör (Taucherlampe, Spitzhacke, Harzmesser, Erntekorb)
+  schwarzeperle: { name: 'Schwarze Perle', icon: '⚫', sell: 20000, cat: 'misc', xp: 20 },
+  diamant:       { name: 'Diamant',        icon: '💎', sell: 15000, cat: 'misc', xp: 20 },
+  goldharz:      { name: 'Goldharz',       icon: '🟡', sell: 3000,  cat: 'mat',  xp: 6 },
+  sonnenfrucht:  { name: 'Sonnenfrucht',   icon: '☀️', sell: 2500,  cat: 'misc', xp: 5 },
   ruebe:     { name: 'Rübe',         icon: '🍠', cat: 'misc', turnip: true },
   faule_ruebe: { name: 'Faule Rübe', icon: '🥀', sell: 0, cat: 'misc' },
   harz:      { name: 'Kiefernharz',  icon: '🍯', sell: 160, cat: 'mat', xp: 2 },
@@ -398,6 +403,10 @@ export const FISH = [
   ['hering', 'Hering', '🐟', 110, [36, 28, 20], ['autumn', 'winter', 'spring'], 'sea', 2],
   ['scholle', 'Scholle', '🐟', 460, [12, 14, 16], null, 'sea', 3],
   ['dorsch', 'Dorsch', '🐟', 900, [4, 8, 10], ['winter'], 'sea', 4],
+  // Inselleben 33 „Meisterbeute“: Legenden – Gewicht 0, sie beißen nur mit der Köderdose (Index 9; Regeln: extras33.js)
+  ['koenigslachs', 'Königslachs', '👑', 12000, [0, 0, 0], null, 'river', 5, null, 'bait'],
+  ['kaiserkoi', 'Kaiser-Koi', '🎏', 14000, [0, 0, 0], null, 'pond', 4, null, 'bait'],
+  ['quastenflosser', 'Quastenflosser', '🐟', 18000, [0, 0, 0], null, 'sea', 5, null, 'bait'],
 ];
 const NOT_MUSEUM = ['flaschenpost', 'schatz'];
 for (const [id, name, icon, sell] of FISH) ITEMS[id] = { name, icon, sell, cat: NOT_MUSEUM.includes(id) ? 'misc' : 'fish', xp: Math.ceil(sell / 150) };
@@ -455,6 +464,8 @@ export const BUGS = [
   ['rosenkaefer', 'Rosenkäfer', '🪲', 450, ['spring', 'summer'], 'day', 12],
   ['goldlaufkaefer', 'Goldlaufkäfer', '🪲', 950, ['autumn'], 'night', 7],
 ];
+// Inselleben 33: Legenden – Gewicht 0, sie kommen nur mit dem Lockstoff (Index 9)
+BUGS.push(['regenbogenfalter', 'Regenbogenfalter', '🌈', 10000, null, 'day', 0, null, null, 'lure'], ['mondspinner', 'Mondspinner', '🌙', 12000, null, 'night', 0, null, null, 'lure']);
 for (const b of BUGS) b[4] ||= ['spring', 'summer', 'autumn', 'winter'];
 
 // Ausgrabungen (Schaufel an den Stern-Rissen): [id, Name, Symbol, Preis, Gewicht]
@@ -484,6 +495,7 @@ export const SEA = [
   ['seestern', 'Seestern', '⭐', 500, 26], ['seegurke', 'Seegurke', '🥒', 500, 20], ['seeanemone', 'Seeanemone', '🌺', 500, 18],
   ['auster', 'Auster', '🦪', 1100, 14], ['krake', 'Krake', '🐙', 1200, 10], ['garnele', 'Garnele', '🦐', 1400, 10],
   ['seeigel', 'Seeigel', '🌰', 1700, 8], ['qualle', 'Ohrenqualle', '🪼', 600, 12], ['hummer', 'Hummer', '🦞', 4500, 4],
+  ['riesenmuschel', 'Riesenmuschel', '🐚', 9000, 0, 'lamp'], // Inselleben 33: Gewicht 0 – nur mit der Taucherlampe (Index 5)
 ];
 export const DIVES = 8;
 
@@ -826,6 +838,19 @@ export const UPGRADES = {
             desc: l => ['', 'Einfacher Kescher', 'Feiner Kescher: seltene Insekten öfter', 'Meisterkescher: seltene Insekten viel öfter', 'Goldener Kescher: manchmal zwei auf einmal', 'Diamantkescher: oft zwei auf einmal'][l] },
   detect: { tab: 'smith', name: 'Metalldetektor', icon: '🧲', start: 1, needs: 'detektor', cost: [16000, 42000, 80000, 150000], req: [14, 24, 29, 39],
             desc: l => ['', '3 Schätze am Tag', 'Feiner Detektor: 4 Schätze am Tag, reichere Funde', 'Goldsucher: 5 Schätze am Tag, seltene Funde', 'Schatzjäger: 6 Schätze am Tag, die seltensten Funde', 'Sternensucher: 7 Schätze am Tag'][l] },
+  // Inselleben 33 „Meisterbeute“: Zubehör aus dem Krämerladen – mehr, seltenere und wertvollere Beute (Regeln: extras33.js)
+  bait:   { tab: 'kit', name: 'Köderdose', icon: '🪱', start: 0, cost: [4000, 15000, 45000], req: [3, 8, 14],
+            desc: l => ['Noch keine – für die Angel', 'Bunte Köder: seltene Fische beißen öfter', 'Glitzerköder: seltene noch öfter, manchmal ein Fisch mehr, ganz selten ein legendärer Fisch', 'Meisterköder: oft ein Fisch mehr, Legenden doppelt so oft'][l] },
+  lure:   { tab: 'kit', name: 'Lockstoff', icon: '🍯', start: 0, cost: [4000, 15000, 45000], req: [4, 9, 15],
+            desc: l => ['Noch keiner – für den Kescher', 'Blütenduft: seltene Insekten kommen öfter', 'Honigtau: seltene noch öfter, manchmal zwei auf einmal, ganz selten ein legendäres Insekt', 'Mondnektar: oft zwei auf einmal, Legenden doppelt so oft'][l] },
+  pick:   { tab: 'kit', name: 'Spitzhacke', icon: '⛏️', start: 0, cost: [3500, 14000, 40000], req: [3, 7, 13],
+            desc: l => ['Noch keine – für die Felsen', 'Eisenspitze: oft ein Stück mehr, manchmal ein Kristall oder Amethyst', 'Stahlspitze: meistens ein Stück mehr, auch Rubin und Saphir', 'Diamantspitze: immer ein Stück mehr, auch Opal und der seltene Diamant'][l] },
+  resin:  { tab: 'kit', name: 'Harzmesser', icon: '🔪', start: 0, cost: [3000, 12000, 36000], req: [3, 7, 12],
+            desc: l => ['Noch keins – für die Axt', 'Beim Holzhacken tropft manchmal eine Harzperle heraus', 'Öfter Harz, manchmal Bernstein', 'Noch öfter Harz und Bernstein, selten kostbares Goldharz'][l] },
+  basket: { tab: 'kit', name: 'Erntekorb', icon: '🧺', start: 0, cost: [3000, 12000, 36000], req: [2, 6, 11],
+            desc: l => ['Noch keiner – fürs Ernten und Obstschütteln', 'Obstbäume geben ein Stück mehr, Beete manchmal eins mehr', 'Beete oft eins mehr, selten fällt eine Sonnenfrucht vom Baum', 'Obstbäume geben zwei Stück mehr, Beete meistens eins mehr, öfter eine Sonnenfrucht'][l] },
+  lamp:   { tab: 'kit', name: 'Taucherlampe', icon: '🔦', start: 0, needs: 'neopren', cost: [5000, 18000, 50000], req: [4, 9, 15],
+            desc: l => ['Noch keine – fürs Tauchen (braucht den Neoprenanzug)', 'Seltene Meerestiere und Perlen öfter', 'Noch öfter, manchmal zwei auf einmal, ganz selten eine Riesenmuschel', 'Oft zwei auf einmal, Riesenmuscheln doppelt so oft – und manche Perle ist schwarz'][l] },
   q_fruit:  { tab: 'goods', name: 'Obst & Blumen', icon: '🍑', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [1, 2, 4, 6, 8], desc: l => `+${l * 20}% Verkaufspreis` },
   q_veg:    { tab: 'goods', name: 'Gemüse', icon: '🥕', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
   q_fish:   { tab: 'goods', name: 'Fischhändler', icon: '🐟', start: 0, cost: [600, 1600, 4000, 9000, 18000], req: [2, 3, 5, 7, 9], desc: l => `+${l * 20}% Verkaufspreis` },
@@ -923,7 +948,7 @@ export const DISC24 = [
 ];
 for (const [id, name, icon, sell, place] of DISC24) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 3 + Math.round(sell / 500), disc: place, desc: 'Entdeckung – steht im Entdeckerbuch (Handy ➜ Sammeln ➜ 🧭 Entdecker)' };
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
-export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
+export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall', 'diamant'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
 export const MUSEUM = { fish: ALBUM.fish, sea: ALBUM.sea, bug: ALBUM.bug, fossil: ALBUM.fossil, gem: ALBUM.gem };
 export const MUSEUM_ALL = [...MUSEUM.fish, ...MUSEUM.sea, ...MUSEUM.bug, ...MUSEUM.fossil, ...MUSEUM.gem];
