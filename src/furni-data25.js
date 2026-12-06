@@ -92,6 +92,9 @@ export const TYPES25 = [
   ['kamin', 'Kamin', '🔥', 'licht', 1, 1, 1900, 2, { glow: true }],
   ['tvschrank', 'Fernsehschrank', '📺', 'deko', 2, 1, 1700, 1, { glow: true }],
   ['schuhregal', 'Schuhregal', '👟', 'betten', 1, 1, 480, 0],
+  // Inselleben 32 „Lebendiges Zuhause“: Deckenlampe (ceil: hängt frei im Raum über allem, liegt wie ein Teppich in der Teppich-Ebene) und Vorhang
+  ['deckenlampe', 'Deckenlampe', '💡', 'licht', 1, 1, 900, 1, { rug: true, ceil: true, glow: true }],
+  ['vorhang', 'Vorhang', '🪟', 'wand', 1, 1, 520, 0, { wall: true }],
 ];
 export const FURN25 = {};
 for (const [set, , , pre, lvl, f] of SERIES25) for (const [t, n, icon, cat, w, d, buy, dl, x = {}] of TYPES25) {

@@ -2,7 +2,7 @@
 // an Möbeln und Deko, die sonst nichts können. Reine Daten: alles läuft beim Spieler und ändert keinen Spielstand
 // (nichts zu speichern, nichts zu migrieren). Eingehängt in resolveHome/resolveDeco (state.js), gespielt von client/fun12.js.
 // Art: sit = hinsetzen · bath = hineinsetzen, es blubbert · wash = darunterstellen, es plätschert · do = kurzer Handgriff
-// Zeile: [Muster für den Schlüssel, Art, Schild, Schwebe-Symbol, Ton (oder Instrument: glocken, gitarre, trommel, floete, keys), Sprüche]
+// Zeile: [Muster für den Schlüssel, Art, Schild, Schwebe-Symbol, Ton (oder Instrument: glocken, gitarre, trommel, floete, keys), Sprüche, in der Hand]
 // {zeit} in einem Spruch = die Uhrzeit im Spiel.
 
 export const LITTLE = [
@@ -47,8 +47,8 @@ export const LITTLE = [
   [/(^|_)kuehlschrank$/, 'do', '🧊 Reinschauen', '🧀', 'click', ['Noch Käse da!', 'Wer hat den Pudding gegessen?', 'Licht an – alles gut.']],
   [/^mikrowelle$/, 'do', '📦 Etwas aufwärmen', '♨️', 'click', ['Pling!', 'Vorsicht, heiß.']],
   [/^toaster$/, 'do', '🍞 Toasten', '🍞', 'plopp', ['Pling – goldbraun!', 'Mit Butter, bitte.']],
-  [/^wasserspender$/, 'do', '🚰 Wasser zapfen', '💧', 'water', ['Gluck, gluck, gluck.', 'Schön kühl.']],
-  [/^kaffeemaschine$/, 'do', '☕ Kaffee kochen', '☕', 'bubble', ['Mmh, das duftet!', 'Erst mal einen Kaffee.']],
+  [/^wasserspender$/, 'do', '🚰 Wasser zapfen', '💧', 'water', ['Gluck, gluck, gluck.', 'Schön kühl.'], 'cup'],
+  [/^(kaffeemaschine|kakaoecke|teeservice|kaffeeservice)$/, 'do', '☕ Eine Tasse einschenken', '☕', 'bubble', ['Mmh, das duftet!', 'Erst mal eine Tasse.'], 'cup'], // 7. Feld: das hält man danach eine Weile in der Hand
   [/^popcornmaschine$/, 'do', '🍿 Popcorn holen', '🍿', 'plopp', ['Pop, pop, pop!', 'Süß oder salzig?']],
   [/^softeismaschine$/, 'do', '🍦 Eis zapfen', '🍦', 'plopp', ['Mit Streuseln!', 'Schnell, es tropft!']],
   // Haushalt und Wärme
@@ -71,6 +71,19 @@ export const LITTLE = [
   [/^(hundekorb|kratzbaum)$/, 'do', '🐾 Aufschütteln', '🐾', 'plopp', ['Schön kuschelig.']],
   [/^(teddy|riesenteddy|riesenhase|traumschaf|lieblingstier)$|^(pluesch|kuscheltier)_/, 'do', '🧸 Knuddeln', '💗', 'love', ['Ganz weich!', 'Einmal fest drücken.']],
   [/^(wiege|kinderbettchen)$/, 'do', '👶 Sanft schaukeln', '💤', 'glocken', ['Schlaf, Kindlein, schlaf …']],
+  // Inselleben 32: Wandschmuck – wer direkt davor steht
+  [/^dartscheibe$/, 'do', '🎯 Einen Pfeil werfen', '🎯', 'plopp', ['Bullseye!', 'Dreifach-Zwanzig!', 'Knapp daneben – in die Tapete.', 'Eine Sieben. Immerhin.']],
+  [/(^|_)wanduhr$|^(kuckucksuhr|eulenuhr|bahnhofsuhr|pendeluhr)$/, 'do', '🕰️ Wie spät ist es?', '🕰️', 'click', ['Es ist {zeit}.']],
+  [/(^|_)bild$|^(bild|foto|puzzlebild)_|bild$|^(goldrahmen|bandposter|sternbildposter|sternkarte|notenrahmen|wandteller)$/, 'do', '🖼️ Gerade rücken', '✨', 'click', ['Jetzt hängt es gerade.', 'Hm. Jetzt ist es links zu tief.', 'Schönes Bild!']],
+  [/^(wandukulele)$/, 'do', '🎸 Zupfen', '🎶', 'gitarre', ['Aloha!', 'Somewhere … über der Insel.']],
+  [/^wandskateboard$/, 'do', '🛹 Rollen andrehen', '💨', 'whistle', ['Surrrr …']],
+  [/(^|_)wandregal$|^(wandbord|tassenregal|hutablage)$/, 'do', '📖 Stöbern', '📖', 'click', ['Was haben wir denn da?', 'Staub wischen wäre auch mal dran.']],
+  [/(^|_)vorhang$/, 'do', '🪟 Vorhang zurechtzupfen', '✨', 'plopp', ['Fällt schön.', 'Sonne rein!']],
+  [/^(windspiel|schiffsglocke|sonnenfaenger|traumfaenger|sternmobile)$/, 'do', '🎐 Anstupsen', '🎶', 'glocken', ['Kling!', 'Wie schön das klingt.']],
+  [/^(haengepflanze|blumenampel|kraeuterbund|gruenewand|blumenfenster|ds_bluetenwand)$/, 'do', '💧 Gießen', '💧', 'water', ['Danke, sagt die Pflanze.']],
+  [/^(pinnwand|kreidetafel|menuetafel|schluesselbrett)$/, 'do', '📌 Draufschauen', '👀', 'click', ['„Milch kaufen!“', 'Wer hat das Herz gemalt?', 'Alles erledigt. Fast.']],
+  [/^(spiegelschrank)$/, 'do', '🪞 In den Spiegel schauen', '✨', 'click', ['Gut siehst du aus!']],
+  [/^(rettungsring|fischernetz|bullauge)$/, 'do', '⚓ Anfassen', '🌊', 'plopp', ['Ahoi!', 'Riecht nach Meer.']],
 ];
 // Zimmerpflanzen und Sträuße: gießen – als Letztes, nach den Mustern oben
 const WATER = [null, 'do', '💧 Gießen', '💧', 'water', ['Danke, sagt die Pflanze.', 'Ein Schlückchen.', 'Frisches Wasser.']];
@@ -107,7 +120,7 @@ export const littleOut = k => LITTLE_OUT.find(r => r[0].test(k)) || null;
 // Aus einer Zeile wird das, was die Aktionstaste macht. x, z = Mitte des Stücks, r = seine Drehung.
 export function littleRes(L, x, z, r, wide) {
   if (!L) return null;
-  const [, kind, label, fx, snd, say] = L, sits = kind === 'sit' || kind === 'bath';
+  const [, kind, label, fx, snd, say, hold] = L, sits = kind === 'sit' || kind === 'bath';
   const sr = kind === 'bath' && wide ? (r + 1) % 4 : r; // in der Wanne sitzt man längs
-  return { little: { kind, fx, snd, say, x, z, r }, ...(sits ? { sit: { x, z, r: sr } } : {}), label };
+  return { little: { kind, label, fx, snd, say, x, z, r, ...(hold ? { hold } : {}) }, ...(sits ? { sit: { x, z, r: sr } } : {}), label };
 }

@@ -507,6 +507,7 @@ const HELD = {
   can: [0, true, () => [cyl(0.085, 0.095, 0.15, 0x7cc6e8, 0, -0.14, 0, 10), cyl(0.089, 0.089, 0.025, 0x5aa9cf, 0, -0.07, 0, 10), ring(0.055, 0.013, 0x5aa9cf, 0, -0.06, -0.01, Math.PI, 0, Math.PI / 2),
     cyl(0.014, 0.024, 0.18, 0x7cc6e8, 0, -0.12, 0.15, 6, 0.9), cyl(0.035, 0.02, 0.03, 0x5aa9cf, 0, -0.06, 0.225, 7, 0.9)]],
   sickle: [-0.3, false, () => [cyl(0.02, 0.022, 0.16, WOOD, 0, -0.06, 0, 5), ring(0.1, 0.016, METAL, 0.1, -0.14, 0, Math.PI * 1.15, Math.PI, 0, Math.PI, 8)]],
+  cup: [0, true, () => [cyl(0.045, 0.035, 0.09, 0xfff3e0, 0, -0.1, 0.02, 10), cyl(0.04, 0.04, 0.01, 0x8a5a3a, 0, -0.06, 0.02, 10), ring(0.028, 0.008, 0xfff3e0, 0.05, -0.1, 0.02, 0, 0, 0)]], // Inselleben 32: Tasse aus der Kaffeemaschine
   rod: [-1, false, () => [cyl(0.011, 0.022, 0.95, 0xc98d55, 0, -0.4, 0, 5), cyl(0.035, 0.035, 0.03, 0x5a5f73, 0.035, -0.02, 0, 8, 0, 0, Math.PI / 2),
     cyl(0.004, 0.004, 0.3, 0xeeeeee, 0, -0.82, -0.14, 3, -1.19), ball(0.02, 0xff6b6b, 0, -0.77, -0.28, 1, 1, 1, 5)]],
   seeds: [0, true, () => [ell(0.085, 0xd9b98a, 0, -0.12, 0.02, 1, 1.1, 0.9, 0, 0, 0, 8), cyl(0.032, 0.05, 0.05, 0xc9a370, 0, -0.035, 0.02, 7),
@@ -681,7 +682,7 @@ export function makeAvatar(look) {
       case '😴': t.hz = 0.35; t.hx = 0.2 + br * 0.04; t.tx += 0.06; t.aLz = t.aRz = 0.08; eye = 0.1; break;
       case '👍': case '🍀': t.aRx = -1.45 + Math.sin(T * 8) * 0.08; t.aRz = -0.15; break;
       case '💤': t.hz = 0.35; t.hx = 0.2 + br * 0.04; t.tx += 0.06; t.aLz = t.aRz = 0.08; eye = 0.1; break;
-      case '💃': { const d = Math.sin(T * 9); t.rz = d * 0.15; t.y += Math.abs(d) * 0.06; t.aLx = t.aRx = 0; t.aLz = 2.4 + d * 0.5; t.aRz = 2.4 - d * 0.5; t.hz = -d * 0.15; t.ry = Math.sin(T * 4.5) * 0.4; eye = 0.6; break; }
+      case '💃': { const TT = st.sync ? st.time : T, d = Math.sin(TT * 9); t.rz = d * 0.15; t.y += Math.abs(d) * 0.06; t.aLx = t.aRx = 0; t.aLz = 2.4 + d * 0.5; t.aRz = 2.4 - d * 0.5; t.hz = -d * 0.15; t.ry = Math.sin(TT * 4.5) * 0.4; eye = 0.6; break; }
       case '👏': t.aLx = t.aRx = -1.3; t.aLz = t.aRz = -0.35 + Math.abs(Math.sin(T * 14)) * 0.5; t.y += Math.abs(Math.sin(T * 7)) * 0.03; eye = 0.6; break;
       case '😢': t.hx = 0.35; t.aLx = t.aRx = -1.9; t.aLz = t.aRz = -0.7; t.tz = Math.sin(T * 18) * 0.03; eye = 0.3; break;
       case '😡': t.aLx = t.aRx = 0.2; t.aLz = t.aRz = 0.55; t.y += Math.max(0, Math.sin(T * 12)) * 0.05; t.tz = Math.sin(T * 24) * 0.04; t.hx = 0.1; eye = 0.55; break;

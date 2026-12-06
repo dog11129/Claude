@@ -30,6 +30,7 @@ import * as N from './nature.js';
 import { bridgeParts } from './bridges.js';
 import { makeAvatar, makePet, lookKey } from './avatar.js';
 import { makeNpc, NPCS, chatLine } from './npc.js';
+import { visitor, visitSpot } from './extras32.js';
 import { updateIslandW, syncSled } from './world-extra.js';
 import { syncPony, syncTrain, tintFurniture, updateIslandV } from './world-extra2.js';
 import { syncTandem, decorFurniture, updateIsland6, npcOverride6 } from './world-extra3.js';
@@ -65,7 +66,7 @@ import { itemModel } from './itemmodels.js';
 import { AREAS } from './areas.js';
 import { patMesh, patTexture } from './patterns.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT } from './newleaf.js';
-import { topHeight, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
+import { topHeight, offs, canSwitch, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
 import { bridgeY, coast, cliffZ, CLIFF_H, riverX, RIVER_W, POND, PATHS, onPath, PLAZA, onPlaza, grass, rng, COAST_GLSL } from './island.js';
 
 const C = h => new THREE.Color(h);
@@ -1087,7 +1088,7 @@ export class World {
     for (const [k, o] of Object.entries(s.obj)) {
       const p = PLACE[o.k], ready = p.kind === 'producer' && o.t >= p.every, flag = o.k === 'fahne' ? s.patterns?.[s.flagPat]?.px || '' : '';
       // Zäune verbinden sich mit Zaun-Nachbarn (Bit 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen); Tore stellen sich quer zur Zaunreihe
-      const fm = p.fence || p.gate ? fenceMask(s, k) : 0, sig = `${o.k}|${o.r}|${ready}|${flag}|${fm}`;
+      const fm = p.fence || p.gate ? fenceMask(s, k) : 0, sig = `${o.k}|${o.r}|${ready}|${flag}|${fm}|${o.ox || 0}|${o.oz || 0}`;
       seen.add(k);
       let e = this.objs.get(k), born = this.time;
       if (e && e.sig !== sig) { if (e.k === o.k) born = e.born; this.scene.remove(e.m); e = null; } // nur neu verbunden: kein Hüpfer
@@ -1095,7 +1096,7 @@ export class World {
         const [x, z] = k.split(',').map(Number);
         // Zaunstücke und Tore: Blender-Fassung, sobald es sie gibt (zaun_<art>_<maske>, tor_<art>_rahmen/_fluegel), sonst aus dem Code
         const m = p.fence ? (model(`zaun_${p.fence}_${fm || 10}`) || fencePiece(p.fence, fm)) : p.gate ? gateModel(p.gate, model(`tor_${p.gate}_rahmen`), model(`tor_${p.gate}_fluegel`)) : placeable(o.k, ready);
-        m.position.set(x, s.terra?.[k] === 'h' ? HILL_H : 0, z); // auf selbst aufgeschütteten Hügeln stehen Sachen oben
+        m.position.set(x + (o.ox || 0), s.terra?.[k] === 'h' ? HILL_H : 0, z + (o.oz || 0)); // auf selbst aufgeschütteten Hügeln stehen Sachen oben; ox/oz: frei gestellte Deko (Inselleben 32)
         m.rotation.y = p.fence ? 0 : p.gate ? ((fm & 5) && !(fm & 10) ? Math.PI / 2 : 0) : o.r * Math.PI / 2;
         if (!m.userData.asset && ['kirschbaum', 'blumen'].includes(o.k)) m.children[0].material = WIND_CROP;
         if (!m.userData.asset && p.kind === 'producer') m.children[0].material = WIND_TREE;
@@ -1156,6 +1157,24 @@ export class World {
     this.furnM ||= new Map();
     this.furnSync(s, this.furnM, h, 0);
     this.syncNroom(s);
+    this.syncVisit(s);
+  }
+  // Inselleben 32: ein Nachbar ist zu Besuch und steht in eurem Haus (nur zu sehen, wenn man selbst dort ist)
+  syncVisit(s) {
+    const id = this.target.x > HOME_X / 2 && !roomIdAt(this.target.z) ? visitor(s) : null;
+    if ((this.visit?.id || null) !== id) {
+      if (this.visit) this.scene.remove(this.visit.m);
+      this.visit = id && NPCS[id] ? { id, m: makeNpc(id), ry: 0 } : null;
+      if (this.visit) this.scene.add(this.visit.m);
+    }
+    const e = this.visit;
+    if (!e) return;
+    const [x, z] = visitSpot(s), wx = HOME_X + x, me = this.target;
+    e.ry += angDiff(e.ry, Math.atan2(me.x - wx, me.z - z)) * Math.min(1, (this.dt || 0.016) * 4);
+    e.m.position.set(wx, 0, z);
+    e.m.rotation.y = e.ry;
+    e.m.userData.update(this.dt || 0.016, { speed: 0, talking: false, time: this.time });
+    this.tag('visit32', `${NPCS[id].icon} ${NPCS[id].name} ist zu Besuch`, wx, (e.m.userData.headTop || 1.3) + 0.3, z, 'name npc');
   }
   // Zimmer eines Nachbarn (nur das, in dem gerade jemand steht)
   syncNroom(s) {
@@ -1204,8 +1223,8 @@ export class World {
       if (!f) continue;
       const ty = tag === 't' ? topHeight(s, x, z, h) : 0; // Deko auf einem Möbel: so hoch ist dessen Abstellfläche (0 = steht auf dem Boden)
       let lay = 0;
-      if (tag === 'r') { const [w, d] = o.r % 2 ? [f.d, f.w] : [f.w, f.d]; for (const q of below) if (x < q.x + q.w && q.x < x + w && z < q.z + q.d && q.z < z + d) lay = Math.max(lay, q.lay + 1); below.push({ x, z, w, d, lay }); }
-      const id = tag + k + o.k + o.r + (lay ? 'l' + lay : '') + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k) + furnSig18(s, o.k) + (ty ? 'y' + ty : '');
+      if (tag === 'r' && !f.ceil) { const [w, d] = o.r % 2 ? [f.d, f.w] : [f.w, f.d]; for (const q of below) if (x < q.x + q.w && q.x < x + w && z < q.z + q.d && q.z < z + d) lay = Math.max(lay, q.lay + 1); below.push({ x, z, w, d, lay }); }
+      const id = tag + k + o.k + o.r + (o.ox ? 'h' : '') + (o.oz ? 'v' : '') + (o.off ? 'o' : '') + (lay ? 'l' + lay : '') + px + (o.c ? 'c' + o.c : '') + (o.a ? 'a' + o.a.join() : '') + furnSig15(s, o.k) + furnSig18(s, o.k) + (ty ? 'y' + ty : '');
       seen.add(id);
       if (store.has(id)) continue;
       const [fw, fd] = o.r % 2 ? [f.d, f.w] : [f.w, f.d];
@@ -1225,7 +1244,9 @@ export class World {
       furnPic18(m, s, o.k); // eure Namen, euer Jahrestag (world-extra13.js)
       if (ty && f.cut) { this.renderer.localClippingEnabled = true; clipAbove(m, ty); } // das eigene Tischchen bleibt unsichtbar unter der Abstellfläche
       const anim = decorFurniture(m, o, f); // Aquarium & Terrarium: Bewohner
-      m.position.set(HOME_X + x + (fw - 1) / 2, f.rug ? 0.005 + lay * 0.022 : ty ? ty - (f.cut || 0) : 0, z0 + z + (fd - 1) / 2);
+      const [ox, oz] = tag === 'i' ? offs(o) : [0, 0]; // halber Schritt neben der Kachel (Inselleben 32)
+      if (o.off) m.traverse(c => { if (c.isMesh && (c.material === M.GLOW || c.material === GLOW_VC || c.name.includes('__glow') || c.parent?.name?.includes('__glow'))) c.visible = false; }); // ausgeknipst: nichts leuchtet
+      m.position.set(HOME_X + x + ox + (fw - 1) / 2, f.rug && !f.ceil ? 0.005 + lay * 0.022 : ty ? ty - (f.cut || 0) : 0, z0 + z + oz + (fd - 1) / 2);
       m.rotation.y = o.r * Math.PI / 2;
       m.traverse(c => { if (c.isMesh) { c.castShadow = !f.rug; c.receiveShadow = true; } });
       this.scene.add(m);
@@ -1752,8 +1773,9 @@ export class World {
       e.m.visible = p.pose !== 'dive';
       if (p.sw && (e.speed > 0.3 || Math.random() < 0.05) && Math.random() < 0.3) this.burst(e.x, e.z, 'ripple', SEA_Y + 0.02);
       if (deep && Math.random() < 0.05) this.burst(e.x + Math.sin(e.ry) * 0.15, e.z + Math.cos(e.ry) * 0.15, 'bubble', 1.4);
-      const emote = p.emoteUntil > now ? p.emote : null;
-      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, time: this.time });
+      const disco = !p.pose && e.speed < 0.05 && this.disco?.some(([dx, dz]) => Math.hypot(e.x - dx, e.z - dz) < 2.3); // im Takt: alle tanzen zur selben Uhr
+      const emote = p.emoteUntil > now ? p.emote : disco ? '💃' : null;
+      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time });
       this.syncBike(e, bk, dt);
       syncSled(this, e, !!p.sl && !p.sw);
       syncPony(this, e, po);
@@ -1766,8 +1788,11 @@ export class World {
 
       if (e.pet) { // Haustier läuft hinterher und setzt sich neben dich
         const side = p.pose ? 0.7 : 0.55, back = p.pose ? 0 : 0.85;
-        const tx = e.x - Math.sin(e.ry) * back + Math.cos(e.ry) * side, tz = e.z - Math.cos(e.ry) * back - Math.sin(e.ry) * side;
+        e.idleT = e.speed < 0.05 && !p.sw ? (e.idleT || 0) + dt : 0;
+        const ps = e.idleT > 2.5 && this.petSpots?.length ? this.petSpots.map(q => [q, Math.hypot(q[0] - e.x, q[1] - e.z)]).filter(q => q[1] < 6).sort((a, b) => a[1] - b[1])[0]?.[0] : null; // Körbchen, Kratzbaum oder Näpfe in der Nähe (Inselleben 32)
+        const tx = ps ? ps[0] : e.x - Math.sin(e.ry) * back + Math.cos(e.ry) * side, tz = ps ? ps[1] : e.z - Math.cos(e.ry) * back - Math.sin(e.ry) * side;
         const dx = tx - e.pet.position.x, dz = tz - e.pet.position.z, dist = Math.hypot(dx, dz);
+        if (ps && dist < 0.15 && (e.petFx = (e.petFx || 0) - dt) <= 0) { e.petFx = 4; this.float(tx, tz, ps[2] === 'futternaepfe' ? '😋' : ps[2] === 'kratzbaum' ? '🐾' : '💤', 0.8); }
         const sp = dist > 0.12 ? Math.min(dist * 4, 6.5) : 0;
         if (dist > 6) e.pet.position.set(tx, 0, tz);
         else if (sp) { e.pet.position.x += dx / dist * sp * dt; e.pet.position.z += dz / dist * sp * dt; e.petRy = Math.atan2(dx, dz); }
@@ -2217,7 +2242,13 @@ export class World {
     const indoor = this.target.x > HOME_X / 2;
     // Zimmerlicht folgt ins jeweilige Zimmer; eine gewählte Lichtstimmung (Inselleben 18) färbt Lampe und Raumlicht
     const RL = indoor ? roomOf(s, roomIdAt(this.target.z)) : null, mood = RL?.st?.light ? LIGHTS.find(l => l[0] === RL.st.light)?.[2] : null;
-    this.roomLight.intensity = indoor ? (mood ? 8 : 3) + info.night * 9 : 0;
+    // Inselleben 32: sind im Zimmer alle Lampen ausgeknipst, bleibt es abends schummrig (ein Zimmer ganz ohne Lampen leuchtet wie bisher)
+    let lampOn = 0, lampOff = 0;
+    if (RL) for (const m of [RL.items, RL.tops, RL.walls, RL.rugs]) for (const o of Object.values(m || {})) if (o && canSwitch(o.k) && FURNITURE[o.k].cat === 'licht') o.off ? lampOff++ : lampOn++;
+    const dim = lampOff && !lampOn ? 0.18 : 1;
+    this.roomLight.intensity = indoor ? (mood ? 8 : 3) * (0.5 + 0.5 * dim) + info.night * 9 * dim : 0;
+    this.petSpots = RL ? Object.entries(RL.items).filter(([, o]) => /^(hundekorb|katzenbett|katzenhoehle|kratzbaum|futternaepfe)$/.test(o?.k)).map(([q, o]) => { const [ax, az] = q.split(',').map(Number); return [HOME_X + ax + (o.ox || 0), RL.z0 + az + (o.oz || 0) + (o.k === 'kratzbaum' ? 0.5 : 0), o.k]; }) : []; // hierhin geht das Haustier, wenn man stehen bleibt
+    this.disco = RL ? Object.entries(RL.items).filter(([, o]) => o?.k === 'discokugel' && !o.off).map(([q, o]) => { const [ax, az] = q.split(',').map(Number); return [HOME_X + ax + (o.ox || 0), RL.z0 + az + (o.oz || 0)]; }) : []; // unter einer leuchtenden Discokugel wird getanzt
     this.roomLight.position.set(HOME_X, 2.3, (RL?.z0 || 0) + 0.5);
     if (mood === 'bunt') this.roomLight.color.setHSL((this.time * 0.08) % 1, 0.85, 0.7); else this.roomLight.color.set(mood ? parseInt(mood, 16) : 0xffd9a8);
     if (mood) { this.hemi.color.lerp(this.roomLight.color, 0.5); this.hemi.groundColor.lerp(this.roomLight.color, 0.3); this.hemi.intensity *= 0.85; }

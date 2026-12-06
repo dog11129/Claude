@@ -35,7 +35,7 @@ const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf e
       // wird das Möbel beim Antippen benutzt (Fenster, Sitzen, Schlafen, Tür)? Dann taugt es nicht als Deko zum Abstellen
       probe.home.items = { '0,0': { k, r: 0 } };
       let r = null; try { r = S.resolve(probe, { x: S.HOME_X, z: f.d + 0.4, ry: Math.PI }, 'hand'); } catch { /* */ }
-      const used = !!(r && (r.ui || r.a || r.go || r.sit || r.sleep));
+      const used = !!(r && (r.ui || (r.a && r.a.t !== 'hlamp') || r.go || r.sit || r.sleep)); // ein Lichtschalter zählt nicht: Lampen bleiben Deko
       // Abstellfläche: an jeder Kachel neun Strahlen von oben; die häufigste Höhe muss auch in der Mitte liegen (dort steht die Deko).
       // Mehrere Kacheln dürfen verschieden hoch sein (Bett: Decke und Kissen); -1 = auf dieser Kachel geht nichts.
       if (!f.sit && f.solid && !NO_TOP.includes(k) && !new RegExp(NO_TOP_END).test(k) && !['pflanzen', 'licht'].includes(f.cat) && h > 0.3) {

@@ -82,7 +82,7 @@ export function style17(s, a, out) {
 // ---------- 💡 Wohnideen: Einrichtungsziele mit Belohnung ----------
 const cnt = (L, fn) => L.filter(o => fn(FURNITURE[o.k], o)).length;
 const cat = (L, c) => cnt(L, f => f.cat === c);
-const sits = L => cnt(L, f => f.sit), lights = L => cat(L, 'licht'), rugs = L => cnt(L, f => f.rug);
+const sits = L => cnt(L, f => f.sit), lights = L => cat(L, 'licht'), rugs = L => cnt(L, f => f.rug && !f.ceil); // Deckenlampen liegen in der Teppich-Ebene, sind aber keine Teppiche
 const BOOKS = /regal|buecher/;
 const sameSet = L => Math.max(0, ...Object.values(L.reduce((m, o) => { const k = FURNITURE[o.k].set; if (k) (m[k] ||= new Set()).add(o.k); return m; }, {})).map(v => v.size));
 // [id, Icon, Name, Aufgabe, Prüfung, Taler, Möbelstück, ganzes Haus?] – ohne „ganzes Haus“ muss ein einzelnes Zimmer die Aufgabe erfüllen

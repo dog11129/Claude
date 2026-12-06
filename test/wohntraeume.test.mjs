@@ -15,9 +15,10 @@ import { MOMENTE } from '../src/extras17.js';
 
 test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben', () => {
   const ids = Object.keys(FURN25);
-  assert.equal(SERIES25.length * TYPES25.length, 1333); // 250 aus Inselleben 25, 300 aus Inselleben 26, 287 aus Inselleben 29 (5 Serien, 6 Möbelarten), 496 aus Inselleben 31 (4 Serien, 12 Möbelarten)
+  assert.equal(SERIES25.length * TYPES25.length, 1395); // + 62 aus Inselleben 32 (Deckenlampe, Vorhang)
+  // // 250 aus Inselleben 25, 300 aus Inselleben 26, 287 aus Inselleben 29 (5 Serien, 6 Möbelarten), 496 aus Inselleben 31 (4 Serien, 12 Möbelarten)
   assert.equal(DEKO25.length, 100);
-  assert.equal(ids.length, 1433);
+  assert.equal(ids.length, 1495);
   const old = JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json', import.meta.url), 'utf8')).F;
   const names = new Set(Object.entries(ITEMS).filter(([k]) => !FURN25[k]).map(([, v]) => v.name)); // auch kein Name, den es außerhalb schon gibt
   for (const id of ids) {
@@ -32,7 +33,7 @@ test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben',
   for (const [k, ic, n] of SERIES25) {
     assert.deepEqual(FURN_SETS[k], [ic, n]);
     const mine = ids.filter(id => FURN25[id].set === k);
-    assert.equal(mine.length, 43, k);
+    assert.equal(mine.length, 45, k);
     for (const c of ['sitzen', 'tische', 'betten', 'licht', 'kueche', 'bad', 'teppiche', 'wand']) assert.ok(mine.some(id => FURN25[id].cat === c), `${k}: ${c}`);
   }
 });
@@ -50,7 +51,7 @@ test('Jedes neue Stück hat ein Modell, das auf seine Grundfläche passt', () =>
     assert.ok(b.min.x > -w && b.max.x < w, `${id}: Breite ${b.min.x.toFixed(2)}…${b.max.x.toFixed(2)}`);
     assert.ok(b.min.z > -d && b.max.z < d, `${id}: Tiefe ${b.min.z.toFixed(2)}…${b.max.z.toFixed(2)}`);
     assert.ok(b.min.y > -0.06 && b.max.y < 2.35 && b.max.y > 0.01, `${id}: Höhe ${b.min.y.toFixed(2)}…${b.max.y.toFixed(2)}`);
-    if (f.rug) assert.ok(b.max.y < 0.12, `${id}: Teppich liegt flach`);
+    if (f.rug && !f.ceil) assert.ok(b.max.y < 0.12, `${id}: Teppich liegt flach`);
     if (f.wall) assert.ok(b.max.z < 0 && b.min.y > 0.6, `${id}: hängt an der Wand (${b.min.y.toFixed(2)}, ${b.max.z.toFixed(2)})`);
     g.dispose();
   }

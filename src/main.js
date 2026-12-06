@@ -42,7 +42,8 @@ import { initFun8, execute10, update10, usable10 } from './client/fun8.js';
 import { initFun9, uiH, update11 } from './client/fun9.js';
 import { initFun10, uiX, onRes14, sitSpot, tick14 } from './client/fun10.js';
 import { initFun11, uiY, onRes15, tick15 } from './client/fun11.js';
-import { initFun12, doLittle, tick31 } from './client/fun12.js';
+import { initFun12, doLittle, tick31, poseAct } from './client/fun12.js';
+import { initFun13, startGame32, openTpl32, close32 } from './client/fun13.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
 import { nhomeState, doorNote, nhomeNews } from './extras12.js';
@@ -103,7 +104,8 @@ initFun8({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => to
 initFun9({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), interrupt: () => interrupt() });
 initFun10({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close() });
 initFun11({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close(), showPanel: k => panels.show(k), panelOpen: () => panels.open });
-initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n) });
+initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
+initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
 initFun5({ get G() { return G; }, world, touch, get panels() { return panels; }, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), travel: w => travel(w), interrupt: () => interrupt(), listPhotos: async () => [...await photos.list(isleKey(), 'photo'), ...await photos.list(isleKey(), 'moment')] });
 // Alle Grafik-, Kamera- und Anzeige-Einstellungen anwenden
 function applyView() {
@@ -136,7 +138,7 @@ const r3 = v => Math.round(v * 1000) / 1000;
 const x15 = out => { let r = null; for (const k in out) if (k.endsWith('15')) (r ||= {})[k] = out[k]; return r; };
 const pack = s => JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? r3(v) : v));
 const ACTS = ['hoe', 'can', 'sickle', 'plant', 'pet', 'fish', 'use', 'hug', 'shake', 'highfive', 'kiss', 'net'];
-const HELD = ['hoe', 'can', 'sickle', 'rod', 'seeds', 'box', 'net', 'shovel', 'axe'];
+const HELD = ['hoe', 'can', 'sickle', 'rod', 'seeds', 'box', 'net', 'shovel', 'axe', 'cup'];
 const ANIM_OF = { mieze10: 'pet', dinner11: 'use', water: 'can', plant: 'plant', harvest: 'use', place: 'use', pickup: 'use', pick: 'plant', use: 'shake', chop: 'hoe', mine: 'hoe', dig: 'hoe', shake: 'shake', tpick: 'shake', hit: 'plant' };
 
 // ---------- kleine Helfer fürs HUD ----------
@@ -594,7 +596,7 @@ function guestData(d) {
     case 'ach': onAch(d.ids); break;
     case 'chat': showChat(d); break;
     case 'riddle': showRiddle(d); break;
-    case 'emote': showEmote(d.id, d.e); break;
+    case 'emote': showEmote(d.id, d.e); if (d.e === '🎤' && d.id !== G.me) { const a = G.players[d.id], m = G.players[G.me]; if (a && m && !m.pose && Math.hypot(a.x - m.x, a.z - m.z) < 5) setTimeout(() => sendEmote('👏'), 1300); } break; // Karaoke: wer zuhört, klatscht
     case 'soc': if (Object.hasOwn(SOCIAL, d.k)) onSocial(d.a, d.b, d.k); break;
     case 'toast': toast(d.text); if (d.snd) play(d.snd); break;
     case 'moment': if (d.m?.k) onMoment(d.m); break;
@@ -1944,6 +1946,7 @@ function renderBuild() {
   G.buildSig = sig;
   $('btitle').textContent = b.inside ? '🔨 Einrichten' : '🔨 Baumodus';
   $('bsearch').classList.toggle('hidden', !b.inside);
+  $('btpl').classList.toggle('hidden', !b.inside || (b.room && !G.s.xrooms?.[b.room]) || b.room === 'studio'); // nur in den eigenen Zimmern
   $('bcats').innerHTML = (studio ? [['passend', '⭐ Passend'], ...IN_CATS] : b.inside ? IN_CATS : OUT_CATS).map(([id, l]) => `<button data-cat="${id}" class="${id === b.cat ? 'on' : ''}">${l}</button>`).join('');
   let h = '';
   if (b.mode === 'house') h = `<div class="bnote">🏠 <b>Haus umziehen:</b> Tippe auf einen freien Platz – dort erscheint euer Haus als Vorschau (mit Briefkasten). Ein Umzug kostet ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler aus der Inselkasse, drinnen bleibt alles, wie es ist.</div>`;
@@ -1961,7 +1964,7 @@ $('buildbtn').onclick = () => { if (G?.build) closeBuild(); else openBuild(); };
 $('bdone').onclick = () => closeBuild();
 $('bpick').onclick = () => togglePick();
 // Aufstellen in zwei Schritten: aufs Feld tippen = Vorschau dort festhalten, drehen, dann ✔ bestätigen
-function rotateBuild() { if (!G?.build) return; G.build.r = (G.build.r + 1) % 4; play('click'); }
+function rotateBuild() { if (!G?.build) return; const b = G.build, f = b.inside && FURNITURE[b.item]; b.r = f && S.okRot(f, 0.5) ? (b.r + 0.5) % 4 : (Math.floor(b.r) + 1) % 4; play('click'); } // quadratische Möbel auch schräg (Inselleben 32)
 function confirmBuild() {
   const b = G?.build;
   if (!b?.pend) return;
@@ -1972,6 +1975,7 @@ function confirmBuild() {
 }
 function cancelBuild() { if (G?.build) { G.build.pend = null; play('click'); } }
 $('brot').onclick = rotateBuild;
+$('btpl').onclick = () => { const b = G?.build; if (b?.inside) openTpl32(b.room || null); }; // Vorlagen-Heft (Inselleben 32)
 $('bcrot').onclick = rotateBuild;
 $('bcok').onclick = confirmBuild;
 $('bcno').onclick = cancelBuild;
@@ -1995,13 +1999,13 @@ function buildTile(at) {
 }
 function buildFront() { const me = G.players[G.me]; return { x: me.x + Math.sin(me.ry) * 1.2, z: me.z + Math.cos(me.ry) * 1.2 }; }
 function buildCtx(at) {
-  const b = G.build, [x, z] = buildTile(at), pt = at && b.inside ? [at.x - S.HOME_X, at.z - b.z0] : undefined; // genauer Punkt: Teppiche liegen frei
+  const b = G.build, [x, z] = buildTile(at), pt = at ? (b.inside ? [at.x - S.HOME_X, at.z - b.z0] : [at.x, at.z]) : undefined; // genauer Punkt: Teppiche, Deko auf Möbeln und Deko draußen stehen frei
   if (b.mode === 'house') {
     const f = S.houseFit(G.s, x, z), money = G.s.money >= S.HOUSE_MOVE_PRICE;
     return { a: f.ok && money ? { t: 'movehouse', x, z } : null, label: !f.ok ? f.why : money ? `🏠 Haus hierher · ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler` : `🏠 Zu wenig Taler in der Inselkasse (${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")})`, tiles: f.tiles || [[x, z]], bx: x, bz: z, house: f };
   }
   if (b.mode === 'paint') { // Möbel lackieren (Farbpinsel)
-    const R = S.roomOf(G.s, b.room || null), P = pt ? { fx: pt[0], fz: pt[1] } : {}, h = S.homeAt(G.s, x, z, 'tops', R) || S.homeAt(G.s, x, z, false, R) || S.rugAt(G.s, { x, z, ...P }, R), one = [[x + S.HOME_X, z + R.z0]];
+    const R = S.roomOf(G.s, b.room || null), P = pt ? { fx: pt[0], fz: pt[1] } : {}, h = S.homeAt(G.s, ...(pt || [x, z]), 'tops', R) || S.homeAt(G.s, ...(pt || [x, z]), false, R) || S.rugAt(G.s, { x, z, ...P }, R), one = [[x + S.HOME_X, z + R.z0]];
     if (!(G.s.inv.farbpinsel > 0) && b.room !== E28.STUDIO) return { label: '🖌️ Erst einen Farbpinsel kaufen', tiles: one, bx: x, bz: z };
     if (!h) return { label: '🖌️ Auf ein Möbelstück tippen', tiles: one, bx: x, bz: z };
     const c = ((h.o.c || 0) + 1) % V.TINTS.length;
@@ -2019,10 +2023,10 @@ function pickTop(cx, cy) {
   let best = null;
   for (const [k, o] of Object.entries(R.items)) {
     if (!FURNITURE[o.k]?.top) continue;
-    const [ax, az] = k.split(',').map(Number);
-    for (const [i, j] of S.footprint(o.k, ax, az, o.r)) {
-      const h = topAt(o.k, o.r | 0, i - ax, j - az), p = h > 0 ? world.pick(cx, cy, h) : null;
-      if (p && Math.round(p.x - S.HOME_X) === i && Math.round(p.z - R.z0) === j && (!best || h > best.h)) best = { x: S.HOME_X + i, z: R.z0 + j, h };
+    const [ax, az] = k.split(',').map(Number), [ox, oz] = S.offs(o);
+    for (const [i, j] of S.footprint(o.k, ax + ox, az + oz, o.r)) {
+      const h = topAt(o.k, o.r | 0, Math.round(i - ax - ox), Math.round(j - az - oz)), p = h > 0 ? world.pick(cx, cy, h) : null;
+      if (p && Math.abs(p.x - S.HOME_X - i) <= 0.5 && Math.abs(p.z - R.z0 - j) <= 0.5 && (!best || h > best.h)) best = { x: p.x, z: p.z, h }; // der genaue Punkt auf der Platte: Deko steht frei (Inselleben 32)
     }
   }
   return best;
@@ -2039,8 +2043,8 @@ function pickBuild(p) {
   if (b.mode === 'place') { const r = buildCtx(p); if (r.pick) { buildDo(r); return; } } // auf Aufgestelltes getippt: aufheben
   if (b.mode !== 'house' && (b.mode !== 'place' || !b.item)) { buildDo(buildCtx(p)); return; }
   const [x, z] = buildTile(p);
-  const rug = b.inside && b.mode === 'place' && FURNITURE[b.item]?.rug; // Teppiche liegen frei: nochmal fast auf dieselbe Stelle tippen = bestätigen
-  if (b.pend && (rug ? Math.hypot(p.x - b.pend.x, p.z - b.pend.z) < 0.3 : b.pend.bx === x && b.pend.bz === z)) { confirmBuild(); return; }
+  const free = b.mode === 'place' && (b.inside ? FURNITURE[b.item] && !FURNITURE[b.item].wall : S.freeDeco(b.item)); // im Haus steht alles frei oder in halben Schritten: nochmal fast auf dieselbe Stelle tippen = bestätigen
+  if (b.pend && (free ? Math.hypot(p.x - b.pend.x, p.z - b.pend.z) < 0.3 : b.pend.bx === x && b.pend.bz === z)) { confirmBuild(); return; }
   b.pend = { x: p.x, z: p.z, bx: x, bz: z };
   play('click');
 }
@@ -2121,7 +2125,7 @@ function pressAction() {
   nextAct = performance.now() + 380;
   G.goal = null;
   const me = G.players[G.me];
-  if (me.pose && !G.ctx?.dreamIn) { standUp(me); return; }
+  if (me.pose && !G.ctx?.dreamIn) { const pa = poseAct(me); if (pa) pa.run(); else standUp(me); return; } // erst hinlegen, essen, nach oben klettern – sonst aufstehen
   if (G.fishing) { reelIn(); return; }
   const a = G.aim; // mit der Maus gezielt: zum Ziel drehen
   if (a?.near && G.ctx === a.r && a.d > 0.05) me.ry = Math.atan2(a.hit.x - me.x, a.hit.z - me.z);
@@ -2219,10 +2223,14 @@ function execute(r, fresh) {
     if (!fresh) return;
     const a = r.sleep.r * Math.PI / 2, side = r.sleep.wide ? (G.me === 'h' ? -0.45 : 0.45) : 0; // Fußende, im Doppelbett nebeneinander
     Object.assign(me, { x: r.sleep.x + Math.sin(a) * 0.6 + Math.cos(a) * side, z: r.sleep.z + Math.cos(a) * 0.6 - Math.sin(a) * side, ry: a, pose: 'sleep' });
+    G.seat32 = r.sleep; // Etagenbett: liegt unten schon jemand, gleich nach oben
+    if (r.sleep.bunk && Object.values(G.players).some(p => p !== me && p.pose === 'sleep' && !p.fh && Math.hypot(p.x - me.x, p.z - me.z) < 0.5)) me.fh = 0.82;
     const h = 6 + G.s.dayTime * 18;
     toast(h >= 18 ? (Object.keys(G.players).length > 1 ? '😴 Gute Nacht! Wenn alle im Bett liegen, beginnt ein neuer Tag.' : '😴 Gute Nacht!') : '😴 Ein kleines Nickerchen … (Schlafen geht ab 18 Uhr bis zum Morgen)');
   } else if (r.sit) {
-    if (fresh) { Object.assign(me, { ...sitSpot(r.sit), ry: r.sit.r * Math.PI / 2, pose: 'sit' }); if (r.bath) send({ t: 'volc', op: 'bath' }); if (r.little) doLittle(r.little); }
+    if (fresh) { Object.assign(me, { ...sitSpot(r.sit), ry: r.sit.r * Math.PI / 2, pose: 'sit' }); G.seat32 = r.sit; if (r.bath) send({ t: 'volc', op: 'bath' }); if (r.little) doLittle(r.little); }
+  } else if (r.game32) { // Tischspiele (Inselleben 32)
+    if (fresh) startGame32(r.game32);
   } else if (r.little) { // kleine Handgriffe (Inselleben 31): unter die Dusche stellen oder kurz zupacken
     if (!fresh) return;
     if (r.little.kind === 'wash') Object.assign(me, { x: r.little.x, z: r.little.z, ry: r.little.r * Math.PI / 2, pose: 'wash' }); else animate('use');
@@ -2242,6 +2250,7 @@ function execute(r, fresh) {
 function standUp(me) {
   const c = Math.cos(me.ry), s = Math.sin(me.ry), sleep = me.pose === 'sleep';
   me.pose = null;
+  if (G.seat32) { G.seat32 = null; me.fh = 0; } // vom Sofa, aus dem Etagenbett
   // freien Platz neben Bett/Sitz suchen: vorne, rechts, links, Fußende – sonst an die Tür
   const spots = sleep ? [[c * 1.3, -s * 1.3], [-c * 1.3, s * 1.3], [s * 0.9, c * 0.9], [c * 0.9, -s * 0.9], [-c * 0.9, s * 0.9]] : [[s * 0.8, c * 0.8], [c * 0.8, -s * 0.8], [-c * 0.8, s * 0.8], [-s * 0.8, -c * 0.8]];
   const free = (x, z) => ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25], [0, 0]].some(([a, b]) => S.blocked(G.s, x + a, z + b));
@@ -2274,7 +2283,7 @@ function tapAt(cx, cy) {
 }
 
 // Was zeigen Maus oder Finger an – und kann die Figur es von hier aus benutzen?
-const usable = r => !!r && !!(usable9(r) || usable10(r) || r.dreamIn || r.wedYes || r.surf || r.raft || r.paradeEnd || r.bigfish || r.bino || r.sled || r.snowball || r.canoe || r.a || r.ui || r.go || r.kite || r.bike || r.enter || r.exit || r.visit || r.npc || r.hug || r.sit || r.sleep || r.fish || r.net || r.petals || r.dive || r.wish);
+const usable = r => !!r && !!(usable9(r) || usable10(r) || r.little || r.game32 || r.dreamIn || r.wedYes || r.surf || r.raft || r.paradeEnd || r.bigfish || r.bino || r.sled || r.snowball || r.canoe || r.a || r.ui || r.go || r.kite || r.bike || r.enter || r.exit || r.visit || r.npc || r.hug || r.sit || r.sleep || r.fish || r.net || r.petals || r.dive || r.wish);
 const reachOf = r => r.npc ? 1.9 : r.hug ? 1.5 : r.ui || r.go || r.enter || r.exit || r.visit ? 2.2 : r.fish ? 1.8 : r.net ? 2 : 1.6;
 function aimAt(cx, cy) {
   const me = G.players[G.me];
@@ -2721,6 +2730,7 @@ function infoAt(r) {
 
 function heldItem() {
   if (G.fishing) return 'rod';
+  if (G.cup32 > performance.now() && G.sel === 'hand') return 'cup'; // frisch eingeschenkt (Inselleben 32)
   if (['can', 'net', 'shovel', 'axe'].includes(G.sel)) return G.sel;
   if (G.sel === 'spade') return 'shovel';
   if (ITEMS[G.sel]?.sapling) return 'box';
@@ -2919,7 +2929,8 @@ function gameFrame(dt, now) {
   }
   const cur = aim && usable(aim.r) ? 'pointer' : '';
   if (canvas.style.cursor !== cur && !pointers.size) canvas.style.cursor = cur;
-  const label = G.fishing ? (G.fishing.phase === 'bite' ? '❗ Ziehen!' : '🎣 …') : G.ctx?.label || '';
+  const pa = me?.pose && !G.ctx?.dreamIn ? poseAct(me) : null; // im Sitzen oder Liegen: essen, hinlegen, nach oben klettern
+  const label = G.fishing ? (G.fishing.phase === 'bite' ? '❗ Ziehen!' : '🎣 …') : pa ? pa.label : G.ctx?.label || '';
   if (hud.label !== label) {
     hud.label = label;
     $('hint').innerHTML = `<kbd>E</kbd> ${esc(label)}`;
@@ -2928,7 +2939,7 @@ function gameFrame(dt, now) {
     const icon = label.split(' ')[0];
     // Werkzeug-Aktionen zeigen das Blender-Symbol, sonst das Emoji aus der Beschriftung
     const TI = { '✋': 'hand', '🪓': 'axe', '🪨': 'shovel', '💧': 'can', '🦋': 'net', '🎯': 'sling' };
-    const e = me.pose && !G.ctx?.dreamIn ? '🧍' : /\p{Extended_Pictographic}/u.test(icon) ? icon : '✋';
+    const e = me.pose && !G.ctx?.dreamIn && !pa ? '🧍' : /\p{Extended_Pictographic}/u.test(icon) ? icon : '✋';
     $('actbtn').innerHTML = TI[e] ? `<img class="ico" src="assets/ui/${TI[e]}.webp" alt="">` : e;
     bump('actbtn', 'pop');
   }

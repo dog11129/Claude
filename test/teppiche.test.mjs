@@ -24,7 +24,7 @@ test('Teppiche liegen frei: krumme Stellen, 5-cm-Schritte, übereinander – Mö
   }
   assert.equal(act(s, { t: 'hplace', x: 99.5, z: 0, item: 'teppich', r: 0 }).ok, false, 'nicht durch die Wand');
   for (const bad of [null, '1', NaN, Infinity, [], undefined]) assert.equal(act(s, { t: 'hplace', x: 1.2, z: bad, item: 'teppich', r: 0 }).ok, false, `Unsinn als Stelle: ${bad}`);
-  assert.equal(act(s, { t: 'hplace', x: 0.5, z: 0, item: 'stuhl', r: 0 }).ok, false, 'Möbel stehen weiter im Raster');
+  assert.equal(act(s, { t: 'hplace', x: 0.33, z: 0, item: 'stuhl', r: 0 }).ok, false, 'Möbel stehen im Raster oder einen halben Schritt daneben');
   assert.equal(act(s, { t: 'hplace', x: 1, z: 0, item: 'stuhl', r: 0 }).ok, true, 'und dürfen auf Teppichen stehen');
   assert.equal(s.inv.teppich, 1);
   const saved = JSON.stringify(s.home.rugs);
@@ -68,7 +68,7 @@ test('Alte Spielstände: Teppiche im Raster bleiben liegen und lassen sich wie i
 
 test('Jeder Stil hat mindestens zwei Teppiche', () => {
   for (const k of Object.keys(FURN_SETS)) {
-    const n = Object.values(FURNITURE).filter(f => f.set === k && f.rug).length;
+    const n = Object.values(FURNITURE).filter(f => f.set === k && f.rug && !f.ceil).length;
     assert.ok(n >= 2, `${k}: ${n} Teppich(e)`);
   }
 });

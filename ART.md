@@ -196,6 +196,12 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 32 „Lebendiges Zuhause“: Deckenlampen und Vorhänge (06.12.2026, Cloud)
+
+- **62 Stücke:** `deckenlampe` (hängt bei y ≈ 1,7–2,3, liegt mit `ceil` in der Teppich-Ebene) und `vorhang` (Wandschmuck) für
+  alle 31 Serien – `BUILD` in `src/models-25.js`. Lauf wie bei Inselleben 31 mit `SUFFIX = '12'` ➜ `furniture12.glb`.
+- **Ausgeknipst:** Die Welt blendet bei `o.off` alle Teile mit `__glow` aus – ein Modell braucht dafür nichts Eigenes.
+
 ## Inselleben 31 „Teppichwelt“: 587 Stücke (06.12.2026, Cloud)
 
 - **Serien (496):** vier neue Serien (Erdbeerfeld, Sonnenblumenfeld, Dschungel, Schneekristall) und zwölf neue Möbelarten

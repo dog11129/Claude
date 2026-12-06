@@ -24,6 +24,7 @@ test('Der scheue Hase sitzt vor der Bühne: das Konzert geht vor, Füttern aber 
   delete s.inv.karotte;
   const far = { x: PLAZA.x + 14, z: PLAZA.z + 14, ry: 0 };
   s.pet14.at = [far.x, far.z + 0.9];
+  s.weeds = {}; // sonst wächst dort gelegentlich zufällig Unkraut (kam bei ~1 % der Läufe vor)
   const r = S.resolve(s, far, 'hand');
   assert.ok(r?.label?.startsWith('🐇'), JSON.stringify(r));
 });

@@ -94,6 +94,18 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🏡 Neu: Lebendiges Zuhause (Inselleben 32)
+- **Licht an, Licht aus:** Lampen, Kerzen, Kamin und Fernseher lassen sich antippen und schalten – auch die Tischlampe auf dem Tisch und die Wandlampe. Sind abends alle Lampen eines Zimmers aus, wird es schummrig.
+- **Deckenlampen und Vorhänge:** für alle 31 Serien (62 Stücke, Modelle und Icons aus Blender). Deckenlampen hängen frei im Raum, auch über Möbeln.
+- **Freier einrichten:** Möbel stehen auch einen halben Schritt versetzt, quadratische Möbel lassen sich schräg drehen (🔄 dreht in halben Vierteldrehungen). Deko steht frei auf Tischen und Regalen – mehrere Sachen je Möbel. Deko draußen steht genau dort, wo man hintippt (bis einen halben Schritt neben ihrer Kachel; Wege, Blumen und Zäune bleiben im Raster).
+- **📋 Vorlagen-Heft** (im Baumodus im Haus): Einrichtung eines Zimmers merken und hier oder in einem anderen eigenen Zimmer wieder aufbauen. Das Zimmer wird dafür leergeräumt, alles wandert in die Tasche; aufgebaut wird, was da ist und hinpasst.
+- **Tischspiele:** Dart, Billard, Kicker und Tischtennis – tippen, wenn der Zeiger im Ziel steht, fünf Versuche. Rekord je Spieler, Vergleich zu zweit, einmal am Tag Herzpunkte für den Spieleabend.
+- **Zu zweit:** gemeinsam in Wanne, Whirlpool oder Planschbecken gibt einmal am Tag Herzpunkte. Unter einer leuchtenden Discokugel tanzen alle im selben Takt. Wer an der Karaoke-Anlage singt, bekommt Applaus.
+- **Wohnen wie echt:** auf Sofa, Bank, Hängematte und Liegen hinlegen (hinsetzen, dann noch einmal drücken), im Etagenbett oben schlafen, am Tisch auf einem Stuhl sitzend drücken und ein Gericht aus der Tasche essen, Kaffee oder Wasser einschenken und die Tasse in der Hand halten.
+- **Haustiere** gehen von selbst ans Körbchen, an den Kratzbaum und an die Näpfe, wenn man stehen bleibt.
+- **Besuch:** An drei von fünf Tagen schaut zwischen 10 und 18 Uhr ein Nachbar bei euch zu Hause vorbei und sagt etwas zu eurer Einrichtung.
+- **Handgriffe für Wandschmuck:** Dartscheibe, Uhren (sagen die Zeit), Bilder gerade rücken, Windspiele, Regale, Vorhänge.
+
 ### 🧶 Neu: Teppichwelt (Inselleben 31)
 - **Teppiche frei legen:** Teppiche brauchen im Haus kein Raster mehr. Im Baumodus einfach irgendwo hintippen – der Teppich liegt mit seiner Mitte genau dort (in 5-cm-Schritten), bleibt immer ganz im Zimmer und darf auch halb über einem anderen liegen; der zuletzt gelegte liegt oben und wird zuerst aufgehoben. Drehen wie bisher in Vierteldrehungen. Möbel stehen weiter im Raster, alte Spielstände bleiben, wie sie sind.
 - **Jeder Stil hat mindestens zwei Teppiche:** Die Wohnträume-Serien haben jetzt vier (Teppich, 🧶 Läufer 1×2, ⭕ Vorleger 1×1 und den großen 🟪 Wohnteppich 3×2), die 19 älteren Serien bekamen 23 eigene dazu – vom Schallplatten-Teppich über den Klaviertasten-Läufer bis zum Straßen-Spielteppich.
