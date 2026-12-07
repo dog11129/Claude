@@ -24,6 +24,9 @@ import { PANELS_19, TITLES_19, TABS_19, KIND_19, sig19, apps19, boat19 } from '.
 import { PANELS_20, TITLES_20, KIND_20, sig20, apps20, turnip20 } from './ui-extra15.js';
 import { PANELS_21, TITLES_21, KIND_21, sig21, apps21 } from './ui-extra16.js';
 import { PANELS_28, TITLES_28, KIND_28, sig28, apps28 } from './ui-extra19.js';
+import { PANELS_34, TITLES_34, KIND_34, sig34, apps34 } from './ui-extra20.js';
+import * as E34 from './extras34.js';
+import { SKELETONS, skelParts } from './items34.js';
 import * as E22 from './extras22.js';
 import { PANELS_22, TITLES_22, KIND_22, sig22 } from './ui-extra17.js';
 import { PANELS_24, TITLES_24, KIND_24, sig24, apps24 } from './ui-extra18.js';
@@ -144,6 +147,7 @@ const SHOP = {
     h += '<h3>🧰 Zubehör</h3><div class="note">Macht eure Werkzeuge ergiebiger: mehr Beute, seltene Funde öfter – und ab Stufe 2 Legenden wie Königslachs, Mondspinner oder Riesenmuschel, die es nur mit Zubehör gibt. Gilt für alle auf der Insel – auch im Kiefernwald, in der Kristallhöhle, im Moor, auf der Tropeninsel und beim Hochsee-Angeln.</div>';
     for (const [id, u] of Object.entries(UPGRADES)) if (u.tab === 'kit') h += upgradeRow(s, id);
     h += '<h3>🎒 Ausrüstung</h3>';
+    for (const id of ['leiter', 'sprungstab']) { const it = ITEMS[id], own = s.inv[id] > 0; h += row(itemIcon(id), `${it.name}${it.lvl > s.level ? ` <span class="lv">ab Level ${it.lvl}</span>` : ''}`, it.desc, own ? '<span class="lv">vorhanden</span>' : btn(money(buyPrice(s, it.buy)), { t: 'buy', id, n: 1 }, 'pink', s.money < buyPrice(s, it.buy) || it.lvl > s.level), it.lvl > s.level && !own); }
     const ws = s.inv.neopren > 0;
     h += row('🤿', 'Neoprenanzug' + (ws ? ' <span class="lv">✓ gekauft</span>' : ''), 'Damit könnt ihr alle im Meer schwimmen und bei Luftblasen 🫧 nach Meerestieren tauchen.', ws ? '' : btn('🪙 3000', { t: 'buy', id: 'neopren', n: 1 }, 'pink', s.money < 3000));
     for (const [id, price, lv, text] of [['fernglas', 2400, 1, 'In der Leiste wählen und Ausschau halten: 20 Vögel fürs Naturbuch.'], ['schlitten', 2200, 1, 'Im Winter über den Schnee sausen – in der Leiste auf- und absteigen.'], ['kanu', 6800, 3, 'An der Flussmündung einsteigen und flussaufwärts paddeln – bis zur Grotte hinter dem Wasserfall.'], ['drache', 1800, 1, 'Am Strand steigen lassen: Im richtigen Moment ziehen, wenn eine Böe kommt. Frühlings- und Herbst-Samstage: Drachenfest!'], ['fahrrad', 4500, 2, 'Fast doppelt so schnell über die Insel – in der Leiste wählen und auf- oder absteigen.']]) {
@@ -152,6 +156,9 @@ const SHOP = {
     }
     const bs = s.inv.baumschaufel > 0, bl = s.level < 2;
     h += row(itemIcon('baumschaufel'), 'Baumschaufel' + (bs ? ' <span class="lv">✓ gekauft</span>' : bl ? lvTag(2) : ''), 'Gräbt Bäume und Palmen samt Wurzelballen aus – in der Leiste wählen und woanders auf den Rasen (Palmen auch auf Sand) setzen.', bs ? '' : btn('🪙 2800', { t: 'buy', id: 'baumschaufel', n: 1 }, 'pink', bl || s.money < 2800), bl && !bs);
+    // Inselleben 34: Kopfschmuck zum Verschenken (Nachbarn setzen ihn auf) und Medizin für kranke Nachbarn
+    h += '<h3>🎁 Geschenke & Apotheke</h3>';
+    for (const id of [...Object.keys(ITEMS).filter(k => ITEMS[k].hat), 'medizin']) { const it = ITEMS[id], lk = (it.lvl || 1) > s.level, c = buyPrice(s, it.buy); h += row(itemIcon(id), it.name + (s.inv[id] > 0 ? ` <span class="lv">${s.inv[id]}×</span>` : lk ? lvTag(it.lvl) : ''), it.hat ? 'Einem Nachbarn schenken – er setzt ihn gleich auf' : it.desc, btn(money(c), { t: 'buy', id, n: 1 }, 'pink', lk || s.money < c), lk); }
     return h;
   },
   goods(s) {
@@ -207,7 +214,7 @@ export function phoneApps(s, g) {
   const ready = s.orders.filter(o => (s.inv[o.item] || 0) >= o.n).length + (s.quest.done ? 1 : 0) + s.daily.filter(d => d.done && !d.claimed).length;
   const canMuseum = MUSEUM_ALL.filter(id => !s.museum?.[id] && s.inv[id] > 0).length;
   const apps = [['map', '🗺️', 'Karte', '#7fd3a8'], ['shop', '🛍️', 'Bestellen', '#ffb36b'], ['sell', '🎒', 'Taschen', '#f7a8c4'], ['quests', '📜', 'Inselbuch', '#ffd66b', ready],
-    ...apps20(s), ...apps21(s), ...apps24(s), ...apps28(s), ['album', '📖', 'Sammelbuch', '#9fd0ff'], ['museum', '🏛️', 'Museum', '#b8c8d8', canMuseum], ['recipes', '🔨', 'Rezepte', '#e3b47c'], ['turnip', '📈', 'Rübenkurs', '#c9b2ff', turnipSeller(s) ? '!' : 0],
+    ...apps20(s), ...apps21(s), ...apps24(s), ...apps28(s), ...apps34(s), ['album', '📖', 'Sammelbuch', '#9fd0ff'], ['museum', '🏛️', 'Museum', '#b8c8d8', canMuseum], ['recipes', '🔨', 'Rezepte', '#e3b47c'], ['turnip', '📈', 'Rübenkurs', '#c9b2ff', turnipSeller(s) ? '!' : 0],
     ['build', '🔨', 'Bauen', '#f4a582'], ...apps17(s), ...apps19(s), ['designer', '🧱', 'Wege', '#e8b896'], ['friends', '👥', 'Freunde', '#a8e2cf'], ['plus13', '⭐', 'Fleißkärtchen', '#ffe9a8', plusReady(s)], ...apps15(s, g), ...apps16(s, g), ['deliv14', '📦', 'Lieferdienst', '#ffe2b8', delivOpen(s)], ['scat14', '📖', 'Katalog', '#ffd9e3'], ['outfits14', '👗', 'Outfits', '#e9dcff'], ['ext14', '🏡', 'Fassade', '#d9ecff'], ['goals', '🏆', 'Erfolge', '#ffe08a'], ['emotes', '😊', 'Gefühle', '#ffc8dc'],
     ['camera', '📷', 'Kamera', '#c4ccd4'], ['sky', '🔭', 'Himmel', '#7f8fd8'], ['diary', '📔', 'Tagebuch', '#ffb7c8'], ['fests', '🎉', 'Feste', '#ffd09a', festOf(s.day) || birthdayOf(s.day) ? '!' : 0],
     ['news', '📰', 'Zeitung', '#f2e6c9', s.paper?.day === s.day && g.readPaper !== s.day ? '1' : 0], ['book', '📸', 'Fotobuch', '#ffcfb8'], ['patterns', '🎨', 'Muster', '#e9c6ff'], ['piano', '🎹', 'Melodie', '#c9e4ff'], ['stars', '✨', 'Sternbilder', '#8f9ee8'], ['guide', '📘', 'Inselführer', '#9fd8c8', guideList(s).filter(x => !x.done).length > 25 ? '!' : 0], ['catalog', '📦', 'Katalog', '#cfe3c4'], ['settings', '⚙️', 'Optionen', '#d8cfc2'], ...APPS_W, ...APPS_V.map(a => (a[0] === 'hunt' && (s.hunts || []).some(h => !h.found && h.who !== myKey(g)) ? [...a, '!'] : a)), ...APPS_6, ...APPS_7, ...APPS_8, ...APPS_10];
@@ -304,7 +311,7 @@ const PANELS = {
       const n = Object.keys(s.album).filter(k => !['flaschenpost', 'schatz', 'sternsplitter'].includes(k)).length, all = ALBUM.fish.length + ALBUM.sea.length + ALBUM.bug.length + ALBUM.fossil.length + ALBUM.shell.length + ALBUM.gem.length + ALBUM.mush.length;
       const where = { river: '🏞️ Fluss', sea: '🌊 Meer', pond: '🪷 Teich' };
       const info = { ...Object.fromEntries(FISH.map(f => [f[0], `${where[f[6]]} ${(f[5] || []).map(x => SEASONS[x][1]).join('') || ''}${f[9] ? '· 🪱 Köderdose' : ''}`])), ...Object.fromEntries(SHELLS.map(f => [f[0], '🏖️ Strand'])), ...Object.fromEntries(SEA.map(f => [f[0], f[5] ? '🤿 Tauchen · 🔦 Taucherlampe' : '🤿 Tauchen'])),
-        ...Object.fromEntries(BUGS.map(b => [b[0], b[5] === 'tropic' ? '🏝️ Tropeninsel' : b[5] === 'moor' ? '🪷 Seerosenmoor' : b[4].map(x => SEASONS[x][1]).join('') + (b[5] === 'night' ? ' 🌙' : b[5] === 'day' ? ' ☀️' : '') + (b[9] ? ' · 🍯 Lockstoff' : '')])),
+        ...Object.fromEntries(BUGS.map(b => [b[0], b[5] === 'tropic' ? '🏝️ Tropeninsel' : b[5] === 'moor' ? '🪷 Seerosenmoor' : b[4].map(x => SEASONS[x][1]).join('') + (b[5] === 'night' ? ' 🌙' : b[5] === 'day' ? ' ☀️' : '') + (b[9] === 'lure' ? ' · 🍯 Lockstoff' : b[9] === 'danger' ? ' · ⚠️ jagt euch nachts' : '')])),
         ...Object.fromEntries(FOSSILS.map(f => [f[0], 'Ausgraben'])), ...Object.fromEntries(ALBUM.gem.map(k => [k, k === 'diamant' ? '⛏️ Felsen mit der Spitzhacke' : k === 'goldnugget' ? 'Felsen & Höhle' : ['mondstein', 'topas', 'smaragd', 'regenbogenkristall'].includes(k) ? '🏮 Höhlen-Tiefen' : '💎 Kristallhöhle'])), ...Object.fromEntries(ALBUM.mush.map(k => [k, '🌲 Kiefernwald'])) };
       const sec = (t, ids) => `<h3>${t}</h3><div class="album">${ids.map(id => s.album[id]
         ? `<div class="got" title="${ITEMS[id].name}"><span>${itemIcon(id)}</span><small>${ITEMS[id].name}</small><i>${s.album[id]}×</i></div>`
@@ -377,8 +384,8 @@ const PANELS = {
     }
     return h;
   },
-  emotes() {
-    return `<div class="emogrid">${EMOTE_LIST.map(([e, l]) => `<button data-ui="emote" data-e="${e}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>`;
+  emotes(s) {
+    return `<div class="emogrid">${EMOTE_LIST.filter(([e]) => E34.knowsEmote(s, e)).map(([e, l]) => `<button data-ui="emote" data-e="${e}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>`;
   },
   together(s, g) {
     const p = g.players[g.together];
@@ -440,8 +447,8 @@ const PANELS = {
   },
   museum(s) {
     const n = Object.keys(s.museum || {}).length;
-    let h = `<div class="note">Hier stellt ihr eure Fische 🐟, Meerestiere 🤿, Insekten 🦋, Fossilien 🦴 und Edelsteine 💎 aus – jedes Stück einmal. Ausgestellt: <b>${n}/${MUSEUM_ALL.length}</b></div><div class="bar"><i style="width:${n / MUSEUM_ALL.length * 100}%"></i></div>`;
-    const can = MUSEUM_ALL.filter(id => !s.museum?.[id] && s.inv[id] > 0);
+    let h = `<div class="note">Hier stellt ihr eure Fische 🐟, Meerestiere 🤿, Insekten 🦋, Fossilien 🦴, Edelsteine 💎 und Kunst 🖼️ aus – jedes Stück einmal. Ausgestellt: <b>${n}/${MUSEUM_ALL.length}</b></div><div class="bar"><i style="width:${n / MUSEUM_ALL.length * 100}%"></i></div>`;
+    const can = [...MUSEUM_ALL.filter(id => !s.museum?.[id]), ...MUSEUM.art.map(id => id + '_f')].filter(id => s.inv[id] > 0); // auch Fälschungen lassen sich vorzeigen – das Museum merkt es
     if (can.length) {
       h += '<h3>🎁 Kann ausgestellt werden</h3>';
       for (const id of can) h += row(itemIcon(id), ITEMS[id].name, `${s.inv[id]}× in der Tasche · Wert ${money(price(s, id))}`, btn('Ausstellen', { t: 'donate', id }, 'pink'));
@@ -449,7 +456,9 @@ const PANELS = {
     const sec = (t, ids) => `<h3>${t} <span class="lv">${ids.filter(id => s.museum?.[id]).length}/${ids.length}</span></h3><div class="album">${ids.map(id => s.museum?.[id]
       ? `<div class="got" title="${ITEMS[id].name}"><span>${itemIcon(id)}</span><small>${ITEMS[id].name}</small></div>`
       : `<div><span>❔</span><small>???</small></div>`).join('')}</div>`;
-    return h + sec('🐟 Aquarium', MUSEUM.fish) + sec('🤿 Meeresbecken', MUSEUM.sea) + sec('🦋 Insektenhaus', MUSEUM.bug) + sec('🦴 Fossilienhalle', MUSEUM.fossil) + sec('💎 Edelsteinhalle', MUSEUM.gem);
+    return h + sec('🐟 Aquarium', MUSEUM.fish) + sec('🤿 Meeresbecken', MUSEUM.sea) + sec('🦋 Insektenhaus', MUSEUM.bug) + sec('🦴 Fossilienhalle', MUSEUM.fossil.filter(id => !id.startsWith('fx_')))
+      + Object.entries(SKELETONS).map(([id, [name, icon]]) => sec(`${icon} ${name}${s.u34?.skel?.[id] ? ' ✅' : ''}`, skelParts(id))).join('')
+      + sec('💎 Edelsteinhalle', MUSEUM.gem) + sec('🖼️ Kunstflügel', MUSEUM.art);
   },
   craft: (s, g) => recipes(s, 'craft'),
   cook: (s, g) => cookContest(s, g) + recipes(s, 'cook'),
@@ -759,10 +768,10 @@ const PANELS = {
       <button class="big pink" data-ui="leave"><span class="i">🏠</span><span>Zurück zum Hauptmenü<small>Die Insel wird gespeichert</small></span></button>`;
   },
 };
-Object.assign(PANELS, PANELS_W, PANELS_V, PANELS_6, PANELS_7, PANELS_8, PANELS_9, PANELS_10, PANELS_11, PANELS_13, PANELS_14, PANELS_15, PANELS_16, PANELS_17, PANELS_19, PANELS_20, PANELS_21, PANELS_22, PANELS_24, PANELS_28); // Inselleben 4–7 (ui-extra.js … ui-extra4.js)
+Object.assign(PANELS, PANELS_W, PANELS_V, PANELS_6, PANELS_7, PANELS_8, PANELS_9, PANELS_10, PANELS_11, PANELS_13, PANELS_14, PANELS_15, PANELS_16, PANELS_17, PANELS_19, PANELS_20, PANELS_21, PANELS_22, PANELS_24, PANELS_28, PANELS_34); // Inselleben 4–7 (ui-extra.js … ui-extra4.js)
 Object.assign(TITLES, TITLES_W, TITLES_V, TITLES_6, TITLES_7, TITLES_8, TITLES_9, TITLES_10, TITLES_11, TITLES_13);
 Object.assign(TABS, TABS_13, TABS_14, TABS_15, TABS_16, TABS_17, TABS_19);
-Object.assign(TITLES, TITLES_14, TITLES_15, TITLES_16, TITLES_17, TITLES_19, TITLES_20, TITLES_21, TITLES_22, TITLES_24, TITLES_28);
+Object.assign(TITLES, TITLES_14, TITLES_15, TITLES_16, TITLES_17, TITLES_19, TITLES_20, TITLES_21, TITLES_22, TITLES_24, TITLES_28, TITLES_34);
 for (const [k, list] of Object.entries(KIND_14)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_15)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_16)) for (const n of list) PANEL_KIND[n] = k;
@@ -773,6 +782,7 @@ for (const [k, list] of Object.entries(KIND_21)) for (const n of list) PANEL_KIN
 for (const [k, list] of Object.entries(KIND_22)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_24)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_28)) for (const n of list) PANEL_KIND[n] = k;
+for (const [k, list] of Object.entries(KIND_34)) for (const n of list) PANEL_KIND[n] = k;
 Object.assign(TABS, TABS_W);
 PANELS.heute20 = (s, g) => PANELS_20.heute20(s, g, null, waitingHtml(s, g)); // 🎪 Heute sammelt, was wartet
 
@@ -1025,7 +1035,7 @@ export class Panels {
     const now = performance.now(); // höchstens 5× pro Sekunde prüfen (sig = null erzwingt sofort)
     if (this.sig && now - (this.checked || 0) < 200) return;
     this.checked = now;
-    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s), g.phoneDir] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open), sig28(s, g, this.open)]);
+    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s), g.phoneDir] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open), sig28(s, g, this.open), sig34(s, g, this.open)]);
     if (sig === this.sig) return;
     // Während man schreibt (Brief, Tagebuch), nicht neu zeichnen – sonst wäre der Text weg
     if (this.sig && this.open === this.sigOpen && [...$('pbody').querySelectorAll('input:not([type=range]):not([type=file]), textarea')].some(i => i.value || i === document.activeElement)) return;

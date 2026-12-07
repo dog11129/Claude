@@ -18,6 +18,12 @@ export const APPLY_TEXT = {
   kruemel: 'Ich backe, ich gärtnere, ich mag Gemütlichkeit. Und ich teile meine Vorräte!',
   koko: 'Ich schlafe gern lange, aber dann bin ich der fröhlichste Nachbar der Welt.',
   pia: 'Ich liebe Bambus, Teezeremonien und ruhige Abende. Ich würde euch gern Kalligrafie zeigen.',
+  rasmus: 'Ich finde Schätze, wo andere nur Sand sehen. Eure Strände sehen vielversprechend aus!',
+  ella: 'Ich suche einen ruhigen Ort mit klarem Sternenhimmel. Und Nachbarn, die abends noch wach sind.',
+  fiete: 'Ich bin Zimmermann. Falls bei euch mal eine Brücke wackelt – ich hätte da Ideen.',
+  nele: 'Ich gärtnere für mein Leben gern. Auf eurer Insel wächst alles so schön, da möchte ich dabei sein!',
+  momo: 'Ich koche immer für sechs und bin nur eine. Ihr hättet also immer etwas zu essen.',
+  theo: 'Ich suche ein ruhiges Plätzchen. Aber nicht zu ruhig. Geschichten brauchen Zuhörer.',
 };
 export function housing(s, a, out) {
   if (a.op === 'accept') {

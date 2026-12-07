@@ -196,6 +196,17 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 34 „Inselalltag“: 171 Stücke und sechs Nachbarn (07.12.2026, Cloud)
+
+- **117 Gegenstände** (`src/items34.js`, Formen in `src/itemmodels.js`): 30 Fische (`FISH_LOOK`), 26 Insekten (Helfer `kaefer`,
+  `schwaermer`, `huepfer`), 20 Meerestiere (`stern34`, `qualle34`, `haus34`), 32 Skelett-Teile (`SKEL34`), sechs Hüte, Medizin,
+  Leiter, Sprungstab. Lauf wie zuvor mit `SUFFIX = '14'` ➜ `items14.glb`.
+- **54 Möbel** (`src/models-34.js`): 18 Nachbar-Fotos, 14 Kunstwerke je echt und gefälscht (die Fälschung weicht in einem
+  Detail ab), acht Mini-Skelette. `SUFFIX = '13'` ➜ `furniture13.glb`.
+- **Sechs Nachbarn** (Waschbär, Eule, Biber, Reh, Maus, Dachs) in `VIS` (`src/npc.js`): `node tools/dump-shapes.mjs`, dann
+  `shapes_data.py` + `shapes.py` ➜ `characters.glb`.
+- Hohe Hügel, Bergseen und Wasserfälle zeichnet `hillGeo` in `src/world-extra11.js` – ohne eigenes Modell.
+
 ## Inselleben 33 „Meisterbeute“: zehn Gegenstände (07.12.2026, Cloud)
 
 - Drei Fische (`FISH_LOOK`/`FISH_EXTRA`), zwei Falter (`BUG_MODELS`), Riesenmuschel (`SEA_MODELS`), Schwarze Perle, Diamant,

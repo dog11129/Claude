@@ -37,7 +37,7 @@ export const BOAT_PRICE = 1000;
 export function clampPos(x, z, isl) {
   const c = (v, a, b) => Math.max(a, Math.min(b, v));
   const zone = zoneOf({ x, z });
-  if (zone === 'home') return [c(x, 292, 308), c(z, -860, 520)]; // eigene Zimmer nördlich (bis zum Wohnstudio bei -850), Zimmer der Nachbarn und Zugezogenen südlich (bis 500)
+  if (zone === 'home') return [c(x, 292, 308), c(z, -860, 800)]; // eigene Zimmer nördlich (bis zum Wohnstudio bei -850), Zimmer der Nachbarn und Zugezogenen südlich (18 Zimmer, bis 760)
   if (zone === 'street') return [c(x, STREET.x - 54, STREET.x + 16), // Neue Gasse reicht nach Westen (Inselleben 21)
      c(z, STREET.z - 8, STREET.z + 8)];
   if (zone === 'fair') return [c(x, -14, 14), c(z, -600 - 10, -600 + 10)];

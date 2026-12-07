@@ -94,6 +94,18 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🏝️ Neu: Inselalltag (Inselleben 34)
+- **Nachbarn mit Eigenleben** (`src/features/persona.js`): acht Persönlichkeiten mit eigenen Sätzen, eine Floskel je Nachbar, vier Hobbys (angeln, singen, turnen, lesen – zwei Stunden am Tag an einem festen Platz, nicht bei Regen). Geschenkte Hüte (sechs neue im Krämerladen) werden getragen. Bei zehn Herzen kommt ein Foto mit der Post.
+- **Sechs neue Nachbarn**, die sich bewerben und einziehen können: Rasmus (Waschbär), Ella (Eule), Fiete (Biber), Nele (Reh), Momo (Maus), Theo (Dachs) – mit Zimmer, Wünschen und Bewerbungstext. Einziehen, Ausziehen, Bewerbungen und Zeltplatz gab es schon.
+- **Sammeln:** 30 Fische, 26 Insekten (darunter Vogelspinne und Skorpion), 20 Meerestiere und acht Skelette mit je vier Teilen dazu (jetzt 58 Fische, 74 Insekten, 30 Meerestiere, 40 Fossilien). Vollständige Skelette bringen ein Mini-Skelett und 3.000 Taler.
+- **Kunst:** Elviras Kunststand steht mittwochs und samstags (9–21 Uhr) auf dem Dorfplatz. Vier von 14 Werken (zehn Gemälde, vier Statuen), mindestens eins echt und eins gefälscht, ein Kauf am Tag für 4.980 Taler. Das Museum nimmt nur echte (neuer Kunstflügel); Fälschungen sehen ein wenig anders aus.
+- **Gefahr bei Nacht:** Vogelspinne (Frühling bis Herbst) und Skorpion (Sommer, Herbst), je 6.000 Taler, laufen ab 19:30 Uhr auf einen zu. Kescher fängt sie, sonst wacht man vor dem Haus auf. Höchstens vier Fänge am Tag. Die Tiere sieht nur, wer gejagt wird.
+- **Kranke Nachbarn:** an etwa jedem achten Tag ist jemand krank (🤒). Medizin (400 Taler) in der Tasche und ansprechen: +60 Freundschaft, +500 Taler.
+- **Pass** (Handy ➜ Pass) mit 14 Titeln; vier **Reaktionen** lernt man von Nachbarn ab drei Herzen (Verbeugen, Hampelmann, Gähnen, Jubelsprung).
+- **Insel formen:** hoher Hügel (zweite Stufe, 120 Taler) und Bergsee (Wasser auf Hügelhöhe, 90 Taler) mit Wasserfällen an den Kanten; Treppen stehen jetzt auch auf Hügeln. Leiter (4.800): überall hinauf. Sprungstab (3.600): mit Anlauf über ein Feld selbst gegrabenes Wasser.
+- **Musik je Stunde** gab es schon (`composeHour` in `src/audio.js`: eigene Melodie je Stunde, Glöckchen zur vollen Stunde) – hier nichts geändert.
+- Regeln in `src/extras34.js`, Zustand in `s.u34`; alte Spielstände bekommen nur dieses neue Feld. Gelände: `s.terra` kennt zusätzlich `'H'` und `'q'`.
+
 ### 🧰 Neu: Meisterbeute (Inselleben 33)
 - **Zubehör für die Werkzeuge** (Krämerladen ➜ Werkzeuge), sechs Teile mit je drei Stufen – gilt für alle auf der Insel:
   🪱 Köderdose (Angel), 🍯 Lockstoff (Kescher), ⛏️ Spitzhacke (Felsen), 🔪 Harzmesser (Axt), 🧺 Erntekorb (Beete und Obstbäume), 🔦 Taucherlampe (braucht den Neoprenanzug).

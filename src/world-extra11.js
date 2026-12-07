@@ -63,37 +63,50 @@ const GRASS = { spring: 0x9fdc7c, summer: 0x8fd36c, autumn: 0xcdb866, winter: 0x
 const EARTH = 0xb98d5e, EARTH_D = 0x9a7248;
 
 // ---------- Gelände ----------
+// Höhe in Stufen: Hügel und Bergsee 1, hoher Hügel 2 (Inselleben 34)
+const HT = t => (t === 'H' ? 2 : t === 'h' || t === 'q' ? 1 : 0);
 function hillGeo(T, season) {
-  const pos = [], col = [], nor = [], top = new THREE.Color(GRASS[season] || GRASS.summer), rim = top.clone().multiplyScalar(0.88), e1 = new THREE.Color(EARTH), e2 = new THREE.Color(EARTH_D), H = E.HILL_H;
+  const pos = [], col = [], nor = [], fall = [], fuv = [], top = new THREE.Color(GRASS[season] || GRASS.summer), rim = top.clone().multiplyScalar(0.88), e1 = new THREE.Color(EARTH), e2 = new THREE.Color(EARTH_D), H = E.HILL_H;
+  const lake = new THREE.Color(season === 'winter' ? 0xdff0fb : 0x6fc3ee);
   const quad = (pts, n, cols) => { for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(...pts[i]); col.push(cols[i].r, cols[i].g, cols[i].b); nor.push(...n); } };
-  const hill = (x, z) => T[x + ',' + z] === 'h';
-  // Seitenwand von a nach b (Kachelrand), n zeigt nach außen; oben ein dunklerer Grasrand
-  const side = (a, b, n) => {
-    quad([[a[0], H, a[1]], [a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], H, b[1]]], n, [e1, e2, e2, e1]);
+  const ht = (x, z) => HT(T[x + ',' + z]);
+  // Seitenwand von a nach b (Kachelrand) von y1 hinab bis y0, n zeigt nach außen; oben ein dunklerer Grasrand
+  const side = (a, b, n, y1, y0) => {
+    quad([[a[0], y1, a[1]], [a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]], n, [e1, e2, e2, e1]);
     const o = [n[0] * 0.012, n[2] * 0.012];
-    quad([[a[0] + o[0], H, a[1] + o[1]], [a[0] + o[0], H - 0.1, a[1] + o[1]], [b[0] + o[0], H - 0.1, b[1] + o[1]], [b[0] + o[0], H, b[1] + o[1]]], n, [rim, rim, rim, rim]);
+    quad([[a[0] + o[0], y1, a[1] + o[1]], [a[0] + o[0], y1 - 0.1, a[1] + o[1]], [b[0] + o[0], y1 - 0.1, b[1] + o[1]], [b[0] + o[0], y1, b[1] + o[1]]], n, [rim, rim, rim, rim]);
+  };
+  // Wasserfall: wo ein Bergsee an tieferes Gelände grenzt, fällt das Wasser über die Kante
+  const water = (a, b, n, y1, y0) => {
+    const o = [n[0] * 0.03, n[2] * 0.03], P = [[a[0] + o[0], y1, a[1] + o[1]], [a[0] + o[0], y0 + 0.02, a[1] + o[1]], [b[0] + o[0], y0 + 0.02, b[1] + o[1]], [b[0] + o[0], y1, b[1] + o[1]]], U = [[0, 1], [0, 0], [1, 0], [1, 1]];
+    for (const i of [0, 1, 2, 0, 2, 3]) { fall.push(...P[i]); fuv.push(U[i][0], U[i][1] * (y1 - y0) / H); }
   };
   for (const k of Object.keys(T)) {
-    if (T[k] !== 'h') continue;
-    const [x, z] = k.split(',').map(Number), x0 = x - 0.5, x1 = x + 0.5, z0 = z - 0.5, z1 = z + 0.5;
-    quad([[x0, H, z1], [x1, H, z1], [x1, H, z0], [x0, H, z0]], [0, 1, 0], [top, top, top, top]);
-    if (!hill(x, z + 1)) side([x0, z1], [x1, z1], [0, 0, 1]);
-    if (!hill(x, z - 1)) side([x1, z0], [x0, z0], [0, 0, -1]);
-    if (!hill(x + 1, z)) side([x1, z1], [x1, z0], [1, 0, 0]);
-    if (!hill(x - 1, z)) side([x0, z0], [x0, z1], [-1, 0, 0]);
+    const h = HT(T[k]);
+    if (!h) continue;
+    const [x, z] = k.split(',').map(Number), x0 = x - 0.5, x1 = x + 0.5, z0 = z - 0.5, z1 = z + 0.5, q = T[k] === 'q', y = h * H - (q ? 0.05 : 0), c = q ? lake : top;
+    quad([[x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]], [0, 1, 0], [c, c, c, c]);
+    for (const [dx, dz, a, b, n] of [[0, 1, [x0, z1], [x1, z1], [0, 0, 1]], [0, -1, [x1, z0], [x0, z0], [0, 0, -1]], [1, 0, [x1, z1], [x1, z0], [1, 0, 0]], [-1, 0, [x0, z0], [x0, z1], [-1, 0, 0]]]) {
+      const nh = ht(x + dx, z + dz);
+      if (nh >= h) continue;
+      side(a, b, n, h * H, nh * H);
+      if (q) water(a, b, n, y, nh * H);
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  if (fall.length) { g.userData.fall = new THREE.BufferGeometry(); g.userData.fall.setAttribute('position', new THREE.Float32BufferAttribute(fall, 3)); g.userData.fall.setAttribute('uv', new THREE.Float32BufferAttribute(fuv, 2)); }
   return g;
 }
 const h2 = (x, z) => { let h = Math.imul(x * 374761393 + z * 668265263, 1274126177); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 function syncTerra(w, s) {
   const T = s.terra || {};
   let hsh = 0, cnt = 0; // billige Prüfsumme statt JSON – das läuft jeden Frame
-  for (const k in T) { cnt++; for (let i = 0; i < k.length; i++) hsh = (hsh * 31 + k.charCodeAt(i)) | 0; hsh = (hsh * 31 + (T[k] === 'w' ? 7 : 13) + (s.obj[k] ? 3 : 0)) | 0; }
+  for (const k in T) { cnt++; for (let i = 0; i < k.length; i++) hsh = (hsh * 31 + k.charCodeAt(i)) | 0; hsh = (hsh * 31 + T[k].charCodeAt(0) + (s.obj[k] ? 3 : 0)) | 0; }
   const sig = cnt + '|' + hsh + '|' + w.season;
+  if (w.terraFall) w.terraFall.material.map.offset.y = (w.time * 0.7) % 1; // der Wasserfall fließt
   if (w.terraSig === sig) return;
   w.terraSig = sig;
   if (!w.terraWater) {
@@ -115,8 +128,15 @@ function syncTerra(w, s) {
     if (r < 0.3 && w.season !== 'winter' && !s.obj[k]) { const px = x + (h2(z, x) - 0.5) * 0.4, pz = z + (h2(x + 7, z) - 0.5) * 0.4; pads.push(M.cyl(0.17, 0.17, 0.012, 0x4fa156, px, 0.035, pz, 9)); if (r < 0.12) pads.push(M.ball(0.06, 0xffb7c8, px, 0.07, pz, 1, 0.7, 1, 7), M.ball(0.025, 0xffe066, px, 0.1, pz)); }
   }
   w.terraWater.count = n; w.terraWater.instanceMatrix.needsUpdate = true; w.terraWater.geometry.attributes.aEdge.needsUpdate = true;
-  for (const key of ['terraHill', 'terraPads']) if (w[key]) { w.scene.remove(w[key]); w[key].traverse?.(o => o.geometry?.dispose?.()); w[key] = null; }
-  if (Object.values(T).includes('h')) { w.terraHill = new THREE.Mesh(hillGeo(T, w.season), M.MAT); w.terraHill.castShadow = w.terraHill.receiveShadow = true; w.scene.add(w.terraHill); }
+  for (const key of ['terraHill', 'terraPads', 'terraFall']) if (w[key]) { w.scene.remove(w[key]); w[key].traverse?.(o => o.geometry?.dispose?.()); w[key] = null; }
+  if (Object.values(T).some(v => HT(v))) {
+    const g = hillGeo(T, w.season);
+    w.terraHill = new THREE.Mesh(g, M.MAT); w.terraHill.castShadow = w.terraHill.receiveShadow = true; w.scene.add(w.terraHill);
+    if (g.userData.fall) { // Wasserfälle: eigene Fläche mit laufender Streifen-Textur
+      w.fallTex ||= (() => { const m = w.detailTex((c, r) => { c.fillStyle = '#8fd4f4'; c.fillRect(0, 0, 128, 128); for (let i = 0; i < 46; i++) { c.fillStyle = `rgba(255,255,255,${0.25 + r() * 0.5})`; c.fillRect(r() * 128, r() * 128, 2 + r() * 5, 14 + r() * 40); } }, [1, 1]); m.wrapS = m.wrapT = THREE.RepeatWrapping; return m; })();
+      w.terraFall = new THREE.Mesh(g.userData.fall, new THREE.MeshBasicMaterial({ map: w.fallTex, transparent: true, opacity: 0.9 })); w.scene.add(w.terraFall);
+    }
+  }
   if (pads.length) { w.terraPads = mesh(pads); w.scene.add(w.terraPads); }
 }
 

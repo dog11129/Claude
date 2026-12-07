@@ -58,11 +58,27 @@ const FISH_LOOK = {
   stichling: [0x7aa8a0, 0xff6a5a, 0x6a9890, 'fish', 0x3a6a8a], saibling: [0x6a8a7a, 0xff9a6a, 0xff7a4a, 'fish', 0xf2e6c8], wels: [0x5a5a4a, 0xd8d2b8, 0x4a4a3a, 'long', 0x3a3a2e],
   rotfeder: [0xc8c8a0, 0xf6f2dc, 0xe8402a, 'fish', 0xa8a880], schleie: [0x6a7a3a, 0xd8c878, 0x5a6a2e, 'deep', 0x8a9a4a], hering: [0x8ab0c8, 0xf4f8fa, 0x6a90a8, 'long', 0xc8dce8],
   scholle: [0xa8845a, 0xf2ead8, 0x8a6a44, 'flat'], dorsch: [0x8a8a5a, 0xf0ecd8, 0x7a7a4a, 'fish', 0x5a5a3a],
+  // Inselleben 34: 30 weitere Fische
+  elritze: [0x9aa88a, 0xe8ecd8, 0x7a8a6a, 'fish'], groppe: [0x8a7a5a, 0xd8cdb0, 0x6a5a3e, 'deep', 0x5a4a32], aesche: [0x8a9ab0, 0xe8eef2, 0xb86a8a, 'fish', 0x6a7a90],
+  zander: [0x7a8a5a, 0xe8ead0, 0x5a6a42, 'long', 0x4a5a36], aal: [0x4a5a4a, 0xd8d8b8, 0x3a4a3a, 'long'], barbe: [0xa8925a, 0xf0e6c8, 0xd87a4a, 'fish'],
+  regenbogenforelle: [0x8ab0a0, 0xf2ecf0, 0xe07a9a, 'fish', 0xe86a8a], stoer: [0x6a7078, 0xd8dce0, 0x5a6068, 'long', 0x4a5058], huchen: [0xb07a6a, 0xf0e0d8, 0x8a5a4a, 'long', 0x7a4a3a],
+  karausche: [0xc8a04a, 0xf0e0a8, 0xa8803a, 'deep'], moderlieschen: [0xb8c8d0, 0xf2f6f8, 0x98a8b0, 'fish'], sonnenbarsch: [0x6aa8c8, 0xffc85a, 0xe8823a, 'deep', 0x3a7898],
+  bitterling: [0xa8b8c8, 0xf0c8d8, 0xd87a9a, 'deep'], schlammpeitzger: [0x8a6a3a, 0xe8d090, 0x6a4a2a, 'long', 0x4a3420], spiegelkarpfen: [0xa88a4a, 0xf0deb0, 0x8a6a3a, 'deep', 0xd8c078],
+  graskarpfen: [0x8aa07a, 0xe8f0d8, 0x6a8060, 'fish'], schleierschwanz: [0xff9a4a, 0xfff0e0, 0xffc890, 'gold'],
+  sardine: [0x7a9ac8, 0xe8f0f8, 0x5a7aa8, 'fish'], wolfsbarsch: [0x8a98a8, 0xf0f4f6, 0x6a7888, 'fish'], seezunge: [0x9a8460, 0xf0e8d0, 0x7a6444, 'flat'],
+  knurrhahn: [0xd8604a, 0xf8e0d0, 0x5a8ad8, 'deep', 0xb84030], hornhecht: [0x5a9a8a, 0xe8f4f0, 0x3a7a6a, 'long'], papageifisch: [0x3ac8b8, 0xffd86a, 0xff7ab0, 'deep', 0x2a98d8],
+  clownfisch: [0xff8a2a, 0xffffff, 0x2a2a2a, 'deep'], doktorfisch: [0x3a7ae8, 0xffe04a, 0x2a2a4a, 'deep', 0x1a2a6a], muraene: [0x8a8a3a, 0xe0d890, 0x6a6a2a, 'long', 0x4a4a1a],
+  zackenbarsch: [0x8a5a4a, 0xe8d0c0, 0x6a3a2a, 'deep', 0x5a2a1a], hammerhai: [0x8a98a8, 0xf0f4f6, 0x6a7888, 'shark'], mantarochen: [0x3a4a5a, 0xf0f4f8, 0x2a3a4a, 'flat'],
+  seeteufel: [0x7a5a4a, 0xd8c0a8, 0x5a3a2a, 'round', 0x5a3a2a],
   // Inselleben 33: Legenden (nur mit der Köderdose)
   koenigslachs: [0xe07a6a, 0xf8ece2, 0xb8443a, 'long', 0xffd23f], kaiserkoi: [0xfff6ee, 0xfffaf4, 0xff7a2a, 'gold', 0xe8402a], quastenflosser: [0x3a5a8a, 0x8fb0d8, 0x2a4a7a, 'deep', 0xe8eef4],
 };
 // Besonderheiten einzelner Fische (Schwert, Segel, hohe Flossen)
 const FISH_EXTRA = {
+  hammerhai: (L, H, ty) => [box(0.09, 0.07, 0.4, 0x8a98a8, L * 0.92, ty + H * 0.2, 0)], // Hammerkopf
+  clownfisch: (L, H, ty) => [0.12, -0.1].map(x => ell(0.2, 0xffffff, x, ty + H * 0.5, 0, 0.14, 1.3, 0.62)), // weiße Bänder
+  seeteufel: (L, H, ty) => [cyl(0.008, 0.008, 0.24, 0x5a3a2a, 0.12, ty + H + 0.1, 0, 4, 0, 0, -0.5), ball(0.04, 0xfff0a0, 0.19, ty + H + 0.2, 0)], // Leuchtangel
+
   koenigslachs: (L, H, ty) => [-0.07, 0, 0.07].map((dx, i) => cone(0.03, i === 1 ? 0.1 : 0.07, 0xffd23f, L * 0.45 + dx, ty + H + 0.03, 0, 5)), // Krönchen
   kaiserkoi: (L, H, ty) => [ell(0.11, 0xe8402a, 0.12, ty + H * 0.45, 0, 1.2, 0.6, 1.5), ell(0.09, 0xff7a2a, -0.14, ty + H * 0.4, 0, 1.2, 0.6, 1.5), ell(0.05, 0x2a2222, -0.02, ty + H * 0.62, 0.02, 1.2, 0.5, 1.4)], // bunte Flecken
   quastenflosser: (L, H, ty) => [[0.12, -1], [-0.1, -1], [-0.16, 1]].map(([x, s]) => ell(0.07, 0x2a4a7a, x, ty + s * (H + 0.03), 0.02, 0.7, 1.3, 0.5, 0, 0, 0.5)), // fleischige Quastenflossen
@@ -111,7 +127,26 @@ function lobster(c) {
   p.push(...eye(0.22, 0.24, 0.05, 0.025), cyl(0.006, 0.006, 0.4, c, 0.4, 0.3, 0.04, 4, 0, 0, -1.1));
   return p;
 }
+// Inselleben 34: Bausteine für weitere Meerestiere
+const stern34 = (c, c2, arms = 5, len = 1) => Array.from({ length: arms }, (_, i) => { const a = i / arms * PI * 2 + PI / 2; return ell(0.17 * len, c, Math.cos(a) * 0.16 * len, 0.06, Math.sin(a) * 0.16 * len, 1, 0.3, arms > 6 ? 0.25 : 0.42, 0, -a); }).concat([ball(0.1, c2, 0, 0.07, 0, 1, 0.4, 1)]);
+const qualle34 = (c, c2) => [ell(0.22, c, 0, 0.45, 0, 1, 0.75, 1, 0, 0, 0, 14), ell(0.18, c2, 0, 0.36, 0, 1, 0.25, 1), ...Array.from({ length: 7 }, (_, i) => { const a = i / 7 * PI * 2; return cyl(0.012, 0.006, 0.32, c2, Math.cos(a) * 0.12, 0.18, Math.sin(a) * 0.12, 4, 0, 0, Math.sin(i) * 0.2); })];
+const haus34 = (c, c2) => [...Array.from({ length: 5 }, (_, i) => ball(0.16 - i * 0.028, i % 2 ? c2 : c, -0.1 + i * 0.07, 0.16 + i * 0.045, 0, 1, 0.85, 1)), cone(0.05, 0.1, c2, 0.24, 0.4, 0, 6, 0, 0, -0.6)];
 const SEA_MODELS = {
+  miesmuschel: () => [ell(0.2, 0x2a3a5a, 0, 0.08, 0, 1.4, 0.4, 0.8), ell(0.19, 0x3a4a6a, 0, 0.15, -0.03, 1.35, 0.35, 0.75, -0.3), ell(0.12, 0xf0a86a, 0, 0.1, 0.04, 1.2, 0.25, 0.6)],
+  venusmuschel: () => [ell(0.24, 0xf0c8a8, 0, 0.06, 0, 1.1, 0.3, 1), ...Array.from({ length: 7 }, (_, i) => { const a = (i - 3) * 0.3; return ell(0.03, 0xe89a7a, Math.sin(a) * 0.16, 0.11, -0.05 + Math.cos(a) * 0.14, 0.6, 0.5, 3.2, 0, a); }), box(0.2, 0.05, 0.06, 0xe8b898, 0, 0.06, -0.24)],
+  wellhornschnecke: () => haus34(0xe8d8b8, 0xc8a878), schwimmkrabbe: () => crab(0x6a8a4a, 0x8aa85a), taschenkrebs: () => crab(0xb8603a, 0xd8804a), languste: () => lobster(0xd8783a),
+  porzellankrebs: () => crab(0xf0e0d0, 0xe8b8a0),
+  seespinne: () => [ball(0.14, 0xd8703a, 0, 0.2, 0, 1, 0.8, 1), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * PI * 2; return cyl(0.014, 0.008, 0.4, 0xc8602a, Math.cos(a) * 0.24, 0.12, Math.sin(a) * 0.24, 4, Math.sin(a) * 1.0, 0, -Math.cos(a) * 1.0); }), ...eye(0.1, 0.28, 0.05, 0.025), ...eye(0.1, 0.28, -0.05, 0.025)],
+  kammstern: () => stern34(0xe8a86a, 0xf0c090), sonnenstern: () => stern34(0xe8502a, 0xffa04a, 10), federstern: () => stern34(0x8a5a7a, 0xb07a9a, 9, 1.4),
+  feuerqualle: () => qualle34(0xe85a4a, 0xffb0a0), kompassqualle: () => qualle34(0xf0d8a8, 0xb8703a),
+  seepocken: () => Array.from({ length: 6 }, (_, i) => { const a = i * 1.1, r = i % 3 ? 0.12 : 0.04; return cyl(0.03, 0.07, 0.09, 0xd8d4c8, Math.cos(a) * r, 0.06, Math.sin(a) * r, 7); }).concat([ell(0.24, 0x8a8a82, 0, 0.02, 0, 1.1, 0.2, 1)]),
+  seescheide: () => [ell(0.1, 0xa8d8e8, -0.07, 0.2, 0, 0.9, 1.8, 0.9), ell(0.085, 0xc8e8f4, 0.09, 0.17, 0.02, 0.9, 1.7, 0.9), ...[[-0.07, 0.39], [0.09, 0.33]].map(([x, y]) => torus(0.04, 0.012, 0x6aa8c8, x, y, 0, PI / 2))],
+  federwurm: () => [cyl(0.04, 0.05, 0.26, 0xb89a7a, 0, 0.13, 0, 8), ...Array.from({ length: 12 }, (_, i) => { const a = i / 12 * PI * 2; return ell(0.02, i % 2 ? 0xff7a5a : 0xffc0a0, Math.cos(a) * 0.1, 0.36, Math.sin(a) * 0.1, 1, 0.6, 4, 0, -a, 0.6); })],
+  fadenschnecke: () => [ell(0.1, 0xfafafa, 0, 0.1, 0, 2.2, 0.8, 1), ...[-0.14, 0, 0.14].map(x => ball(0.035, 0xff8a2a, x, 0.19, 0)), ...[-1, 1].map(s => cyl(0.012, 0.008, 0.1, 0xff8a2a, 0.2, 0.2, s * 0.04, 4)), ...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * PI * 2; return ell(0.014, 0xffb060, -0.2 + Math.cos(a) * 0.04, 0.2, Math.sin(a) * 0.04, 1, 3, 1); })],
+  sepia: () => [ell(0.16, 0xc8a078, 0, 0.26, 0, 1.7, 0.7, 1), ell(0.17, 0xe0c098, 0, 0.26, 0, 1.75, 0.12, 1.25), ...Array.from({ length: 6 }, (_, i) => cyl(0.02, 0.008, 0.2, 0xb88a60, 0.32, 0.22 + (i - 2.5) * 0.02, (i % 2 - 0.5) * 0.08, 5, 0, 0, -PI / 2 + (i - 2.5) * 0.1)), ...eye(0.2, 0.3, 0.12, 0.04), ...eye(0.2, 0.3, -0.12, 0.04)],
+  seepferdchen: () => [ell(0.08, 0xf0b84a, 0, 0.3, 0, 1, 1.6, 0.9), ball(0.08, 0xf0b84a, 0.04, 0.5, 0), cyl(0.025, 0.015, 0.14, 0xf0b84a, 0.14, 0.48, 0, 6, 0, 0, -PI / 2), ...Array.from({ length: 5 }, (_, i) => ball(0.05 - i * 0.007, 0xe8a03a, -0.02 - Math.sin(i * 0.8) * 0.06, 0.16 - i * 0.03, 0)), fin([[-0.07, 0.36], [-0.2, 0.42], [-0.18, 0.24]], 0xffd88a, 0, 0.02), ...eye(0.08, 0.52, 0.06, 0.025), ...eye(0.08, 0.52, -0.06, 0.025)],
+  perlboot: () => [...Array.from({ length: 6 }, (_, i) => { const a = i * 0.7; return ball(0.19 - i * 0.022, i % 2 ? 0xfaf0e0 : 0xd8703a, -Math.cos(a) * 0.06, 0.26 + Math.sin(a) * 0.06, 0, 1, 1, 0.55); }), ...Array.from({ length: 7 }, (_, i) => cyl(0.014, 0.006, 0.18, 0xf0d8c0, 0.2, 0.16 + (i - 3) * 0.015, (i % 2 - 0.5) * 0.07, 4, 0, 0, -PI / 2 + (i - 3) * 0.08)), ...eye(0.14, 0.22, 0.1, 0.03)],
+
   // Inselleben 33: Riesenmuschel (nur mit der Taucherlampe) – zwei gewellte Schalen, dazwischen der blaue Mantel
   riesenmuschel: () => [ell(0.32, 0xe8dcc8, 0, 0.1, 0, 1.2, 0.36, 1), ell(0.3, 0xf2e8d8, 0, 0.27, -0.1, 1.15, 0.3, 0.95, -0.55), ell(0.22, 0x5a7ae8, 0, 0.17, 0.05, 1.15, 0.28, 0.8), ...[-0.24, -0.12, 0, 0.12, 0.24].map(x => ball(0.045, 0x8fd4ff, x, 0.2, 0.2 - Math.abs(x) * 0.25)), ...[-0.2, -0.07, 0.07, 0.2].map(x => ell(0.05, 0xd8c8b0, x, 0.1, 0.26 - Math.abs(x) * 0.3, 0.6, 1, 1.2))],
 
@@ -151,7 +186,32 @@ function beetle(shell, body, spots, horn) {
   p.push(...eye(0.3, 0.16, 0.06, 0.018), ...eye(0.3, 0.16, -0.06, 0.018));
   return p;
 }
+// Inselleben 34: Bausteine für weitere Insekten
+// Käfer: ovaler Panzer mit Naht; horn 1 = Nashorn, 2 = lange Fühler
+const kaefer = (c, c2, horn = 0, L = 1) => [ell(0.16, c, 0, 0.14, 0, 1.3 * L, 0.7, 1), ell(0.09, c2, 0.2 * L, 0.13, 0, 1, 0.75, 1.1), box(0.36 * L, 0.012, 0.012, c2, -0.02, 0.255, 0),
+  ...[-1, 1].flatMap(s => [-0.1, 0.02, 0.14].map(x => cyl(0.012, 0.008, 0.18, 0x2a2222, x * L, 0.07, s * 0.16, 4, s * 0.9))),
+  ...(horn === 1 ? [cone(0.03, 0.18, c2, 0.3 * L, 0.24, 0, 6, 0, 0, -0.9)] : horn === 2 ? [-1, 1].map(s => cyl(0.006, 0.004, 0.5, 0x2a2222, 0.36 * L, 0.26, s * 0.12, 4, s * 0.5, 0, -1.0)) : []),
+  ...eye(0.26 * L, 0.17, 0.06, 0.02), ...eye(0.26 * L, 0.17, -0.06, 0.02)];
+const schwaermer = (top, bottom, spot) => [...butterfly(top, bottom, spot, 0.9), ell(0.05, 0x5a4a3a, 0, 0.26, 0, 1, 2.4, 1)]; // Falter mit dickem Leib
+const huepfer = (c, c2) => [ell(0.07, c, 0, 0.16, 0, 3, 1, 1), ball(0.07, c, 0.22, 0.2, 0), ...[-1, 1].flatMap(s => [cyl(0.02, 0.012, 0.3, c2, -0.1, 0.2, s * 0.09, 5, 0, 0, 0.9), cyl(0.008, 0.008, 0.26, c2, -0.2, 0.1, s * 0.1, 4, 0, 0, -0.7), cyl(0.006, 0.004, 0.3, c2, 0.3, 0.3, s * 0.04, 4, 0, 0, -0.9)]), ...eye(0.26, 0.23, 0.05, 0.02), ...eye(0.26, 0.23, -0.05, 0.02)];
 const BUG_MODELS = {
+  aurorafalter: () => butterfly(0xffffff, 0xf4f4ea, 0xff8a2a, 0.9), distelfalter: () => butterfly(0xe8904a, 0xd8a070, 0x2a2222), kaisermantel: () => butterfly(0xf08a2a, 0xe8a04a, 0x3a2a1a, 1.15),
+  apollofalter: () => butterfly(0xfafaf2, 0xf2f2e8, 0xe8402a, 1.15), schachbrettfalter: () => butterfly(0xf4f4f0, 0xe8e8e0, 0x2a2a2a), c_falter: () => butterfly(0xe07a2a, 0xc86a2a, 0x4a2a1a, 0.95),
+  landkaertchen: () => butterfly(0x4a2a1a, 0x5a3a2a, 0xf0a04a, 0.85), segelfalter: () => butterfly(0xfff6c8, 0xfff0b0, 0x2a2a2a, 1.25),
+  hummel: () => [ell(0.13, 0x2a2222, 0, 0.2, 0, 1.3, 1, 1), ell(0.135, 0xffc83a, 0.02, 0.2, 0, 0.5, 1, 1), ell(0.1, 0xfafafa, -0.14, 0.2, 0, 0.6, 0.9, 0.9), ball(0.07, 0x2a2222, 0.2, 0.21, 0), ...[-1, 1].map(s => ell(0.11, 0xe8f4ff, -0.02, 0.34, s * 0.1, 1.2, 0.25, 0.6, 0, 0, s * 0.5)), ...eye(0.24, 0.23, 0.04, 0.02), ...eye(0.24, 0.23, -0.04, 0.02)],
+  heidelibelle: () => dragonfly(0xd8402a, 0xfff0e8, 0x8a2a1a), heupferd: () => huepfer(0x6ab84a, 0x4a9838), feldgrille: () => huepfer(0x3a2a22, 0x2a1a14),
+  gottesanbeterin: () => [...huepfer(0x8ac85a, 0x6aa84a), ...[-1, 1].map(s => cyl(0.018, 0.012, 0.22, 0x8ac85a, 0.26, 0.3, s * 0.07, 5, 0, 0, -0.4))],
+  streifenwanze: () => [...kaefer(0xd8302a, 0x2a2222, 0, 0.8), ...[-0.08, 0, 0.08].map(z => box(0.3, 0.014, 0.025, 0x2a2222, -0.02, 0.252, z))],
+  mistkaefer: () => kaefer(0x2a2a3a, 0x1a1a2a), nashornkaefer: () => kaefer(0x5a3a2a, 0x3a2418, 1, 1.15), alpenbock: () => kaefer(0x8ab0d8, 0x2a2a3a, 2), prachtkaefer: () => kaefer(0x2ac88a, 0xd8a03a, 0, 0.9),
+  zikade: () => [...kaefer(0x5a6a4a, 0x3a4a32, 0, 0.9), ...[-1, 1].map(s => ell(0.14, 0xe8f4f0, -0.08, 0.2, s * 0.1, 1.6, 0.2, 0.6, 0, s * 0.3))],
+  wasserlaeufer: () => [ell(0.05, 0x4a4a42, 0, 0.14, 0, 3, 0.8, 0.9), ...[-1, 1].flatMap(s => [-0.12, 0.12].map(x => cyl(0.006, 0.006, 0.4, 0x3a3a32, x, 0.1, s * 0.2, 4, s * 1.2)))],
+  ohrwurm: () => [ell(0.06, 0x8a4a2a, 0, 0.1, 0, 3.2, 0.8, 1), ball(0.055, 0x6a3418, 0.2, 0.11, 0), ...[-1, 1].map(s => cyl(0.01, 0.004, 0.14, 0x4a2410, -0.26, 0.1, s * 0.04, 4, 0, s * 0.4, PI / 2))],
+  taubenschwaenzchen: () => schwaermer(0x8a6a4a, 0xe8903a, 0xfafafa), nachtpfauenauge: () => schwaermer(0x9a8a7a, 0x8a7a6a, 0x2a2a4a),
+  totenkopfschwaermer: () => [...schwaermer(0x4a3a2a, 0xd8a83a, 0x2a2222), ball(0.035, 0xf0e8c8, 0, 0.33, 0.05)],
+  vogelspinne: () => [ell(0.15, 0x3a2a22, -0.1, 0.16, 0, 1.1, 0.9, 1), ball(0.1, 0x4a342a, 0.1, 0.15, 0), ...[-1, 1].flatMap(s => [-0.5, -0.15, 0.2, 0.55].map(a => cyl(0.022, 0.012, 0.36, 0x2a1c16, 0.06 + a * 0.12, 0.13, s * 0.2, 5, s * 1.1, a * 0.6))), ...eye(0.18, 0.2, 0.04, 0.02), ...eye(0.18, 0.2, -0.04, 0.02)],
+  skorpion: () => [ell(0.1, 0x8a5a2a, 0, 0.1, 0, 1.8, 0.7, 1), ...Array.from({ length: 5 }, (_, i) => ball(0.045 - i * 0.004, 0x9a6a32, -0.2 - i * 0.05, 0.12 + i * i * 0.022, 0)), cone(0.03, 0.09, 0x4a2a12, -0.4, 0.5, 0, 5, 0, 0, 1.2),
+    ...[-1, 1].flatMap(s => [cyl(0.02, 0.014, 0.2, 0x8a5a2a, 0.22, 0.1, s * 0.1, 5, s * 0.5, 0, -PI / 2 + 0.4), ell(0.06, 0x9a6a32, 0.36, 0.1, s * 0.16, 1.3, 0.6, 0.8), ...[-0.08, 0.02, 0.1].map(x => cyl(0.01, 0.008, 0.16, 0x6a4420, x, 0.06, s * 0.14, 4, s * 0.9))])],
+
   // Inselleben 33: Legenden (nur mit dem Lockstoff)
   regenbogenfalter: () => [...butterfly(0xff6a8a, 0x6ab8ff, 0xffe066, 1.3), ...[-1, 1].flatMap(s => [ball(0.035, 0x8fe07a, s * 0.3, 0.42, 0.07, 1, 1, 0.3), ball(0.03, 0xc9a8ff, s * 0.14, 0.2, 0.06, 1, 1, 0.3), ball(0.03, 0xffa64a, s * 0.1, 0.44, 0.07, 1, 1, 0.3)])],
   mondspinner: () => [...butterfly(0xc8f0c0, 0xb0e8b0, 0xfff0a0, 1.3), ...[-1, 1].map(s => ell(0.03, 0xb0e8b0, s * 0.13, 0.03, 0.03, 1, 3.2, 0.25, 0, 0, s * 0.18))], // lange Schwänzchen
@@ -202,7 +262,32 @@ const BUG_MODELS = {
 
 // ---------- Fossilien, Fundstücke, Muscheln ----------
 const STONE = 0xd8cbb4, STONED = 0xb4a68e;
+// Inselleben 34: Skelett-Teile (Schnauze nach +x). Jedes Urzeit-Tier hat Schädel, Rumpf, Schwanz (oder Flügel, Stoßzähne) und Beine.
+const BONE = 0xe8dcc0, BONE_D = 0xc8b898, TOOTH = 0xfaf6ea;
+const wirbel = (n, x0, dx, y, r0, dr = 0, dy = 0) => Array.from({ length: n }, (_, i) => ball(Math.max(0.02, r0 - i * dr), i % 2 ? BONE_D : BONE, x0 + i * dx, y + i * dy, 0));
+const KOPF34 = {
+  trex: () => [ell(0.16, BONE, 0, 0.26, 0, 1.2, 1, 0.9), box(0.3, 0.1, 0.18, BONE, 0.24, 0.24, 0), box(0.26, 0.05, 0.16, BONE_D, 0.22, 0.13, 0), ...Array.from({ length: 6 }, (_, i) => cone(0.015, 0.05, TOOTH, 0.12 + i * 0.045, 0.17, 0.07 * (i % 2 ? 1 : -1), 4, PI))],
+  trice: () => [ell(0.15, BONE, 0, 0.22, 0, 1.3, 0.9, 0.9), ell(0.24, BONE_D, -0.2, 0.3, 0, 0.35, 1, 1.1), ...[-1, 1].map(s => cone(0.035, 0.26, TOOTH, 0.08, 0.42, s * 0.09, 6, 0, 0, -0.5)), cone(0.03, 0.12, TOOTH, 0.26, 0.3, 0, 6, 0, 0, -0.4), cone(0.05, 0.1, BONE, 0.3, 0.16, 0, 6, 0, 0, -PI / 2)],
+  stego: () => [ell(0.1, BONE, 0, 0.2, 0, 1.9, 0.8, 0.8), box(0.16, 0.04, 0.1, BONE_D, 0.14, 0.13, 0)],
+  brachio: () => [ell(0.1, BONE, 0, 0.2, 0, 1.4, 0.9, 0.8), ell(0.07, BONE, -0.04, 0.32, 0, 1, 1, 0.8), box(0.14, 0.04, 0.1, BONE_D, 0.1, 0.12, 0)],
+  ptera: () => [ell(0.08, BONE, 0, 0.24, 0, 1.2, 1, 0.8), cone(0.045, 0.4, BONE, 0.26, 0.22, 0, 6, 0, 0, -PI / 2), cone(0.04, 0.3, BONE_D, -0.2, 0.34, 0, 6, 0, 0, PI / 2 - 0.3)],
+  plesio: () => [ell(0.09, BONE, 0, 0.18, 0, 1.6, 0.7, 1), ...Array.from({ length: 5 }, (_, i) => cone(0.012, 0.05, TOOTH, 0.04 + i * 0.03, 0.12, 0.05 * (i % 2 ? 1 : -1), 4, PI))],
+  mammut: () => [ell(0.17, BONE, 0, 0.3, 0, 0.9, 1.1, 0.9), box(0.1, 0.16, 0.12, BONE_D, 0.1, 0.16, 0)],
+  saebel: () => [ell(0.13, BONE, 0, 0.26, 0, 1.2, 0.9, 0.9), box(0.14, 0.06, 0.12, BONE, 0.14, 0.2, 0), ...[-1, 1].map(s => cone(0.02, 0.2, TOOTH, 0.18, 0.08, s * 0.05, 5, PI))],
+};
+const rumpf34 = (L = 1, H = 1) => [...wirbel(7, -0.24 * L, 0.08 * L, 0.34 * H, 0.04), ...Array.from({ length: 5 }, (_, i) => torus(0.13 * H - Math.abs(i - 2) * 0.012, 0.014, i % 2 ? BONE_D : BONE, -0.16 * L + i * 0.08 * L, 0.22 * H, 0, 0, PI / 2))];
+const SCHWANZ34 = {
+  stego: () => [...wirbel(8, -0.28, 0.075, 0.1, 0.05, 0.004), ...[-0.18, 0, 0.16].map(x => cone(0.07, 0.16, BONE_D, x, 0.2, 0, 4)), ...[-1, 1].map(s => cone(0.02, 0.16, TOOTH, 0.3, 0.14, s * 0.06, 5, 0, 0, -0.9))],
+  ptera: () => [cyl(0.02, 0.016, 0.34, BONE, -0.14, 0.24, 0, 6, 0, 0, 0.9), cyl(0.016, 0.01, 0.4, BONE, 0.14, 0.26, 0, 6, 0, 0, -1.1), ...[0, 1, 2].map(i => cyl(0.008, 0.006, 0.3, BONE_D, i * 0.08, 0.14, 0, 4, 0, 0, -0.5 - i * 0.2))],
+  mammut: () => [-1, 1].flatMap(s => Array.from({ length: 6 }, (_, i) => ball(0.05 - i * 0.005, TOOTH, -0.2 + i * 0.09, 0.08 + i * i * 0.012, s * (0.1 + i * 0.012)))),
+};
+const bein34 = flosse => (flosse ? [-1, 1].flatMap(s => [ell(0.16, BONE, 0, 0.06, s * 0.14, 1.5, 0.25, 0.55, 0, s * 0.3), ...[0, 1, 2].map(i => ball(0.03, BONE_D, 0.22 + i * 0.03, 0.06, s * (0.1 + i * 0.05)))])
+  : [-1, 1].flatMap(s => [cyl(0.04, 0.03, 0.26, BONE, -0.02, 0.33, s * 0.12, 6, 0, 0, 0.25), ball(0.05, BONE_D, -0.06, 0.46, s * 0.12), cyl(0.03, 0.025, 0.22, BONE, 0.03, 0.12, s * 0.12, 6, 0, 0, -0.2), ...[-1, 0, 1].map(t => cone(0.018, 0.09, BONE_D, 0.1, 0.02, s * 0.12 + t * 0.035, 4, 0, 0, -PI / 2))]));
+const SKEL34 = Object.fromEntries(Object.keys(KOPF34).flatMap(id => [
+  [`fx_${id}_kopf`, KOPF34[id]], [`fx_${id}_rumpf`, () => rumpf34(id === 'brachio' ? 1.25 : id === 'ptera' ? 0.75 : 1, id === 'brachio' || id === 'mammut' ? 1.2 : id === 'ptera' ? 0.8 : 1)],
+  [`fx_${id}_schwanz`, SCHWANZ34[id] || (() => wirbel(9, -0.3, 0.075, 0.1, 0.055, 0.005, 0.012))], [`fx_${id}_bein`, () => bein34(id === 'plesio')]]));
 const FOSSIL_MODELS = {
+  ...SKEL34,
   ammonit: () => [cyl(0.24, 0.24, 0.12, STONE, 0, 0.24, 0, 20, PI / 2), ...Array.from({ length: 4 }, (_, i) => torus(0.2 - i * 0.05, 0.02, STONED, 0, 0.24, 0.06 + i * 0.002, 0, 0, i)), ...Array.from({ length: 10 }, (_, i) => { const a = i / 10 * PI * 2; return box(0.008, 0.06, 0.02, STONED, Math.cos(a) * 0.17, 0.24 + Math.sin(a) * 0.17, 0.065, 0, 0, a); })],
   knochen: () => [cyl(0.05, 0.05, 0.5, 0xf4eedc, 0, 0.1, 0, 10, 0, 0, PI / 2), ...[-1, 1].flatMap(s => [ball(0.07, 0xf4eedc, s * 0.26, 0.1, 0.05), ball(0.07, 0xf4eedc, s * 0.26, 0.1, -0.05)])],
   zahn: () => [cone(0.12, 0.42, 0xf4eedc, 0, 0.25, 0, 12, 0, 0, -0.25), ell(0.12, 0xe0d4b8, 0.04, 0.05, 0, 1, 0.35, 1)],
@@ -361,6 +446,17 @@ const dragonfly = (body, wing, eyeC) => [ell(0.026, body, -0.16, 0.26, 0, 7.5, 1
 const hybrid = (c, blush, pear, leaf = 0x6ab83a) => [ell(0.16, c, 0, 0.16, 0, 1, 0.92, 1), ...(pear ? [ell(0.1, c, 0, 0.3, 0, 1, 1.1, 1)] : []), ell(0.12, blush, 0.06, 0.17, 0.09, 1, 0.8, 0.5),
   cyl(0.01, 0.014, 0.1, 0x6a4a2a, 0, pear ? 0.44 : 0.34, 0, 5), ell(0.05, leaf, 0.05, pear ? 0.45 : 0.35, 0, 1.4, 0.3, 0.7, 0, 0, -0.4), ball(0.025, 0xffffff, -0.06, pear ? 0.34 : 0.24, 0.1)];
 const NEW_MODELS = {
+  // Inselleben 34: Kopfschmuck (Ursprung = Unterkante, sitzt so auf dem Kopf der Nachbarn), Medizin, Leiter, Sprungstab
+  strohhut: () => [cyl(0.34, 0.36, 0.03, 0xe8c878, 0, 0.02, 0, 16), cyl(0.16, 0.2, 0.16, 0xe8c878, 0, 0.11, 0, 14), cyl(0.205, 0.205, 0.04, 0xd85a6a, 0, 0.06, 0, 14)],
+  bommelmuetze: () => [cyl(0.21, 0.22, 0.08, 0xfafafa, 0, 0.04, 0, 14), ball(0.2, 0xd84a5a, 0, 0.1, 0, 1, 1.1, 1), ball(0.07, 0xfafafa, 0, 0.34, 0)],
+  blumenkranz: () => [torus(0.2, 0.03, 0x6ab84a, 0, 0.04, 0, PI / 2), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * PI * 2; return ball(0.055, [0xff7aa8, 0xffd23f, 0xfafafa, 0xc9a8ff][i % 4], Math.cos(a) * 0.2, 0.07, Math.sin(a) * 0.2); })],
+  zylinder: () => [cyl(0.3, 0.3, 0.025, 0x2a2a32, 0, 0.012, 0, 16), cyl(0.18, 0.17, 0.3, 0x2a2a32, 0, 0.17, 0, 14), cyl(0.185, 0.185, 0.05, 0xb83a4a, 0, 0.05, 0, 14)],
+  schleife: () => [ball(0.05, 0xe85a8a, 0, 0.09, 0), ell(0.11, 0xff7aa8, 0.13, 0.11, 0, 1, 0.7, 0.4, 0, 0, 0.3), ell(0.11, 0xff7aa8, -0.13, 0.11, 0, 1, 0.7, 0.4, 0, 0, -0.3), ell(0.05, 0xff7aa8, 0.06, 0.0, 0, 0.6, 1.4, 0.4, 0, 0, 0.4), ell(0.05, 0xff7aa8, -0.06, 0.0, 0, 0.6, 1.4, 0.4, 0, 0, -0.4)],
+  kochmuetze: () => [cyl(0.17, 0.17, 0.14, 0xfafafa, 0, 0.07, 0, 14), ball(0.2, 0xfafafa, 0, 0.24, 0, 1.1, 0.7, 1.1), ...[0, 1, 2, 3].map(i => ball(0.1, 0xf2f2f2, Math.cos(i * 1.57) * 0.12, 0.28, Math.sin(i * 1.57) * 0.12))],
+  medizin: () => [cyl(0.1, 0.1, 0.2, 0xf4f4f0, 0, 0.1, 0, 12), cyl(0.06, 0.06, 0.06, 0xd84a4a, 0, 0.23, 0, 10), box(0.12, 0.03, 0.01, 0xd84a4a, 0, 0.11, 0.1), box(0.03, 0.12, 0.01, 0xd84a4a, 0, 0.11, 0.1)],
+  leiter: () => [...[-1, 1].map(s => box(0.04, 0.7, 0.04, 0xc99260, s * 0.14, 0.35, 0)), ...[0.12, 0.27, 0.42, 0.57].map(y => box(0.28, 0.03, 0.03, 0xa87848, 0, y, 0))],
+  sprungstab: () => [cyl(0.02, 0.02, 0.8, 0xe8d090, 0, 0.4, 0, 6, 0, 0, 0.5), cyl(0.026, 0.026, 0.12, 0xd84a4a, -0.12, 0.22, 0, 6, 0, 0, 0.5)],
+
   // Inselleben 33 „Meisterbeute“
   schwarzeperle: () => [ell(0.24, 0xc8d4e0, 0, 0.05, 0, 1.15, 0.25, 1), ell(0.22, 0xdce6f0, 0, 0.18, -0.12, 1.1, 0.22, 0.9, -1.0), ball(0.085, 0x2e2a40, 0, 0.125, 0.04), ball(0.025, 0xc8c8ff, 0.03, 0.165, 0.085)],
   diamant: () => [[cyl(0.2, 0.11, 0.1, 0x6cc4ff, 0, 0.26, 0, 8), cone(0.11, 0.2, 0x3f9be8, 0, 0.11, 0, 8, PI), cyl(0.12, 0.2, 0.07, 0x9adcff, 0, 0.345, 0, 8), cyl(0.1, 0.1, 0.01, 0xc8ecff, 0, 0.385, 0, 8), ball(0.03, 0xffffff, 0.06, 0.39, 0.06)], []],

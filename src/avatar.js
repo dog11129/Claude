@@ -694,6 +694,11 @@ export function makeAvatar(look) {
       case '💫': t.ry = T * 7; t.aLz = 2.3; t.aRz = 0.9; t.aLx = 0; t.y += Math.abs(Math.sin(T * 7)) * 0.04; eye = 0.6; break;
       case '💞': t.aLx = t.aRx = -2.75; t.aLz = t.aRz = -0.55 + Math.sin(T * 4) * 0.05; t.hx = -0.12; t.y += Math.abs(Math.sin(T * 3)) * 0.02; eye = 0.55; break;
       case '🤗': t.aLx = t.aRx = -1.3; t.aLz = t.aRz = -0.55; t.tx = 0.1; t.hz = 0.18 + Math.sin(T * 2) * 0.06; t.rz = Math.sin(T * 2) * 0.06; eye = 0.25; break;
+      // Inselleben 34: Reaktionen, die man von Nachbarn lernt
+      case '🙇': { const k = Math.abs(Math.sin(T * 2.2)); t.tx = 0.75 * k; t.hx = 0.25 * k; t.aLz = t.aRz = 0.15; eye = 0.3; break; }
+      case '🤸': { const k = Math.abs(Math.sin(T * 5)); t.y += k * 0.14; t.aLx = t.aRx = 0; t.aLz = t.aRz = 0.3 + k * 2.3; t.lLz = t.lRz = k * 0.45; eye = 0.6; break; } // Hampelmann
+      case '🥱': t.hx = -0.3; t.aRx = -2.1; t.aRz = -0.6; t.aLz = 1.9 + Math.sin(T * 2) * 0.15; t.aLx = 0; t.tx = -0.08; eye = 0.12; break;
+      case '🙌': t.y += Math.max(0, Math.sin(T * 5)) * 0.3; t.aLx = t.aRx = 0; t.aLz = t.aRz = 2.9; t.hx = -0.2; eye = 0.6; break;
       case '🫂': t.aLx = -1.1; t.aRx = -0.9; t.aLz = t.aRz = -0.6; t.tx = 0.12; t.hz = 0.32; t.rz = 0.06 + Math.sin(T * 1.5) * 0.03; eye = 0.15; break;
     }
 

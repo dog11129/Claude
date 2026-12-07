@@ -22,6 +22,13 @@ export const NWISH = {
   kruemel: [{ t: 'Ein Regal oder etwas für die Küche! Ich muss doch meine Vorräte hamstern.', cat: 'kueche', n: 1 }, { t: 'Zwei Pflanzen zum Verstecken spielen, bitte!', cat: 'pflanzen', n: 2 }, { t: 'Und noch mehr Krimskrams: sechs Sachen von euch!', total: 6 }],
   koko: [{ t: 'Drei Pflanzen … dann fühle ich mich wie im Wald.', cat: 'pflanzen', n: 3 }, { t: 'Etwas zum Hinsetzen und Dösen wäre himmlisch.', cat: 'sitzen', n: 1 }, { t: 'Sechs Sachen von euch, und ich ziehe nie wieder aus.', total: 6 }],
   pia: [{ t: 'Zwei Bilder oder Wandschmuck – meine Wände sind so kahl!', cat: 'wand', n: 2 }, { t: 'Ein Tischchen für meinen Tee, das wäre lieb.', cat: 'tische', n: 1 }, { t: 'Und zum Schluss: sechs Sachen von euch, dann ist es mein Traumzimmer!', total: 6 }],
+  // Inselleben 34
+  rasmus: [{ t: 'Eine Truhe oder Kiste für meine Fundstücke – die stapeln sich schon!', keys: ['kiste', 'seekiste', 'kapitaenstruhe', 'piratentruhe'], n: 1 }, { t: 'Zwei Dekosachen zum Bestaunen.', cat: 'deko', n: 2 }, { t: 'Sechs Sachen von euch, und mein Schatzzimmer ist komplett!', total: 6 }],
+  ella: [{ t: 'Zwei Lampen zum Lesen, bitte. Ich bin nachts wach.', cat: 'licht', n: 2 }, { t: 'Etwas für die Wand – eine Sternkarte wäre himmlisch.', cat: 'wand', n: 1 }, { t: 'Sechs Sachen von euch, dann ist es hier wie in einer Bibliothek.', total: 6 }],
+  fiete: [{ t: 'Einen ordentlichen Tisch. Aus Holz, versteht sich.', cat: 'tische', n: 1 }, { t: 'Was zum Sitzen. Nach der Arbeit will man die Füße hochlegen.', cat: 'sitzen', n: 1 }, { t: 'Sechs Sachen von euch – dann sag ich auch nichts mehr gegen eure Brücken.', total: 6 }],
+  nele: [{ t: 'Drei Pflanzen! Man kann nie genug Grün haben.', cat: 'pflanzen', n: 3 }, { t: 'Einen Teppich für meine Hufe, das wäre lieb.', cat: 'teppiche', n: 1 }, { t: 'Sechs Sachen von euch, dann blüht hier alles.', total: 6 }],
+  momo: [{ t: 'Etwas für die Küche! Wo soll ich sonst die ganzen Vorräte lassen?', cat: 'kueche', n: 1 }, { t: 'Einen Tisch für Gäste. Es soll ja jeder satt werden.', cat: 'tische', n: 1 }, { t: 'Sechs Sachen von euch, und ich koche für die ganze Insel!', total: 6 }],
+  theo: [{ t: 'Einen Sessel. Einen richtigen. Kein neumodischer Kram.', cat: 'sitzen', n: 1 }, { t: 'Zwei Lampen, es wird früh dunkel.', cat: 'licht', n: 2 }, { t: 'Sechs Sachen von euch … hmpf. Das wäre schon schön.', total: 6 }],
 };
 export function roomStuff(s, id) {
   const R = S.roomOf(s, id), all = [...Object.entries(R.items), ...Object.entries(R.rugs), ...Object.entries(R.walls)];

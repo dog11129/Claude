@@ -44,6 +44,7 @@ import { initFun10, uiX, onRes14, sitSpot, tick14 } from './client/fun10.js';
 import { initFun11, uiY, onRes15, tick15 } from './client/fun11.js';
 import { initFun12, doLittle, tick31, poseAct } from './client/fun12.js';
 import { initFun13, startGame32, openTpl32, close32 } from './client/fun13.js';
+import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
 import { nhomeState, doorNote, nhomeNews } from './extras12.js';
@@ -104,6 +105,7 @@ initFun8({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => to
 initFun9({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), interrupt: () => interrupt() });
 initFun10({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close() });
 initFun11({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close(), showPanel: k => panels.show(k), panelOpen: () => panels.open });
+initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
 initFun5({ get G() { return G; }, world, touch, get panels() { return panels; }, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), travel: w => travel(w), interrupt: () => interrupt(), listPhotos: async () => [...await photos.list(isleKey(), 'photo'), ...await photos.list(isleKey(), 'moment')] });
@@ -1952,8 +1954,8 @@ function renderBuild() {
   if (b.mode === 'house') h = `<div class="bnote">🏠 <b>Haus umziehen:</b> Tippe auf einen freien Platz – dort erscheint euer Haus als Vorschau (mit Briefkasten). Ein Umzug kostet ${S.HOUSE_MOVE_PRICE.toLocaleString("de-DE")} Taler aus der Inselkasse, drinnen bleibt alles, wie es ist.</div>`;
   else if (b.mode === 'paint') h = `<div class="bnote">🖌️ ${G.s.inv.farbpinsel > 0 || studio ? 'Tippe auf ein Möbelstück – jedes Antippen gibt ihm die nächste Farbe (8 Farben, die letzte ist wieder natur).' : 'Dafür braucht ihr einen <b>Farbpinsel</b> aus dem Krämerladen 🛒.'}</div>`;
   else if (b.mode === 'remove') h = `<div class="bnote">✋ <b>Aufheben:</b> Tippe auf etwas, um es einzupacken – so oft du willst. Nochmal „✋ Aufheben“ drücken zum Aufstellen. ${b.inside ? 'Möbel kommen in deine Tasche.' : 'Deko kommt in deine Tasche, Inselprojekte auch – so kannst du sie woanders neu aufstellen. Baustellen geben die Spenden zurück.'}</div>`;
-  else if (b.mode === 'terra') h = [['w', '💧', `Wasser · ${E14.TERRA_COST.w} Taler`], ['h', '⛰️', `Hügel · ${E14.TERRA_COST.h} Taler`], ['none', '🧹', 'Einebnen']].map(([k, ic, l]) => `<button data-terra="${k}" class="${(b.terra || 'w') === k ? 'on' : ''}"><span class="iic emo">${ic}</span><small>${l}</small></button>`).join('')
-    + '<div class="bnote">💧 Wasser-Kacheln nebeneinander werden zum Teich oder Bach – darüber passen Stege (Deko). ⛰️ Auf Hügel kommt man nur über eine Treppe (Deko, drehen!).</div>';
+  else if (b.mode === 'terra') h = [['w', '💧', `Wasser · ${E14.TERRA_COST.w} Taler`], ['h', '⛰️', `Hügel · ${E14.TERRA_COST.h} Taler`], ['H', '🏔️', `Hoher Hügel · ${E14.TERRA_COST.H} Taler`], ['q', '🏞️', `Bergsee · ${E14.TERRA_COST.q} Taler`], ['none', '🧹', 'Einebnen']].map(([k, ic, l]) => `<button data-terra="${k}" class="${(b.terra || 'w') === k ? 'on' : ''}"><span class="iic emo">${ic}</span><small>${l}</small></button>`).join('')
+    + '<div class="bnote">💧 Wasser-Kacheln nebeneinander werden zum Teich oder Bach – darüber passen Stege (Deko). ⛰️ Auf Hügel kommt man nur über eine Treppe (Deko, drehen!) – für den hohen Hügel stellt ihr eine zweite Treppe auf den Hügel davor. 🏞️ Am Rand eines Bergsees fällt das Wasser als Wasserfall herab.</div>';
   else if (b.mode === 'pave') h = Object.entries(PAVE).map(([k, p]) => `<button data-path="${k}" class="${b.path === k ? 'on' : ''}"><span class="iic emo" style="color:${p.col ? '#' + p.col.toString(16).padStart(6, '0') : ''}">${p.icon}</span><small>${p.name}</small></button>`).join('') + `<button data-path="none" class="${b.path === 'none' ? 'on' : ''}"><span class="iic emo">🧹</span><small>Weg entfernen</small></button>`;
   else if (!list.length) h = `<div class="bnote">${b.q ? `Nichts gefunden für „${esc(b.q)}“.` : studio ? (b.cat === 'passend' ? 'Erst im Handy ➜ Wohnstudio einen Auftrag annehmen – dann stehen hier die passenden Möbel.' : 'Hier gibt es (noch) nichts – höhere Level bringen mehr Möbel.') : b.inside ? 'Keine Möbel in deiner Tasche. Kauft welche im Krämerladen 🛒 oder baut sie an der Werkbank 🔨. Auf ein aufgestelltes Möbelstück tippen hebt es auf.' : b.cat === 'projekte' ? 'Wählt im 🏛️ Rathaus ein Projekt – dann liegt hier der Bauplatz-Pflock. Abgebaute Projekte landen auch hier.' : 'Hier ist gerade nichts in deiner Tasche. Deko gibt es im Krämerladen 🛒 und an der Werkbank 🔨.'}</div>`;
   else h = list.slice(0, studio ? 160 : list.length).map(id => `<button data-item="${id}" class="${b.item === id ? 'on' : ''}" title="${esc(ITEMS[id].name)}">${itemIcon(id)}<small>${esc(ITEMS[id].name)}</small>${studio ? '' : `<span class="n">${G.s.inv[id]}</span>`}</button>`).join('') + (studio && more > 0 ? `<div class="bnote">… und ${more} weitere – einfach oben suchen 🔍</div>` : '');
@@ -2175,6 +2177,7 @@ function execute(r, fresh) {
     if (!fresh || performance.now() < (G.netCool || 0)) return;
     G.netCool = performance.now() + 900;
     animate('net');
+    if (netSwing34(r.net.x, r.net.z)) return; // Vogelspinne oder Skorpion erwischt (Inselleben 34)
     if (r.tropic) { // Tropeninsel: überall flattert etwas
       if (Math.random() < 0.5) send({ t: 'tbug' }); else { toast('🦋 Daneben! Auf der Tropeninsel flattert es überall – nochmal!'); play('fail'); }
       return;
@@ -2892,13 +2895,14 @@ function gameFrame(dt, now) {
     const swim = (s.inv.neopren || 0) > 0 && !S.inside(me);
     me.run = !me.sw && (keys.has('shift') || Math.hypot(joy.x, joy.y) > 0.92);
     const sp = SPEED[walkLevel(s, settings)] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1) * (1 + E27.lvB(s, 'walk') / 100);
-    const free = (x, z) => E14.terraPass(s, me.x, me.z, x, z) && ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, z + b, swim)); // auf Hügel nur über Treppen
+    const free = (x, z) => E14.terraPass(s, me.x, me.z, x, z, s.inv.leiter > 0) && ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, z + b, swim)); // auf Hügel nur über Treppen
     const stuck = !free(me.x, me.z);
     if (!iceMove(me, wx * sp, wz * sp, free)) { // auf dem Eis rutscht man (client/fun2.js)
       if (stuck || free(me.x + wx * sp, me.z)) me.x += wx * sp;
       if (stuck || free(me.x, me.z + wz * sp)) me.z += wz * sp;
     }
     me.ry = Math.atan2(wx, wz);
+    vaultTry34(me, wx, wz, dt); // Sprungstab: mit Anlauf über ein Feld eigenes Wasser (Inselleben 34)
     if (G.fishing) stopFishing();
     if (S.inside(me)) { const R = S.roomOf(s, S.roomIdAt(me.z)); if (me.z - R.z0 > R.size[1] / 2 + 0.25) execute({ exit: true, room: R.id }, true); } // durch die Tür hinaus
     if (zoneOf(me) === 'street' && me.z - STREET.z > STREET.d + 0.5) travel('island'); // durchs Tor zurück
@@ -2957,6 +2961,7 @@ function gameFrame(dt, now) {
   tick14(dt);
   tick15(dt);
   tick31(dt);
+  tick34(dt);
   updateRide(dt);
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)

@@ -38,6 +38,7 @@ import * as E27 from './extras27.js';
 import * as E28 from './extras28.js';
 import * as E32 from './extras32.js';
 import * as E33 from './extras33.js';
+import * as E34 from './extras34.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
@@ -371,7 +372,7 @@ export const boxCap = s => [s.home, ...Object.values(s.xrooms || {})].reduce((t,
 export function canPlace(s, x, z) {
   const k = key(x, z);
   return grass(x, z) && !gateAt(x, z) && !buildingAt(x, z) && !s.tiles[k] && !s.obj[k] && !resAt(s, k) && !s.digs?.includes(k) && !s.weeds?.[k] && !s.shells?.[k] && !s.ground?.[k] && !s.capsules?.some(c => c.k === k && !c.opened)
-    && !(s.terra && s.terra[k] === 'w') && !s.snowmen?.[k] && !s.snowpiles?.includes(k); // eigenes Wasser, Schneemänner (Inselleben 14)
+    && !(s.terra && 'wq'.includes(s.terra[k])) && !s.snowmen?.[k] && !s.snowpiles?.includes(k); // eigenes Wasser, Schneemänner (Inselleben 14)
 }
 // Darf genau dieses Stück hierhin? (Brücken nur aufs eigene Wasser, auf Hügel nur Deko)
 export const canPlaceItem = (s, item, x, z) => (PLACE[item]?.bridge ? E14.placeOk14(s, item, x, z) : canPlace(s, x, z) && E14.placeOk14(s, item, x, z));
@@ -387,7 +388,8 @@ export const ROOM_IDS = [...NPC_IDS, ...VISITOR_IDS]; // erst die sechs Nachbarn
 export const nroomZ = id => NROOM_Z0 + ROOM_IDS.indexOf(id) * NROOM_DZ;
 export const roomIdAt = z => (z < -30 ? V.xroomAt(z) : z < NROOM_Z0 - NROOM_DZ / 2 ? null : ROOM_IDS[Math.round((z - NROOM_Z0) / NROOM_DZ)] || null);
 const NROOM_STYLE = { mira: ['rosa', 'dielen'], bruno: ['holz', 'dunkel'], pippa: ['karo', 'fliesen'], lio: ['bluemchen', 'parkett'], kalle: ['mint', 'moos'], wanda: ['sterne', 'stein'],
-  flocke: ['wolken', 'teppich'], pingo: ['mint', 'fliesen'], olli: ['karo', 'dielen'], kruemel: ['vanille', 'parkett'], koko: ['bluemchen', 'moos'], pia: ['pfingstrosen', 'rosadielen'] };
+  flocke: ['wolken', 'teppich'], pingo: ['mint', 'fliesen'], olli: ['karo', 'dielen'], kruemel: ['vanille', 'parkett'], koko: ['bluemchen', 'moos'], pia: ['pfingstrosen', 'rosadielen'],
+  rasmus: ['karo', 'dielen'], ella: ['sterne', 'dunkel'], fiete: ['holz', 'parkett'], nele: ['bluemchen', 'moos'], momo: ['vanille', 'fliesen'], theo: ['holz', 'dunkel'] };
 export const nroomBlank = id => ({ wall: NROOM_STYLE[id]?.[0] || 'vanille', floor: NROOM_STYLE[id]?.[1] || 'dielen', items: { '-2,-1': { k: 'einzelbett', r: 0 } }, rugs: {}, walls: {}, w: 0 });
 const blankRooms = {};
 // Ein Zimmer: eigenes Haus (id = null) oder das Zimmer eines Nachbarn
@@ -1346,6 +1348,7 @@ const ACTIONS = {
     return false;
   },
   donate(s, a, out) {
+    if (E34.isFake(a.id) && s.inv[a.id] > 0) { out.msg = E34.fakeMsg(a.id); out.snd = 'fail'; return false; } // Fälschungen nimmt das Museum nicht
     if (!MUSEUM_ALL.includes(a.id)) return false;
     if (s.museum[a.id]) { out.msg = 'Das haben wir schon im Museum!'; return false; }
     if (!takeInv(s, a.id, 1)) return false;
@@ -1356,6 +1359,7 @@ const ACTIONS = {
     addXp(s, 8, out);
     out.msg = `🏛️ ${ITEMS[a.id].icon} ${ITEMS[a.id].name} wird jetzt im Museum ausgestellt! (${n}/${MUSEUM_ALL.length})`;
     out.snd = 'level';
+    E34.onDonate(s, a.id, out); // vollständiges Skelett?
     return true;
   },
   pave(s, a, out) {
@@ -1438,6 +1442,7 @@ const ACTIONS = {
     }
     s.met[a.id] = 1;
     questEvent(s, 'met', Object.keys(s.met).length, out);
+    E34.onTalk(s, a.id, out); // krank? Reaktion lernen? (Inselleben 34)
     const f = s.fest;
     if (f?.k === 'kuerbis' && f.day === s.day && !f.candy.includes(a.id)) {
       f.candy.push(a.id);
@@ -1508,6 +1513,7 @@ const ACTIONS = {
     addXp(s, 3, out);
     out.reaction = r;
     out.snd = r === 'dislike' ? 'fail' : 'love';
+    E34.onGift(s, a.id, a.item, out); // Kopfschmuck wird gleich aufgesetzt (Inselleben 34)
     return true;
   },
 
@@ -2034,7 +2040,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2173,7 +2179,7 @@ export function resolveBuild(s, b, x, z, pt) {
   const cp = canPlaceItem(s, b.item, x, z);
   const ok = cp && (!big || siteFree(s, x, z)) && (b.item !== 'baustelle' || PROJECTS[s.mayor.plan]);
   if (!ok && lift) return lift;
-  const why = !cp ? (p.bridge ? 'Brücken gehören aufs selbst gegrabene Wasser' : s.terra?.[k] === 'h' ? 'Auf dem Hügel steht nur Deko' : 'Hier ist kein Platz') : b.item === 'baustelle' && !PROJECTS[s.mayor.plan] ? 'Erst im Rathaus ein Projekt wählen' : 'Projekte brauchen rundherum Platz';
+  const why = !cp ? (p.bridge ? 'Brücken gehören aufs selbst gegrabene Wasser' : 'hH'.includes(s.terra?.[k]) ? 'Auf dem Hügel steht nur Deko' : 'Hier ist kein Platz') : b.item === 'baustelle' && !PROJECTS[s.mayor.plan] ? 'Erst im Rathaus ein Projekt wählen' : 'Projekte brauchen rundherum Platz';
   const fo = pt && freeDeco(b.item) ? { ox: Math.round((pt[0] - x) * 20) / 20, oz: Math.round((pt[1] - z) * 20) / 20 } : null; // Deko: genau dorthin, wo der Finger ist
   return { ...(ok ? { a: { t: 'place', x, z, item: b.item, r: (((b.r | 0) % 4) + 4) % 4, ...fo }, label: `📍 ${p.icon} ${p.name} aufstellen` } : { label: why, bad: true }), tiles: big ? [-1, 0, 1].flatMap(i => [-1, 0, 1].map(j => [x + i, z + j])) : one, ...(fo ? { at: [x + fo.ox, z + fo.oz] } : {}) };
 }
@@ -2230,7 +2236,7 @@ function resolveOff(s, me, sel, at) {
 function resolveBase(s, me, sel, at) {
   if (inside(me)) return resolveHome(s, me, sel, at);
   if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
-  const r6 = me.sw ? null : E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
+  const r6 = me.sw ? null : E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
   if (r6) return r6;
   if (me.x < -150 || Math.abs(me.z) > 150) { // abseits der Hauptinsel: erst was der Ort anbietet – ist dort nichts zu tun, die Stempelstelle (solange der Stempel fehlt)
     const r = resolveOff(s, me, sel, at), st = r?.a || r?.ui || r?.go ? null : W4.resolveStamp(s, me, at);

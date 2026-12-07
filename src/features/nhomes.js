@@ -34,6 +34,19 @@ export const NTASTE = {
     walls: ['bluemchen', 'mint', 'vanille'], floors: ['moos', 'parkett', 'dielen'], word: 'grün und verschlafen' },
   pia: { furn: ['teeservice', 'bodenkissen', 'pfingstrosenteppich', 'blumenfenster', 'bambuslampe', 'pfingstrosenvase', 'zimmerbrunnen', 'blumenampel', 'kakteenregal', 'couchtisch', 'glockenlampe', 'herzteppich'],
     walls: ['pfingstrosen', 'bluemchen', 'rosa'], floors: ['rosadielen', 'parkett', 'moos'], word: 'elegant' },
+  // Inselleben 34: sechs neue Gesichter
+  rasmus: { furn: ['kiste', 'seekiste', 'globus', 'wandregal', 'teppich_rund', 'petroleumlampe', 'couchtisch', 'bodenkissen', 'pinnwand', 'bonbonglas', 'flickenteppich', 'wanduhr'],
+    walls: ['karo', 'holz', 'vanille'], floors: ['dielen', 'parkett', 'dunkel'], word: 'voller Fundstücke' },
+  ella: { furn: ['buecherregal', 'sternbildposter', 'planetenlampe', 'schreibtisch', 'sternenteppich', 'globus', 'leselampe', 'schaukelstuhl', 'wanduhr', 'kerzen', 'nachttisch', 'teeservice'],
+    walls: ['sterne', 'wolken', 'holz'], floors: ['dunkel', 'parkett', 'stein'], word: 'gelehrt' },
+  fiete: { furn: ['wurzelregal', 'schneckenhocker', 'rundtisch', 'kiste', 'wandregal', 'petroleumlampe', 'moosteppich', 'kuckucksuhr', 'bodenkissen', 'eichelvase', 'teppich_rund', 'kommode'],
+    walls: ['holz', 'karo', 'vanille'], floors: ['parkett', 'dielen', 'dunkel'], word: 'solide gezimmert' },
+  nele: { furn: ['haengepflanze', 'blumenampel', 'gummibaum', 'pflanzenregal', 'blumenvase', 'rattansessel', 'juteteppich', 'blumenfenster', 'zimmerbrunnen', 'rattantisch', 'strelitzie', 'glockenlampe'],
+    walls: ['bluemchen', 'mint', 'vanille'], floors: ['moos', 'parkett', 'dielen'], word: 'blühend' },
+  momo: { furn: ['vorratsregal', 'honigregal', 'rundtisch', 'bodenkissen', 'flickenteppich', 'teeservice', 'bonbonglas', 'leselampe', 'wandregal', 'kiste', 'kuckucksuhr', 'teppich_rund'],
+    walls: ['vanille', 'karo', 'rosa'], floors: ['fliesen', 'parkett', 'dielen'], word: 'gut bevorratet' },
+  theo: { furn: ['schaukelstuhl', 'buecherregal', 'petroleumlampe', 'kommode', 'flickenteppich', 'wanduhr', 'kerzen', 'nachttisch', 'couchtisch', 'bild', 'teddy', 'teppich_rund'],
+    walls: ['holz', 'vanille', 'karo'], floors: ['dunkel', 'parkett', 'dielen'], word: 'altmodisch-gemütlich' },
 };
 export const NPC_CAP = { items: 6, walls: 2, rugs: 1 }; // so viel stellt ein Nachbar höchstens selbst auf
 export const ROOM_CAP = 15;                              // … und nur, solange das Zimmer nicht schon voll ist

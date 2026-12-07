@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, merge, box, cyl } from './models.js';
 import { geometryOf } from './assets.js';
+import { typeOf, hobbyOf, hobbyTime, withPhrase, HOBBIES } from './features/persona.js';
 
 export const NPCS = {
   mira: {
@@ -315,6 +316,27 @@ const VIS = {
     fur: 0xfbfbfb, face: 0xfbfbfb, belly: 0xfbfbfb, cloth: 0xff8fab, ears: 'round', earC: 0x2b2321, snout: 'muzzle', patches: true, limbs: 0x2b2321,
     bio: 'Pia malt Bilder von jeder Insel, die sie besucht. Am liebsten Sonnenuntergänge – in Schwarz-Weiß.' },
 };
+// Inselleben 34: sechs neue Gesichter für Campingplatz und Bewerbungen
+Object.assign(VIS, {
+  rasmus: { name: 'Rasmus', species: 'Waschbär', icon: '🦝', role: 'Schatzsucher', color: '#8a8a92', voice: { pitch: 480, wave: 'square', bright: 0.3, speed: 24, wob: 3 },
+    fur: 0x8a8a92, face: 0xe8e8ee, belly: 0xe8e8ee, cloth: 0xffb347, ears: 'round', snout: 'muzzle', patches: true,
+    bio: 'Rasmus findet überall Schätze – Kronkorken, Knöpfe, glatte Scherben. Für ihn ist alles ein Fundstück mit Geschichte.' },
+  ella: { name: 'Ella', species: 'Eule', icon: '🦉', role: 'Sternguckerin', color: '#a8825a', voice: { pitch: 400, wave: 'sine', speed: 34, gap: 90, wob: 1 },
+    fur: 0xa8825a, face: 0xf0e0c0, belly: 0xf0e0c0, cloth: 0x6a5acd, ears: 'tiny', snout: 'beak',
+    bio: 'Ella schläft bis mittags und kennt jeden Stern beim Vornamen. Ihre Teestunden beginnen grundsätzlich nach Sonnenuntergang.' },
+  fiete: { name: 'Fiete', species: 'Biber', icon: '🦫', role: 'Zimmermann', color: '#7a5234', voice: { pitch: 280, wave: 'triangle', speed: 36, wob: 1 },
+    fur: 0x7a5234, face: 0xd8b890, belly: 0xd8b890, cloth: 0x5aa0d8, ears: 'tiny', snout: 'muzzle', tail: 'flat', cheeks: true,
+    bio: 'Fiete baut alles selbst und findet an fremden Brücken immer etwas auszusetzen. Heimlich bessert er sie dann nachts aus.' },
+  nele: { name: 'Nele', species: 'Reh', icon: '🦌', role: 'Gärtnerin', color: '#c89060', voice: { pitch: 640, wave: 'sine', speed: 24, wob: 3 },
+    fur: 0xc89060, face: 0xf4e4c8, belly: 0xf4e4c8, cloth: 0x8fd694, ears: 'side', snout: 'nose',
+    bio: 'Nele redet mit ihren Pflanzen – und schwört, dass die Tomaten antworten. Ihr grüner Daumen ist inselweit bekannt.' },
+  momo: { name: 'Momo', species: 'Maus', icon: '🐭', role: 'Käsekennerin', color: '#c8c8d0', voice: { pitch: 760, wave: 'sine', speed: 20, wob: 4 },
+    fur: 0xc8c8d0, face: 0xf4f0f0, belly: 0xf4f0f0, cloth: 0xffd23f, ears: 'round', snout: 'muzzle', cheeks: true,
+    bio: 'Momo packt für jeden Ausflug Proviant für sechs ein – man weiß ja nie. Ihre Käseplatte ist legendär.' },
+  theo: { name: 'Theo', species: 'Dachs', icon: '🦡', role: 'Geschichtenerzähler', color: '#4a4a52', voice: { pitch: 250, wave: 'triangle', speed: 40, gap: 110, wob: 1 },
+    fur: 0x4a4a52, face: 0xf4f4f4, belly: 0xd8d8dc, cloth: 0xb85a3a, ears: 'tiny', snout: 'muzzle', patches: true,
+    bio: 'Theo brummt gern über früher – und erzählt dann doch die schönsten Geschichten am Lagerfeuer.' },
+});
 // Allgemeine Form für Besucher: rundlicher Körper, Kleidchen/Shirt, Ohren und Schnauze je nach Tierart
 function critter(v) {
   const F = v.fur, B = v.belly, C = v.cloth, L = v.limbs || F, E = v.earC || F, CD = new THREE.Color(C).offsetHSL(0, 0, -0.12).getHex();
@@ -788,6 +810,14 @@ const VTEXT = {
   koko: ['Hallo … ganz … in … Ruhe. So ist das Leben am schönsten.', 'Tee braucht Zeit. Freundschaft auch. Und Nickerchen erst recht.', 'Ich habe heute schon zwölf Stunden geschlafen. Ein produktiver Tag!'],
   pia: ['Halt still! Ich male dich gerade. … So, fertig. Du bist ein Kreis mit Hut.', 'Diese Insel hat so schöne Farben! Ich male trotzdem in Schwarz-Weiß.', 'Bambus ist mein Lieblingsessen – und mein Lieblingspinsel.'],
 };
+Object.assign(VTEXT, { // Inselleben 34
+  rasmus: ['Schau, ein Knopf mit vier Löchern! So einen hab ich noch nicht.', 'Unter jedem Stein kann ein Schatz liegen. Meistens ist es ein Käfer. Auch gut!', 'Ich wasche alles zweimal. Sogar das Wasser.'],
+  ella: ['Guten … ach, es ist ja schon Nachmittag. Verzeihung.', 'Heute Nacht steht der Große Wagen besonders schön. Schau hoch!', 'Ich lese gerade drei Bücher gleichzeitig. Ein Flügel reicht zum Umblättern.'],
+  fiete: ['Die Brücke da? Hält. Aber schön ist anders.', 'Gutes Holz erkennt man am Geruch. Und am Geschmack.', 'Ich bau gerade ein Regal. Für meine anderen Regale.'],
+  nele: ['Meine Tomaten sind heute ganz gesprächig.', 'Riechst du das? Der Lavendel freut sich über die Sonne.', 'Ich hab ein Blatt gefunden, das aussieht wie ein Herz. Für dich!'],
+  momo: ['Hast du schon gegessen? Ich hab noch drei Brote in der Tasche.', 'Ein guter Käse braucht Geduld. Ich leider auch.', 'Nimm ruhig zwei. Nein, drei. Ach, nimm die Dose mit.'],
+  theo: ['Früher, da war der Strand noch … genauso. Aber schön war er schon immer.', 'Setz dich, ich erzähl dir was. Es dauert nur eine Stunde.', 'Hmpf. Dein Besuch ist das Beste am ganzen Tag. Sag es keinem.'],
+});
 for (const [id, lines] of Object.entries(VTEXT)) {
   const g = ['Hallo, {p}! Schön, dich zu sehen.', 'Was für ein herrlicher Tag auf eurer Insel!', 'Hast du heute schon etwas Schönes entdeckt?'];
   TEXT[id] = { morning: [...lines, 'Guten Morgen, {p}!'], day: [...lines, ...g], evening: ['Guten Abend, {p}! Die Sterne hier sind wunderschön.', ...lines], night: ['Oh, du bist noch wach? Ich auch! Psst.'],
@@ -802,11 +832,13 @@ export function npcLine(id, ctx = {}) {
   const tier = hearts >= 9 ? 3 : hearts >= 6 ? 2 : hearts >= 3 ? 1 : 0;
   const wl = { storm: ['Hast du den Donner gehört?! Ich hab mich fast unter meinem Kissen versteckt!', 'Gewitter … ich zähle immer die Sekunden zwischen Blitz und Donner. Bis jetzt: drei!', 'Bei Gewitter soll man sich ja nicht unter Bäume stellen. Gut, dass wir so viele Häuser haben!'],
     fog: ['Huch, wer ist da? … Ach, du bist es! Bei dem Nebel erkenne ich ja gar nichts.', 'Nebel ist wie eine kuschelige Decke für die ganze Insel, findest du nicht?', 'Im Nebel sollen ganz besondere Falter unterwegs sein. Hast du schon einen gesehen?'] }[ctx.weather];
-  const pools = [[L[time], 3], [L.tier[tier], 3], [wl || L[ctx.weather] || L.sun, 1.5], [L[ctx.season], 1], [L.tips, 1.5], [L.gossip, 1], [ctx.partner && L.partner, 1.2]]
+  const ty = typeOf(id), hb = HOBBIES[hobbyOf(id)]; // Persönlichkeit und Hobby (Inselleben 34)
+  const pools = [[ty?.[1], 2.5], [hobbyTime(id, h) && hb?.[2], 6], [L[time], 3], [L.tier[tier], 3], [wl || L[ctx.weather] || L.sun, 1.5], [L[ctx.season], 1], [L.tips, 1.5], [L.gossip, 1], [ctx.partner && L.partner, 1.2]]
     .filter(([p]) => p);
   let r = Math.random() * pools.reduce((s, [, w]) => s + w, 0), pool = pools[0][0];
   for (const [p, w] of pools) if ((r -= w) < 0) { pool = p; break; }
-  return fill(pick(pool), { p: ctx.player || 'du', q: ctx.partner || '' });
+  const line = fill(pick(pool), { p: ctx.player || 'du', q: ctx.partner || '' });
+  return Math.random() < 0.3 ? withPhrase(line, id) : line; // manchmal mit der eigenen Floskel
 }
 
 // Feste & Geburtstage: besondere Sprüche ({b} = Geburtstagskind)

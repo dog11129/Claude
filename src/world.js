@@ -31,6 +31,8 @@ import { bridgeParts } from './bridges.js';
 import { makeAvatar, makePet, lookKey } from './avatar.js';
 import { makeNpc, NPCS, chatLine } from './npc.js';
 import { visitor, visitSpot } from './extras32.js';
+import { wearOf, sickId, artOpen, artOffer, ART_AT } from './extras34.js';
+import { hobbyOf, hobbyTime, HOBBIES } from './features/persona.js';
 import { updateIslandW, syncSled } from './world-extra.js';
 import { syncPony, syncTrain, tintFurniture, updateIslandV } from './world-extra2.js';
 import { syncTandem, decorFurniture, updateIsland6, npcOverride6 } from './world-extra3.js';
@@ -46,7 +48,7 @@ import { crop } from './plants.js';
 import { placeable } from './nature.js';
 import { fencePiece, gateModel } from './plants.js';
 import { edgeMesh, edgeSet, PATH_PAINT_14, update14, houseExterior } from './world-extra11.js';
-import { terraY, HILL_H } from './extras14.js';
+import { terraY, HILL_H, terraTop } from './extras14.js';
 import { update15, furnSig15, furnPic15 } from './world-extra12.js';
 import { building } from './buildings.js';
 import { Zones } from './zones.js';
@@ -1096,7 +1098,7 @@ export class World {
         const [x, z] = k.split(',').map(Number);
         // Zaunstücke und Tore: Blender-Fassung, sobald es sie gibt (zaun_<art>_<maske>, tor_<art>_rahmen/_fluegel), sonst aus dem Code
         const m = p.fence ? (model(`zaun_${p.fence}_${fm || 10}`) || fencePiece(p.fence, fm)) : p.gate ? gateModel(p.gate, model(`tor_${p.gate}_rahmen`), model(`tor_${p.gate}_fluegel`)) : placeable(o.k, ready);
-        m.position.set(x + (o.ox || 0), s.terra?.[k] === 'h' ? HILL_H : 0, z + (o.oz || 0)); // auf selbst aufgeschütteten Hügeln stehen Sachen oben; ox/oz: frei gestellte Deko (Inselleben 32)
+        m.position.set(x + (o.ox || 0), terraTop(s.terra?.[k]), z + (o.oz || 0)); // auf selbst aufgeschütteten Hügeln stehen Sachen oben; ox/oz: frei gestellte Deko (Inselleben 32)
         m.rotation.y = p.fence ? 0 : p.gate ? ((fm & 5) && !(fm & 10) ? Math.PI / 2 : 0) : o.r * Math.PI / 2;
         if (!m.userData.asset && ['kirschbaum', 'blumen'].includes(o.k)) m.children[0].material = WIND_CROP;
         if (!m.userData.asset && p.kind === 'producer') m.children[0].material = WIND_TREE;
@@ -1158,6 +1160,34 @@ export class World {
     this.furnSync(s, this.furnM, h, 0);
     this.syncNroom(s);
     this.syncVisit(s);
+    this.syncArt(s);
+  }
+  // Inselleben 34: Hobby-Platz eines Nachbarn (zwei Stunden am Tag) – am Teich angeln, auf dem Platz singen, auf der Wiese turnen oder lesen
+  npcHobby(s, id) {
+    const hb = hobbyOf(id), hour = 6 + s.dayTime * 18;
+    if (!hb || id === 'hoppel' || s.wedding || sickId(s) === id || !hobbyTime(id, hour) || s.weather === 'rain' || s.weather === 'storm') return null;
+    const i = Math.max(0, NPC_IDS.indexOf(id)), o = (i % 3) - 1;
+    const [x, z, face] = hb === 'angeln' ? [POND.cx + o * 1.3, POND.cz + POND.r + 0.8, Math.PI] : hb === 'singen' ? [PLAZA.x + 2.4 + o * 0.8, PLAZA.z - 1.2, 0] : hb === 'turnen' ? [PLAZA.x - 4.5 + o, PLAZA.z + 7.5, 0] : [PLAZA.x + 5 + o, PLAZA.z + 6.6, Math.PI / 2];
+    // steht, wächst oder fließt dort etwas, rückt der Nachbar ein Stück weiter – findet sich nichts Freies, fällt das Hobby heute aus
+    const busy = (a, b) => { const k = Math.round(a) + ',' + Math.round(b); return s.obj[k] || s.tiles[k] || s.terra?.[k] || resAt(s, k) || buildingAt(Math.round(a), Math.round(b)); };
+    const at = [[0, 0], [2, 0], [-2, 0], [0, 2], [4, 0], [-4, 0], [3, 3], [-3, 3]].map(([a, b]) => [x + a, z + b]).find(([a, b]) => !busy(a, b));
+    return at ? { x: at[0], z: at[1], walking: false, face } : null;
+  }
+  // Inselleben 34: Kunststand auf dem Dorfplatz (mittwochs und samstags) – Staffelei mit einem der Werke des Tages
+  syncArt(s) {
+    const id = artOpen(s) ? artOffer(s)[0] : null;
+    if ((this.art34?.id || null) !== id) {
+      if (this.art34) this.scene.remove(this.art34.m);
+      this.art34 = null;
+      if (id) {
+        const m = new THREE.Group(), st = model('staffelei') || makeFurniture('staffelei'), pic = model(id) || makeFurniture(id);
+        m.add(st);
+        if (FURNITURE[id]?.wall) { pic.position.set(0, -0.62, 0.52); pic.scale.setScalar(0.7); } else { pic.position.set(0.9, 0, 0); pic.scale.setScalar(0.8); }
+        m.add(pic); m.position.set(ART_AT[0], 0, ART_AT[1]); m.rotation.y = 0.3; m.scale.setScalar(1.35); // zur Kamera hin, gut zu sehen
+        this.scene.add(m); this.art34 = { id, m };
+      }
+    }
+    if (this.art34) this.tag('art34', '🪶 Elviras Kunststand', ART_AT[0], 1.9, ART_AT[1], 'name npc');
   }
   // Inselleben 32: ein Nachbar ist zu Besuch und steht in eurem Haus (nur zu sehen, wenn man selbst dort ist)
   syncVisit(s) {
@@ -1464,7 +1494,7 @@ export class World {
     const visit = (id, t) => ({ x: 2.6 + Math.sin(t * 0.07) * 0.6, z: 4.3 + Math.sin(t * 0.05) * 0.25, walking: Math.abs(Math.cos(t * 0.07)) > 0.6 });
     const party = grillParty(s), gp = party ? party.split(',').map(Number) : null;
     const partyPos = (id, t) => { const a = NPC_IDS.indexOf(id) / NPC_IDS.length * Math.PI * 2 + 0.3, r = 2 + Math.sin(t * 0.2 + a) * 0.15; return { x: gp[0] + Math.cos(a) * r, z: gp[1] + Math.sin(a) * r, walking: false }; };
-    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcOverride20(this, s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
+    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcOverride20(this, s, id) || this.npcHobby(s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
     if (gp && this.time > (this.singT || 0)) {
       this.singT = this.time + 4 + Math.random() * 4;
       const id = NPC_IDS[Math.floor(Math.random() * NPC_IDS.length)];
@@ -1515,7 +1545,10 @@ export class World {
         if (gp && Math.hypot(e.x - gp[0], e.z - gp[1]) < 2.6) e.ry = Math.atan2(gp[0] - e.x, gp[1] - e.z); // zum Grill schauen
       }
       // Accessoires: Partyhut am Geburtstag, Schirm bei Regen, Schal im Winter
-      this.npcGear(e, id, { hat: bday === id, umb: s.weather === 'rain' || s.weather === 'storm', scarf: this.season === 'winter' || s.weather === 'snow' });
+      this.npcGear(e, id, { hat: bday === id, umb: s.weather === 'rain' || s.weather === 'storm', scarf: this.season === 'winter' || s.weather === 'snow', wear: wearOf(s, id) });
+      // Inselleben 34: beim Hobby (Symbol über dem Kopf) oder krank
+      const hb = this.npcHobby(s, id), sick = sickId(s) === id;
+      if (sick || (hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7)) this.tag('hob' + id, sick ? '🤒' : HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.3) + 0.75, e.z, 'bubble');
       // kleiner Freudenhüpfer, wenn ein Nachbar etwas sagt
       if (e.hop < 1) e.hop = Math.min(1, e.hop + dt * 3.2);
       const hy = e.hop < 1 && this.animations !== false ? Math.abs(Math.sin(e.hop * Math.PI * 2)) * 0.18 * (1 - e.hop * 0.5) : 0;
@@ -1536,7 +1569,7 @@ export class World {
     return true;
   }
   npcGear(e, id, want) {
-    const sig = `${want.hat ? 1 : 0}${want.umb ? 1 : 0}${want.scarf ? 1 : 0}`;
+    const sig = `${want.hat ? 1 : 0}${want.umb ? 1 : 0}${want.scarf ? 1 : 0}${want.wear || ''}`;
     if (e.gearSig === sig) return;
     e.gearSig = sig;
     for (const g of e.gear || []) g.parent?.remove(g);
@@ -1551,6 +1584,10 @@ export class World {
       parent.add(m); e.gear.push(m);
       return m;
     };
+    if (want.wear && !want.hat) { // geschenkter Kopfschmuck (Inselleben 34): sitzt auf dem Kopf, am Geburtstag hat der Partyhut Vorrang
+      const m = itemModel(want.wear);
+      if (m) { m.position.set(0, u.headTop - u.neckY - 0.07, 0); m.scale.setScalar(Math.max(0.7, (u.bodyR || 0.27) / 0.27)); u.neck.add(m); e.gear.push(m); }
+    }
     if (want.hat) { add('partyhat', u.neck, 0.02, u.headTop - u.neckY - 0.1, 0, 1.15, -0.15); add('heart_balloon', e.m, -0.34, 0.05, -0.1, 0.62); }
     if (want.umb) add('umbrella_' + (i % 3), e.m, 0.2, u.headTop - 0.62, 0.06, 1, -0.12);
     if (want.scarf) add('scarf', u.torso, 0, u.neck.position.y - 0.03, 0, Math.max(0.12, u.bodyR * 0.82));

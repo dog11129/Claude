@@ -1,6 +1,8 @@
 // Spielinhalte der Insel: Pflanzen, Obst, Fische, Insekten, Muscheln, Fossilien, Deko, Ausbau, Quests.
 import { MAP, MAP0, SPAWN, POND, grass, sand, onPath, onPlaza, rng, OLD, LOBES, newLand } from './island.js';
 import { PLACE31 } from './furni-data31.js';
+import { FISH34, BUGS34, SEA34, FOSSILS34, HATS34 } from './items34.js';
+import { ART_REAL } from './furni-data34.js';
 export { MAP, SPAWN, POND };
 
 export const DAY = 420;          // Sekunden pro Spieltag
@@ -408,6 +410,7 @@ export const FISH = [
   ['kaiserkoi', 'Kaiser-Koi', '🎏', 14000, [0, 0, 0], null, 'pond', 4, null, 'bait'],
   ['quastenflosser', 'Quastenflosser', '🐟', 18000, [0, 0, 0], null, 'sea', 5, null, 'bait'],
 ];
+FISH.push(...FISH34); // Inselleben 34: 30 weitere Fische
 const NOT_MUSEUM = ['flaschenpost', 'schatz'];
 for (const [id, name, icon, sell] of FISH) ITEMS[id] = { name, icon, sell, cat: NOT_MUSEUM.includes(id) ? 'misc' : 'fish', xp: Math.ceil(sell / 150) };
 
@@ -466,6 +469,7 @@ export const BUGS = [
 ];
 // Inselleben 33: Legenden – Gewicht 0, sie kommen nur mit dem Lockstoff (Index 9)
 BUGS.push(['regenbogenfalter', 'Regenbogenfalter', '🌈', 10000, null, 'day', 0, null, null, 'lure'], ['mondspinner', 'Mondspinner', '🌙', 12000, null, 'night', 0, null, null, 'lure']);
+BUGS.push(...BUGS34); // Inselleben 34: 24 weitere Insekten, dazu Vogelspinne und Skorpion
 for (const b of BUGS) b[4] ||= ['spring', 'summer', 'autumn', 'winter'];
 
 // Ausgrabungen (Schaufel an den Stern-Rissen): [id, Name, Symbol, Preis, Gewicht]
@@ -479,6 +483,7 @@ export const FOSSILS = [
   ['amphore', 'Uralte Amphore', '🏺', 1800, 8],
   ['kristall', 'Kristall', '🔮', 2000, 6],
 ];
+FOSSILS.push(...FOSSILS34); // Inselleben 34: acht Skelette aus je vier Teilen
 
 // Muscheln & Strandgut (liegen jeden Morgen neu am Strand): [id, Name, Symbol, Preis, Gewicht]
 export const SHELLS = [
@@ -497,6 +502,7 @@ export const SEA = [
   ['seeigel', 'Seeigel', '🌰', 1700, 8], ['qualle', 'Ohrenqualle', '🪼', 600, 12], ['hummer', 'Hummer', '🦞', 4500, 4],
   ['riesenmuschel', 'Riesenmuschel', '🐚', 9000, 0, 'lamp'], // Inselleben 33: Gewicht 0 – nur mit der Taucherlampe (Index 5)
 ];
+SEA.push(...SEA34); // Inselleben 34: 20 weitere Meerestiere
 export const DIVES = 8;
 
 // Platzierbare Dinge: Deko und Obstbäume. solid = man kann nicht hindurchlaufen. glow = leuchtet nachts.
@@ -867,7 +873,8 @@ export const needXp = lvl => Math.min(40 * lvl * lvl, 16000); // ab Level 20 jed
 export const MAX_LEVEL = 50; // Inselleben 23 „Gipfelglück“: bis Level 50
 
 export const EMOTE_LIST = [['❤️', 'Liebe'], ['👋', 'Winken'], ['😂', 'Lachen'], ['😮', 'Staunen'], ['🎉', 'Jubeln'], ['🥰', 'Verliebt'], ['😘', 'Küsschen'], ['💃', 'Tanzen'],
-  ['👏', 'Klatschen'], ['🎵', 'Singen'], ['👍', 'Super'], ['✨', 'Drehen'], ['😊', 'Schüchtern'], ['🙈', 'Verlegen'], ['🤔', 'Grübeln'], ['😢', 'Traurig'], ['😡', 'Grummelig'], ['😴', 'Müde'], ['💤', 'Schlafen'], ['🍀', 'Glück'], ['🐾', 'Haustier-Trick']];
+  ['👏', 'Klatschen'], ['🎵', 'Singen'], ['👍', 'Super'], ['✨', 'Drehen'], ['😊', 'Schüchtern'], ['🙈', 'Verlegen'], ['🤔', 'Grübeln'], ['😢', 'Traurig'], ['😡', 'Grummelig'], ['😴', 'Müde'], ['💤', 'Schlafen'], ['🍀', 'Glück'], ['🐾', 'Haustier-Trick'],
+  ['🙇', 'Verbeugen'], ['🤸', 'Hampelmann'], ['🥱', 'Gähnen'], ['🙌', 'Jubelsprung']]; // die letzten vier lernt man von Nachbarn (extras34.js)
 export const EMOTES = EMOTE_LIST.map(e => e[0]);
 export const SOCIAL = { hug: ['🤗', 'Umarmen'], kiss: ['😘', 'Küsschen'], highfive: ['✋', 'High-Five'], dance: ['💃', 'Zusammen tanzen'], hand: ['🤝', 'Händchen halten'], hide: ['🙈', 'Verstecken spielen'], found: ['🎉', 'Gefunden'],
   cuddle: ['🥰', 'Kuscheln'], twirl: ['💫', 'Im Kreis drehen'], heart: ['💞', 'Herz formen'], nose: ['😚', 'Nasenstupser'], forehead: ['💋', 'Stirnküsschen'], lap: ['🫂', 'Anlehnen'] };
@@ -902,6 +909,13 @@ export const HYBRIDS = {
 export const BIRTHDAYS = { mira: ['spring', 2], bruno: ['summer', 1], pippa: ['summer', 5], lio: ['autumn', 4], kalle: ['winter', 2], wanda: ['autumn', 7] };
 
 for (const [id, name, icon, sell] of BUGS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: Math.ceil(sell / 150) };
+// Inselleben 34: Kopfschmuck zum Verschenken, Medizin, Leiter und Sprungstab
+for (const [id, [name, icon, buy]] of Object.entries(HATS34)) ITEMS[id] = { name, icon, buy, lvl: 2, sell: Math.round(buy / 4), cat: 'misc', hat: true };
+Object.assign(ITEMS, {
+  medizin:    { name: 'Medizin',    icon: '💊', buy: 400,  lvl: 1, sell: 100, cat: 'misc', desc: 'Macht kranke Nachbarn wieder gesund' },
+  leiter:     { name: 'Leiter',     icon: '🪜', buy: 4800, lvl: 4, gear: true, desc: 'Damit kommt ihr überall auf eure Hügel – auch ohne Treppe' },
+  sprungstab: { name: 'Sprungstab', icon: '🤸', buy: 3600, lvl: 4, gear: true, desc: 'Springt über ein Feld selbst gegrabenes Wasser' },
+});
 for (const [id, name, icon, sell] of FOSSILS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: Math.ceil(sell / 200) };
 for (const [id, name, icon, sell] of SHELLS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: 1 };
 for (const [id, name, icon, sell] of SEA) ITEMS[id] = { name, icon, sell, cat: 'fish', xp: Math.ceil(sell / 200) };
@@ -950,8 +964,8 @@ for (const [id, name, icon, sell, place] of DISC24) ITEMS[id] = { name, icon, se
 for (const [id, name, icon, sell, lvl] of FUNDE) ITEMS[id] = { name, icon, sell, cat: 'misc', xp: 4 + Math.round(sell / 400), find: lvl, desc: `Fundstück (ab Level ${lvl}) – Elster Elli in der Neuen Gasse zahlt mehr dafür` };
 export const ALBUM = { fish: FISH.filter(f => !NOT_MUSEUM.includes(f[0])).map(f => f[0]), sea: SEA.map(s => s[0]), bug: BUGS.map(b => b[0]), fossil: FOSSILS.map(f => f[0]), shell: SHELLS.map(s => s[0]), gem: ['goldnugget', 'amethyst', 'rubin', 'saphir', 'opal', 'mondstein', 'topas', 'smaragd', 'regenbogenkristall', 'diamant'], mush: ['steinpilz', 'pfifferling', 'morchel', 'fliegenpilz'] };
 // Was ins Museum darf
-export const MUSEUM = { fish: ALBUM.fish, sea: ALBUM.sea, bug: ALBUM.bug, fossil: ALBUM.fossil, gem: ALBUM.gem };
-export const MUSEUM_ALL = [...MUSEUM.fish, ...MUSEUM.sea, ...MUSEUM.bug, ...MUSEUM.fossil, ...MUSEUM.gem];
+export const MUSEUM = { fish: ALBUM.fish, sea: ALBUM.sea, bug: ALBUM.bug, fossil: ALBUM.fossil, gem: ALBUM.gem, art: ART_REAL }; // art: Kunstflügel (Inselleben 34)
+export const MUSEUM_ALL = [...MUSEUM.fish, ...MUSEUM.sea, ...MUSEUM.bug, ...MUSEUM.fossil, ...MUSEUM.gem, ...MUSEUM.art];
 
 // Erfolge: gemeinsame Ziele mit Belohnung (Taler)
 const decos = s => Object.values(s.obj).filter(o => PLACE[o.k]?.kind === 'deco').length;
@@ -1117,7 +1131,7 @@ export const DIG_SPOTS_PER_DAY = 5;
 
 // Nachbarn: Vorlieben (Geschenke), Lieblingsort (sie spazieren dort herum), Dankesgeschenk im Brief
 // Besuch vom Campingplatz, der einziehen kann (Daten in extras.js: VISITORS) – ihre Zimmer liegen hinter denen der Nachbarn
-export const VISITOR_IDS = ['flocke', 'pingo', 'olli', 'kruemel', 'koko', 'pia'];
+export const VISITOR_IDS = ['flocke', 'pingo', 'olli', 'kruemel', 'koko', 'pia', 'rasmus', 'ella', 'fiete', 'nele', 'momo', 'theo']; // neue nur anhängen: die Reihenfolge bestimmt die Zimmerplätze
 export const NPC_DATA = {
   mira: { name: 'Mira', icon: '🦔', likes: ['erdbeermarmelade', 'apfel', 'kirsche', 'tulpe', 'weizen'], loves: ['kirschtorte', 'apfelkuchen'], dislikes: ['kugelfisch', 'krebs'], spot: [-12, 4, 2.6, 1.6], gift: ['apfelkuchen', 1] },
   bruno: { name: 'Bruno', icon: '🐻', likes: ['apfelmus', 'holz', 'apfel', 'brot', 'forelle'], loves: ['lachs', 'eintopf'], dislikes: ['stein', 'unkraut'], spot: [12.6, 4.6, 1.8, 1.3], gift: ['holz', 15] },

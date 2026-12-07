@@ -29,6 +29,7 @@ import * as E24 from './extras24.js';
 import * as E27 from './extras27.js';
 import * as E28 from './extras28.js';
 import * as E32 from './extras32.js';
+import * as E34 from './extras34.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
 
 // Pixel-Muster prüfen (wie in patterns.js, aber ohne three.js, damit es in Node-Tests läuft)
@@ -428,6 +429,13 @@ export const VISITORS = {
   kruemel: { name: 'Krümel', icon: '🐹', likes: ['apfel', 'weizen', 'kiefernzapfen', 'blaubeere'], loves: ['honigbrot', 'apfelkuchen'] },
   koko: { name: 'Koko', icon: '🐨', likes: ['orange', 'bambussprosse', 'pfirsich'], loves: ['waldtee', 'mondpudding'] },
   pia: { name: 'Pia', icon: '🐼', likes: ['bambus', 'orchidee', 'lilie'], loves: ['bambussprosse', 'sternentorte'] },
+  // Inselleben 34: sechs neue Gesichter
+  rasmus: { name: 'Rasmus', icon: '🦝', likes: ['stein', 'eisen', 'krabbe', 'kirsche'], loves: ['goldnugget', 'beerenkuchen'] },
+  ella: { name: 'Ella', icon: '🦉', likes: ['sternsplitter', 'pfirsich', 'lilie'], loves: ['waldtee', 'mondpudding'] },
+  fiete: { name: 'Fiete', icon: '🦫', likes: ['holz', 'kiefernzapfen', 'forelle', 'apfel'], loves: ['honigbrot', 'fischsuppe'] },
+  nele: { name: 'Nele', icon: '🦌', likes: ['tulpe', 'apfel', 'blaubeere', 'orchidee'], loves: ['beerenkuchen', 'apfelkuchen'] },
+  momo: { name: 'Momo', icon: '🐭', likes: ['weizen', 'kirsche', 'honig', 'apfel'], loves: ['honigbrot', 'kirschtorte'] },
+  theo: { name: 'Theo', icon: '🦡', likes: ['kiefernzapfen', 'honig', 'barsch', 'orange'], loves: ['waldtee', 'fischsuppe'] },
 };
 export const VISITOR_KEYS = Object.keys(VISITORS);
 export const MAX_RESIDENTS = 4;
@@ -546,6 +554,7 @@ export function migrateX(s) {
   E27.migrate27(s);
   E28.migrate28(s);
   E32.migrate32(s);
+  E34.migrate34(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
   for (const k of ['flagPat', 'pathPat']) if (!(Number.isInteger(s[k]) && s.patterns[s[k]])) s[k] = null;
@@ -592,6 +601,7 @@ export function morningX(s) {
   E27.morning27(s); // Morgentau (Level 12, 26, 42)
   E28.morning28(s); // Wohnstudio: Aufträge des Tages
   E32.morning32(s); // kommt heute ein Nachbar zu Besuch?
+  E34.morning34(s); // Fotos bei bester Freundschaft, kranke Nachbarn
   makePaper(s);
   E9.paper9(s);
   E12.paper12(s);
@@ -730,6 +740,7 @@ export const X_ACTIONS = {
     if (!vok(s, a.id)) return false;
     const r = vrec(s, a.id);
     if (r.talked !== s.day) { r.talked = s.day; r.f = (r.f || 0) + 6; S.questEventX(s, 'talk', 1, out); }
+    if (s.residents?.[a.id]) E34.onTalk(s, a.id, out); // krank? Reaktion lernen? (Inselleben 34)
     return true;
   },
   vgift(s, a, out) { // Besuch beschenken
@@ -743,6 +754,7 @@ export const X_ACTIONS = {
     out.msg = `${V.icon} ${V.name}: ${love ? '„Waaas?! Das ist ja mein Allerliebstes! Danke, danke, danke!“' : like ? '„Oh, wie lieb! Das mag ich sehr.“' : '„Danke schön! Wie aufmerksam.“'}`;
     out.snd = love ? 'love' : 'harvest';
     S.questEventX(s, 'gift', 1, out);
+    E34.onGift(s, a.id, a.item, out); // Kopfschmuck wird gleich aufgesetzt (Inselleben 34)
     return true;
   },
   vinvite(s, a, out) { // Besuch zum Bleiben einladen
