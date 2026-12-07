@@ -56,7 +56,7 @@ export function hidePos35(s, id) {
 }
 
 // Ein Ding in der Welt: bauen, wenn sig sich ändert; wegräumen, wenn sig leer ist
-function thing(w, key, sig, make) {
+export function thing(w, key, sig, make) {
   const T = w.x35 ||= {}, e = T[key];
   if (e && e.sig === sig) return e.m;
   if (e) { w.scene.remove(e.m); delete T[key]; }
@@ -64,14 +64,14 @@ function thing(w, key, sig, make) {
   const m = make(); w.scene.add(m); T[key] = { sig, m };
   return m;
 }
-const figure = (w, key, id, on, x, z, ry, dt, lying) => {
+export const figure = (w, key, id, on, x, z, ry, dt, lying) => {
   const m = thing(w, key, on ? id : '', () => makeNpc(id));
   if (!m) return null;
   m.position.set(x, lying ? 0.28 : 0, z); m.rotation.set(lying ? -Math.PI / 2 : 0, ry, 0);
   if (!lying) m.userData.update(dt, { speed: 0, talking: false, time: w.time });
   return m;
 };
-const xz = k => k.split(',').map(Number);
+export const xz = k => k.split(',').map(Number);
 export function sync35(w, s, dt) {
   const u = s.u35, t = w.target, here = zoneOf(t) === 'island', R = XROOMS.museum, inMus = t.x > 150 && Math.abs(t.z - R.z0) < 20;
   // Museum: der Professor am Eingang

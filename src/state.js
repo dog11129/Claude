@@ -40,6 +40,7 @@ import * as E32 from './extras32.js';
 import * as E33 from './extras33.js';
 import * as E34 from './extras34.js';
 import * as E35 from './extras35.js';
+import * as E36 from './extras36.js';
 import { factOf } from './lore35.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
@@ -265,7 +266,7 @@ function drop(s, x, z, item, out, toward) {
   out.fx.push({ x: gx, z: gz, txt: '', k: 'plop' });
 }
 // Unbekannten Bauplan lernen
-function learn(s, out) {
+export function learn(s, out) {
   const unknown = DIY_IDS.filter(k => !s.recipes[k]);
   if (!unknown.length) { addInv(s, 'sternsplitter', 1); out.msg = '📜 Ihr kennt schon alle Baupläne! Dafür war ein 🌟 Sternsplitter in der Flasche.'; return; }
   const id = pick(unknown), r = RECIPES[id];
@@ -610,7 +611,7 @@ export function animalPos(a, t) {
   return { x: pen.cx + pen.rx * Math.sin(e * 1.3 + h), z: pen.cz + pen.rz * Math.sin(e * 0.9 + h * 2.1), walking: r > 0.08 && r < 0.92 };
 }
 
-export const price = (s, id) => ITEMS[id]?.turnip ? turnipPrice(s) : Math.round((ITEMS[id]?.sell || 0) * (1 + 0.2 * (s.up['q_' + ITEMS[id].cat] || 0)) * sellFactor(s) * (1 + E27.lvB(s, 'sell') / 100));
+export const price = (s, id) => ITEMS[id]?.turnip ? turnipPrice(s) : Math.round((ITEMS[id]?.sell || 0) * E36.fruitFactor(s, id) * (1 + 0.2 * (s.up['q_' + ITEMS[id].cat] || 0)) * sellFactor(s) * (1 + E27.lvB(s, 'sell') / 100));
 
 // ---------- Rübenbörse ----------
 // Sonntagmorgen kauft man Rüben bei Hoppel, Montag bis Samstag zahlt der Krämerladen zweimal am Tag einen neuen Preis.
@@ -696,9 +697,10 @@ export function tick(s, dt, auth) {
 export const daySea = day => ((day - 1) % SEASON_LEN) + 1;
 export function festOf(day) {
   const sea = seasonOf(day), d = daySea(day);
-  for (const [k, f] of Object.entries(FESTS)) if (f.sea === sea && f.d === d) return k;
+  for (const [k, f] of Object.entries(FESTS)) if (!f.soft && f.sea === sea && f.d === d) return k;
   return null;
 }
+export const softFestOf = day => Object.keys(FESTS).find(k => FESTS[k].soft && FESTS[k].sea === seasonOf(day) && FESTS[k].d === daySea(day)) || null; // Inselleben 36
 export function birthdayOf(day) {
   const sea = seasonOf(day), d = daySea(day);
   for (const [id, [bs, bd]] of Object.entries(BIRTHDAYS)) if (bs === sea && bd === d) return id;
@@ -811,6 +813,7 @@ function newDay(s) {
     const [x, z] = randTile(), k = key(x, z);
     if (sand(x, z) && !s.shells[k] && !s.obj[k] && !resAt(s, k)) { s.shells[k] = 'sternsplitter'; n++; }
   }
+  if (s.wishes > 0) E36.starNight(s); // Sternzeichen: Zeichensplitter und Bauplan der Leuchte
   s.wishes = 0;
   s.starNight = s.weather === 'sun' && Math.random() < 0.3;
   if (weekday(s.day) === 0) { // neue Woche: Rüben verfaulen, neue Preise
@@ -1282,9 +1285,10 @@ const ACTIONS = {
       const id = fruitOf(s, k), n = (id === 'kokosnuss' ? 2 : 3) + E33.fruitMore(s); // Erntekorb (Inselleben 33): mehr Obst
       s.fruit[k] = s.day + FRUIT_REGROW;
       for (let i = 0; i < n; i++) drop(s, a.x, a.z, { id, n: 1 }, out, me);
+      { const pf = E36.perfect(s, id); if (pf) { drop(s, a.x, a.z, { id: pf, n: 1 }, out, me); out.msg = '✨ Zwischen dem Obst hängt eine perfekte Frucht!'; } }
       if (E33.sunFruit(s)) { drop(s, a.x, a.z, { id: 'sonnenfrucht', n: 1 }, out, me); out.msg = '☀️ Zwischen dem Obst leuchtet eine Sonnenfrucht!'; }
       E6.graftShake(s, k, out, it => drop(s, a.x, a.z, it, out, me)); // veredelt: zweite Sorte
-      fx(out, a.x, a.z, '', 'fruit');
+      fx(out, a.x, a.z, fruitOf(s, k) === E36.nativeOf(s) ? '🏝️' : '', 'fruit'); // 🏝️ = eure Heimatfrucht
       out.snd = 'harvest';
       return true;
     }
@@ -1330,9 +1334,8 @@ const ACTIONS = {
       s.digs.splice(i, 1);
       const fig = E35.figDig(s); // Inselleben 35: nach einem Regentag steckt eine Klangfigur in der Erde
       if (fig) { fx(out, a.x, a.z, '+1 🎶', 'dirt'); out.msg = `🎶 Eine Klangfigur! ${FURNITURE[fig].name} – stellt sie ins Zimmer und stupst sie an.`; out.snd = 'fanfare'; return true; }
-      const [id, , icon] = weighted(FOSSILS, f => f[4]);
+      const id = 'fossil_roh', icon = ITEMS[id].icon; // Inselleben 36: was es ist, bestimmt erst der Professor im Museum (identify)
       addInv(s, id, 1);
-      collect(s, id, out);
       s.stats.dug = (s.stats.dug || 0) + 1;
       questEvent(s, 'dig', 1, out);
       addXp(s, ITEMS[id].xp, out);
@@ -1806,6 +1809,14 @@ const ACTIONS = {
     out.snd = 'coin';
     return true;
   },
+  identify(s, a, out) { // Inselleben 36: der Professor bestimmt alle unbestimmten Fossilien in der Tasche
+    const n = s.inv.fossil_roh || 0, got = {};
+    if (!n || !takeInv(s, 'fossil_roh', n)) return false;
+    for (let i = 0; i < n; i++) { const [id] = weighted(FOSSILS, f => f[4]); addInv(s, id, 1); collect(s, id, out); got[id] = (got[id] || 0) + 1; }
+    out.msg = `🔎 Bestimmt: ${Object.entries(got).map(([id, c]) => `${c}× ${ITEMS[id].icon} ${ITEMS[id].name}`).join(', ')}`;
+    out.snd = 'found';
+    return true;
+  },
   sell(s, a, out) {
     if (!has(ITEMS, a.id) || !(price(s, a.id) > 0) || !isCount(a.n) || !takeInv(s, a.id, a.n)) return false;
     const m = price(s, a.id) * a.n;
@@ -2047,7 +2058,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS, E35.E35_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS, E35.E35_ACTIONS, E36.E36_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2090,6 +2101,8 @@ function resolveHome(s, me, sel, at) {
   const lx = (at ? at.x : me.x + Math.sin(me.ry) * 0.9) - HOME_X, lz = (at ? at.z : me.z + Math.cos(me.ry) * 0.9) - R.z0;
   const x = Math.round(lx), z = Math.round(lz), [, d] = R.size, W = ([i, j]) => [i + HOME_X, j + R.z0], one = [W([x, z])];
   if (lz > (d - 1) / 2 + 0.3 && Math.abs(lx) < 0.8) return { exit: true, room: R.id, label: '🚪 Hinausgehen', tiles: [], px: lx + HOME_X, pz: lz + R.z0 };
+  const r36 = E36.resolveRoom(s, R, lx, lz); // Treppe und Stempelpulte im Museum, Truhe im Irrgarten, Besuch im eigenen Zimmer
+  if (r36) return r36;
   if (R.id === 'museum') return E35.resolveMuseum(lx, lz) || { label: '', tiles: [] }; // im Museum wird nur geschaut – eingerichtet wird es von selbst
   const xw = (R.size[0] - 1) / 2, hw = homeAt(s, Math.max(-xw, Math.min(xw, x)), Math.max(-(d - 1) / 2, z), 'walls', R); // wer direkt vor der Wand steht, meint die Wand an seiner Kachel
   const h = homeAt(s, lx, lz, false, R) || ((sel === 'hand' || FURNITURE[hw?.o.k]?.door || littleOf(hw?.o.k || '') || canSwitch(hw?.o.k)) && hw), base = { px: lx + HOME_X, pz: lz + R.z0 }; // am genauen Punkt: Möbel stehen auch in halben Schritten
@@ -2244,7 +2257,7 @@ function resolveOff(s, me, sel, at) {
 function resolveBase(s, me, sel, at) {
   if (inside(me)) return resolveHome(s, me, sel, at);
   if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
-  const r6 = me.sw ? null : E35.resolve35(s, me, at) || E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
+  const r6 = me.sw ? null : E36.resolve36(s, me, sel, at) || E35.resolve35(s, me, at) || E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
   if (r6) return r6;
   if (me.x < -150 || Math.abs(me.z) > 150) { // abseits der Hauptinsel: erst was der Ort anbietet – ist dort nichts zu tun, die Stempelstelle (solange der Stempel fehlt)
     const r = resolveOff(s, me, sel, at), st = r?.a || r?.ui || r?.go ? null : W4.resolveStamp(s, me, at);

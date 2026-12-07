@@ -17,15 +17,16 @@ import { LUCKS } from './features/pure15.js';
 import { sickId } from './extras34.js';
 import { exhibitAt, CURATOR } from './features/museum35.js';
 import { QUESTIONS, TONE, REPLY, NICKS, FEUD, LOST, TRADE_WANT, TRADE_GIVE } from './talk35.js';
+import { LUCKY } from './talk36.js';
 
 const need = s => (s.u35 ||= { ask: {}, req: null, nick: {}, phrase: {}, feud: null, lost: null, cast: null, castLast: 0, pit: {}, glow: null, tree: null, hide: null, hideDay: 0, fig: 0, figs: {}, wx: null, tell: 0 });
-const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
+export const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const hourOf = s => 6 + s.dayTime * 18;
-const everyone = s => [...NPC_IDS, ...Object.keys(s.residents || {})].filter(id => PERSONA[id]);
+export const everyone = s => [...NPC_IDS, ...Object.keys(s.residents || {})].filter(id => PERSONA[id]);
 const key = (x, z) => `${x},${z}`, xz = k => k.split(',').map(Number);
 const fmt = n => n.toLocaleString('de-DE');
-function freeTile(s, ok = (x, z) => grass(x, z) && S.canPlace(s, x, z)) { // ein freier Fleck irgendwo auf der Insel
+export function freeTile(s, ok = (x, z) => grass(x, z) && S.canPlace(s, x, z)) { // ein freier Fleck irgendwo auf der Insel
   for (let t = 0; t < 400; t++) { const x = Math.round((Math.random() * 2 - 1) * MAP), z = Math.round((Math.random() * 2 - 1) * MAP); if (ok(x, z)) return key(x, z); }
   return null;
 }
@@ -40,7 +41,12 @@ export function resolveMuseum(lx, lz) {
 // ---------- Gespräche mit Auswahl ----------
 export const nickOf = (s, w, id) => s.u35?.nick?.[w]?.[id] || '';
 export const phraseNow = (s, id) => s.u35?.phrase?.[id] || phraseOf(id);
-const nickOffer = (s, w, id) => (S.hearts(s, id) >= 5 && s.u35.nick?.[w]?.[id] === undefined ? NICKS[PERSONA[id][0]][hash(w + id) % 2] : null);
+const nickOffer = (s, w, id) => { // Spitznamen sprechen sich herum: jeder Zweite übernimmt einen, den ihr schon habt (Inselleben 36)
+  if (!(S.hearts(s, id) >= 5) || s.u35.nick?.[w]?.[id] !== undefined) return null;
+  const heard = Object.values(s.u35.nick?.[w] || {}).find(Boolean);
+  return heard && hash('n' + w + id) % 2 === 0 ? heard : NICKS[PERSONA[id][0]][hash(w + id) % 2];
+};
+export const PLAN_MORE = []; // weitere Gesprächsanlässe (extras36.js hängt sich hier ein)
 export const qOf = (s, id) => QUESTIONS[hash(`${s.day}:${id}`) % QUESTIONS.length];
 const askNow = (s, id) => S.hearts(s, id) >= 1 && s.u35.ask[id] !== s.day && hash(`q${s.day}${id}`) % 2 === 0;
 export const feudNow = s => { const f = s.u35?.feud; return f && s.day - f.day < 3 ? f : null; };
@@ -66,6 +72,7 @@ export function talkPlan(s, w, id) {
     if (f.told === id) return { ...P, text: `Hast du schon mit ${on} gesprochen? Allein trau ich mich nicht.`, choices: [] };
     return { ...P, text: `${on} schickt dich? Hmpf … Na gut. Mir tut es ja auch leid!`, choices: [['Dann vertragt euch!', T('feud')]] };
   }
+  for (const more of PLAN_MORE) { const p = more(s, w, id, P); if (p) return p; }
   const nick = nickOffer(s, w, id);
   if (nick) return { ...P, text: `Weißt du was? Wir kennen uns jetzt so gut – darf ich dich „${nick}“ nennen?`, choices: [['😊 Gern!', T('nick', { yes: true })], ['Lieber nicht', T('nick', { yes: false })]] };
   if (h >= 7 && u.phrase[id] === undefined) return { ...P, text: `Meine Floskel „${phraseOf(id)}“ wird langsam langweilig. Fällt dir eine neue ein?`, choices: [['✏️ Vorschlagen', { ui: 'phrase35' }], ['Die alte ist prima', T('phrase', { text: '' })]] };
@@ -288,7 +295,8 @@ function tell35(s, a, out) {
   if (!tellOpen(s) || u.tell === s.day || !k) return false;
   if (s.money < TELL_PRICE) { out.msg = `Fenja nimmt ${TELL_PRICE} Taler.`; return false; }
   s.money -= TELL_PRICE; u.tell = s.day; s.luck = { day: s.day, k };
-  out.msg = `🔮 ${LUCKS[k][0]} ${LUCKS[k][1]}: ${LUCKS[k][2]}`; out.snd = 'fanfare';
+  u.color = { day: s.day, c: hash('farbe' + s.day) % 6 }; // Glücksfarbe des Tages (Inselleben 36: wer sie trägt, bekommt einen Glücksgroschen)
+  out.msg = `🔮 ${LUCKS[k][0]} ${LUCKS[k][1]}: ${LUCKS[k][2]} Glücksfarbe heute: ${LUCKY[u.color.c]} – tragt sie!`; out.snd = 'fanfare';
   return true;
 }
 

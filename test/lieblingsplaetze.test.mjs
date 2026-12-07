@@ -23,7 +23,7 @@ function spot(s, n = 4) {
 }
 
 test('Wege: zehn Sorten, die neuen lassen sich legen und wieder entfernen', () => {
-  assert.equal(Object.keys(D.PAVE).length, 10);
+  assert.equal(Object.keys(D.PAVE).length, 11); // seit Inselleben 36 dazu: Wasserfläche
   const s = fresh(), [x, z] = spot(s);
   for (const k of ['kies', 'sandstein', 'kopfstein', 'mosaik']) { assert.ok(D.PAVE[k].name); assert.ok(act(s, { t: 'pave', x, z, k }).ok, k); assert.equal(s.paths[x + ',' + z], k); }
   assert.ok(act(s, { t: 'pave', x, z, k: null }).ok);

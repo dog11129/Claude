@@ -49,6 +49,9 @@ export const XROOMS = {
   studio: { name: 'Wohnstudio', art: 'Das', icon: '🎨', z0: -850, size: [9, 7], wall: 'vanille', floor: 'dielen' },
   // Inselleben 35: das Museum zum Durchlaufen – richtet sich aus den Spenden selbst ein (features/museum35.js), gehört niemandem
   museum: { name: 'Museum', art: 'Das', icon: '🏛️', z0: -900, size: [15, 33], wall: 'vanille', floor: 'fliesen' },
+  // Inselleben 36: eigener Ausstellungsraum über dem Museum (extras36.gal36) und der Irrgarten, der an seinem Festtag neu wächst
+  galerie: { name: 'Ausstellungsraum', art: 'Der', icon: '🖼️', z0: -950, size: [9, 9], wall: 'vanille', floor: 'parkett' },
+  irrgarten: { name: 'Irrgarten', art: 'Der', icon: '🌿', z0: -990, size: [15, 15], wall: 'vanille', floor: 'moos' },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
 export const XGROW = [30000, 60000, 120000, 240000];

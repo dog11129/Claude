@@ -9,6 +9,7 @@ import { LUCKS, luckOf } from './pure15.js';
 
 // Die Uhr lässt sich für Tests stellen
 let clock = () => new Date();
+export const now15 = () => clock(); // die (im Test verstellbare) Uhr – auch für das Wiedersehen nach einer Pause (Inselleben 36)
 export const setClock15 = fn => { clock = fn || (() => new Date()); };
 export function adventInfo(d = clock()) {
   const m = d.getMonth(), day = d.getDate(), y = d.getFullYear();

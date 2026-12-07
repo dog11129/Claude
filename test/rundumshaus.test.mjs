@@ -75,7 +75,7 @@ test('Neue Zimmer: erst ab ihrem Level, dritte Vergrößerung ab Level 22', () =
   // die Räume liegen nicht übereinander und bleiben im erlaubten Bereich
   const z = Object.values(XROOMS).map(r => r.z0).sort((a, b) => a - b);
   for (let i = 1; i < z.length; i++) assert.ok(z[i] - z[i - 1] >= 40, `${z[i - 1]} / ${z[i]}`);
-  assert.ok(z[0] - 17 > -920, 'innerhalb von clampPos (bis -920; das Museum ist 33 Kacheln tief)');
+  assert.ok(z[0] - 17 > -1010, 'innerhalb von clampPos (bis -1010; das Museum ist 33 Kacheln tief, der Irrgarten liegt am weitesten nördlich)');
 });
 
 test('Blüteninsel: drei Ausbaustufen machen sie größer; pflücken, Liebesbank zu zweit, Teehaus, Brunnen, goldene Blüten, Sternschnuppen', () => {

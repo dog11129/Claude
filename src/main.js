@@ -47,6 +47,7 @@ import { initFun13, startGame32, openTpl32, close32 } from './client/fun13.js';
 import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
 import { dangerSeen, sickId } from './extras34.js';
 import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 } from './client/fun15.js';
+import { initFun16, ui36, home36, net36, tick36 } from './client/fun16.js';
 import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
@@ -73,7 +74,8 @@ document.body.classList.toggle('touch', touch);
 
 // Profil: Name + Aussehen (ältere Profile {color, hat} werden übernommen)
 const oldProfile = store.get('kh.profile', null);
-const profile = { uid: /^[a-z0-9]{8,16}$/.test(oldProfile?.uid || '') ? oldProfile.uid : Math.random().toString(36).slice(2, 12).padEnd(10, '0'), name: String(oldProfile?.name || '').slice(0, 16), look: oldProfile ? cleanLook(oldProfile.look || oldProfile) : randomLook(), owned: Array.isArray(oldProfile?.owned) ? oldProfile.owned.filter(x => typeof x === 'string') : [] };
+const profile = { uid: /^[a-z0-9]{8,16}$/.test(oldProfile?.uid || '') ? oldProfile.uid : Math.random().toString(36).slice(2, 12).padEnd(10, '0'), name: String(oldProfile?.name || '').slice(0, 16), look: oldProfile ? cleanLook(oldProfile.look || oldProfile) : randomLook(), owned: Array.isArray(oldProfile?.owned) ? oldProfile.owned.filter(x => typeof x === 'string') : [],
+  outfits: (Array.isArray(oldProfile?.outfits) ? oldProfile.outfits : []).slice(0, 4).map(l => (l && typeof l === 'object' ? cleanLook(l) : null)) }; // outfits: Zauberstab (Inselleben 36)
 const saveProfile = () => store.set('kh.profile', profile);
 if (oldProfile && oldProfile.uid !== profile.uid) saveProfile(); // feste Spieler-ID einmal merken
 
@@ -109,6 +111,8 @@ initFun9({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => to
 initFun10({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close() });
 initFun11({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close(), showPanel: k => panels.show(k), panelOpen: () => panels.open });
 initFun15({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, say: t => say2(t), closeTalk: () => closeTalk(), fade: () => fade(), select: (id, quiet) => select(id, quiet) });
+initFun16({ get G() { return G; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, saveProfile: () => saveProfile(),
+  wear: look => { profile.look = cleanLook(look); saveProfile(); sendLook(); } });
 initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
@@ -1517,6 +1521,7 @@ const panels = new Panels({
     if (kind.startsWith('x:')) { uiX(kind.slice(2), d); return; } // Inselleben 14 (client/fun10.js)
     if (kind.startsWith('y:')) { uiY(kind.slice(2), d); return; } // Inselleben 15 (client/fun11.js)
     if (kind.startsWith('k:')) { ui35(kind.slice(2), d); return; } // Inselleben 35 (client/fun15.js)
+    if (kind.startsWith('m:')) { ui36(kind.slice(2), d); return; } // Inselleben 36 (client/fun16.js)
     if (kind === 'app') openApp(d.app);
     if (kind === 'phonedir') { G.phoneDir = d.dir || null; panels.sig = null; $('pbody').scrollTop = 0; play('click'); } // Handy-Ordner auf/zu
     if (kind === 'phdel' && confirm('Foto löschen?')) { photos.del(+d.id).then(() => { const g = $('photogrid'); if (g) delete g.dataset.done; }); }
@@ -2114,6 +2119,7 @@ function context(me, at) {
   const p = at || { x: me.x + Math.sin(me.ry) * 0.9, z: me.z + Math.cos(me.ry) * 0.9 };
   const n = world.npcNear(p.x, p.z, at ? 0.9 : 1.1);
   if (n?.visitor && !(G.s.residents?.[n.id] && !G.s.residents[n.id].ask && !G.s.residents[n.id].leave)) return { ui: 'visitor', visitor: n.id, label: `💬 ${NPCS[n.id].name}`, tiles: [], px: n.x, pz: n.z }; // Zeltgäste und Umzugsfragen; wer hier wohnt, plaudert wie alle Nachbarn
+  { const k = net36(n); if (k) return k; } // Inselleben 36: Kescher in der Hand – Floh fangen oder Streich
   if (n) return { npc: n.id, label: `💬 ${NPCS[n.id].name}`, tiles: [], px: n.x, pz: n.z };
   for (const o of Object.values(G.players)) {
     if (o.id !== G.me && Math.hypot(o.x - p.x, o.z - p.z) < 0.75) return { hug: o.id, label: `🤗 ${o.name} umarmen`, tiles: [], px: o.x, pz: o.z };
@@ -2493,6 +2499,7 @@ function openTalk(id) {
   world.npcTalk = { id, x: me.x, z: me.z };
   const sick = sickId(G.s) === id, med = G.s.inv.medizin > 0; // vor dem Senden gemerkt: das Gespräch heilt gleich (Inselleben 34)
   clear35();
+  home36(id); // Inselleben 36: eingeladen und zu Besuch? Dann gibt es Tee
   send({ t: res ? 'vtalk' : 'talk', id });
   document.body.classList.add('talking');
   $('dialog').classList.remove('hidden');
@@ -2975,6 +2982,7 @@ function gameFrame(dt, now) {
   tick31(dt);
   tick34(dt);
   tick35(dt);
+  tick36();
   updateRide(dt);
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)

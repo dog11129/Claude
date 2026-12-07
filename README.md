@@ -94,6 +94,15 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🎉 Neu: Noch näher dran (Inselleben 36)
+- **Museum:** Fossilien sind ausgegraben erst „unbestimmt“ (`fossil_roh`), der Professor bestimmt sie (`identify` in `src/state.js`). Eigener **Ausstellungsraum** über die Treppe im Museum (`gal36`, 30.000 Taler, ein normales Zimmer `galerie`). **Museumstag** mit drei Stempelpulten (`stamp36`).
+- **Heimatfrucht** (`s.u36.native`, aus dem Inselnamen): fremdes Obst bringt ×1,5 (`fruitFactor` in `price`), am Heimatbaum hängt mit 4 % eine perfekte Frucht.
+- **Vier kleine Festtage** (`FESTS` mit `soft: 1` – `festOf` zählt sie nicht, damit Tagesereignis, Post und Besucher wie immer laufen; dafür `softFestOf`): Federfest, Irrgartentag, Museumstag, Erntefest. Der **Irrgarten** ist ein errechnetes Zimmer (`mazeRoom`, 15 × 15, jede Zelle erreichbar, je Festtag neu).
+- **Nachbarn:** einer bastelt täglich und verschenkt einen Bauplan (`craft36`), Briefe mit Antwort am nächsten Morgen (`letter36`), Besuch im eigenen Zimmer (`visit36`) und Einladung zum Tee (`invite36`), Wiedersehen nach mindestens drei echten Tagen Pause (`tick36`, `back36`), Floh fangen oder Kescher-Streich (`net36`), Floskeln und Spitznamen sprechen sich herum.
+- **Sternzeichen-Leuchten:** zwölf Zeichen im 28-Tage-Jahr; nach einer Sternschnuppen-Nacht gibt es einen Zeichensplitter und den Bauplan des aktuellen Zeichens (`starNight`; `star`-Baupläne kommen nie aus der Flaschenpost). **Zauberstab** (drei Sternsplitter) merkt sich vier Outfits im Profil des Geräts. **Glücksfarbe** von Fenja (`u35.color`, `lucky36`).
+- **Wasserfläche** als elfte Wegart (`PAVE.wasser`, flach und begehbar), **Grashügel** als Deko. Gefälschte Statuen schweben nachts (`spook36`).
+- Regeln in `src/extras36.js`, Texte in `src/talk36.js`, Zustand in `s.u36`; alte Spielstände bekommen nur dieses Feld. Fenster in `src/ui-extra22.js`, Browser-Teil in `src/client/fun16.js`, Welt in `src/world-36.js`.
+
 ### 🏛️ Neu: Wie im Original (Inselleben 35)
 - **Museum zum Durchlaufen** (`src/features/museum35.js`): ein Saal (15 × 33) mit 81 festen Plätzen – Aquarien, Terrarien, Sockel für Fossilien, Skelette und Edelsteine, Kunstflügel. Der Saal wird aus `s.museum` errechnet und nirgends gespeichert; umräumen kann dort niemand. Gespendet wird bei Professor Grabowski in der Eingangshalle.
 - **Sprüche und Wissen** (`src/lore35.js`): ein Fangspruch für jeden der 58 Fische, 30 Meerestiere und 74 Insekten; ein Satz des Professors zu jedem der 226 Museumsstücke (bei der Spende und am Schild).

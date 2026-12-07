@@ -597,6 +597,7 @@ export const PLACE = {
   kakteengruppe: { name: 'Kakteen',      icon: '🌵', buy: 900,  lvl: 2, kind: 'deco', solid: 1, garden: 1 },
   kuebelpalme: { name: 'Kübelpalme',     icon: '🌴', buy: 1400, lvl: 2, kind: 'deco', solid: 1, garden: 1 },
   blumenkuebel: { name: 'Blumenkübel',   icon: '🪴', buy: 700,  lvl: 1, kind: 'deco', solid: 1, garden: 1 },
+  grashuegel:   { name: 'Grashügel',     icon: '⛰️', buy: 400,  lvl: 1, kind: 'deco', solid: 1, garden: 1, desc: 'Ein kleiner Hügel für eure Wiese' }, // Inselleben 36
   kraeuterbeet: { name: 'Kräuterbeet',   icon: '🌱', buy: 800,  lvl: 1, kind: 'deco', solid: 1, garden: 1 },
   efeusaeule: { name: 'Efeusäule',       icon: '🏛️', buy: 1300, lvl: 3, kind: 'deco', solid: 1, garden: 1 },
   zierkuerbisse: { name: 'Zierkürbisse', icon: '🎃', buy: 600,  lvl: 2, kind: 'deco', garden: 1 },
@@ -890,6 +891,11 @@ export const FESTS = {
   angeln2:   { sea: 'winter', d: 3, name: 'Eisangel-Turnier', icon: '🎣', contest: 'fish', desc: 'Am Turnierstand auf dem Dorfplatz anmelden und in 3 Minuten so viele Fische fangen wie möglich.' },
   laternen:  { sea: 'autumn', d: 6, name: 'Laternenumzug', icon: '🏮', desc: 'Abends ab 18 Uhr: Laterne basteln (Werkbank) oder von Mira bekommen, auf dem Dorfplatz den Umzug beginnen – alle Nachbarn laufen singend hinter euch her.' },
   silvester: { sea: 'winter', d: 7, name: 'Silvesternacht', icon: '🎆', desc: 'Im Handy eigene Raketen gestalten, ab 22 Uhr auf dem Dorfplatz den Countdown starten – das letzte Feuerwerk des Jahres!' },
+  // Inselleben 36: vier kleine Festtage mehr (soft: festOf zählt sie nicht – Tagesereignis, Post und Besucher laufen an ihnen wie immer)
+  federn:    { soft: 1, sea: 'spring', d: 2, name: 'Federfest', icon: '🪶', desc: 'Bunte Federn schweben über die Insel. Fangt sie mit dem Kescher und tauscht sie bei Tänzerin Rosalie auf dem Dorfplatz gegen Feststücke.' },
+  irrgarten: { soft: 1, sea: 'spring', d: 7, name: 'Irrgartentag', icon: '🌿', desc: 'Auf dem Dorfplatz geht es in den Irrgarten – jedes Mal neu gewachsen. In der Mitte wartet eine Truhe.' },
+  museumstag: { soft: 1, sea: 'summer', d: 5, name: 'Museumstag', icon: '🏛️', desc: 'Stempelrallye im Museum: drei Stempelpulte in den Hallen, dann die Karte dem Professor zeigen.' },
+  ernte:     { soft: 1, sea: 'autumn', d: 3, name: 'Erntefest', icon: '🥧', desc: 'Koch Bertram deckt auf dem Dorfplatz die Festtafel. Bringt ihm Zutaten für vier Gerichte – dann schmausen alle.' },
   lichter:   { sea: 'winter', d: 5, name: 'Lichterfest', icon: '🎄', desc: 'Der Lichterbaum strahlt auf dem Dorfplatz und alle beschenken sich. Schaut in den Briefkasten!' },
 };
 export const CONTEST_SECS = 180;
@@ -926,6 +932,15 @@ Object.assign(ITEMS, {
   funkteil:   { name: 'Funkteil',   icon: '📻', cat: 'misc' },
   talersaat:  { name: 'Geldbaum-Spross', icon: '🌱', cat: 'misc' },
   talerbaum:  { name: 'Geldbaum',   icon: '🌳', cat: 'misc' },
+  // Inselleben 36 „Noch näher dran“
+  fossil_roh:      { name: 'Unbestimmtes Fossil', icon: '🪨', sell: 100, xp: 4, cat: 'misc', desc: 'Der Professor im Museum bestimmt, was es ist' },
+  perfektfrucht:   { name: 'Perfekte Frucht', icon: '✨', sell: 2500, cat: 'misc', desc: 'Hängt selten am Baum eurer Heimatfrucht' },
+  feder_rot:       { name: 'Rote Feder', icon: '🪶', sell: 150, cat: 'misc', desc: 'Vom Federfest – drei tauscht Rosalie gegen eine Federlampe' },
+  feder_blau:      { name: 'Blaue Feder', icon: '🪶', sell: 150, cat: 'misc', desc: 'Vom Federfest – drei tauscht Rosalie gegen einen Federfächer' },
+  feder_gold:      { name: 'Goldene Feder', icon: '🪶', sell: 1200, cat: 'misc', desc: 'Selten – Rosalie gibt dafür die Festtrommel' },
+  zeichensplitter: { name: 'Zeichensplitter', icon: '💠', sell: 800, cat: 'misc', desc: 'Aus einer Sternschnuppen-Nacht – mit zwei Sternsplittern wird daraus eine Sternzeichen-Leuchte' },
+  zauberstab:      { name: 'Zauberstab', icon: '🪄', sell: 600, cat: 'misc', desc: 'Merkt sich vier Outfits (😊 Emotes ➜ Zauberstab)' },
+  floh:            { name: 'Floh', icon: '🐜', sell: 70, cat: 'misc', desc: 'Einem Nachbarn mit dem Kescher aus dem Fell gefangen' },
   leiter:     { name: 'Leiter',     icon: '🪜', buy: 4800, lvl: 4, gear: true, desc: 'Damit kommt ihr überall auf eure Hügel – auch ohne Treppe' },
   sprungstab: { name: 'Sprungstab', icon: '🤸', buy: 3600, lvl: 4, gear: true, desc: 'Springt über ein Feld selbst gegrabenes Wasser' },
 });
@@ -1079,6 +1094,7 @@ export const ACHIEVEMENTS = [
 // Rezepte: Werkbank (craft) und Küche (cook)
 export const RECIPES = {
   r_zaun: { st: 'craft', out: 'zaun', n: 2, in: { holz: 2 } },
+  r_zauberstab: { st: 'craft', out: 'zauberstab', n: 1, in: { sternsplitter: 3 }, gem: 1 }, // Inselleben 36 (gem: steht allen gleich offen)
   r_weg: { st: 'craft', out: 'weg', n: 4, in: { stein: 2 } },
   r_heu: { st: 'craft', out: 'heu', n: 1, in: { weizen: 6 }, lvl: 2 },
   r_bank: { st: 'craft', out: 'bank', n: 1, in: { holz: 6, ast: 2 } },
@@ -1159,7 +1175,7 @@ export const NPC_IDS = Object.keys(NPC_DATA);
 import { FURNITURE as FURN } from './furni-data.js';
 for (const [id, f] of Object.entries(FURN)) {
   ITEMS[id] = { name: f.name, icon: f.icon, buy: f.buy, lvl: f.lvl, furn: id, ...(f.sell ? { sell: f.sell } : {}) }; // sell: fester Wert (z. B. Inselleben 24), sonst rechnet der Tauschstand ihn aus
-  if (f.craft) RECIPES['f_' + id] = { st: 'craft', out: id, n: 1, in: f.craft, lvl: f.lvl };
+  if (f.craft) RECIPES['f_' + id] = { st: 'craft', out: id, n: 1, in: f.craft, lvl: f.lvl, ...(f.star ? { star: 1 } : {}) }; // star: Bauplan kommt nur aus einer Sternschnuppen-Nacht
 }
 
 // Quests: die Insel-Geschichte (nacheinander) und tägliche Aufgaben. ev = Ereignis, n = Ziel
@@ -1252,6 +1268,7 @@ export const PAVE = {
   holz:   { name: 'Holzdielen', icon: '🪵', col: '#c89564' },
   sand:   { name: 'Sandweg', icon: '🏖️', col: '#eedcaa' },
   muster: { name: 'Muster-Weg', icon: '🎨', col: '#f2c9d8' }, // zeigt das gewählte eigene Muster
+  wasser: { name: 'Wasserfläche', icon: '💧', col: '#79c3ea' }, // Inselleben 36: flache Teiche und Bachläufe zum Selbstanlegen (begehbar)
   // Inselleben 14: vier neue Sorten – alle Wege bekommen von selbst runde Ecken und einen Rand
   kies:      { name: 'Kiesweg', icon: '⚪', col: '#d9d4cc' },
   sandstein: { name: 'Sandsteinplatten', icon: '🟨', col: '#e6cf9c' },
@@ -1277,7 +1294,7 @@ export const NPC_PLAN = {
 // ---------- Baupläne (DIY) ----------
 // Werkbank-Rezepte muss man erst finden: Flaschenpost am Strand, Geschenkballons, Nachbarn.
 export const STARTER_DIY = ['r_zaun', 'r_weg', 'r_bank', 'f_hocker', 'f_stuhl', 'f_kiste'];
-export const DIY_IDS = Object.keys(RECIPES).filter(k => RECIPES[k].st === 'craft' && !RECIPES[k].gem);
+export const DIY_IDS = Object.keys(RECIPES).filter(k => RECIPES[k].st === 'craft' && !RECIPES[k].gem && !RECIPES[k].star);
 // Erfolge fürs Bürgermeister-Update
 ACHIEVEMENTS.push(...[
   ['projekt1', '🏗️', 'Spatenstich', 'Das erste Inselprojekt eingeweiht', s => (s.mayor?.built || 0) >= 1, 2000],

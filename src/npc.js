@@ -381,6 +381,9 @@ SHAPES.elvira = () => critter(ELVIRA);
 const EXTRA35 = {
   grabo: ['Professor Grabowski', 'Maulwurf', '🧐', 'Museumsleiter', { fur: 0x4a3f3a, face: 0xf2c9b0, belly: 0x6a5a52, cloth: 0x7d6b4f, snout: 'muzzle', cheeks: true }, { pitch: 230, wave: 'triangle', speed: 38, gap: 100, wob: 1 }],
   jonte: ['Jonte', 'Möwe', '🕊️', 'Gestrandeter', { fur: 0xf4f4f0, face: 0xf4f4f0, belly: 0xffffff, cloth: 0x2f4f7f, snout: 'beak', tail: 'flat' }, { pitch: 520, wave: 'square', bright: 0.3, speed: 24, wob: 3 }],
+  // Inselleben 36: Festgäste auf dem Dorfplatz
+  rosalie: ['Rosalie', 'Flamingo', '💃', 'Tänzerin', { fur: 0xff9ab8, face: 0xffc4d6, belly: 0xffd9e4, cloth: 0xe8507a, snout: 'beak', tail: 'flat' }, { pitch: 600, wave: 'sine', bright: 0.3, speed: 22, wob: 3 }],
+  bertram: ['Bertram', 'Dachs', '👨‍🍳', 'Koch', { fur: 0x6a6a72, face: 0xf4f4f0, belly: 0xffffff, cloth: 0xfaf6ee, ears: 'round', snout: 'muzzle', cheeks: true }, { pitch: 190, wave: 'triangle', speed: 40, gap: 110, wob: 1 }],
   fenja: ['Fenja', 'Fledermaus', '🔮', 'Wahrsagerin', { fur: 0x6b5a7b, face: 0xe8d8f0, belly: 0x8a78a0, cloth: 0x3a2a5a, ears: 'fluffy', snout: 'nose' }, { pitch: 440, wave: 'sine', speed: 34, gap: 90, wob: 2 }],
 };
 for (const [id, [name, species, icon, role, look, voice]] of Object.entries(EXTRA35)) {

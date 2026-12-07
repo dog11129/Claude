@@ -126,7 +126,8 @@ test('Holz, Felsen, Muscheln, Unkraut, Ausgraben, Insekten, Kochen & Werkeln', (
   assert.equal(s.digs.length, 5, 'fünf Stern-Risse pro Tag');
   const [dx, dz] = s.digs[0].split(',').map(Number);
   const out = act(s, { t: 'dig', x: dx, z: dz });
-  assert.ok(out.ok && out.newAlbum, 'Fund landet im Sammelbuch');
+  assert.ok(out.ok && out.caught === 'fossil_roh', 'erst einmal ein unbestimmtes Fossil (Inselleben 36)');
+  assert.ok(act(s, { t: 'identify' }).newAlbum, 'nach dem Bestimmen landet der Fund im Sammelbuch');
   assert.equal(act(s, { t: 'dig', x: dx, z: dz }).ok, false);
   s.dayTime = 0.3;
   assert.ok(act(s, { t: 'bug', x: 0, z: 0 }).ok);

@@ -22,7 +22,7 @@ export const stuff = R => [R.items, R.rugs, R.walls, R.tops].flatMap(m => Object
 // Wer die Seite seit Tagen offen hat, spielt noch mit altem Code – der kennt die Anbauten nicht und räumt sie beim Laden aus
 // s.xrooms. Deshalb hängt jeder Anbau zusätzlich in s.h17.safe (dasselbe Objekt, also immer aktuell; h17 lässt alter Code in
 // Ruhe). Fehlt ein Anbau in s.xrooms, kommt er samt Einrichtung von dort zurück.
-const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree', 'studio', 'museum'].includes(id)); // die kennt eine alte Fassung nicht
+const ANBAU = Object.keys(XROOMS).filter(id => !['attic', 'cellar', 'tree', 'studio', 'museum', 'irrgarten'].includes(id)); // die kennt eine alte Fassung nicht
 export function keep(s) {
   const safe = s.h17.safe = obj(s.h17.safe), rooms = s.xrooms = obj(s.xrooms);
   for (const id of ANBAU) {

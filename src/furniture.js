@@ -23,6 +23,7 @@ import { FURN_25 } from './models-25.js';
 import { FURN_31 } from './models-31.js';
 import { FURN_34 } from './models-34.js';
 import { FURN_35 } from './models-35.js';
+import { FURN_36 } from './models-36.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -463,6 +464,7 @@ for (const [k, fn] of Object.entries(FURN_28)) MAKE[k] ||= fn; // Wohnzauber: De
 for (const [k, fn] of Object.entries(FURN_30)) MAKE[k] ||= fn; // Feuer und Ferien: vier Stücke aus der Lavaschmiede (models-29.js)
 for (const [k, fn] of Object.entries(FURN_34)) MAKE[k] ||= fn; // Inselalltag: Fotos, Kunst, Mini-Skelette (models-34.js)
 for (const [k, fn] of Object.entries(FURN_35)) MAKE[k] ||= fn; // Wie im Original: Museumssockel, Klangfiguren, Basteleien aus Müll (models-35.js)
+for (const [k, fn] of Object.entries(FURN_36)) MAKE[k] ||= fn; // Noch näher dran: Sternzeichen-Leuchten, Feststücke, Irrgarten (models-36.js)
 for (const [k, fn] of Object.entries(FURN_31)) MAKE[k] ||= fn; // Teppichwelt: Teppiche für die älteren Serien, 50 Einzelstücke (models-31.js)
 for (const [k, fn] of Object.entries(FURN_23)) MAKE[k] ||= fn; // Sternenglanz, Sammlerstücke IV/V, Levelgeschenke 32–50, Türen (models-23.js)
 for (const [k, fn] of Object.entries(FURN_22)) MAKE[k] ||= fn; // Türen zu Atelier, Musikzimmer, Wellness-Oase, Sternwarte (models-22.js)

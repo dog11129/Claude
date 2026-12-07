@@ -5,6 +5,7 @@ import { FURN25 } from './furni-data25.js';
 import { FURN31 } from './furni-data31.js';
 import { FURN34 } from './furni-data34.js';
 import { FURN35 } from './furni-data35.js';
+import { FURN36 } from './furni-data36.js';
 import { FURN_TOP, FURN_SMALL, FURN_CUT } from './furni-tops.js';
 export const FURNITURE = {
   stuhl:          { name: 'Holzstuhl',       icon: '🪑', buy: 140,  lvl: 1, cat: 'sitzen',   w: 1, d: 1, solid: true, sit: true, craft: { holz: 6 } },
@@ -427,6 +428,7 @@ Object.assign(FURNITURE, {
 for (const [k, v] of Object.entries(FURN25)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 25: 250 Möbel in zehn Serien und 100 Deko-Sachen
 for (const [k, v] of Object.entries(FURN34)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 34: Fotos, Kunst, Mini-Skelette
 for (const [k, v] of Object.entries(FURN35)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 35: Museumssockel, Klangfiguren, Basteleien aus Müll
+for (const [k, v] of Object.entries(FURN36)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 36: Sternzeichen-Leuchten, Feststücke, Irrgarten
 for (const [k, v] of Object.entries(FURN31)) if (!FURNITURE[k]) FURNITURE[k] = v; // Inselleben 31: Teppiche für die älteren Serien, 50 Einzelstücke
 
 // Deko auf Möbeln (Inselleben 18): top = Höhe der Abstellfläche (Zahl, oder je Kachel eine Liste), small = passt darauf,
