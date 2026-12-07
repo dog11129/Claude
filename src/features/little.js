@@ -27,6 +27,7 @@ export const LITTLE = [
   [/^(mikroskop|sternteleskop)$/, 'do', '🔬 Durchschauen', '👀', 'click', ['Oh – das wimmelt ja!', 'Ganz schön klein. Oder ganz schön weit weg.']],
   // Musik
   [/^(harfe|lv_harfe|xylophon|kalimba|spieluhr|karussellspieluhr)$/, 'do', '🎵 Spielen', '🎶', 'glocken', ['Wie hübsch!', 'Kling, klang, klong.']],
+  [/^klang_/, 'do', '🎶 Anstupsen', '🎶', 'glocken', ['Dong!', 'Plong.', 'Wipp, wipp – bimmel.']], // Inselleben 35: Klangfiguren
   [/^(gitarrenstaender|cello)$/, 'do', '🎸 Zupfen', '🎶', 'gitarre', ['Schrumm!', 'Fast schon ein Lied.']],
   [/^(schlagzeug|bongos)$/, 'do', '🥁 Trommeln', '🎶', 'trommel', ['Bumm, tschak!', 'Rhythmus im Blut.']],
   [/^(fluegel|lv_goldfluegel|keyboard|akkordeon)$/, 'do', '🎹 Klimpern', '🎶', 'keys', ['Für Elise … so ungefähr.', 'Zugabe!']],

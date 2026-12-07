@@ -913,6 +913,19 @@ for (const [id, name, icon, sell] of BUGS) ITEMS[id] = { name, icon, sell, cat: 
 for (const [id, [name, icon, buy]] of Object.entries(HATS34)) ITEMS[id] = { name, icon, buy, lvl: 2, sell: Math.round(buy / 4), cat: 'misc', hat: true };
 Object.assign(ITEMS, {
   medizin:    { name: 'Medizin',    icon: '💊', buy: 400,  lvl: 1, sell: 100, cat: 'misc', desc: 'Macht kranke Nachbarn wieder gesund' },
+  // Inselleben 35: Müll von der Angel, Fallgrube, Sachen für die Hand – und vier Dinge, die nur in der Welt liegen (nie in der Tasche)
+  alterstiefel: { name: 'Alter Stiefel', icon: '🥾', sell: 5, cat: 'trash', desc: 'Müll von der Angel – an der Werkbank wird ein Blumentopf daraus' },
+  blechdose:  { name: 'Blechdose',  icon: '🥫', sell: 5, cat: 'trash', desc: 'Müll von der Angel – zwei ergeben eine Dosenlaterne' },
+  altreifen:  { name: 'Alter Reifen', icon: '🛞', sell: 5, cat: 'trash', desc: 'Müll von der Angel – mit etwas Holz wird eine Reifenschaukel daraus' },
+  fallgrube:  { name: 'Fallgrube',  icon: '🕳️', buy: 300,  lvl: 3, sell: 60, cat: 'misc', desc: 'Vergraben über 😊 Emotes ➜ In der Hand. Wer drüberläuft, plumpst hinein' },
+  luftballon: { name: 'Luftballon', icon: '🎈', buy: 250,  lvl: 1, sell: 50, cat: 'misc', toy: true, desc: 'Zum In-die-Hand-Nehmen (😊 Emotes)' },
+  handwindrad: { name: 'Windrädchen', icon: '🌀', buy: 300, lvl: 1, sell: 60, cat: 'misc', toy: true, desc: 'Zum In-die-Hand-Nehmen (😊 Emotes)' },
+  seifenblasen: { name: 'Seifenblasen', icon: '🫧', buy: 350, lvl: 1, sell: 70, cat: 'misc', toy: true, desc: 'Zum In-die-Hand-Nehmen (😊 Emotes)' },
+  wunderkerze: { name: 'Wunderkerze', icon: '🎇', buy: 200, lvl: 1, sell: 40, cat: 'misc', toy: true, desc: 'Zum In-die-Hand-Nehmen (😊 Emotes)' },
+  fundsache:  { name: 'Fundsache',  icon: '👛', cat: 'misc' },
+  funkteil:   { name: 'Funkteil',   icon: '📻', cat: 'misc' },
+  talersaat:  { name: 'Geldbaum-Spross', icon: '🌱', cat: 'misc' },
+  talerbaum:  { name: 'Geldbaum',   icon: '🌳', cat: 'misc' },
   leiter:     { name: 'Leiter',     icon: '🪜', buy: 4800, lvl: 4, gear: true, desc: 'Damit kommt ihr überall auf eure Hügel – auch ohne Treppe' },
   sprungstab: { name: 'Sprungstab', icon: '🤸', buy: 3600, lvl: 4, gear: true, desc: 'Springt über ein Feld selbst gegrabenes Wasser' },
 });

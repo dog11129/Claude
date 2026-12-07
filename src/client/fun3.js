@@ -1,5 +1,6 @@
 // Inselleben 5 im Browser: Olympiade, Hochsee-Angeln, Leuchtturm, Theater, Kino, Bimmelbahn, Pony, Haustier-Tricks,
 // Schnitzeljagd, Brieffreunde (Post über den Verbindungsserver), Zimmer-Wege. Logik beim Host: src/extras5.js.
+import { MUS_DOOR } from '../features/museum35.js';
 import * as S from '../state.js';
 import * as V from '../extras5.js';
 import * as E19 from '../extras19.js';
@@ -61,6 +62,7 @@ export function travelV(where) {
 export function exitV(room) {
   if (!V.XROOMS[room]) return null;
   if (room === 'studio') return [-18.5, -302.6]; // Wohnstudio: vor die Tür des Möbelhauses in der Neuen Gasse
+  if (room === 'museum') return MUS_DOOR; // Museum: vor die Tür auf der Insel
   if (V.XROOMS[room].cot) { const c = E19.COTS.find(q => q.id === room); return [E19.PLACES.bucht.x + c.x, E19.PLACES.bucht.z + c.z + E19.COT_D + 0.8]; } // Ferienhaus: vor die Tür in der Sonnenbucht
   if (room === 'tree') { const t = Object.entries(C.G.s.obj || {}).find(([, o]) => o?.k === 'baumhaus'); if (!t) return null; const [x, z] = t[0].split(',').map(Number); return [x, z + 1.6]; }
   for (const id of [null, ...Object.keys(V.XROOMS)]) { // die Tür kann im Haus oder in einem anderen eigenen Zimmer stehen

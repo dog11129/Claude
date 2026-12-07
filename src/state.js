@@ -39,6 +39,8 @@ import * as E28 from './extras28.js';
 import * as E32 from './extras32.js';
 import * as E33 from './extras33.js';
 import * as E34 from './extras34.js';
+import * as E35 from './extras35.js';
+import { factOf } from './lore35.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
 import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
@@ -372,7 +374,7 @@ export const boxCap = s => [s.home, ...Object.values(s.xrooms || {})].reduce((t,
 export function canPlace(s, x, z) {
   const k = key(x, z);
   return grass(x, z) && !gateAt(x, z) && !buildingAt(x, z) && !s.tiles[k] && !s.obj[k] && !resAt(s, k) && !s.digs?.includes(k) && !s.weeds?.[k] && !s.shells?.[k] && !s.ground?.[k] && !s.capsules?.some(c => c.k === k && !c.opened)
-    && !(s.terra && 'wq'.includes(s.terra[k])) && !s.snowmen?.[k] && !s.snowpiles?.includes(k); // eigenes Wasser, Schneemänner (Inselleben 14)
+    && !(s.terra && 'wq'.includes(s.terra[k])) && !s.snowmen?.[k] && !s.snowpiles?.includes(k) && !E35.busy35(s, k); // eigenes Wasser, Schneemänner (Inselleben 14)
 }
 // Darf genau dieses Stück hierhin? (Brücken nur aufs eigene Wasser, auf Hügel nur Deko)
 export const canPlaceItem = (s, item, x, z) => (PLACE[item]?.bridge ? E14.placeOk14(s, item, x, z) : canPlace(s, x, z) && E14.placeOk14(s, item, x, z));
@@ -1153,6 +1155,8 @@ const ACTIONS = {
     const l = Math.min(2, s.up.rod - 1), sea = seasonOf(s.day), where = waterKind(a.x, a.z); // Fischtabellen kennen 3 Stufen; 4–5 bringen Doppelfang
     let pool = FISH.filter(f => !f[9] && (!f[5] || f[5].includes(sea)) && X.wxOk(s, f[8]) && (f[6] === where || (where === 'pond' && f[6] === 'river' && f[0] === 'barsch')));
     if (Number.isInteger(a.size)) { const sized = pool.filter(f => f[7] === a.size && (f[4][l] || 0) > 0); if (sized.length) pool = sized; } // Schattengröße verrät den Fisch
+    const junk = E35.trash(s, a.size); // Inselleben 35: manchmal hängt Müll am Haken
+    if (junk) { fx(out, a.x, a.z, `+1 ${ITEMS[junk].icon}`, 'water'); out.caught = junk; out.snd = 'plopp'; return true; }
     const gold = s.inv.goldangel > 0 || (s.inv.regenwurm > 0 && takeInv(s, 'regenwurm', 1)); // Goldangel oder Regenwurm: seltene Fische beißen öfter
     const lk = E15.lucky(s, 'fish') ? 1.7 : 1; // Tagesglück aus dem Glückskeks
     const f = weighted(pool, f => (f[4][l] || 0) * (gold && f[3] >= 1000 ? 1.8 : 1) * (f[3] >= 1000 ? lk * (s.up.rod >= 5 ? 1.5 : 1) * E33.rareX(s, 'bait') : 1) * (f[8] ? 2 : 1));
@@ -1324,6 +1328,8 @@ const ACTIONS = {
     if (E21.treAt(s, a.x, a.z) >= 0) return E21.digTre(s, a, out); // vergrabener Schatz (Metalldetektor)
     if (i >= 0) {
       s.digs.splice(i, 1);
+      const fig = E35.figDig(s); // Inselleben 35: nach einem Regentag steckt eine Klangfigur in der Erde
+      if (fig) { fx(out, a.x, a.z, '+1 🎶', 'dirt'); out.msg = `🎶 Eine Klangfigur! ${FURNITURE[fig].name} – stellt sie ins Zimmer und stupst sie an.`; out.snd = 'fanfare'; return true; }
       const [id, , icon] = weighted(FOSSILS, f => f[4]);
       addInv(s, id, 1);
       collect(s, id, out);
@@ -1358,6 +1364,7 @@ const ACTIONS = {
     questEvent(s, 'museum', n, out);
     addXp(s, 8, out);
     out.msg = `🏛️ ${ITEMS[a.id].icon} ${ITEMS[a.id].name} wird jetzt im Museum ausgestellt! (${n}/${MUSEUM_ALL.length})`;
+    const fact = factOf(a.id); if (fact) out.msg += ` 🧐 „${fact}“`; // Inselleben 35: der Professor erzählt zu jeder Spende einen Satz
     out.snd = 'level';
     E34.onDonate(s, a.id, out); // vollständiges Skelett?
     return true;
@@ -2040,7 +2047,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS, E35.E35_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2083,6 +2090,7 @@ function resolveHome(s, me, sel, at) {
   const lx = (at ? at.x : me.x + Math.sin(me.ry) * 0.9) - HOME_X, lz = (at ? at.z : me.z + Math.cos(me.ry) * 0.9) - R.z0;
   const x = Math.round(lx), z = Math.round(lz), [, d] = R.size, W = ([i, j]) => [i + HOME_X, j + R.z0], one = [W([x, z])];
   if (lz > (d - 1) / 2 + 0.3 && Math.abs(lx) < 0.8) return { exit: true, room: R.id, label: '🚪 Hinausgehen', tiles: [], px: lx + HOME_X, pz: lz + R.z0 };
+  if (R.id === 'museum') return E35.resolveMuseum(lx, lz) || { label: '', tiles: [] }; // im Museum wird nur geschaut – eingerichtet wird es von selbst
   const xw = (R.size[0] - 1) / 2, hw = homeAt(s, Math.max(-xw, Math.min(xw, x)), Math.max(-(d - 1) / 2, z), 'walls', R); // wer direkt vor der Wand steht, meint die Wand an seiner Kachel
   const h = homeAt(s, lx, lz, false, R) || ((sel === 'hand' || FURNITURE[hw?.o.k]?.door || littleOf(hw?.o.k || '') || canSwitch(hw?.o.k)) && hw), base = { px: lx + HOME_X, pz: lz + R.z0 }; // am genauen Punkt: Möbel stehen auch in halben Schritten
   const hu = huntAt(s, base.px, base.pz, me.key || s._who || 'host'); // Überraschung im Haus
@@ -2236,7 +2244,7 @@ function resolveOff(s, me, sel, at) {
 function resolveBase(s, me, sel, at) {
   if (inside(me)) return resolveHome(s, me, sel, at);
   if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
-  const r6 = me.sw ? null : E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
+  const r6 = me.sw ? null : E35.resolve35(s, me, at) || E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
   if (r6) return r6;
   if (me.x < -150 || Math.abs(me.z) > 150) { // abseits der Hauptinsel: erst was der Ort anbietet – ist dort nichts zu tun, die Stempelstelle (solange der Stempel fehlt)
     const r = resolveOff(s, me, sel, at), st = r?.a || r?.ui || r?.go ? null : W4.resolveStamp(s, me, at);
@@ -2267,6 +2275,7 @@ function resolveBase(s, me, sel, at) {
     if (B.use === 'plaza') return { label: '🌳 Der Dorfbaum', tiles: one };
     if (B.use === 'visit') return { visit: B.npc, label: `🚪 ${B.name}`, tiles: one };
     const label = { mayor: '🏛️ Rathaus', sell: '💰 Verkaufen', shop: '🛒 Krämerladen', orders: b === 'office' ? '🏕️ Inselbüro' : '📋 Schwarzes Brett', farm: '🏡 Haus', craft: '🔨 Werkbank', cook: '🍳 Kochen', museum: '🏛️ Museum', mail: s.mail.length ? `💌 Post (${s.mail.length})` : '📭 Briefkasten' }[B.use];
+    if (B.use === 'museum') return { go: 'xroom:museum', label: '🏛️ Ins Museum', tiles: one }; // Inselleben 35: zum Durchlaufen – gespendet wird drinnen beim Professor
     return { ui: B.use, label, tiles: one };
   }
 

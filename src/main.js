@@ -46,6 +46,8 @@ import { initFun12, doLittle, tick31, poseAct } from './client/fun12.js';
 import { initFun13, startGame32, openTpl32, close32 } from './client/fun13.js';
 import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
 import { dangerSeen, sickId } from './extras34.js';
+import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 } from './client/fun15.js';
+import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
 import { nhomeState, doorNote, nhomeNews } from './extras12.js';
@@ -106,6 +108,7 @@ initFun8({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => to
 initFun9({ get G() { return G; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), interrupt: () => interrupt() });
 initFun10({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close() });
 initFun11({ get G() { return G; }, get profile() { return profile; }, world, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), saveProfile: () => saveProfile(), sendLook: () => sendLook(), reopen: k => { if (panels.open === k) panels.show(k); }, openEditor: tab => { panels.close(); openEditor(tab); }, closePanel: () => panels.close(), showPanel: k => panels.show(k), panelOpen: () => panels.open });
+initFun15({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, say: t => say2(t), closeTalk: () => closeTalk(), fade: () => fade(), select: (id, quiet) => select(id, quiet) });
 initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
@@ -141,7 +144,7 @@ const r3 = v => Math.round(v * 1000) / 1000;
 const x15 = out => { let r = null; for (const k in out) if (k.endsWith('15')) (r ||= {})[k] = out[k]; return r; };
 const pack = s => JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? r3(v) : v));
 const ACTS = ['hoe', 'can', 'sickle', 'plant', 'pet', 'fish', 'use', 'hug', 'shake', 'highfive', 'kiss', 'net'];
-const HELD = ['hoe', 'can', 'sickle', 'rod', 'seeds', 'box', 'net', 'shovel', 'axe', 'cup'];
+const HELD = ['hoe', 'can', 'sickle', 'rod', 'seeds', 'box', 'net', 'shovel', 'axe', 'cup', 'luftballon', 'handwindrad', 'seifenblasen', 'wunderkerze'];
 const ANIM_OF = { mieze10: 'pet', dinner11: 'use', water: 'can', plant: 'plant', harvest: 'use', place: 'use', pickup: 'use', pick: 'plant', use: 'shake', chop: 'hoe', mine: 'hoe', dig: 'hoe', shake: 'shake', tpick: 'shake', hit: 'plant' };
 
 // ---------- kleine Helfer fürs HUD ----------
@@ -684,7 +687,7 @@ function onRes(r) {
   else if (r.msg && !r.ok) play('fail');
   if (r.msg) toast(r.msg);
   if (r.duel) setTimeout(() => toast(r.duel, 'ach'), 900);
-  if (r.caught) toast(`${ITEMS[r.caught].cat === 'fish' ? '🎣' : ITEMS[r.caught].cat === 'bug' && !FOSSIL_IDS.includes(r.caught) ? '🦋' : '⛏️'} ${ITEMS[r.caught].icon} ${ITEMS[r.caught].name}!`);
+  if (r.caught) toast(`${['fish', 'trash'].includes(ITEMS[r.caught].cat) ? '🎣' : ITEMS[r.caught].cat === 'bug' && !FOSSIL_IDS.includes(r.caught) ? '🦋' : '⛏️'} ${ITEMS[r.caught].icon} ${ITEMS[r.caught].name}! ${caught35(r.caught)}`.trim()); // mit Fangspruch (Inselleben 35)
   if (r.learned) { play('level'); world.float(G.players[G.me].x, G.players[G.me].z, '📜✨', 2); }
   // Fundstück kurz hochhalten (nur bei Dingen, die man noch nicht oft hat)
   if (r.got && ITEMS[r.got] && G.players[G.me] && !G.players[G.me].sw) {
@@ -1513,6 +1516,7 @@ const panels = new Panels({
     if (kind.startsWith('h:')) { uiH(kind.slice(2), d); return; } // Inselleben 11 (client/fun9.js)
     if (kind.startsWith('x:')) { uiX(kind.slice(2), d); return; } // Inselleben 14 (client/fun10.js)
     if (kind.startsWith('y:')) { uiY(kind.slice(2), d); return; } // Inselleben 15 (client/fun11.js)
+    if (kind.startsWith('k:')) { ui35(kind.slice(2), d); return; } // Inselleben 35 (client/fun15.js)
     if (kind === 'app') openApp(d.app);
     if (kind === 'phonedir') { G.phoneDir = d.dir || null; panels.sig = null; $('pbody').scrollTop = 0; play('click'); } // Handy-Ordner auf/zu
     if (kind === 'phdel' && confirm('Foto löschen?')) { photos.del(+d.id).then(() => { const g = $('photogrid'); if (g) delete g.dataset.done; }); }
@@ -2476,7 +2480,7 @@ function arrive(me, at, act) {
 // ---------- Gespräche mit Nachbarn ----------
 function talkCtx(id) {
   const s = G.s, partner = Object.values(G.players).find(p => p.id !== G.me);
-  return { hearts: S.hearts(s, id), season: S.seasonOf(s.day), weather: s.weather, hour: 6 + s.dayTime * 18, player: profile.name, partner: partner?.name || null, day: s.day, fest: S.festOf(s.day), bday: S.birthdayOf(s.day) };
+  return { hearts: S.hearts(s, id), season: S.seasonOf(s.day), weather: s.weather, hour: 6 + s.dayTime * 18, player: nickOf(s, G.players[G.me]?.key || 'host', id) || profile.name, phrase: s.u35?.phrase?.[id] || '', partner: partner?.name || null, day: s.day, fest: S.festOf(s.day), bday: S.birthdayOf(s.day) };
 }
 const anyOf = a => a[Math.floor(Math.random() * a.length)];
 function openTalk(id) {
@@ -2488,6 +2492,7 @@ function openTalk(id) {
   G.talk = { id, res, at: performance.now() };
   world.npcTalk = { id, x: me.x, z: me.z };
   const sick = sickId(G.s) === id, med = G.s.inv.medizin > 0; // vor dem Senden gemerkt: das Gespräch heilt gleich (Inselleben 34)
+  clear35();
   send({ t: res ? 'vtalk' : 'talk', id });
   document.body.classList.add('talking');
   $('dialog').classList.remove('hidden');
@@ -2501,6 +2506,7 @@ function openTalk(id) {
   $('dlgwish').classList.toggle('hidden', !home || !h3);
   { const dv = E14.delivFor(G.s, id), bd = $('dlgdeliv'); bd.classList.toggle('hidden', !dv); if (dv) bd.textContent = `📦 ${dv.n}× ${ITEMS[dv.item].icon} ${ITEMS[dv.item].name} abgeben`; } // Lieferdienst
   if (sick) { say2(med ? 'Medizin! Für mich? Du bist ein Schatz – gleich geht es mir besser. Danke!' : 'Hatschi! Mir ist heute gar nicht gut … Hättest du vielleicht Medizin für mich? Im Krämerladen gibt es welche.'); if (med) world.npcSay(id, 'happy'); play('chat'); return; }
+  if (talk35(id)) { play('chat'); return; } // Inselleben 35: Frage des Tages, Angebot, Spitzname, Floskel, Streit, Versteckspiel
   if (home) {
     if (news && !news.told) { say2(news.say); send({ t: 'nhome12', op: 'told', id }); }
     else say2(!h3 ? anyOf(['Oh, Besuch! Schau dich ruhig um – ich richte mich gerade erst ein.', 'Schön, dass du vorbeischaust! Wenn wir uns besser kennen, darfst du mir beim Einrichten helfen.', 'Mach es dir bequem! Wie gefällt dir mein Zuhause?']) : wish ? `Schön, dass du mich besuchst! Ich hätte da einen Wunsch: ${wish.t}` : 'Mein Zimmer ist ein Traum – dank dir! Setz dich doch!');
@@ -2738,6 +2744,7 @@ function infoAt(r) {
 function heldItem() {
   if (G.fishing) return 'rod';
   if (G.cup32 > performance.now() && G.sel === 'hand') return 'cup'; // frisch eingeschenkt (Inselleben 32)
+  if (held35()) return held35(); // Luftballon, Windrädchen, Seifenblasen, Wunderkerze (Inselleben 35)
   if (['can', 'net', 'shovel', 'axe'].includes(G.sel)) return G.sel;
   if (G.sel === 'spade') return 'shovel';
   if (ITEMS[G.sel]?.sapling) return 'box';
@@ -2878,6 +2885,7 @@ function gameFrame(dt, now) {
     vx += joy.x;
     vz += joy.y;
   }
+  if (stunned35()) { vx = vz = 0; G.goal = null; } // in die Fallgrube geplumpst (Inselleben 35)
   let len = Math.hypot(vx, vz), wx = 0, wz = 0;
   if (len > 0.2) {
     G.goal = null;
@@ -2966,6 +2974,7 @@ function gameFrame(dt, now) {
   tick15(dt);
   tick31(dt);
   tick34(dt);
+  tick35(dt);
   updateRide(dt);
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)

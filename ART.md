@@ -196,6 +196,19 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 35 „Wie im Original“: 24 Stücke und drei Figuren (07.12.2026, Cloud)
+
+- **Zwölf Gegenstände** (`NEW_MODELS` in `src/itemmodels.js`): Alter Stiefel, Blechdose, Altreifen, Fallgrube, Luftballon,
+  Windrädchen, Seifenblasen, Wunderkerze, Fundsache, Funkteil, Talersaat, Talerbaum. Lauf wie zuvor mit `SUFFIX = '15'` ➜ `items15.glb`.
+- **Zwölf Möbel** (`src/models-35.js`): Museumssockel, acht Klangfiguren (eigene Entwürfe – runde Kerlchen mit je anderem
+  Kopfschmuck), Stiefeltopf, Dosenlaterne, Reifenschaukel. `SUFFIX = '14'` ➜ `furniture14.glb`.
+- **Drei Figuren** in `src/npc.js` (`EXTRA35`): Professor Grabowski (Maulwurf, Museum), Jonte (Möwe, Strand), Fenja
+  (Fledermaus, Dorfplatz) – dazu vier Sachen für die Hand in `HELD` (`src/avatar.js`). Sie zeigen nach oben und sind
+  schräg nach außen geneigt (vierter Wert), sonst stecken sie im großen Kopf der Figur.
+  `node tools/dump-shapes.mjs`, dann `shapes_data.py` + `shapes.py` ➜ `characters.glb` (392 Teile).
+- Im Museum zeigt `museumDecor` (`src/world-35.js`) die echten Gegenstands-Modelle in Becken, Terrarien und auf Sockeln –
+  dafür gibt es keine eigenen Modelle.
+
 ## Inselleben 34 „Inselalltag“: 171 Stücke und sechs Nachbarn (07.12.2026, Cloud)
 
 - **117 Gegenstände** (`src/items34.js`, Formen in `src/itemmodels.js`): 30 Fische (`FISH_LOOK`), 26 Insekten (Helfer `kaefer`,

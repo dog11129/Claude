@@ -16,7 +16,7 @@ const row = (icon, title, sub, right = '', cls = '') => `<div class="row${cls ? 
 const myKey = g => g.players?.[g.me]?.key || 'host';
 
 function art34(s) {
-  let h = hero('🪶 Elvira Elster', 'Kunst aus aller Welt', 'Gemälde und Statuen für euer Zuhause – oder fürs Museum. Schaut genau hin: Nicht jedes Stück ist, was es scheint. Ein Werk am Tag.');
+  let h = hero('🪶 Elvira Elster', 'Kunst aus aller Welt', 'Gemälde und Statuen für euer Zuhause – oder fürs Museum. Schaut genau hin: Nicht jedes Stück ist, was es scheint. Ein Werk am Tag. (Meine Schwester Elli in der Bummelgasse sammelt Glitzerkram – ich sammle Kunst.)');
   if (!E.artOpen(s)) return h + '<div class="note">Elvira kommt mittwochs und samstags von 9 bis 21 Uhr auf den Dorfplatz.</div>';
   const done = s.u34?.art === s.day;
   E.artOffer(s).forEach((id, i) => { h += row(itemIcon(id), FURNITURE[id].name, s.museum?.[id.replace(/_f$/, '')] ? 'hängt schon im Museum' : 'noch nicht im Museum', btn(`🪙 ${fmt(E.ART_PRICE)}`, { t: 'art34', i }, 'pink', done || s.money < E.ART_PRICE)); });

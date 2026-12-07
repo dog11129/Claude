@@ -516,6 +516,13 @@ const HELD = {
     cone(0.12, 0.2, 0xf4f1ea, 0, -0.86, 0, 10, Math.PI)]],
   shovel: [-0.7, false, () => [cyl(0.018, 0.02, 0.6, WOOD, 0, -0.25, 0, 5), box(0.1, 0.025, 0.04, WOOD, 0, 0.04, 0), box(0.14, 0.18, 0.025, METAL, 0, -0.62, 0.0), cone(0.07, 0.07, METAL, 0, -0.74, 0, 4, Math.PI, Math.PI / 4)]],
   axe: [-0.9, false, () => [cyl(0.02, 0.024, 0.55, WOOD, 0, -0.22, 0, 5), box(0.05, 0.12, 0.16, METAL, 0, -0.46, 0.05), box(0.02, 0.13, 0.04, 0xd9dde2, 0, -0.46, 0.14)]],
+  // Inselleben 35: Sachen für die Hand – nach oben und schräg nach außen gehalten (4. Wert), Griff bei 0, Rest entlang -y
+  luftballon: [Math.PI, true, () => [cyl(0.004, 0.004, 0.85, 0xf4f4f0, 0, -0.425, 0, 3), ell(0.16, 0xff5d7a, 0, -1.02, 0, 1, 1.2, 1, 0, 0, 0, 10), cone(0.025, 0.04, 0xd84a64, 0, -0.84, 0, 5)], -0.4],
+  handwindrad: [Math.PI, true, () => [cyl(0.01, 0.01, 0.4, WOOD, 0, -0.2, 0, 4), ball(0.022, 0xffd23f, 0, -0.4, 0.035, 1, 1, 1, 5),
+    ...[0, 1, 2, 3].map(i => ell(0.09, [0xff5d7a, 0x5ab8ff, 0xffd23f, 0x7cd96a][i], Math.cos(i * Math.PI / 2) * 0.08, -0.4 - Math.sin(i * Math.PI / 2) * 0.08, 0.02, 1, 0.45, 0.15, 0, 0, i * Math.PI / 2, 6))], -0.6],
+  seifenblasen: [Math.PI, true, () => [cyl(0.006, 0.006, 0.22, 0xff7ab8, 0, -0.11, 0, 4), ring(0.04, 0.007, 0xff7ab8, 0, -0.26, 0, Math.PI * 2, 0, 0, 0, 10), ball(0.04, 0xdff4ff, 0.05, -0.36, 0.03, 1, 1, 1, 6), ball(0.025, 0xdff4ff, -0.04, -0.42, 0, 1, 1, 1, 6)], -0.6],
+  wunderkerze: [Math.PI, true, () => [cyl(0.006, 0.006, 0.4, 0x8a8a92, 0, -0.2, 0, 4), cyl(0.014, 0.014, 0.18, 0x5a5a62, 0, -0.33, 0, 5), ball(0.035, 0xfff4b0, 0, -0.44, 0, 1, 1, 1, 6),
+    ...[0, 1, 2, 3, 4].map(i => cone(0.01, 0.07, 0xffe066, Math.cos(i * 1.26) * 0.045, -0.46, Math.sin(i * 1.26) * 0.045, 4))], -0.6],
   box: [0, true, () => [box(0.24, 0.17, 0.2, 0xc98d55, 0.12, -0.08, 0.1), box(0.25, 0.03, 0.21, 0x9c6b3f, 0.12, -0.02, 0.1), box(0.25, 0.03, 0.21, 0x9c6b3f, 0.12, -0.12, 0.1),
     ball(0.05, 0xff3b3b, 0.08, 0.02, 0.08, 1, 1, 1, 6), ball(0.05, 0xff8a2a, 0.16, 0.02, 0.12, 1, 1, 1, 6)]],
 };
@@ -609,9 +616,9 @@ export function makeAvatar(look) {
     heldMesh = null;
     level = false;
     if (!held) return;
-    const [rx, lv, fn] = HELD[held];
+    const [rx, lv, fn, rz = 0] = HELD[held];
     heldMesh = mesh(bgeo(['held_' + held], {}, 'held' + held, fn), hand);
-    heldMesh.rotation.x = rx;
+    heldMesh.rotation.set(rx, 0, rz); // rz: zur Seite geneigt – sonst steckt alles, was nach oben zeigt, im großen Kopf
     level = lv;
   };
 

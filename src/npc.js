@@ -3,7 +3,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { MAT, merge, box, cyl } from './models.js';
 import { geometryOf } from './assets.js';
-import { typeOf, hobbyOf, hobbyTime, withPhrase, HOBBIES } from './features/persona.js';
+import { typeOf, hobbyOf, hobbyTime, withPhrase, HOBBIES, PERSONA } from './features/persona.js';
+import { TYPE_CHAT, FEUD_CHAT } from './talk35.js';
 
 export const NPCS = {
   mira: {
@@ -376,6 +377,16 @@ export const VISITOR_IDS = Object.keys(VIS);
 const ELVIRA = { fur: 0x2b2b33, face: 0xf4f4f4, belly: 0xf4f4f4, cloth: 0x7a5acd, snout: 'beak', tail: 'flat' };
 NPCS.elvira = { voice: { pitch: 560, wave: 'triangle', speed: 22, wob: 2 }, name: 'Elvira', species: 'Elster', icon: '🪶', role: 'Kunsthändlerin', color: '#7a5acd', likes: [], loves: [], dislikes: [], bio: '', visitor: true };
 SHAPES.elvira = () => critter(ELVIRA);
+// Inselleben 35: drei weitere Figuren, die nur an ihrem Platz stehen – der Museumsleiter, der Gestrandete, die Wahrsagerin
+const EXTRA35 = {
+  grabo: ['Professor Grabowski', 'Maulwurf', '🧐', 'Museumsleiter', { fur: 0x4a3f3a, face: 0xf2c9b0, belly: 0x6a5a52, cloth: 0x7d6b4f, snout: 'muzzle', cheeks: true }, { pitch: 230, wave: 'triangle', speed: 38, gap: 100, wob: 1 }],
+  jonte: ['Jonte', 'Möwe', '🕊️', 'Gestrandeter', { fur: 0xf4f4f0, face: 0xf4f4f0, belly: 0xffffff, cloth: 0x2f4f7f, snout: 'beak', tail: 'flat' }, { pitch: 520, wave: 'square', bright: 0.3, speed: 24, wob: 3 }],
+  fenja: ['Fenja', 'Fledermaus', '🔮', 'Wahrsagerin', { fur: 0x6b5a7b, face: 0xe8d8f0, belly: 0x8a78a0, cloth: 0x3a2a5a, ears: 'fluffy', snout: 'nose' }, { pitch: 440, wave: 'sine', speed: 34, gap: 90, wob: 2 }],
+};
+for (const [id, [name, species, icon, role, look, voice]] of Object.entries(EXTRA35)) {
+  NPCS[id] = { voice, name, species, icon, role, color: '#' + look.cloth.toString(16).padStart(6, '0'), likes: [], loves: [], dislikes: [], bio: '', visitor: true };
+  SHAPES[id] = () => critter(look);
+}
 
 const KIT = {};
 function kit(id) {
@@ -842,7 +853,7 @@ export function npcLine(id, ctx = {}) {
   let r = Math.random() * pools.reduce((s, [, w]) => s + w, 0), pool = pools[0][0];
   for (const [p, w] of pools) if ((r -= w) < 0) { pool = p; break; }
   const line = fill(pick(pool), { p: ctx.player || 'du', q: ctx.partner || '' });
-  return Math.random() < 0.3 ? withPhrase(line, id) : line; // manchmal mit der eigenen Floskel
+  return Math.random() < 0.3 ? withPhrase(line, id, ctx.phrase) : line; // manchmal mit der eigenen Floskel (ctx.phrase: von euch vorgeschlagen)
 }
 
 // Feste & Geburtstage: besondere Sprüche ({b} = Geburtstagskind)
@@ -876,7 +887,8 @@ const CHAT = {
   evening: ['Was für ein schöner Abend.', 'Bald geh ich ins Bett … aber erst noch ein bisschen quatschen!'],
 };
 export function chatLine(a, b, ctx = {}) {
-  const pool = [...CHAT.any];
+  const pool = [...CHAT.any, ...(TYPE_CHAT[PERSONA[a]?.[0]] || [])]; // dazu Sätze, die zur Persönlichkeit passen (Inselleben 35)
+  if (ctx.feud) return fill(pick(FEUD_CHAT), { n: NPCS[b]?.name || '' }); // die beiden haben gerade Streit (Inselleben 35)
   if (ctx.bday === b) return `Alles Gute zum Geburtstag, ${NPCS[b]?.name}! 🎂`;
   if (ctx.bday === a) return 'Danke, danke! Ich hab heute Geburtstag! 🎉';
   if (ctx.weather === 'rain') pool.push(...CHAT.rain, ...CHAT.rain);

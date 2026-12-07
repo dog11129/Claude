@@ -165,7 +165,7 @@ test('Museum: jedes Stück einmal ausstellen', () => {
   assert.equal(Object.keys(s.museum).length, 2);
   assert.ok(MUSEUM_ALL.length > 30);
   const r = resolve(s, { x: BUILDINGS.museum.cx, z: BUILDINGS.museum.z1 + 1.2, ry: Math.PI }, 'hand');
-  assert.equal(r.ui, 'museum');
+  assert.equal(r.go, 'xroom:museum', 'das Museum betritt man (Inselleben 35) – gespendet wird drinnen oder im Handy');
 });
 
 test('Obstbaum aufstellen und pflücken', () => {

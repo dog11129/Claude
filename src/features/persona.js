@@ -29,7 +29,7 @@ export const typeOf = id => TYPES[PERSONA[id]?.[0]] || null;
 export const hobbyOf = id => PERSONA[id]?.[1] || null;
 export const phraseOf = id => PERSONA[id]?.[2] || '';
 // Floskel ans Satzende hängen: „Schöner Tag heute, quak!“
-export const withPhrase = (line, id) => { const p = phraseOf(id); return p ? String(line).replace(/([.!?…]+)$/, `, ${p}$1`) : line; };
+export const withPhrase = (line, id, own) => { const p = own || phraseOf(id); return p ? String(line).replace(/([.!?…]+)$/, `, ${p}$1`) : line; };
 // Hobby-Zeit: jeden Tag zwei Stunden, je Nachbar zu einer anderen Zeit (10–17 Uhr)
 const hash = id => [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 export const hobbyHour = id => 10 + hash(id) % 6;

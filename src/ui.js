@@ -25,6 +25,7 @@ import { PANELS_20, TITLES_20, KIND_20, sig20, apps20, turnip20 } from './ui-ext
 import { PANELS_21, TITLES_21, KIND_21, sig21, apps21 } from './ui-extra16.js';
 import { PANELS_28, TITLES_28, KIND_28, sig28, apps28 } from './ui-extra19.js';
 import { PANELS_34, TITLES_34, KIND_34, sig34, apps34 } from './ui-extra20.js';
+import { PANELS_35, TITLES_35, KIND_35, sig35, toys35 } from './ui-extra21.js';
 import * as E34 from './extras34.js';
 import { SKELETONS, skelParts } from './items34.js';
 import * as E22 from './extras22.js';
@@ -159,6 +160,9 @@ const SHOP = {
     // Inselleben 34: Kopfschmuck zum Verschenken (Nachbarn setzen ihn auf) und Medizin für kranke Nachbarn
     h += '<h3>🎁 Geschenke & Apotheke</h3>';
     for (const id of [...Object.keys(ITEMS).filter(k => ITEMS[k].hat), 'medizin']) { const it = ITEMS[id], lk = (it.lvl || 1) > s.level, c = buyPrice(s, it.buy); h += row(itemIcon(id), it.name + (s.inv[id] > 0 ? ` <span class="lv">${s.inv[id]}×</span>` : lk ? lvTag(it.lvl) : ''), it.hat ? 'Einem Nachbarn schenken – er setzt ihn gleich auf' : it.desc, btn(money(c), { t: 'buy', id, n: 1 }, 'pink', lk || s.money < c), lk); }
+    // Inselleben 35: Sachen für die Hand (eins genügt) und Fallgruben
+    h += '<h3>🎈 Spielzeug & Streiche</h3>';
+    for (const id of [...Object.keys(ITEMS).filter(k => ITEMS[k].toy), 'fallgrube']) { const it = ITEMS[id], lk = (it.lvl || 1) > s.level, c = buyPrice(s, it.buy), n = s.inv[id] || 0; h += row(itemIcon(id), it.name + (n ? ` <span class="lv">${it.toy ? '✓ gekauft' : n + '×'}</span>` : lk ? lvTag(it.lvl) : ''), it.desc, it.toy && n ? '' : btn(money(c), { t: 'buy', id, n: 1 }, 'pink', lk || s.money < c), lk); }
     return h;
   },
   goods(s) {
@@ -384,8 +388,8 @@ const PANELS = {
     }
     return h;
   },
-  emotes(s) {
-    return `<div class="emogrid">${EMOTE_LIST.filter(([e]) => E34.knowsEmote(s, e)).map(([e, l]) => `<button data-ui="emote" data-e="${e}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>`;
+  emotes(s, g) {
+    return `<div class="emogrid">${EMOTE_LIST.filter(([e]) => E34.knowsEmote(s, e)).map(([e, l]) => `<button data-ui="emote" data-e="${e}"><span>${e}</span><small>${l}</small></button>`).join('')}</div>` + toys35(s, g);
   },
   together(s, g) {
     const p = g.players[g.together];
@@ -768,10 +772,10 @@ const PANELS = {
       <button class="big pink" data-ui="leave"><span class="i">🏠</span><span>Zurück zum Hauptmenü<small>Die Insel wird gespeichert</small></span></button>`;
   },
 };
-Object.assign(PANELS, PANELS_W, PANELS_V, PANELS_6, PANELS_7, PANELS_8, PANELS_9, PANELS_10, PANELS_11, PANELS_13, PANELS_14, PANELS_15, PANELS_16, PANELS_17, PANELS_19, PANELS_20, PANELS_21, PANELS_22, PANELS_24, PANELS_28, PANELS_34); // Inselleben 4–7 (ui-extra.js … ui-extra4.js)
+Object.assign(PANELS, PANELS_W, PANELS_V, PANELS_6, PANELS_7, PANELS_8, PANELS_9, PANELS_10, PANELS_11, PANELS_13, PANELS_14, PANELS_15, PANELS_16, PANELS_17, PANELS_19, PANELS_20, PANELS_21, PANELS_22, PANELS_24, PANELS_28, PANELS_34, PANELS_35); // Inselleben 4–7 (ui-extra.js … ui-extra4.js)
 Object.assign(TITLES, TITLES_W, TITLES_V, TITLES_6, TITLES_7, TITLES_8, TITLES_9, TITLES_10, TITLES_11, TITLES_13);
 Object.assign(TABS, TABS_13, TABS_14, TABS_15, TABS_16, TABS_17, TABS_19);
-Object.assign(TITLES, TITLES_14, TITLES_15, TITLES_16, TITLES_17, TITLES_19, TITLES_20, TITLES_21, TITLES_22, TITLES_24, TITLES_28, TITLES_34);
+Object.assign(TITLES, TITLES_14, TITLES_15, TITLES_16, TITLES_17, TITLES_19, TITLES_20, TITLES_21, TITLES_22, TITLES_24, TITLES_28, TITLES_34, TITLES_35);
 for (const [k, list] of Object.entries(KIND_14)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_15)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_16)) for (const n of list) PANEL_KIND[n] = k;
@@ -783,6 +787,7 @@ for (const [k, list] of Object.entries(KIND_22)) for (const n of list) PANEL_KIN
 for (const [k, list] of Object.entries(KIND_24)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_28)) for (const n of list) PANEL_KIND[n] = k;
 for (const [k, list] of Object.entries(KIND_34)) for (const n of list) PANEL_KIND[n] = k;
+for (const [k, list] of Object.entries(KIND_35)) for (const n of list) PANEL_KIND[n] = k;
 Object.assign(TABS, TABS_W);
 PANELS.heute20 = (s, g) => PANELS_20.heute20(s, g, null, waitingHtml(s, g)); // 🎪 Heute sammelt, was wartet
 
@@ -1035,7 +1040,7 @@ export class Panels {
     const now = performance.now(); // höchstens 5× pro Sekunde prüfen (sig = null erzwingt sofort)
     if (this.sig && now - (this.checked || 0) < 200) return;
     this.checked = now;
-    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s), g.phoneDir] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open), sig28(s, g, this.open), sig34(s, g, this.open)]);
+    const sig = JSON.stringify([this.open, this.tab, s.money, s.inv, s.up, s.level, s.orders, s.museum, s.recipes, g.pathType, Object.keys(s.paths || {}).length, s.turnip, this.open === 'phone' || this.open === 'turnip' ? Math.floor(s.dayTime * 36) : 0, this.open === 'phone' || this.open === 'heute20' ? [phoneApps(s, g).map(a => a[4] || 0).join(), beds(s), g.phoneDir] : 0, Object.keys(g.players), g.code, g.settings, s.ach, s.album, s.mail.length, g.together, s.day, s.npc, s.home.wall, s.home.floor, s.quest, s.daily, s.mayor, s.loan, s.medals, s.wardrobe, s.songs, s.concert, s.tour && [s.tour.k, s.tour.targets.filter(t => t.got).length, Math.ceil(s.tour.end - s.time)], s.diary?.length, s.cook, s.night, s.stall, s.patterns, s.flagPat, s.pathPat, s.melody, g.visitor, s.residents, s.camper, s.pending, g.melEdit?.join(), g.patEdit && [g.patEdit.i, g.patEdit.c, g.patEdit.tool], s.paper?.day, s.week, s.book?.length, s.anniv, Object.keys(s.catalog || {}).length, s.reef, s.castles, s.beach, g.reefSlot, g.castleK, s.tales, s.game, g.lock, g.cst && [g.cst.sec, Object.keys(s.consts || {}).length], s.consts?.length, s.photoc && [s.photoc.week, Object.keys(s.photoc.entries || {}), s.photoc.last?.week], s.grill, s.skyg, s.wreck, s.depth, g.echo, s.birds?.n, s.tidebook, s.stamps, s.capsules, g.capSel, s.golf, s.dance, s.cafe, s.library, s.radio, s.guestbook?.length, g.gbPx, g.gbSt, s.fashion, s.gardenc, s.giant, s.xrooms && Object.keys(s.xrooms), s.compost, s.kiln?.length, g.pot, s.florist, s.pony, s.petschool, s.olymp, s.hunts, g.huntItem, s.cinema, s.theater, s.lighthouse, s.penpal?.out?.length, g.ppItem, s.party, g.partyGuests, s.fair, s.resto, s.pirate, s.honeys, s.wild, s.hybrids, s.picnic, s.band, g.woolCol, g.uiAt, this.open === 'tank' ? [s.home.items, s.xrooms] : 0, s.areas, s.obj && Object.values(s.obj).filter(o => PLACE[o?.k]?.farm).map(o => [o.fed, o.pet, o.h]), s.contest && [Object.keys(s.contest.runs), s.contest.res.length, this.open === 'contest' ? Math.ceil(s.time / 5) : 0], siteOf(s)?.[1].paid, ['tailor', 'garden', 'club', 'hut'].includes(this.open) ? Math.floor(hourOf(s)) : 0, sig7(s, g, this.open), sig8(s, g, this.open), sig9(s, g, this.open), sig10(s, g, this.open), sig11(s, g, this.open), sig13(s, g, this.open), sig14(s, g, this.open), sig15(s, g, this.open), sig16(s, g, this.open), sig17(s, g, this.open), sig19(s, g, this.open), sig20(s, g, this.open), sig21(s, g, this.open), sig22(s, g, this.open), sig24(s, g, this.open), sig28(s, g, this.open), sig34(s, g, this.open), sig35(s, g, this.open)]);
     if (sig === this.sig) return;
     // Während man schreibt (Brief, Tagebuch), nicht neu zeichnen – sonst wäre der Text weg
     if (this.sig && this.open === this.sigOpen && [...$('pbody').querySelectorAll('input:not([type=range]):not([type=file]), textarea')].some(i => i.value || i === document.activeElement)) return;

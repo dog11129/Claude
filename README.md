@@ -94,6 +94,16 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🏛️ Neu: Wie im Original (Inselleben 35)
+- **Museum zum Durchlaufen** (`src/features/museum35.js`): ein Saal (15 × 33) mit 81 festen Plätzen – Aquarien, Terrarien, Sockel für Fossilien, Skelette und Edelsteine, Kunstflügel. Der Saal wird aus `s.museum` errechnet und nirgends gespeichert; umräumen kann dort niemand. Gespendet wird bei Professor Grabowski in der Eingangshalle.
+- **Sprüche und Wissen** (`src/lore35.js`): ein Fangspruch für jeden der 58 Fische, 30 Meerestiere und 74 Insekten; ein Satz des Professors zu jedem der 226 Museumsstücke (bei der Spende und am Schild).
+- **Gespräche mit Auswahl** (`src/talk35.js`, `talkPlan` in `src/extras35.js`): Frage des Tages mit drei Antworten (die zur Persönlichkeit passende bringt +12 statt +4 Freundschaft), Tausch- und Kaufangebote (💬 über dem Kopf), Spitzname ab fünf Herzen, eigene Floskel ab sieben Herzen.
+- **Nachbarn untereinander:** Plaudern beim Begegnen gab es schon – neu sind Sätze je Persönlichkeit und Streit (💢): wer Streit hat, grummelt sich an; ihr schlichtet (800 Taler) oder sie vertragen sich nach drei Tagen.
+- **Fundsachen** (600 Taler Finderlohn, falsche Nachbarn geben einen Hinweis) und **der Gestrandete** Jonte (dreimal wecken, fünf Funkteile am Strand, Andenken per Post).
+- **Kleinkram:** Müll an der Angel (etwa 6 %, nie bei großen Schatten) mit Bauplänen für Stiefeltopf, Dosenlaterne, Reifenschaukel · Fallgruben (300 Taler, höchstens sechs) · Geldbaum (1.000 Taler vergraben, nach drei Tagen 3.000) · Luftballon, Windrädchen, Seifenblasen, Wunderkerze für die Hand · Versteckspiel (drei Nachbarn hinter Bäumen, fünf Minuten, 1.500 Taler).
+- **Klangfiguren** (acht eigene Entwürfe, am Morgen nach Regen in der ersten Grabestelle, wippen im Zimmer) und **Wahrsagerin Fenja** (freitags 12–22 Uhr, 500 Taler, setzt das Tagesglück `s.luck`, das es vom Glückskeks schon gab).
+- Regeln in `src/extras35.js`, Zustand in `s.u35`; alte Spielstände bekommen nur dieses neue Feld. Fenster in `src/ui-extra21.js`, Browser-Teil in `src/client/fun15.js`, Welt in `src/world-35.js`.
+
 ### 🏝️ Neu: Inselalltag (Inselleben 34)
 - **Nachbarn mit Eigenleben** (`src/features/persona.js`): acht Persönlichkeiten mit eigenen Sätzen, eine Floskel je Nachbar, vier Hobbys (angeln, singen, turnen, lesen – zwei Stunden am Tag, nicht bei Regen; auch die Zugezogenen gehen hin, und ist der Platz zugebaut, rücken sie auf den nächsten freien Fleck). Geschenkte Hüte (sechs neue im Krämerladen) werden getragen. Bei zehn Herzen kommt ein Foto mit der Post.
 - **Sechs neue Nachbarn**, die sich bewerben und einziehen können: Rasmus (Waschbär), Ella (Eule), Fiete (Biber), Nele (Reh), Momo (Maus), Theo (Dachs) – mit Zimmer, Wünschen und Bewerbungstext. Einziehen, Ausziehen, Bewerbungen und Zeltplatz gab es schon.

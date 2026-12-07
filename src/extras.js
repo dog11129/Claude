@@ -30,6 +30,7 @@ import * as E27 from './extras27.js';
 import * as E28 from './extras28.js';
 import * as E32 from './extras32.js';
 import * as E34 from './extras34.js';
+import * as E35 from './extras35.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
 
 // Pixel-Muster prüfen (wie in patterns.js, aber ohne three.js, damit es in Node-Tests läuft)
@@ -555,6 +556,7 @@ export function migrateX(s) {
   E28.migrate28(s);
   E32.migrate32(s);
   E34.migrate34(s);
+  E35.migrate35(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
   for (const k of ['flagPat', 'pathPat']) if (!(Number.isInteger(s[k]) && s.patterns[s[k]])) s[k] = null;
@@ -602,6 +604,7 @@ export function morningX(s) {
   E28.morning28(s); // Wohnstudio: Aufträge des Tages
   E32.morning32(s); // kommt heute ein Nachbar zu Besuch?
   E34.morning34(s); // Fotos bei bester Freundschaft, kranke Nachbarn
+  E35.morning35(s); // Bitten, Streit, Fundsachen, Gestrandeter, glitzernde Stelle
   makePaper(s);
   E9.paper9(s);
   E12.paper12(s);
@@ -623,6 +626,7 @@ export function tickX(s, dt, auth) {
   s.stallT = (s.stallT || 0) + dt;
   if (s.stallT > 20) { changed = stallTick(s, s.stallT / (S.DAY_SECS / 18)) || changed; s.stallT = 0; } // alle 20 s: Kunden am Tauschstand
   changed = E21.tick21(s) || changed; // Level-Brief gleich beim Aufstieg, nicht erst am nächsten Tag
+  changed = E35.tick35(s, dt) || changed; // Versteckspiel: die Suchzeit läuft ab
   const t = realToday().iso;
   if (t !== lastDate || s.id !== lastId) { lastDate = t; lastId = s.id; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; changed = E16.tick16(s) || changed; changed = E17.tick17(s) || changed; changed = E18.tick18(s) || changed; changed = E19.tick19(s) || changed; changed = E20.tick20(s) || changed; changed = E22.tick22(s) || changed; changed = E24.tick24(s) || changed; }
   return changed;

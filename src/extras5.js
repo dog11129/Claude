@@ -2,6 +2,7 @@
 // Glühwürmchen (Käfer), Ponyhof, Haustierschule, Olympiade, Schnitzeljagd, Kino, Theater, Bimmelbahn, Hochsee-Angeln,
 // Leuchtturm-Nächte, Brieffreunde, Geburtstagsparty. Teile in src/features/, hier zusammengesteckt.
 import { studioRoom } from './extras28.js';
+import { museumRoom } from './features/museum35.js';
 import { xroom, hpaint, pottery, compost, feedCompost, kilnMorning, compostMorning, XROOMS, xroomBlank, xsize } from './features/home2.js';
 import { bouquet } from './features/florist.js';
 import { pony, petschool } from './features/animals.js';
@@ -36,7 +37,7 @@ export { deepBlocked as blockedV, resolveDeep as resolveV };
 
 // Extra-Zimmer: wie die Nachbarzimmer, aber eigene
 export function xroomOf(s, id) {
-  const X = XROOMS[id], h = id === 'studio' ? studioRoom(s) : s.xrooms?.[id] || (s.xrooms ||= {})[id] || (id === 'tree' ? (s.xrooms.tree = xroomBlank('tree')) : xroomBlank(id));
+  const X = XROOMS[id], h = id === 'studio' ? studioRoom(s) : id === 'museum' ? museumRoom(s) : s.xrooms?.[id] || (s.xrooms ||= {})[id] || (id === 'tree' ? (s.xrooms.tree = xroomBlank('tree')) : xroomBlank(id));
   return { id, z0: X.z0, size: xsize(id, h), items: h.items, rugs: h.rugs, walls: h.walls, tops: h.tops ||= {}, wall: h.wall, floor: h.floor, x: true, st: h };
 }
 

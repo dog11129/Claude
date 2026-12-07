@@ -32,6 +32,7 @@ import { makeAvatar, makePet, lookKey } from './avatar.js';
 import { makeNpc, NPCS, chatLine } from './npc.js';
 import { visitor, visitSpot } from './extras32.js';
 import { wearOf, sickId, artOpen, artOffer, ART_AT } from './extras34.js';
+import { sync35, mark35, hidePos35, feud35 } from './world-35.js';
 import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
 const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
 import { updateIslandW, syncSled } from './world-extra.js';
@@ -1162,6 +1163,7 @@ export class World {
     this.syncNroom(s);
     this.syncVisit(s);
     this.syncArt(s);
+    sync35(this, s, this.dt || 0.016); // Inselleben 35: Professor, Fundsache, Gestrandeter, Geldbaum, Wahrsagerin
   }
   // Inselleben 34: Hobby-Platz eines Nachbarn (zwei Stunden am Tag) – am Teich angeln, auf dem Platz singen, auf der Wiese turnen oder lesen
   npcHobby(s, id) {
@@ -1502,7 +1504,7 @@ export class World {
     const visit = (id, t) => ({ x: 2.6 + Math.sin(t * 0.07) * 0.6, z: 4.3 + Math.sin(t * 0.05) * 0.25, walking: Math.abs(Math.cos(t * 0.07)) > 0.6 });
     const party = grillParty(s), gp = party ? party.split(',').map(Number) : null;
     const partyPos = (id, t) => { const a = NPC_IDS.indexOf(id) / NPC_IDS.length * Math.PI * 2 + 0.3, r = 2 + Math.sin(t * 0.2 + a) * 0.15; return { x: gp[0] + Math.cos(a) * r, z: gp[1] + Math.sin(a) * r, walking: false }; };
-    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcOverride20(this, s, id) || this.npcHobby(s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
+    const posOf = (id, t, d) => id === 'hoppel' ? visit(id, t) : gp ? partyPos(id, t) : hidePos35(s, id) || npcOverride8(this, s, id) || npcOverride6(this, s, id, t) || npcOverride7(this, s, id) || npcOverride9(this, s, id) || npcOverride20(this, s, id) || this.npcHobby(s, id) || npcPos(id, t, d); // Picknick, Band, Einstieg, Gymnastik, Laternenumzug
     if (gp && this.time > (this.singT || 0)) {
       this.singT = this.time + 4 + Math.random() * 4;
       const id = NPC_IDS[Math.floor(Math.random() * NPC_IDS.length)];
@@ -1521,8 +1523,9 @@ export class World {
       const pk = a + b, pr = this.npcPairs.get(pk) || { next: this.time + 1 + Math.random() * 2, turn: 0 };
       if (this.time > pr.next) {
         const [x, y] = pr.turn % 2 ? [b, a] : [a, b];
-        this.npcBubble(x, chatLine(x, y, { weather: s.weather, season: this.season, hour, fest: festOf(s.day), bday }));
-        if (Math.random() < 0.4) this.npcSay(x, 'happy');
+        const feud = feud35(s, a, b);
+        this.npcBubble(x, chatLine(x, y, { weather: s.weather, season: this.season, hour, fest: festOf(s.day), bday, feud }));
+        if (!feud && Math.random() < 0.4) this.npcSay(x, 'happy');
         pr.turn++;
         pr.next = this.time + 3.5 + Math.random() * 3 + (pr.turn % 4 === 0 ? 10 : 0);
       }
@@ -1555,8 +1558,10 @@ export class World {
       // Accessoires: Partyhut am Geburtstag, Schirm bei Regen, Schal im Winter
       this.npcGear(e, id, { hat: bday === id, umb: s.weather === 'rain' || s.weather === 'storm', scarf: this.season === 'winter' || s.weather === 'snow', wear: wearOf(s, id) });
       // Inselleben 34: beim Hobby (Symbol über dem Kopf) oder krank
-      const hb = this.npcHobby(s, id), sick = sickId(s) === id;
-      if (sick || (hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7)) this.tag('hob' + id, sick ? '🤒' : HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.3) + 0.75, e.z, 'bubble');
+      const hb = this.npcHobby(s, id), sick = sickId(s) === id, mk = mark35(s, id), hid = !!hidePos35(s, id); // Inselleben 35: Streit 💢, Angebot 💬, versteckt (kein Schild)
+      if (hid && !e.hid35) { const p = hidePos35(s, id); e.x = p.x; e.z = p.z; } // Versteckspiel beginnt: gleich ins Versteck (nicht erst hinlaufen)
+      e.hid35 = hid;
+      if (!hid && (sick || mk || (hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7))) this.tag('hob' + id, sick ? '🤒' : mk || HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.3) + 0.75, e.z, 'bubble');
       // kleiner Freudenhüpfer, wenn ein Nachbar etwas sagt
       if (e.hop < 1) e.hop = Math.min(1, e.hop + dt * 3.2);
       const hy = e.hop < 1 && this.animations !== false ? Math.abs(Math.sin(e.hop * Math.PI * 2)) * 0.18 * (1 - e.hop * 0.5) : 0;
@@ -1564,7 +1569,7 @@ export class World {
       e.m.rotation.y += angDiff(e.m.rotation.y, e.ry) * Math.min(1, dt * 8);
       const md = this.npcMood[id], far = Math.hypot(e.x - this.target.x, e.z - this.target.z) > 30; // weit weg: nicht animieren (Handy-Tempo)
       if (!far) e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: md && md.until > this.time ? md.mood : null, time: this.time });
-      if (!far) this.tag('npc' + id, `${NPCS[id].icon} ${NPCS[id].name}${taleMark(s, id)}`, e.x, (e.m.userData.headTop || 1.3) + 0.3, e.z, 'name npc');
+      if (!far && !hid) this.tag('npc' + id, `${NPCS[id].icon} ${NPCS[id].name}${taleMark(s, id)}`, e.x, (e.m.userData.headTop || 1.3) + 0.3, e.z, 'name npc');
       if (e.bubble && e.bubble.until > this.time && !talk) this.tag('npcb' + id, esc(e.bubble.text), e.x, (e.m.userData.headTop || 1.3) + 0.7, e.z, 'chat');
     }
   }
@@ -2163,7 +2168,8 @@ export class World {
       if (v > 0.05) e.ry = Math.atan2(e.x - ox, e.z - oz);
       if (atHobby && !talk) e.ry = hb.face;
       this.npcGear(e, id, { wear: wearOf(s, id) });
-      if (sickId(s) === id || atHobby) this.tag('hob' + id, sickId(s) === id ? '🤒' : HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.2) + 0.75, e.z, 'bubble');
+      const mk = mark35(s, id);
+      if (sickId(s) === id || mk || atHobby) this.tag('hob' + id, sickId(s) === id ? '🤒' : mk || HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.2) + 0.75, e.z, 'bubble');
       if (talk) e.ry = Math.atan2(this.npcTalk.x - e.x, this.npcTalk.z - e.z);
       e.speed += (Math.min(0.7, v) - e.speed) * Math.min(1, dt * 6);
       e.m.position.set(e.x, bridgeY(e.x, e.z), e.z);

@@ -47,6 +47,8 @@ export const XROOMS = {
     gift: ['grammophon', 'Ein Ballsaal braucht Musik! Legt eine Platte auf und tanzt – ich habe es mir genau so vorgestellt.', 'Eure Lotte'] },
   // Inselleben 28 „Wohnzauber“: das Wohnstudio hinter dem Möbelhaus (Einrichtung in s.u28.room, Möbel aus dem Katalog – extras28.js)
   studio: { name: 'Wohnstudio', art: 'Das', icon: '🎨', z0: -850, size: [9, 7], wall: 'vanille', floor: 'dielen' },
+  // Inselleben 35: das Museum zum Durchlaufen – richtet sich aus den Spenden selbst ein (features/museum35.js), gehört niemandem
+  museum: { name: 'Museum', art: 'Das', icon: '🏛️', z0: -900, size: [15, 33], wall: 'vanille', floor: 'fliesen' },
 };
 // Zimmer vergrößern: zwei Stufen, jede macht das Zimmer rundherum eine Kachel größer (das Baumhaus bleibt, wie es ist)
 export const XGROW = [30000, 60000, 120000, 240000];
