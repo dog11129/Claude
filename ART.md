@@ -203,7 +203,8 @@ mit `ONLY` jetzt alle anderen Modelle aus der Szene.
   Leiter, Sprungstab. Lauf wie zuvor mit `SUFFIX = '14'` ➜ `items14.glb`.
 - **54 Möbel** (`src/models-34.js`): 18 Nachbar-Fotos, 14 Kunstwerke je echt und gefälscht (die Fälschung weicht in einem
   Detail ab), acht Mini-Skelette. `SUFFIX = '13'` ➜ `furniture13.glb`.
-- **Sechs Nachbarn** (Waschbär, Eule, Biber, Reh, Maus, Dachs) in `VIS` (`src/npc.js`): `node tools/dump-shapes.mjs`, dann
+- **Sechs Nachbarn** (Waschbär, Eule, Biber, Reh, Maus, Dachs) in `VIS` und die Kunsthändlerin Elvira (Elster, steht nur am
+  Kunststand – `SHAPES.elvira`) in `src/npc.js`: `node tools/dump-shapes.mjs`, dann
   `shapes_data.py` + `shapes.py` ➜ `characters.glb`.
 - Hohe Hügel, Bergseen und Wasserfälle zeichnet `hillGeo` in `src/world-extra11.js` – ohne eigenes Modell.
 

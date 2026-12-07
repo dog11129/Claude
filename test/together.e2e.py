@@ -258,6 +258,23 @@ async def main():
             await asyncio.sleep(17)  # länger als der Abstand zwischen zwei Vollabgleichen (15 s)
             r = await B.evaluate("[window.__game.G.s.pola?.img?.[3]?.length, window.__game.G.sRaw?.pola?.img?.[3]?.length]")
             ok(r == [2023, 2023], f'Polaroid bleibt beim Gast auch nach dem Vollabgleich ({r})')
+            # Inselleben 34: das gefährliche Tier, das den Host nachts jagt, sieht auch der Gast – und kann es ihm wegfangen
+            for pg, x in ((A, 2), (B, 4)): await pg.evaluate("(x) => { const { G } = window.__game; Object.assign(G.players[G.me], { x, z: 9, pose: null, sw: false }); }", x)
+            await A.evaluate("window.__game.send({ t: 'intro', op: 'skip' })")  # während der Einführung bleibt die Nacht friedlich
+            await until(A, "!window.__game.G.s.intro")
+            await A.evaluate("(() => { const { G } = window.__game; G.s.dayTime = (22 - 6) / 18; G.dirty = true; G.next34 = 1; })()")
+            dg = await until(A, "window.__game.G.players[window.__game.G.me].dg", timeout=30000)
+            ok(isinstance(dg, list) and dg[0] in ('vogelspinne', 'skorpion'), f'Gefahr bei Nacht: beim Host taucht ein Tier auf ({dg and dg[0]})')
+            r = await until(B, "window.__game.G.seen34 === 1 && !!window.__game.G.players.h.dg")
+            ok(r is True, 'Gefahr bei Nacht: der Gast sieht das Tier des Hosts')
+            await B.evaluate("(id) => window.__game.send({ t: 'danger34', op: 'catch', id })", dg[0] if isinstance(dg, list) else 'vogelspinne')
+            r = await until(A, "!window.__game.G.players[window.__game.G.me].dg && window.__game.G.s.u34?.dn?.n === 1")
+            ok(r is True, 'Gefahr bei Nacht: fängt der Gast das Tier, ist es auch beim Host weg')
+            r = await until(B, "window.__game.G.seen34 === 0 && (window.__game.G.s.inv.vogelspinne || 0) + (window.__game.G.s.inv.skorpion || 0) === 1")
+            ok(r is True, 'Gefahr bei Nacht: das Tier landet in der Tasche des Gasts')
+            await B.evaluate("(() => { window.__game.G.next34 = 1; })()")
+            r = await until(A, "window.__game.G.seen34 === 1", timeout=30000)
+            ok(r is True, 'Gefahr bei Nacht: umgekehrt sieht der Host das Tier, das den Gast jagt')
             await b.close()
     finally:
         for pr in procs: pr.terminate()

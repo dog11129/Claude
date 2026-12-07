@@ -45,6 +45,7 @@ import { initFun11, uiY, onRes15, tick15 } from './client/fun11.js';
 import { initFun12, doLittle, tick31, poseAct } from './client/fun12.js';
 import { initFun13, startGame32, openTpl32, close32 } from './client/fun13.js';
 import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
+import { dangerSeen, sickId } from './extras34.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
 import { nhomeState, doorNote, nhomeNews } from './extras12.js';
@@ -392,6 +393,7 @@ function hostData(id, d) {
     p.po = d.po === true; // Pony
     p.tn = d.tn === true; // Bimmelbahn
     p.fh = Number.isFinite(d.fh) ? Math.max(0, Math.min(8, d.fh)) : 0; // Riesenrad & Karussell
+    p.dg = dangerSeen(d.dg); // Vogelspinne/Skorpion, die diesen Spieler jagt (Inselleben 34)
     p.td = d.td === true; p.tp = d.tp === true; // Tandem: vorne / hinten
     p.rf = d.rf === true; // Floß im Seerosenmoor
     p.sf = d.sf === true; // Surfbrett
@@ -1044,7 +1046,7 @@ function netTick() {
   } else {
     const me = G.players[G.me];
     if (!me || G.reconnecting || G.ended) return;
-    const msg = { t: 'm', x: r3(me.x), z: r3(me.z), ry: r3(me.ry), m: me.m, ak: me.ak, an: me.an, held: me.held, pose: me.pose, fishing: me.fishing, run: !!me.run, sw: !!me.sw, bk: !!me.bike, sl: !!me.sled, po: !!me.pony, tn: !!me.tn, fh: me.fh ? r3(me.fh) : 0, td: !!me.td, tp: !!me.tp, kh: me.kh || 0, rh: me.rh || 0, rf: !!me.rf, sf: !!me.sf };
+    const msg = { t: 'm', x: r3(me.x), z: r3(me.z), ry: r3(me.ry), m: me.m, ak: me.ak, an: me.an, held: me.held, pose: me.pose, fishing: me.fishing, run: !!me.run, sw: !!me.sw, bk: !!me.bike, sl: !!me.sled, po: !!me.pony, tn: !!me.tn, fh: me.fh ? r3(me.fh) : 0, td: !!me.td, tp: !!me.tp, kh: me.kh || 0, rh: me.rh || 0, rf: !!me.rf, sf: !!me.sf, dg: me.dg || 0 };
     const sig = JSON.stringify(msg);
     if (sig !== G.lastMove || now - (G.lastMoveT || 0) > 1000) { G.conn?.send(msg); G.lastMove = sig; G.lastMoveT = now; }
     if (now - G.lastHost > 9000) lostConnection();
@@ -2483,8 +2485,9 @@ function openTalk(id) {
   panels.close();
   const me = G.players[G.me], n = world.npcEnt(id), res = !!G.s.residents?.[id]; // res: zugezogen (Flocke & Co.)
   if (n) me.ry = Math.atan2(n.x - me.x, n.z - me.z);
-  G.talk = { id, res };
+  G.talk = { id, res, at: performance.now() };
   world.npcTalk = { id, x: me.x, z: me.z };
+  const sick = sickId(G.s) === id, med = G.s.inv.medizin > 0; // vor dem Senden gemerkt: das Gespräch heilt gleich (Inselleben 34)
   send({ t: res ? 'vtalk' : 'talk', id });
   document.body.classList.add('talking');
   $('dialog').classList.remove('hidden');
@@ -2497,6 +2500,7 @@ function openTalk(id) {
   const h3 = h >= 3, news = home ? nhomeNews(G.s, id) : null;
   $('dlgwish').classList.toggle('hidden', !home || !h3);
   { const dv = E14.delivFor(G.s, id), bd = $('dlgdeliv'); bd.classList.toggle('hidden', !dv); if (dv) bd.textContent = `📦 ${dv.n}× ${ITEMS[dv.item].icon} ${ITEMS[dv.item].name} abgeben`; } // Lieferdienst
+  if (sick) { say2(med ? 'Medizin! Für mich? Du bist ein Schatz – gleich geht es mir besser. Danke!' : 'Hatschi! Mir ist heute gar nicht gut … Hättest du vielleicht Medizin für mich? Im Krämerladen gibt es welche.'); if (med) world.npcSay(id, 'happy'); play('chat'); return; }
   if (home) {
     if (news && !news.told) { say2(news.say); send({ t: 'nhome12', op: 'told', id }); }
     else say2(!h3 ? anyOf(['Oh, Besuch! Schau dich ruhig um – ich richte mich gerade erst ein.', 'Schön, dass du vorbeischaust! Wenn wir uns besser kennen, darfst du mir beim Einrichten helfen.', 'Mach es dir bequem! Wie gefällt dir mein Zuhause?']) : wish ? `Schön, dass du mich besuchst! Ich hätte da einen Wunsch: ${wish.t}` : 'Mein Zimmer ist ein Traum – dank dir! Setz dich doch!');
@@ -2576,7 +2580,7 @@ function giftAnswer(reaction, bday) {
 }
 $('dialog').addEventListener('click', e => {
   const b = e.target.closest('button');
-  if (!b || !G?.talk) return;
+  if (!b || !G?.talk || performance.now() - (G.talk.at || 0) < 350) return; // der Tipp, der das Gespräch öffnet, drückt nicht gleich einen Knopf darunter
   const id = G.talk.id;
   if (b.dataset.dlg === 'bye') closeTalk();
   if (b.dataset.dlg === 'deliv') { $('dlggifts').classList.add('hidden'); send({ t: 'deliver14', id }); setTimeout(() => { if (G.talk?.id === id) $('dlgdeliv').classList.toggle('hidden', !E14.delivFor(G.s, id)); }, 400); }

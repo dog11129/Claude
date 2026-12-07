@@ -137,6 +137,10 @@ test('Gefahr bei Nacht: Vogelspinne und Skorpion fängt man nur nachts, höchste
   s.day++; assert.equal(E.dangerLeft(s), E.DANGER_MAX);
   assert.ok(act(s, { t: 'danger34', op: 'faint' }).ok); assert.equal(s.stats.faint, 1);
   for (const sea of ['spring', 'summer', 'autumn', 'winter']) assert.ok(E.dangerKinds(s, sea).length <= 2);
+  // was Mitspieler über ihr Tier melden, wird geprüft, bevor es in der Welt landet
+  assert.deepEqual(E.dangerSeen(['skorpion', 1.5, -2, 0.3]), ['skorpion', 1.5, -2, 0.3]);
+  for (const bad of [0, null, 'skorpion', ['tagpfauenauge', 1, 1, 0], ['skorpion', 1, NaN, 0], ['skorpion', 1, 1], ['skorpion', '1', 1, 0]]) assert.equal(E.dangerSeen(bad), null, JSON.stringify(bad));
+  assert.equal(E.dangerCount(s), 0, 'neuer Tag: noch nichts gefangen');
   assert.ok(E.dangerKinds(s, 'summer').length > 0);
 });
 

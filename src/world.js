@@ -32,7 +32,8 @@ import { makeAvatar, makePet, lookKey } from './avatar.js';
 import { makeNpc, NPCS, chatLine } from './npc.js';
 import { visitor, visitSpot } from './extras32.js';
 import { wearOf, sickId, artOpen, artOffer, ART_AT } from './extras34.js';
-import { hobbyOf, hobbyTime, HOBBIES } from './features/persona.js';
+import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
+const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
 import { updateIslandW, syncSled } from './world-extra.js';
 import { syncPony, syncTrain, tintFurniture, updateIslandV } from './world-extra2.js';
 import { syncTandem, decorFurniture, updateIsland6, npcOverride6 } from './world-extra3.js';
@@ -68,7 +69,7 @@ import { itemModel } from './itemmodels.js';
 import { AREAS } from './areas.js';
 import { patMesh, patTexture } from './patterns.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT } from './newleaf.js';
-import { topHeight, offs, canSwitch, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
+import { blocked, topHeight, offs, canSwitch, FURN_HIT, stage, animalPos, buildingAt, key, seasonOf, npcPos, npcAwake, HOME_X, roomSize, roomOf, roomIdAt, NROOM_SIZE, homeAt, fruitReady, spots, fruitOf, resAt, balloonPos, turnipSeller, festOf, birthdayOf } from './state.js';
 import { bridgeY, coast, cliffZ, CLIFF_H, riverX, RIVER_W, POND, PATHS, onPath, PLAZA, onPlaza, grass, rng, COAST_GLSL } from './island.js';
 
 const C = h => new THREE.Color(h);
@@ -1166,28 +1167,35 @@ export class World {
   npcHobby(s, id) {
     const hb = hobbyOf(id), hour = 6 + s.dayTime * 18;
     if (!hb || id === 'hoppel' || s.wedding || sickId(s) === id || !hobbyTime(id, hour) || s.weather === 'rain' || s.weather === 'storm') return null;
-    const i = Math.max(0, NPC_IDS.indexOf(id)), o = (i % 3) - 1;
+    const i = Math.max(0, Object.keys(PERSONA).indexOf(id)), o = (i % 3) - 1;
     const [x, z, face] = hb === 'angeln' ? [POND.cx + o * 1.3, POND.cz + POND.r + 0.8, Math.PI] : hb === 'singen' ? [PLAZA.x + 2.4 + o * 0.8, PLAZA.z - 1.2, 0] : hb === 'turnen' ? [PLAZA.x - 4.5 + o, PLAZA.z + 7.5, 0] : [PLAZA.x + 5 + o, PLAZA.z + 6.6, Math.PI / 2];
-    // steht, wächst oder fließt dort etwas, rückt der Nachbar ein Stück weiter – findet sich nichts Freies, fällt das Hobby heute aus
-    const busy = (a, b) => { const k = Math.round(a) + ',' + Math.round(b); return s.obj[k] || s.tiles[k] || s.terra?.[k] || resAt(s, k) || buildingAt(Math.round(a), Math.round(b)); };
-    const at = [[0, 0], [2, 0], [-2, 0], [0, 2], [4, 0], [-4, 0], [3, 3], [-3, 3]].map(([a, b]) => [x + a, z + b]).find(([a, b]) => !busy(a, b));
+    // steht, wächst oder fließt dort etwas, rückt der Nachbar auf den nächsten freien Fleck (bis fünf Felder weit) – sonst fällt das Hobby heute aus
+    const c = (this.hob34 ||= {})[id];
+    if (c && c.k === hb && this.time < c.until) return c.at ? { x: c.at[0], z: c.at[1], walking: false, face } : null;
+    const taken = (a, b) => Object.entries(this.hob34).some(([o, v]) => o !== id && v.at && this.time < v.until + 1 && Math.hypot(v.at[0] - a, v.at[1] - b) < 0.9); // dort übt schon jemand
+    const busy = (a, b) => { const k = Math.round(a) + ',' + Math.round(b); return s.obj[k] || s.tiles[k] || s.terra?.[k] || resAt(s, k) || blocked(s, a, b) || taken(a, b); };
+    const at = HOB_NEAR.map(([a, b]) => [x + a, z + b]).find(([a, b]) => !busy(a, b));
+    this.hob34[id] = { k: hb, at, until: this.time + 5 }; // nicht in jedem Bild neu suchen
     return at ? { x: at[0], z: at[1], walking: false, face } : null;
   }
   // Inselleben 34: Kunststand auf dem Dorfplatz (mittwochs und samstags) – Staffelei mit einem der Werke des Tages
   syncArt(s) {
     const id = artOpen(s) ? artOffer(s)[0] : null;
     if ((this.art34?.id || null) !== id) {
-      if (this.art34) this.scene.remove(this.art34.m);
+      if (this.art34) this.scene.remove(this.art34.m, this.art34.elvira);
       this.art34 = null;
       if (id) {
         const m = new THREE.Group(), st = model('staffelei') || makeFurniture('staffelei'), pic = model(id) || makeFurniture(id);
         m.add(st);
         if (FURNITURE[id]?.wall) { pic.position.set(0, -0.62, 0.52); pic.scale.setScalar(0.7); } else { pic.position.set(0.9, 0, 0); pic.scale.setScalar(0.8); }
         m.add(pic); m.position.set(ART_AT[0], 0, ART_AT[1]); m.rotation.y = 0.3; m.scale.setScalar(1.35); // zur Kamera hin, gut zu sehen
-        this.scene.add(m); this.art34 = { id, m };
+        const elvira = makeNpc('elvira'); elvira.position.set(ART_AT[0] + 1.15, 0, ART_AT[1] + 0.15); elvira.rotation.y = -0.2; // steht rechts neben ihrer Staffelei
+        this.scene.add(m, elvira); this.art34 = { id, m, elvira };
       }
     }
-    if (this.art34) this.tag('art34', '🪶 Elviras Kunststand', ART_AT[0], 1.9, ART_AT[1], 'name npc');
+    if (!this.art34) return;
+    this.art34.elvira.userData.update(this.dt || 0.016, { speed: 0, talking: false, time: this.time });
+    this.tag('art34', '🪶 Elvira Elster · Kunst', ART_AT[0] + 1.15, (this.art34.elvira.userData.headTop || 1.3) + 0.3, ART_AT[1] + 0.15, 'name npc');
   }
   // Inselleben 32: ein Nachbar ist zu Besuch und steht in eurem Haus (nur zu sehen, wenn man selbst dort ist)
   syncVisit(s) {
@@ -2147,11 +2155,15 @@ export class World {
       if (!e) { e = { m: makeNpc(id), x: hx + 1, z: hz + 1.6, ry: 0, speed: 0, awake: true, visitor: true }; this.scene.add(e.m); this.visM.set(id, e); }
       e.m.visible = e.awake = s.residents?.[id] ? nhomeState(s, id) === 'away' : awake; // wer hier wohnt, ist morgens, abends und bei Regen im Haus
       if (!e.awake) continue;
-      const tx = hx + Math.sin(this.time * 0.11 + ph) * 1.6, tz = hz + 1.7 + Math.cos(this.time * 0.07 + ph) * 0.7, talk = this.npcTalk?.id === id;
+      const hb = s.residents?.[id] ? this.npcHobby(s, id) : null; // Zugezogene gehen ihrem Hobby nach wie die festen Nachbarn (Inselleben 34)
+      const tx = hb ? hb.x : hx + Math.sin(this.time * 0.11 + ph) * 1.6, tz = hb ? hb.z : hz + 1.7 + Math.cos(this.time * 0.07 + ph) * 0.7, talk = this.npcTalk?.id === id;
       const k = Math.min(1, dt * 1.5), ox = e.x, oz = e.z;
-      if (!talk) { e.x += (tx - e.x) * k; e.z += (tz - e.z) * k; }
-      const v = Math.hypot(e.x - ox, e.z - oz) / dt;
+      if (!talk) { if (hb || Math.hypot(tx - e.x, tz - e.z) > 3) npcStep(s, e, tx, tz, dt, k, this.time); else { e.x += (tx - e.x) * k; e.z += (tz - e.z) * k; } } // weite Wege um Gebäude und Dinge herum
+      const v = Math.hypot(e.x - ox, e.z - oz) / dt, atHobby = hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7;
       if (v > 0.05) e.ry = Math.atan2(e.x - ox, e.z - oz);
+      if (atHobby && !talk) e.ry = hb.face;
+      this.npcGear(e, id, { wear: wearOf(s, id) });
+      if (sickId(s) === id || atHobby) this.tag('hob' + id, sickId(s) === id ? '🤒' : HOBBIES[hobbyOf(id)][0], e.x, (e.m.userData.headTop || 1.2) + 0.75, e.z, 'bubble');
       if (talk) e.ry = Math.atan2(this.npcTalk.x - e.x, this.npcTalk.z - e.z);
       e.speed += (Math.min(0.7, v) - e.speed) * Math.min(1, dt * 6);
       e.m.position.set(e.x, bridgeY(e.x, e.z), e.z);

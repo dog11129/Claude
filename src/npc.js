@@ -372,6 +372,10 @@ for (const [id, v] of Object.entries(VIS)) {
   SHAPES[id] = () => critter(v);
 }
 export const VISITOR_IDS = Object.keys(VIS);
+// Inselleben 34: Kunsthändlerin Elvira Elster – steht nur an ihrem Stand (keine Nachbarin, keine Besucherin, zieht nie ein)
+const ELVIRA = { fur: 0x2b2b33, face: 0xf4f4f4, belly: 0xf4f4f4, cloth: 0x7a5acd, snout: 'beak', tail: 'flat' };
+NPCS.elvira = { voice: { pitch: 560, wave: 'triangle', speed: 22, wob: 2 }, name: 'Elvira', species: 'Elster', icon: '🪶', role: 'Kunsthändlerin', color: '#7a5acd', likes: [], loves: [], dislikes: [], bio: '', visitor: true };
+SHAPES.elvira = () => critter(ELVIRA);
 
 const KIT = {};
 function kit(id) {

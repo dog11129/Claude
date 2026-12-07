@@ -75,11 +75,15 @@ export function onDonate(s, id, out) {
 export const DANGER_MAX = 4;
 export const dangerNight = s => !s.intro?.on && (hour(s) >= 19.5 || hour(s) < 5);
 export const dangerKinds = (s, sea = S.seasonOf(s.day)) => BUGS.filter(b => b[9] === 'danger' && b[4].includes(sea)).map(b => b[0]);
+export const isDanger = id => BUGS.some(b => b[0] === id && b[9] === 'danger');
+// Für die Mitspieler: [Art, x, z, Blickrichtung] des Tiers, das gerade jemanden jagt (sonst null)
+export const dangerSeen = d => (Array.isArray(d) && d.length === 4 && isDanger(d[0]) && d.slice(1).every(Number.isFinite) ? d : null);
+export const dangerCount = s => (s.u34?.dn?.d === s.day ? s.u34.dn.n : 0); // heute schon gefangen (Insel)
 export const dangerLeft = s => (s.u34?.dn?.d === s.day ? Math.max(0, DANGER_MAX - s.u34.dn.n) : DANGER_MAX);
 function danger34(s, a, out) {
   const u = need(s);
   if (a.op === 'faint') { s.stats.faint = (s.stats.faint || 0) + 1; out.msg = '😵 Autsch! Das hat gepikst … Ihr wacht vor eurem Haus wieder auf.'; out.snd = 'fail'; return true; }
-  if (a.op !== 'catch' || !dangerNight(s) || !BUGS.some(b => b[0] === a.id && b[9] === 'danger') || !dangerLeft(s)) return false;
+  if (a.op !== 'catch' || !dangerNight(s) || !isDanger(a.id) || !dangerLeft(s)) return false;
   u.dn = u.dn?.d === s.day ? { d: s.day, n: u.dn.n + 1 } : { d: s.day, n: 1 };
   S.addInvX(s, a.id, 1); S.collectX(s, a.id, out);
   s.stats.bugs = (s.stats.bugs || 0) + 1;
