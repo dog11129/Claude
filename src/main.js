@@ -2930,7 +2930,7 @@ function gameFrame(dt, now) {
   const cur = aim && usable(aim.r) ? 'pointer' : '';
   if (canvas.style.cursor !== cur && !pointers.size) canvas.style.cursor = cur;
   const pa = me?.pose && !G.ctx?.dreamIn ? poseAct(me) : null; // im Sitzen oder Liegen: essen, hinlegen, nach oben klettern
-  const label = G.fishing ? (G.fishing.phase === 'bite' ? '❗ Ziehen!' : '🎣 …') : pa ? pa.label : G.ctx?.label || '';
+  const label = G.fishing ? (G.fishing.phase === 'bite' ? '❗ Ziehen!' : '🎣 …') : pa ? pa.label : me?.pose && !G.ctx?.dreamIn ? '🧍 Aufstehen' : G.ctx?.label || ''; // im Sitzen oder Liegen steht der Knopf fürs Aufstehen
   if (hud.label !== label) {
     hud.label = label;
     $('hint').innerHTML = `<kbd>E</kbd> ${esc(label)}`;
@@ -3025,7 +3025,8 @@ function gameFrame(dt, now) {
   const rh = real ? real.getHours() : hour, night = rh >= 19 || rh < 6;
   if (hud.night !== night) { hud.night = night; const im = document.querySelector('.skyico'); im.src = `assets/ui/${night ? 'moon' : 'sun'}.webp`; im.className = `ico skyico ${night ? 'moon' : 'sun'}`; }
   setText('ctime', real ? `${real.getHours()}:${String(real.getMinutes()).padStart(2, '0')}` : `${hh}:${String(mm).padStart(2, '0')}`);
-  setText('clock', `${sky}${WEEKDAYS[weekday(s.day)]} · ${seaIcon} ${seaName}`);
+  const wd = WEEKDAYS[weekday(s.day)];
+  setText('clock', `${sky}${sky && innerWidth < 480 ? wd.slice(0, 2) + '.' : wd} · ${seaIcon} ${seaName}`); // am Handy mit Wetterzeichen: „Mi.“ – so bleibt es eine Zeile
   // Abendmeldungen: Sternschnuppen-Nacht
   if (s.starNight && hour >= 19 && G.starToast !== s.day) { G.starToast = s.day; toast('🌠 Heute Nacht fallen Sternschnuppen! Tippe auf 🔭 (PC: K) und schau in den Himmel.', true); }
   if (hud.lvl && hud.lvl !== String(s.level)) bump('lvlpill');

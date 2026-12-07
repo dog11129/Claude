@@ -83,9 +83,19 @@ export const LITTLE = [
   [/^(haengepflanze|blumenampel|kraeuterbund|gruenewand|blumenfenster|ds_bluetenwand)$/, 'do', '💧 Gießen', '💧', 'water', ['Danke, sagt die Pflanze.']],
   [/^(pinnwand|kreidetafel|menuetafel|schluesselbrett)$/, 'do', '📌 Draufschauen', '👀', 'click', ['„Milch kaufen!“', 'Wer hat das Herz gemalt?', 'Alles erledigt. Fast.']],
   [/^(spiegelschrank)$/, 'do', '🪞 In den Spiegel schauen', '✨', 'click', ['Gut siehst du aus!']],
+  // Stauraum, Schreibtisch, Küche, Vitrinen (Inselleben 33) – stehen am Ende, damit die genaueren Zeilen oben zuerst greifen
+  [/kommode$|nachttisch$|sideboard$|truhe$|schuhregal$|schrank$|^(seekiste|seemannskiste|waeschekorb)$/, 'do', '🗄️ Hineinschauen', '🧦', 'click', ['Socken, Socken, noch mehr Socken.', 'Ganz unten liegt ein alter Liebesbrief.', 'Ah, da ist das Ladekabel!', 'Ordentlich zusammengelegt. Fast.']],
+  [/schreibtisch$|^(forschertisch|staffelei|schnitzbank)$/, 'do', '✏️ Etwas kritzeln', '✏️', 'click', ['Ein Herz mit zwei Buchstaben.', 'Einkaufsliste: Karotten, Karotten, Kuchen.', 'Ein kleines Bild von der Insel.']],
+  [/kuechenzeile$|^(kuechentheke|landbuffet|kuechenbuffet)$/, 'do', '🔪 Schnippeln', '🥕', 'click', ['Schnipp, schnapp – fertig.', 'Zwiebeln … schnief.', 'Alles in feine Würfel.']],
+  [/vitrine$|regal$/, 'do', '👀 Bestaunen', '✨', 'click', ['Alles an seinem Platz.', 'Das Lieblingsstück steht ganz vorn.', 'Hm, was nehme ich heute?']],
+  [/paravent$/, 'do', '🫣 Dahinter verstecken', '👀', 'plopp', ['Kuckuck!', 'Hier findet mich keiner.']],
+  [/mobile$/, 'do', '🎐 Anstupsen', '🎶', 'glocken', ['Es dreht sich ganz sacht.', 'Klimper, klimper.']],
   [/^(rettungsring|fischernetz|bullauge)$/, 'do', '⚓ Anfassen', '🌊', 'plopp', ['Ahoi!', 'Riecht nach Meer.']],
 ];
 // Zimmerpflanzen und Sträuße: gießen – als Letztes, nach den Mustern oben
+// Aufräumen als letzter Ausweg: kein Möbel zeigt nur noch seinen Namen (Inselleben 33)
+const LINES = ['Blitzblank!', 'Kein Stäubchen mehr.', 'Sieht aus wie neu.'];
+export const tidyOf = f => [null, 'do', f.cat === 'tische' ? `🧽 ${f.name} abwischen` : `✨ ${f.name} abstauben`, '✨', 'plopp', LINES];
 const WATER = [null, 'do', '💧 Gießen', '💧', 'water', ['Danke, sagt die Pflanze.', 'Ein Schlückchen.', 'Frisches Wasser.']];
 export const littleOf = (k, f) => LITTLE.find(r => r[0].test(k)) || (f?.cat === 'pflanzen' ? WATER : null);
 

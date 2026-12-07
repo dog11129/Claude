@@ -25,7 +25,7 @@ import * as E12 from './extras12.js';
 import * as E13 from './extras13.js';
 import * as E14 from './extras14.js';
 import * as E15 from './extras15.js';
-import { littleOf, littleOut, littleRes } from './features/little.js';
+import { littleOf, littleOut, littleRes, tidyOf } from './features/little.js';
 import * as E16 from './extras16.js';
 import * as E17 from './extras17.js';
 import * as E18 from './extras18.js';
@@ -185,6 +185,7 @@ export function questEvent(s, ev, n = 1, out) {
 // Manche Ziele sind ein Stand (Level, Museum) oder gehen nur ein einziges Mal (Gebiet freischalten, Steg bauen …).
 // Was davon schon geschafft ist, zählt, sobald die Quest drankommt – sonst bliebe die Insel-Geschichte für immer stehen.
 const QUEST_HAVE = {
+  fruit: s => (s.quest.i === 1 ? Object.keys(s.inv).reduce((n, id) => n + (CROPS[id] === undefined && ITEMS[id]?.cat === 'fruit' ? s.inv[id] : 0), 0) : 0), // Einführung: schon aufgehobenes Obst zählt für den Obstkorb
   level: s => s.level, met: s => Object.keys(s.met || {}).length, museum: s => Object.keys(s.museum || {}).length,
   donate: s => (Object.keys(s.museum || {}).length >= MUSEUM_ALL.length ? 3 : 0),
   expand: s => Object.keys(s.areas || {}).length, expand_all: s => (AREA_IDS.every(id => s.areas?.[id]) ? 1 : 0),
@@ -1616,6 +1617,7 @@ const ACTIONS = {
         if (st.u >= nodeUses(n)) { out.msg = '🌲 Für heute ist hier genug gehackt.'; return false; }
         st.u++;
         got(Math.random() < 0.25 ? 'harz' : 'holz');
+        const rz = E33.resinDrop(s); if (rz) got(rz); // Harzmesser wirkt auch im Kiefernwald
         s.stats.wood = (s.stats.wood || 0) + 1;
         questEvent(s, 'chop', 1, out);
         out.snd = 'chop';
@@ -1633,6 +1635,7 @@ const ACTIONS = {
       st.u++;
       const [id] = weighted(GEMS, g => g[1]);
       got(id);
+      const ore = E33.pickGem(s); if (ore) { got(ore); out.msg = `⛏️ Die Spitzhacke hat ${ITEMS[ore].icon} ${ITEMS[ore].name} freigelegt!`; } // Spitzhacke wirkt auch in der Kristallhöhle
       if (['amethyst', 'rubin', 'saphir', 'opal', 'kristall'].includes(id)) { collect(s, id, out); questEvent(s, 'gem', 1, out); }
       s.stats.ore = (s.stats.ore || 0) + 1;
       questEvent(s, 'ore', 1, out);
@@ -2004,14 +2007,14 @@ Object.assign(ACTIONS, {
     return true;
   },
   tbug(s, a, out) { // Kescher auf der Tropeninsel
-    const pool = BUGS.filter(b => b[5] === 'tropic'), [id, , icon] = weighted(pool, b => b[6]);
-    addInv(s, id, 1);
+    const pool = BUGS.filter(b => b[5] === 'tropic'), [id, , icon] = weighted(pool, b => b[6] * (b[3] >= 1000 ? E33.rareX(s, 'lure') : 1)), two = E33.extra(s, 'lure'); // Lockstoff wirkt auch hier
+    addInv(s, id, two ? 2 : 1);
     collect(s, id, out);
     s.stats.bugs = (s.stats.bugs || 0) + 1;
     questEvent(s, 'bug', 1, out);
     addXp(s, ITEMS[id].xp, out);
     out.caught = id;
-    out.msg = `${icon} ${ITEMS[id].name} gefangen!`;
+    out.msg = two ? `🍯 Lockstoff: zwei ${ITEMS[id].name} auf einmal!` : `${icon} ${ITEMS[id].name} gefangen!`;
     out.snd = 'harvest';
     return true;
   },
@@ -2104,7 +2107,7 @@ function resolveHome(s, me, sel, at) {
     if (r10) return r10;
     const g32 = E32.gameOf(h.o.k); // Dart, Billard, Kicker, Tischtennis (Inselleben 32)
     if (g32) return { ...base, game32: g32, label: `${E32.GAMES32[g32][1]} ${E32.GAMES32[g32][0]} spielen`, tiles };
-    return lamp || lit() || { ...base, label: `${f.icon} ${f.name}`, tiles };
+    return lamp || lit() || { ...base, ...littleRes(tidyOf(f), cx, cz, h.o.r, f.w > 1), tiles }; // sonst: abwischen oder abstauben
   }
   const cl = Object.entries(R.rugs).find(([q, o]) => { const [ax, az] = q.split(',').map(Number); return FURNITURE[o?.k]?.ceil && Math.hypot(lx - ax, lz - az) < 0.6; }); // Deckenlampe über freiem Boden
   if (cl) return { ...base, a: { t: 'hlamp', l: 'rugs', k: cl[0], ...(R.id ? { room: R.id } : {}) }, label: switchLabel(cl[1].k, cl[1]), tiles: one };

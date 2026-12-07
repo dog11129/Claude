@@ -7,7 +7,7 @@ import { who, hour, fmt } from './util.js';
 export const festIs = (s, k) => S.festOf(s.day) === k;
 export const paradeTime = s => festIs(s, 'laternen') && hour(s) >= 18 && hour(s) < 22.5;
 export const fwTime = s => festIs(s, 'silvester') && hour(s) >= 22;
-export const gymTime = s => hour(s) >= 6 && hour(s) < 8.5;
+export const gymTime = s => !s.intro?.on && hour(s) >= 6 && hour(s) < 8.5; // nicht während der Einführung: am Startplatz ist sonst zu viel los
 export const PARADE_AT = [PLAZA.x - 2.7, PLAZA.z]; // Treffpunkt Umzug (Westseite des Dorfplatzes)
 export const FW_AT = [PLAZA.x + 2.7, PLAZA.z]; // Silvester: hier zünden
 export const GYM_AT = [PLAZA.x, PLAZA.z + 4.6]; // Gymnastik (vor dem Dorfbaum)

@@ -17,6 +17,7 @@ export function initFun4(ctx) {
   st.textContent = `#introcard { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 112px); transform: translateX(-50%); z-index: 30; background: #fffdf9; border: 3px solid #ffb7c8; border-radius: 18px; padding: 8px 14px 9px;
   box-shadow: 0 6px 18px rgba(90,60,50,.18); font: 600 15px Fredoka, system-ui, sans-serif; color: #5a4636; max-width: min(420px, 92vw); text-align: center; pointer-events: auto; }
 #introcard small { display: block; font-weight: 500; font-size: 12.5px; color: #8a7666; margin-top: 2px; }
+@media (max-width: 600px) { #introcard { top: calc(env(safe-area-inset-top, 0px) + 200px); } } /* am Handy unter der Quest-Pille, nicht darüber */
 #introcard { pointer-events: none; } /* Klicks auf die Welt dahinter (z. B. den Baum aus dem Hinweis) gehen durch */
 body:has(#panel:not(.hidden)) #introcard, body.talking #introcard { display: none; } /* wartet, solange ein Fenster oder Gespräch offen ist */
 #introcard button { pointer-events: auto; margin-top: 5px; font: inherit; font-size: 12px; border: 0; background: none; color: #b08a7a; text-decoration: underline; cursor: pointer; }
@@ -264,7 +265,7 @@ function updateTandem() {
 const STEPS = [
   { t: '👣 Lauf ein Stück über die Insel', h: () => (C.touch ? 'Links auf dem Bildschirm wischen' : 'WASD oder Pfeiltasten') },
   { t: '🌳 Schüttle 3 Bäume', h: () => (C.touch ? 'Auf einen Baum tippen – die Figur läuft hin' : 'Auf einen Baum klicken oder davor E drücken'), q: 0 },
-  { t: '🍎 Sammle 6 Stück Obst', h: () => 'Heruntergefallenes Obst aufheben – Bäume tragen jeden Tag neu', q: 1 },
+  { t: '🍎 Sammle 6 Stück Obst', h: () => 'Heruntergefallenes Obst aufheben – Leere Bäume tragen nach 3 Tagen wieder', q: 1 },
   { t: '🌷 Pflanze 4 Blumensamen', h: () => 'Unten die Samen wählen, dann auf freien Rasen tippen', q: 2 },
   { t: '👋 Sag Hallo zu 4 Nachbarn', h: () => 'Die Nachbarn antippen und plaudern', q: 3 },
 ];
@@ -285,7 +286,8 @@ function updateIntro(dt) {
     card.addEventListener('click', e => { if (e.target.closest('button')) { C.send({ t: 'intro', op: 'skip' }); card.remove(); } });
   }
   const S0 = STEPS[st], q = S0.q !== undefined && s.quest.i === S0.q ? s.quest.p : 0, n = [6, 3, 6, 4, 4][st], p = st === 0 ? Math.min(1, G.introLast.d / 6) : Math.min(1, q / n);
-  const html = `Erste Schritte ${st + 1}/5 · ${S0.t}<small>${S0.h()}</small><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div><button>Einführung überspringen</button>`;
+  const won = S0.q !== undefined && s.quest.i === S0.q && s.quest.done; // geschafft, aber die Belohnung liegt noch im Inselbuch
+  const html = `Erste Schritte ${st + 1}/5 · ${won ? 'Geschafft! 🎁' : S0.t}<small>${won ? 'Tippe oben links auf 🎁 und hol dir die Belohnung – dann geht es weiter.' : S0.h()}</small><div class="bar"><i style="width:${Math.round(p * 100)}%"></i></div><button>Einführung überspringen</button>`;
   if (card.dataset.h !== html) { card.innerHTML = html; card.dataset.h = html; }
   if (G.introSaid !== st) { G.introSaid = st; C.world.npcBubble('mira', ['Hallo! Ich bin Mira. Komm, ich zeig dir die Insel!', 'Schüttel mal die Bäume – da fällt was runter!', 'Obst kann man essen, verkaufen oder verschenken.', 'Blumen machen die Insel schöner – und die Nachbarn froh!', 'Die anderen wollen dich auch kennenlernen!'][st]); }
   if (!on) return;

@@ -141,7 +141,7 @@ const SHOP = {
     let h = `<div class="note">Bessere Werkzeuge: Die Gießkanne gießt mehr Blumen auf einmal (${AREA_NAME.slice(1).join(' ➜ ')}), mit der besseren Angel beißen seltene Fische.</div>`;
     for (const [id, u] of Object.entries(UPGRADES)) if (u.tab === 'tools') h += upgradeRow(s, id);
     // Inselleben 33: Zubehör – mehr Beute, Seltenes öfter und Legenden, die es nur damit gibt
-    h += '<h3>🧰 Zubehör</h3><div class="note">Macht eure Werkzeuge ergiebiger: mehr Beute, seltene Funde öfter – und ab Stufe 2 Legenden wie Königslachs, Mondspinner oder Riesenmuschel, die es nur mit Zubehör gibt. Gilt für alle auf der Insel.</div>';
+    h += '<h3>🧰 Zubehör</h3><div class="note">Macht eure Werkzeuge ergiebiger: mehr Beute, seltene Funde öfter – und ab Stufe 2 Legenden wie Königslachs, Mondspinner oder Riesenmuschel, die es nur mit Zubehör gibt. Gilt für alle auf der Insel – auch im Kiefernwald, in der Kristallhöhle, im Moor, auf der Tropeninsel und beim Hochsee-Angeln.</div>';
     for (const [id, u] of Object.entries(UPGRADES)) if (u.tab === 'kit') h += upgradeRow(s, id);
     h += '<h3>🎒 Ausrüstung</h3>';
     const ws = s.inv.neopren > 0;
@@ -250,7 +250,9 @@ const PANELS = {
     const all = Object.entries(s.inv).filter(([id, n]) => n > 0 && ITEMS[id]);
     const sellable = all.filter(([id]) => price(s, id) > 0), keep = all.filter(([id]) => !(price(s, id) > 0));
     const worth = list => list.filter(([id]) => !ITEMS[id].turnip).reduce((t, [id, n]) => t + price(s, id) * n, 0), total = worth(sellable);
-    let h = `<div class="sumbar"><div class="sb-tx"><b>🎒 ${all.reduce((t, [, n]) => t + n, 0)} Sachen in deiner Tasche</b><small>Verkaufswert: <b>🪙 ${fmtN(total)}</b></small></div>${btn(`Alles verkaufen<br><b>+🪙 ${fmtN(total)}</b>`, { t: 'sellAll' }, 'pink', !total, ask && total >= 3000 ? `Wirklich ALLES für ${fmtN(total)} Taler verkaufen – auch Material, Edelsteine und Möbel?` : '')}</div>`;
+    let h = `<div class="sumbar"><div class="sb-tx"><b>🎒 ${(n => `${n} ${n === 1 ? 'Sache' : 'Sachen'}`)(all.reduce((t, [, n]) => t + n, 0))} in deiner Tasche</b><small>Verkaufswert: <b>🪙 ${fmtN(total)}</b></small></div>${btn(`Alles verkaufen<br><b>+🪙 ${fmtN(total)}</b>`, { t: 'sellAll' }, 'pink', !total, ask && total >= 3000 ? `Wirklich ALLES für ${fmtN(total)} Taler verkaufen – auch Material, Edelsteine und Möbel?` : '')}</div>`;
+    const kit = Object.entries(UPGRADES).filter(([id, u]) => u.tab === 'kit' && s.up[id] > 0).map(([id, u]) => `${u.icon} ${u.name} ${'★'.repeat(s.up[id])}`);
+    if (kit.length) h += `<div class="note">🧰 <b>Zubehör:</b> ${kit.join(' · ')}</div>`; // Inselleben 33: was die Insel an Zubehör besitzt
     if (!sellable.length) h += '<div class="note">Noch nichts zu verkaufen. Schüttelt Bäume, sammelt Muscheln, angelt! 🍎🐚🎣</div>';
     for (const [k, title, list] of grouped(sellable)) {
       const sum = worth(list);
@@ -1006,7 +1008,8 @@ export class Panels {
     $('panel').classList.remove('hidden');
     $('panel').classList.toggle('phone', kind === 'phone');
     $('panel').dataset.k = PANEL_KIND[kind] || 'sun'; // Farbe der Kopfleiste (index.html: Insel-Look 2)
-    $('ptitle').textContent = TITLES[kind];
+    $('ptitle').textContent = (TITLES[kind] || '').replace(' ', '\u00A0'); // Emoji und erstes Wort bleiben zusammen
+    $('ptitle').style.fontSize = ''; this.fit = true;
     $('ptabs').innerHTML = (TABS[kind] || []).map(([id, l]) => `<button data-tab="${id}">${l}</button>`).join('');
     $('ptabs').classList.toggle('hidden', !TABS[kind]);
     $('pbody').scrollTop = 0;
@@ -1039,6 +1042,11 @@ export class Panels {
     fillIcons(body);
     body.scrollTop = y;
     $('pmoney').textContent = s.money.toLocaleString('de-DE');
+    if (this.fit) { // Titel passt nicht neben Geld und Knöpfe: Schrift schrittweise kleiner statt Umbruch mitten im Kopf
+      this.fit = false;
+      const h = $('ptitle'), head = h.parentElement;
+      for (let f = parseFloat(getComputedStyle(h).fontSize); f > 13 && head.scrollWidth > head.clientWidth; ) h.style.fontSize = --f + 'px';
+    }
     for (const b of $('ptabs').children) b.classList.toggle('on', b.dataset.tab === this.tab);
   }
 }

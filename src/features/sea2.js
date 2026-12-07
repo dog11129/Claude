@@ -3,6 +3,7 @@ import { ITEMS, PLACE } from '../data.js';
 import { FURNITURE } from '../furni-data.js';
 import * as S from '../state.js';
 import { who, hour, fmt, rnd } from './util.js';
+import { extra } from '../extras33.js';
 
 export const DEEPSEA = { x: 0, z: 3700, w: 2.2, d: 5 }; // das Boot: Deck um die Mitte
 export const DEEPSEA_PRICE = 2000;
@@ -31,9 +32,10 @@ export function deepsea(s, a, out) {
     if (!a.ok) { out.msg = '🎣 Die Leine ist gerissen … der war zu stark!'; out.snd = 'fail'; return true; }
     let r = Math.random() * 100, id = BIGFISH[0][0];
     for (const [f, w] of BIGFISH) if ((r -= w) <= 0) { id = f; break; }
-    S.addInvX(s, id, 1); S.collectX(s, id, out);
+    const two = extra(s, 'bait'); // Köderdose wirkt auch auf Hochsee
+    S.addInvX(s, id, two ? 2 : 1); S.collectX(s, id, out);
     s.tidebook[id] ||= s.day;
-    out.got = id; out.msg = `🎣 Ein riesiger ${ITEMS[id].icon} ${ITEMS[id].name}!`; out.snd = 'fanfare';
+    out.got = id; out.msg = `🎣 Ein riesiger ${ITEMS[id].icon} ${ITEMS[id].name}!${two ? ' 🪱 Und gleich noch einer hinterher!' : ''}`; out.snd = 'fanfare';
     S.questEventX(s, 'bigfish', 1, out); S.questEventX(s, 'fish', 1, out);
     return true;
   }

@@ -4,6 +4,7 @@ import { ITEMS, BUGS } from '../data.js';
 import { AREAS } from '../areas.js';
 import * as S from '../state.js';
 import { who, hour, note } from './util.js';
+import { rareX, extra } from '../extras33.js';
 
 export const MOOR = { x: 0, z: -900, w: 12, d: 9 };
 export const MOOR_GATE = { area: 'wiese', at: [0, -AREAS.wiese.d] }; // Nordrand der Blütenwiese
@@ -84,12 +85,14 @@ export function moor(s, a, out) {
     const pool = moorBugs(s, a.kind);
     if (!pool.length) { out.msg = a.kind === 'frog' ? '🐸 Die Frösche halten Winterschlaf.' : '🦋 Jetzt fliegen keine Libellen.'; return false; }
     M.caught[key] = s.day;
-    let r = Math.random() * pool.reduce((t, b) => t + b[6], 0), id = pool[0][0];
-    for (const b of pool) if ((r -= b[6]) <= 0) { id = b[0]; break; }
+    const wt = b => b[6] * (b[3] >= 1000 ? rareX(s, 'lure') : 1); // Lockstoff wirkt auch im Moor
+    let r = Math.random() * pool.reduce((t, b) => t + wt(b), 0), id = pool[0][0];
+    for (const b of pool) if ((r -= wt(b)) <= 0) { id = b[0]; break; }
     if (Math.random() < 0.15) { out.msg = a.kind === 'frog' ? '🐸 Platsch – weggehüpft!' : '🦋 Zu langsam …'; out.snd = 'splash'; return true; }
-    S.addInvX(s, id, 1); S.collectX(s, id, out);
+    const two = extra(s, 'lure');
+    S.addInvX(s, id, two ? 2 : 1); S.collectX(s, id, out);
     s.stats.bugs = (s.stats.bugs || 0) + 1;
-    out.got = id; out.caught = id; out.msg = `${ITEMS[id].icon} ${ITEMS[id].name} gefangen!`; out.snd = 'harvest';
+    out.got = id; out.caught = id; out.msg = two ? `🍯 Lockstoff: zwei ${ITEMS[id].name} auf einmal!` : `${ITEMS[id].icon} ${ITEMS[id].name} gefangen!`; out.snd = 'harvest';
     S.questEventX(s, 'bug', 1, out); S.questEventX(s, 'moor', 1, out);
     if (id === 'goldfrosch' && !M.king) { M.king = s.day; note(s, '🐸 Ein goldener Frosch!', 'Im Moor erzählt man sich, dass ein goldener Frosch Glück bringt. Für eure Sammlung: eine kleine Froschkönig-Figur.', 'froschkoenig', 1); }
     return true;

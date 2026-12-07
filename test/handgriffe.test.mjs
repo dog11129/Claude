@@ -17,7 +17,7 @@ test('Jede Zeile trifft etwas, das es gibt – und nichts mit eigener Funktion w
   for (const r of LITTLE_OUT) assert.ok(P.some(k => r[0].test(k)), `keine Deko passt auf ${r[0]}`);
   for (const r of [...LITTLE, ...LITTLE_OUT]) { assert.ok(['sit', 'bath', 'wash', 'do'].includes(r[1])); assert.ok(r[2] && r[3] && r[4] && r[5].length, String(r[0])); }
   assert.equal(littleOf('badewanne')[1], 'bath'); assert.equal(littleOf('salbei_wanne')[1], 'bath'); assert.equal(littleOf('dusche')[1], 'wash');
-  assert.equal(littleOf('salbei_schuhregal'), null, 'im Schuhregal steht nichts zu lesen');
+  assert.equal(littleOf('salbei_schuhregal')[2], '🗄️ Hineinschauen', 'im Schuhregal steht nichts zu lesen – man schaut hinein');
   assert.equal(littleOf('monstera', FURNITURE.monstera)[2], '💧 Gießen');
   assert.equal(littleOut('gartendusche')[1], 'wash'); assert.equal(littleOut('whirlpool')[1], 'bath');
 });

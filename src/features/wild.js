@@ -29,11 +29,11 @@ export function resolveWild(s, me, at) {
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
   for (const id of Object.keys(WILD)) {
     if (!wildAwake(s, id)) continue;
-    const p = wildPos(s, id, s.time);
-    if (!p || Math.hypot(px - p.x, pz - p.z) > (p.water ? 2.4 : 0.9)) continue;
-    const W = WILD[id], w = s.wild[id] || {}, hearts = '💗'.repeat(Math.min(WILD_TAME, w.t || 0));
+    const p = wildPos(s, id, s.time), W = WILD[id], w = s.wild?.[id] || {}, food = w.fed === s.day ? null : W.food.find(f => s.inv[f] > 0);
+    // Wassertiere erreicht von weitem nur, wer füttern kann – der bloße Hinweis darf das Angeln am Teich nicht verdrängen
+    if (!p || Math.hypot(px - p.x, pz - p.z) > (p.water && food ? 2.4 : 0.9)) continue;
+    const hearts = '💗'.repeat(Math.min(WILD_TAME, w.t || 0));
     if (w.fed === s.day) return { label: `${W.icon} ${W.name} ${hearts || '🤍'} · morgen wieder füttern`, tiles: [] };
-    const food = W.food.find(f => s.inv[f] > 0);
     return food ? { a: { t: 'wild', id, item: food }, label: `${ITEMS[food].icon} ${W.name} füttern ${hearts}`, tiles: [] } : { label: `${W.icon} ${W.name} mögen ${W.food.map(f => ITEMS[f]?.icon).join(' ')}`, tiles: [] };
   }
   return null;
