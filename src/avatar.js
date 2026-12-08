@@ -528,7 +528,7 @@ const HELD = {
 };
 
 // ---------- Avatar ----------
-const REST = { y: 0, rz: 0, rx: 0, ry: 0, z: 0, tx: 0, ty: 0, tz: 0, hx: 0, hz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, aLx: 0, aLz: 0.2, aRx: 0, aRz: 0.2, hand: 0 };
+const REST = { y: 0, rz: 0, rx: 0, ry: 0, z: 0, tx: 0, ty: 0, tz: 0, hx: 0, hy: 0, hz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, aLx: 0, aLz: 0.2, aRx: 0, aRz: 0.2, hand: 0 };
 const cl = x => Math.min(1, Math.max(0, x)), ease = x => x * x * (3 - 2 * x);
 
 function mesh(g, parent, x = 0, y = 0, z = 0) {
@@ -608,7 +608,7 @@ export function makeAvatar(look) {
   if (l.ear && l.ear !== 'none') mesh(bgeo(['av_ear_' + l.ear], l, 'ear' + l.ear, () => earParts(l.ear)), neck, 0, HEAD).castShadow = false;
 
   let held = null, heldMesh = null, level = false, ph = 0, T = Math.random() * 9, blinkAt = 1 + Math.random() * 3;
-  const c = { ...REST };
+  const c = { ...REST }, v = { hx: 0, hy: 0, hz: 0 }; // v: der Kopf ist gefedert und wippt nach
   root.userData.setHeld = kind => {
     if (kind === held) return;
     if (heldMesh) hand.remove(heldMesh);
@@ -631,12 +631,14 @@ export function makeAvatar(look) {
     const sw = Math.sin(ph) * s, br = Math.sin(T * 2.2);
     t.lLx = sw * 0.75; t.lRx = -sw * 0.75; t.aLx = -sw * 0.8; t.aRx = sw * 0.8;
     t.y = Math.abs(Math.cos(ph)) * 0.05 * s; t.rz = Math.sin(ph) * 0.04 * s; t.tx = 0.08 * s;
+    // Inselleben 38: die Schultern drehen mit, der Kopf bleibt ruhig und nickt im Schritt; in Kurven legt sich die Figur hinein
+    t.ty = sw * 0.14; t.hy = -sw * 0.1; t.hx = Math.cos(ph * 2) * 0.03 * s; t.rz -= Math.max(-0.16, Math.min(0.16, (st.turn || 0) * 0.035)) * s;
     if (st.run) { t.tx = 0.22 * s; t.aLz += 0.25; t.aRz += 0.25; t.y *= 1.6; }
     if (st.swim) { // Kraulen: Arme drehen, Kopf über Wasser
       const w = T * (3 + 4 * s);
       t.aLx = Math.sin(w) * 1.5 - 1.0; t.aRx = Math.sin(w + Math.PI) * 1.5 - 1.0; t.aLz = t.aRz = 0.35; t.tx = 0.15 + 0.2 * s; t.lLx = t.lRx = 0; t.y = 0;
     }
-    t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx = br * 0.02;
+    t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx += br * 0.02;
     if (held === 'box') { t.aLx = t.aRx = -0.85; t.aLz = t.aRz = -0.25; }
     if (st.pose === 'sit') { t.y = 0.13; t.rz = 0; t.tx = 0; t.lLx = t.lRx = -1.45; t.lLz = t.lRz = 0.08; t.aLx = t.aRx = -0.35; }
     if (st.pose === 'wash') { t.aLx = t.aRx = -2.6 + Math.sin(T * 7) * 0.22; t.aLz = t.aRz = -0.2; } // unter der Dusche: Haare einschäumen
@@ -709,13 +711,23 @@ export function makeAvatar(look) {
       case '🫂': t.aLx = -1.1; t.aRx = -0.9; t.aLz = t.aRz = -0.6; t.tx = 0.12; t.hz = 0.32; t.rz = 0.06 + Math.sin(T * 1.5) * 0.03; eye = 0.15; break;
     }
 
+    // Kopf: schaut zu, wer in der Nähe steht – sonst im Stehen ab und zu von selbst zur Seite
+    if (st.look != null && st.pose !== 'sleep') t.hy += Math.max(-0.9, Math.min(0.9, st.look));
+    else if (s < 0.02 && !st.act && !st.emote && !st.pose && !st.swim && !st.calm) {
+      const g = Math.sin(T * 0.41) * Math.sin(T * 0.17 + 2);
+      if (Math.abs(g) > 0.45) t.hy = Math.sign(g) * 0.5;
+      t.rz += Math.sin(T * 0.7) * 0.015;
+    }
     if (T > blinkAt) { if (T > blinkAt + 0.13) blinkAt = T + 2 + Math.random() * 3; else eye = 0.1; }
-    const k = 1 - Math.exp(-dt * 18);
-    for (const n in c) c[n] += (t[n] - c[n]) * k;
+    const k = 1 - Math.exp(-dt * 18), h = Math.min(dt, 0.05);
+    for (const n in c) {
+      if (n in v && !st.calm) { v[n] += ((t[n] - c[n]) * 170 - v[n] * 15) * h; c[n] += v[n] * h; } // Feder statt Angleichen: leichtes Nachwippen
+      else c[n] += (t[n] - c[n]) * k;
+    }
     rig.position.set(0, c.y, c.z); rig.rotation.set(c.rx, st.emote === '✨' || st.emote === '💫' ? t.ry % (Math.PI * 2) : c.ry, c.rz);
     torso.rotation.set(c.tx, c.ty, c.tz);
     body.scale.y = 1 + br * 0.012;
-    neck.rotation.set(c.hx, 0, c.hz);
+    neck.rotation.set(c.hx, c.hy, c.hz);
     legL.rotation.set(c.lLx, 0, c.lLz); legR.rotation.set(c.lRx, 0, -c.lRz);
     armL.rotation.set(c.aLx, 0, c.aLz); armR.rotation.set(c.aRx, 0, -c.aRz);
     hand.rotation.x = (level ? -(c.aRx + c.tx) : 0) + c.hand;
@@ -730,6 +742,7 @@ export function makeAvatar(look) {
     face.spark.visible = ex === 'sparkle'; face.spark.rotation.z = T * 2;
     face.think.visible = ex === 'think'; face.think.position.y = 0.22 + Math.sin(T * 3) * 0.02;
   };
+  root.userData.neck = neck;
   root.userData.update(1, {});
   return root;
 }

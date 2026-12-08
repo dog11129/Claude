@@ -417,7 +417,7 @@ function grp(parent, x = 0, y = 0, z = 0) {
   return g;
 }
 const cl = x => Math.min(1, Math.max(0, x));
-const REST = { y: 0, rz: 0, tx: 0, ty: 0, hx: 0, hz: 0, lL: 0, lR: 0, aLx: 0, aLz: 0.15, aRx: 0, aRz: 0.15, ear: 0, tail: 0, tailX: 0, eye: 1 };
+const REST = { y: 0, rz: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0, lL: 0, lR: 0, aLx: 0, aLz: 0.15, aRx: 0, aRz: 0.15, ear: 0, tail: 0, tailX: 0, eye: 1 };
 
 export function makeNpc(id) {
   const K = kit(NPCS[id] ? id : 'mira'), G = K.gait;
@@ -438,7 +438,7 @@ export function makeNpc(id) {
   root.userData.headTop = new THREE.Box3().setFromObject(root).max.y;
 
   let ph = 0, T = Math.random() * 9, blinkAt = 1 + Math.random() * 3, mood = null, moodT = 0;
-  const c = { ...REST };
+  const c = { ...REST }, v = { hx: 0, hy: 0, hz: 0, ear: 0, tail: 0 }; // v: Kopf, Ohren und Schwanz sind gefedert und wippen nach
   const SIT = 0.14; // so tief rutscht die Figur beim Hinsetzen (etwa eine Beinlänge)
   root.userData.update = (dt, st = {}) => {
     T += dt;
@@ -454,7 +454,8 @@ export function makeNpc(id) {
     t.y = Math.abs(Math.cos(ph)) * G.bob * s; t.rz = Math.sin(ph) * G.roll * s; t.tx = G.lean * s; t.ty = Math.sin(ph) * G.twist * s;
     t.tail = Math.sin(T * 2.2) * 0.15 + Math.sin(ph) * G.tail * s;
     t.ear = Math.pow(Math.max(0, Math.sin(T * 1.3)), 30) * 0.35 + Math.sin(ph * 2) * 0.08 * s; // Ohrzucken
-    t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx = br * 0.02;
+    t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx = br * 0.02 + Math.cos(ph * 2) * 0.025 * s; // der Kopf nickt im Schritt
+    t.rz -= Math.max(-0.14, Math.min(0.14, (st.turn || 0) * 0.035)) * s; // Inselleben 38: legt sich in die Kurve
 
     if (st.talking) {
       const k = G.tk, w = T * 3.5 * k;
@@ -495,14 +496,20 @@ export function makeNpc(id) {
         t.y += Math.max(0, Math.sin(Math.min(Math.PI, moodT * 7))) * 0.2; t.hx = -0.15; t.aLx = t.aRx = -0.3; t.aLz = t.aRz = 1.1; t.ear = 0.35; t.eye = 1.3;
         break;
     }
+    // Kopf: schaut zu, wer in der Nähe ist – sonst im Stehen ab und zu von selbst zur Seite
+    if (st.look != null && mood !== 'sleep') t.hy = Math.max(-0.85, Math.min(0.85, st.look));
+    else if (s < 0.02 && !st.talking && !mood && !st.calm) { const g = Math.sin(T * 0.37) * Math.sin(T * 0.19 + 2); if (Math.abs(g) > 0.45) t.hy = Math.sign(g) * 0.45; }
     if (T > blinkAt && mood !== 'sleep') { if (T > blinkAt + 0.13) blinkAt = T + 2 + Math.random() * 3; else if (mood !== 'surprised') t.eye = 0.1; }
 
-    const k = 1 - Math.exp(-dt * 16);
-    for (const n in c) c[n] += (t[n] - c[n]) * k;
+    const k = 1 - Math.exp(-dt * 16), h = Math.min(dt, 0.05);
+    for (const n in c) {
+      if (n in v && !st.calm) { v[n] += ((t[n] - c[n]) * 150 - v[n] * 13) * h; c[n] += v[n] * h; } // Feder statt Angleichen: leichtes Nachwippen
+      else c[n] += (t[n] - c[n]) * k;
+    }
     rig.position.y = c.y; rig.rotation.z = c.rz;
     torso.rotation.set(c.tx, c.ty, 0);
     body.scale.y = 1 + br * 0.015;
-    neck.rotation.set(c.hx, 0, c.hz);
+    neck.rotation.set(c.hx, c.hy, c.hz);
     legL.rotation.x = c.lL; legR.rotation.x = c.lR;
     armL.rotation.set(c.aLx, 0, c.aLz); armR.rotation.set(c.aRx, 0, -c.aRz);
     if (ears) ears.rotation.x = c.ear;

@@ -119,7 +119,7 @@ export const PRESETS = {
   high:  { scale: 1.0, shadows: 2048, bloom: true, grass: 9, lights: true, view: 1.2, fps: 0 },
   ultra: { scale: 1.25, shadows: 4096, bloom: true, grass: 12, lights: true, view: 1.5, fps: 0 },
 };
-export const SETTING_DEFAULTS = { camSpeed: 1, mouseSens: 1, zoomSpeed: 1, invert: false, camAngle: 0.74, camSmooth: 1, uiScale: 1, anim: true, textScale: 1, cbMode: false, lefty: false, contrast: false, panelBg: 'klar', panelDim: 0.45, panelBlur: true, confirmSell: true, weather: 1 };
+export const SETTING_DEFAULTS = { camSpeed: 1, mouseSens: 1, zoomSpeed: 1, invert: false, camAngle: 0.74, camSmooth: 1, uiScale: 1, anim: true, textScale: 1, cbMode: false, lefty: false, contrast: false, panelBg: 'klar', panelDim: 0.45, panelBlur: true, confirmSell: true, weather: 1, style: 'kuschel' };
 // tab: 'look' (Anzeige & Lesbarkeit), 'gfx' (Grafik), 'ctrl' (Steuerung), 'sound' (Klang) oder 'all' (Hauptmenü: alles)
 export function settingsHtml(st, touch, tab = 'all') {
   const seg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${k}" data-v="${v}" class="${String(st[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -146,11 +146,12 @@ export function settingsHtml(st, touch, tab = 'all') {
     ${row('💰 Vor dem Verkaufen nachfragen', tog('confirmSell'), 'Bei wertvollen Sachen und „Alles verkaufen“')}`);
   const gfx = box('🎨 Grafik', `
     <div class="set"><b>Voreinstellung</b><div class="seg">${[['low', 'Niedrig'], ['mid', 'Mittel'], ['high', 'Hoch'], ['ultra', 'Ultra']].map(([v, l]) => `<button data-set="quality" data-v="${v}" class="${preset === v ? 'on' : ''}">${l}</button>`).join('')}${preset === 'custom' ? '<button class="on" disabled>Eigene</button>' : ''}</div></div>
+    ${row('Bildstil', seg('style', [['kuschel', 'Kuschelinsel'], ['orig', 'Wie im Original']]), 'Wie im Original: glatter Rasen mit Muster, weiches Licht, runde Schatten, unscharfe Ferne')}
     ${row('Auflösung', rng('scale', 0.5, 1.5, 0.05, pct), 'Weniger = flüssiger auf schwachen Geräten')}
     ${row('Schatten', seg('shadows', [[0, 'Aus'], [1024, 'Weich'], [2048, 'Schön'], [4096, 'Scharf']]))}
     ${row('Leuchten (Bloom)', tog('bloom'), 'Lampen und Fenster strahlen nachts')}
     ${row('Laternenlicht', tog('lights'), 'Laternen beleuchten nachts ihre Umgebung')}
-    ${row('Grashalme', rng('grass', 0, 12, 1, v => v ? v : 'Aus'))}
+    ${row('Grashalme', rng('grass', 0, 12, 1, v => v ? v : 'Aus'), st.style === 'orig' ? 'Im Stil „Wie im Original“ ist der Rasen glatt' : '')}
     ${row('Sichtweite', rng('view', 0.6, 1.8, 0.1, pct))}
     ${row('Bilder pro Sekunde', seg('fps', [[30, '30'], [60, '60'], [0, 'Max']]), 'Begrenzen spart Akku')}`);
   const ctrl = box('🎥 Kamera', `

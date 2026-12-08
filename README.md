@@ -94,6 +94,11 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🖼️ Neu: Wie gemalt (Inselleben 38)
+- **Bildstil „Wie im Original“** (Menü ➜ Grafik ➜ Bildstil, Einstellung `style: 'orig'`, Vorgabe bleibt `'kuschel'`): `World.setQuality` schaltet auf einen glatten Rasen mit eigenem Blättchen-Muster (`lawnTex`, keine Halme), weichere Schatten (`PCFShadowMap` mit Radius), mehr Himmels- und weniger Sonnenlicht und im Abschlussfilter `FINISH` auf zartere Farben und doppelte Tiefenunschärfe. Der Stil legt den Abschlussfilter auch ohne „Leuchten“ an – auf schwachen Geräten kostet das Tempo, deshalb ist er wählbar.
+- **Lebendigere Figuren** (`avatar.js`, `npc.js`, `src/world-38.js`): der Kopf dreht sich zur nächsten Figur (`look38`), Kopf, Ohren und Schwanz sind gefedert und wippen nach, Schultern drehen im Schritt mit, in Kurven legen sich alle hinein (`turn38`), im Stehen schaut man sich um. „Animationen aus“ schaltet Nachwippen und Umherschauen ab (`calm`).
+- **Gesprächskamera** (`world.js`): beim Reden draußen fährt die Kamera 30 % näher, nimmt beide in die Mitte und neigt sich so, dass sie über dem Gesprächsfenster stehen (`dlgTop` aus `main.js`). **Laufstaub** beim Rennen (`burst('step')`).
+
 ### 🏕️ Neu: Volle Insel (Inselleben 37)
 - **38 Tiere mehr** (`src/data37.js`: `FISH37`, `BUGS37`, `SEA37`): jetzt 80 Fische, 80 Insekten, 40 Meerestiere, jedes mit Fangspruch und Museumswissen (`LORE37`). Die Aquarien im Museum fassen dafür fünf statt vier Tiere.
 - **Zwölf neue Zuzügler** (`VIS37`): Aussehen, Stimme, drei eigene Sätze, Zimmer, Vorlieben, Foto, Persönlichkeit, Wünsche, Bewerbung und Geschmack stehen in einer Tabelle und hängen sich in `npc.js`, `state.js`, `extras.js`, `furni-data34.js` und `features/` ein. Sie stehen hinten in `VISITOR_IDS` – alte Zimmer bleiben an ihrem Platz; die Wohnzone reicht jetzt bis z = 1240.

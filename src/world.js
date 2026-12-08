@@ -8,9 +8,9 @@ import { ShaderPass } from '../vendor/post/ShaderPass.js';
 
 // Miniatur-Look: oben/unten weich unscharf (Tilt-Shift), dazu etwas mehr Farbe und Wärme
 const FINISH = {
-  uniforms: { tDiffuse: { value: null }, aspect: { value: 1 }, amount: { value: 0.006 } },
+  uniforms: { tDiffuse: { value: null }, aspect: { value: 1 }, amount: { value: 0.006 }, look: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float aspect, amount; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float aspect, amount, look; varying vec2 vUv;
     void main() {
       vec4 c = texture2D(tDiffuse, vUv);
       float d = clamp(abs(vUv.y - 0.45) * 2.4 - 0.3, 0.0, 1.0), r = d * d * amount;
@@ -21,6 +21,8 @@ const FINISH = {
       }
       float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
       c.rgb = mix(vec3(l), c.rgb, 1.1) * vec3(1.02, 1.0, 0.97);
+      // Stil „Wie im Original“: Schatten aufgehellt, Farben etwas zarter und wärmer
+      if (look > 0.5) c.rgb = (mix(vec3(l), c.rgb, 0.94) * 0.93 + 0.05) * vec3(1.03, 1.0, 0.95);
       gl_FragColor = c;
     }`,
 };
@@ -35,6 +37,7 @@ import { wearOf, sickId, artOpen, artOffer, ART_AT } from './extras34.js';
 import { sync35, mark35, hidePos35, feud35 } from './world-35.js';
 import { sync36, mark36 } from './world-36.js';
 import { life37, cheer37 } from './world-37.js';
+import { heads38, look38, turn38 } from './world-38.js';
 import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
 const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
 import { updateIslandW, syncSled } from './world-extra.js';
@@ -266,12 +269,17 @@ export class World {
   // ---------- Grafikstufe ----------
   // Grafik: Voreinstellung ('low' …) oder einzelne Werte { scale, shadows, bloom, grass, lights, view }
   setQuality(q) {
-    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: q.grass, lights: q.lights ? 4 : 0, exact: true } : QUALITY[q] || QUALITY.mid;
+    // style 'orig' (kurz: look) = Bildstil „Wie im Original“ – glatter, gemusterter Rasen statt Halmen, weiches Licht, runde Schatten, mehr Tiefenunschärfe
+    const look = typeof q === 'object' && q.style === 'orig';
+    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: look ? 0 : q.grass, lights: q.lights ? 4 : 0, exact: true, look } : QUALITY[q] || QUALITY.mid;
+    if (this.groundMat) { this.groundMat.map = look ? this.lawnTex : this.grassTex; this.groundMat.needsUpdate = true; }
     this.quality = q;
     const r = this.renderer;
     r.setPixelRatio(Q.exact ? Q.ratio : Math.min(devicePixelRatio, Q.ratio));
     if (typeof q === 'object') { this.fogNear = this.scene.fog.near = 34 * (q.view || 1); this.fogFar = this.scene.fog.far = 80 * (q.view || 1); }
     r.shadowMap.enabled = !!Q.shadows;
+    r.shadowMap.type = look ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // nur PCF kennt einen Weichheits-Radius
+    this.sun.shadow.radius = look ? 3 : 1;
     r.shadowMap.autoUpdate = false; // wird in render() jedes zweite Bild angestoßen
     r.shadowMap.needsUpdate = true;
     this.sun.castShadow = !!Q.shadows;
@@ -291,14 +299,15 @@ export class World {
     this.composer?.renderTarget1.dispose();
     this.composer?.renderTarget2.dispose();
     this.composer = this.bloom = this.finish = null;
-    if (Q.bloom) {
+    if (Q.bloom || look) { // der Stil braucht den Abschlussfilter auch ohne Leuchten
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
       this.composer = new EffectComposer(r, rt);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
-      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.55, 0.92);
-      this.composer.addPass(this.bloom);
+      if (Q.bloom) { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.55, 0.92); this.composer.addPass(this.bloom); }
       this.composer.addPass(new OutputPass());
       this.finish = new ShaderPass(FINISH);
+      this.finish.uniforms.look.value = look ? 1 : 0;
+      this.finish.uniforms.amount.value = look ? 0.011 : 0.006;
       this.composer.addPass(this.finish);
     }
     this.grassSig = null;
@@ -417,7 +426,20 @@ export class World {
         g.beginPath(); g.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, 7); g.fill();
       }
     }, [48, 48]);
-    const ground = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, map: grassTex }));
+    // Rasen im Stil „Wie im Original“: glatt, mit einem zarten Muster aus versetzten Blättchen (eigenes Muster)
+    this.grassTex = grassTex;
+    this.lawnTex = this.detailTex((g, rnd) => {
+      g.fillStyle = '#f1f1f1'; g.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+        const cx = x * 32 + (y % 2 ? 24 : 8), cy = y * 32 + 16;
+        g.save(); g.translate(cx, cy); g.rotate((x + y) % 2 ? 0.6 : -0.6);
+        g.fillStyle = `hsl(0 0% ${80 + rnd() * 4}%)`;
+        g.beginPath(); g.ellipse(0, 0, 7.5, 3.8, 0, 0, 7); g.fill();
+        g.restore();
+        g.fillStyle = '#fff'; g.beginPath(); g.arc((cx + 16) % 128, (cy + 16) % 128, 2.6, 0, 7); g.fill(); // heller Tupfer dazwischen
+      }
+    }, [48, 48]);
+    const ground = new THREE.Mesh(geo, this.groundMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: this.Q?.look ? this.lawnTex : grassTex }));
     ground.receiveShadow = true;
     this.scene.add(ground);
     // Sand-Erdwege und der runde Dorfplatz (Kiesel-Textur aus Blender, 2 Felder je Kachel)
@@ -723,6 +745,7 @@ export class World {
       sparkle: [1, [0xfff3a8, 0xffffff], 0.3, 0.8, -0.4, 0.035, 1.1, 0.5],
       seed: [6, [0xc9a46b, 0x8a5a3a], 1.1, 2, 9, 0.04, 0.5, 0.5],
       dust: [10, [0xe8dcc6, 0xffffff], 1.6, 0.8, 1, 0.08, 0.7, 0.15],
+      step: [2, [0xefe6d2, 0xffffff], 0.5, 0.45, 0.5, 0.075, 0.5, 0.07], // Laufstaub
       heart: [6, [0xff6b8a, 0xff9fb5], 0.8, 2, 1, 0.07, 0.9, 0.8],
       coin: [8, [0xffd23f, 0xffe98a], 1.4, 3, 8, 0.06, 0.8, 0.6],
       smoke: [1, [0xffffff, 0xf2f2f2], 0.12, 0.6, -0.12, 0.12, 2.6, 0],
@@ -1572,7 +1595,7 @@ export class World {
       e.m.rotation.y += angDiff(e.m.rotation.y, e.ry) * Math.min(1, dt * 8);
       life37(this, id, e, e.speed > 0.05 || !!(hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7), talk || hid); // Inselleben 37: winken, hinsetzen
       const md = this.npcMood[id], far = Math.hypot(e.x - this.target.x, e.z - this.target.z) > 30; // weit weg: nicht animieren (Handy-Tempo)
-      if (!far) e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: md && md.until > this.time ? md.mood : null, time: this.time });
+      if (!far) e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: md && md.until > this.time ? md.mood : null, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false });
       if (!far && !hid) this.tag('npc' + id, `${NPCS[id].icon} ${NPCS[id].name}${taleMark(s, id)}`, e.x, (e.m.userData.headTop || 1.3) + 0.3, e.z, 'name npc');
       if (e.bubble && e.bubble.until > this.time && !talk) this.tag('npcb' + id, esc(e.bubble.text), e.x, (e.m.userData.headTop || 1.3) + 0.7, e.z, 'chat');
     }
@@ -1830,7 +1853,9 @@ export class World {
       if (deep && Math.random() < 0.05) this.burst(e.x + Math.sin(e.ry) * 0.15, e.z + Math.cos(e.ry) * 0.15, 'bubble', 1.4);
       const disco = !p.pose && e.speed < 0.05 && this.disco?.some(([dx, dz]) => Math.hypot(e.x - dx, e.z - dz) < 2.3); // im Takt: alle tanzen zur selben Uhr
       const emote = p.emoteUntil > now ? p.emote : disco ? '💃' : null;
-      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time });
+      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false });
+      // Inselleben 38: Staubwölkchen beim Rennen (draußen, zu Fuß)
+      if (p.run && e.speed > 0.7 && !p.sw && !p.pose && !bk && !po && !td && !tp && !tn && e.x < HOME_X / 2 && this.animations !== false && this.time > (e.dust38 || 0)) { e.dust38 = this.time + 0.22; this.burst(e.x - Math.sin(e.ry) * 0.25, e.z - Math.cos(e.ry) * 0.25, 'step'); }
       this.syncBike(e, bk, dt);
       syncSled(this, e, !!p.sl && !p.sw);
       syncPony(this, e, po);
@@ -1894,6 +1919,7 @@ export class World {
     this.hemi.intensity = (0.55 + 0.95 * day) * (storm ? 0.62 : rain ? 0.85 : 1);
     this.hemi.color.copy(HEMI_DAY).lerp(HEMI_NIGHT, night);
     this.hemi.groundColor.copy(GROUND_DAY).lerp(GROUND_NIGHT, night);
+    if (this.Q?.look) { this.sun.intensity *= 0.8; this.hemi.intensity *= 1.2; } // Stil „Wie im Original“: weicheres Licht, hellere Schatten
     this.lamp.intensity = night * 12;
     const a = Math.min(1, Math.max(0, (hour - 6) / 14)) * Math.PI;
     this.sunDir = new THREE.Vector3(-Math.cos(a) * 0.8, 1.1, 0.6).normalize();
@@ -2180,7 +2206,7 @@ export class World {
       e.m.position.set(e.x, bridgeY(e.x, e.z), e.z);
       e.m.rotation.y += angDiff(e.m.rotation.y, e.ry) * Math.min(1, dt * 8);
       life37(this, id, e, e.speed > 0.05 || !!atHobby, talk);
-      e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: this.npcMood[id]?.until > this.time ? this.npcMood[id].mood : null, time: this.time });
+      e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: this.npcMood[id]?.until > this.time ? this.npcMood[id].mood : null, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false });
       const r = s.residents?.[id];
       this.tag('vis' + id, `${NPCS[id].icon} ${NPCS[id].name}${r?.ask ? ' 💭' : s.camper?.id === id ? ' 🏕️' : ''}`, e.x, (e.m.userData.headTop || 1.2) + 0.3, e.z, 'name npc');
     }
@@ -2197,6 +2223,7 @@ export class World {
     this.time += dt;
     this.lastS = s; // fürs Antippen (Ausflugsinsel, Randbäume)
     this.dt = dt;
+    this.heads38 = heads38(this); // Inselleben 38: wer steht wo – damit sich die Köpfe einander zudrehen
     windTime.value = this.time;
     this.waterU.t.value = this.time;
     this.syncSeason(s);
@@ -2267,21 +2294,28 @@ export class World {
       this.camera.position.set(p.x + Math.sin(this.yaw) * d, 1.5 + (p.lift || 0) * 0.4, p.z + Math.cos(this.yaw) * d);
       this.camera.lookAt(p.x + Math.cos(this.yaw) * (p.shift || 0), 0.7 - (p.lift || 0), p.z - Math.sin(this.yaw) * (p.shift || 0));
     } else {
+      // Inselleben 38: Gesprächskamera – beim Reden mit Nachbarn draußen fährt die Kamera näher heran und nimmt beide in die Mitte
+      const tkN = pl && this.npcTalk && !opt.photo && this.animations !== false && pl.x < HOME_X / 2 ? this.npcEnt(this.npcTalk.id) : null, tkE = tkN && Math.hypot(tkN.x - pl.x, tkN.z - pl.z) < 4 ? tkN : null; // nur wer wirklich danebensteht (nicht am Telefon)
+      const tk = this.talkK = (this.talkK || 0) + ((tkE ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3);
       if (pl) {
         if (Math.abs(pl.x - this.target.x) > 40 || Math.abs(pl.z - this.target.z) > 40) this.target.set(pl.x, 0, pl.z); // Tür, Tor, Boot: Kamera springt mit
-        this.target.x += (pl.x - this.target.x) * Math.min(1, dt * 6 * cs);
-        this.target.z += (pl.z - this.target.z) * Math.min(1, dt * 6 * cs);
+        this.target.x += ((tkE ? (pl.x + tkE.x) / 2 : pl.x) - this.target.x) * Math.min(1, dt * 6 * cs);
+        this.target.z += ((tkE ? (pl.z + tkE.z) / 2 : pl.z) - this.target.z) * Math.min(1, dt * 6 * cs);
       }
       const portrait = Math.min(1.7, Math.max(1, 1.25 / this.camera.aspect)), home = this.target.x > HOME_X / 2;
       // Himmelsblick (Sternschnuppen, Regenbogen): Kamera geht tief und schaut nach oben
       this.skyK = (this.skyK || 0) + ((opt.sky && !home ? 1 : 0) - (this.skyK || 0)) * Math.min(1, dt * 3);
       this.rideY = (this.rideY || 0) + ((pl?.rh || 0) + (pl?.fh || 0) * 0.8 - (this.rideY || 0)) * Math.min(1, dt * 2.5);
-      const k = this.skyK, d = 13.4 * this.zoom * portrait * (home ? 0.78 : 1) * (1 + this.rideY * 0.07), el = opt.photo ? this.el : home ? 0.83 : (this.baseEl || 0.74);
+      const k = this.skyK, d = 13.4 * this.zoom * portrait * (home ? 0.78 : 1) * (1 + this.rideY * 0.07) * (1 - 0.3 * tk), el = opt.photo ? this.el : home ? 0.83 : (this.baseEl || 0.74);
       const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), cam = this.camera.position;
+      // das Gesprächsfenster verdeckt unten einen Teil des Bildes (am Handy die Hälfte): die Kamera bleibt stehen und neigt sich, bis beide
+      // in der freien Mitte zwischen Anzeigeleiste (oberes Zehntel, im Hochformat knapp ein Viertel) und Fenster stehen
+      const upT = tkE ? Math.max(0, (this.camera.aspect < 1 ? 0.77 : 0.9) - (opt.dlgTop ?? 1)) * Math.tan(this.camera.fov * Math.PI / 360) * d / Math.max(0.3, Math.sin(el)) : 0;
+      const up = this.talkUp = (this.talkUp || 0) + (upT - (this.talkUp || 0)) * Math.min(1, dt * 4), tgx = this.target.x + sy * up, tgz = this.target.z + cy * up;
       // normal: schräg von oben · Himmel: knapp hinter der Figur, Blick 30° nach oben
       cam.set(this.target.x + sy * Math.cos(el) * d, Math.max(0.6, Math.sin(el) * d) + this.rideY, this.target.z + cy * Math.cos(el) * d);
       cam.lerp(this.v.set(this.target.x + sy * 1.6, 1.5, this.target.z + cy * 1.6), k);
-      const lx = this.target.x * (1 - k) + (cam.x - sy * 10) * k, lz = this.target.z * (1 - k) + (cam.z - cy * 10) * k, ly = 0.6 * (1 - k) + (cam.y + 5.8) * k;
+      const lx = tgx * (1 - k) + (cam.x - sy * 10) * k, lz = tgz * (1 - k) + (cam.z - cy * 10) * k, ly = 0.6 * (1 - k) + (cam.y + 5.8) * k;
       this.camera.lookAt(lx, ly + this.rideY * (1 - k), lz);
     }
     this.sky.position.copy(this.camera.position);
