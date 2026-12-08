@@ -5,6 +5,8 @@ import { MAT, merge, box, cyl } from './models.js';
 import { geometryOf } from './assets.js';
 import { typeOf, hobbyOf, hobbyTime, withPhrase, HOBBIES, PERSONA } from './features/persona.js';
 import { TYPE_CHAT, FEUD_CHAT } from './talk35.js';
+import { VIS37 } from './data37.js';
+import { TALK37 } from './talk37.js';
 
 export const NPCS = {
   mira: {
@@ -317,6 +319,7 @@ const VIS = {
     fur: 0xfbfbfb, face: 0xfbfbfb, belly: 0xfbfbfb, cloth: 0xff8fab, ears: 'round', earC: 0x2b2321, snout: 'muzzle', patches: true, limbs: 0x2b2321,
     bio: 'Pia malt Bilder von jeder Insel, die sie besucht. Am liebsten Sonnenuntergänge – in Schwarz-Weiß.' },
 };
+Object.assign(VIS, VIS37); // Inselleben 37: zwölf weitere Zuzügler (data37.js)
 // Inselleben 34: sechs neue Gesichter für Campingplatz und Bewerbungen
 Object.assign(VIS, {
   rasmus: { name: 'Rasmus', species: 'Waschbär', icon: '🦝', role: 'Schatzsucher', color: '#8a8a92', voice: { pitch: 480, wave: 'square', bright: 0.3, speed: 24, wob: 3 },
@@ -436,6 +439,7 @@ export function makeNpc(id) {
 
   let ph = 0, T = Math.random() * 9, blinkAt = 1 + Math.random() * 3, mood = null, moodT = 0;
   const c = { ...REST };
+  const SIT = 0.14; // so tief rutscht die Figur beim Hinsetzen (etwa eine Beinlänge)
   root.userData.update = (dt, st = {}) => {
     T += dt;
     if ((st.mood || null) !== mood) { mood = st.mood || null; moodT = 0; }
@@ -474,6 +478,18 @@ export function makeNpc(id) {
         break;
       case 'sleep': // liegt im Bett: Augen zu, alles entspannt, ruhiger Atem
         t.eye = 0.06; t.aLx = t.aRx = 0; t.aLz = t.aRz = 0.3; t.ear = -0.25; t.tail = 0; t.hx = 0; t.hz = Math.sin(T * 0.7) * 0.04; t.y = 0; t.rz = 0; t.lL = t.lR = 0;
+        break;
+      case 'laugh': // Inselleben 37: lacht – Kopf im Nacken, der Bauch wackelt
+        t.y += Math.abs(Math.sin(T * 11)) * 0.035; t.tx = -0.14; t.hx = -0.2; t.ty = Math.sin(T * 11) * 0.05; t.aLx = t.aRx = -0.55; t.aLz = t.aRz = -0.25; t.tail = Math.sin(T * 12) * 0.4; joyOn = true;
+        break;
+      case 'clap': // klatscht in die Hände
+        t.y += Math.abs(Math.sin(T * 8)) * 0.05; t.aLx = t.aRx = -1.15; t.aLz = t.aRz = -0.35 + Math.abs(Math.sin(T * 13)) * 0.45; t.ear = 0.2; joyOn = true;
+        break;
+      case 'wave': // winkt mit einem Arm
+        t.aRx = 0; t.aRz = 2.5 + Math.sin(T * 11) * 0.35; t.hz = 0.08; t.y += 0.02; t.ear = 0.15;
+        break;
+      case 'sit': // sitzt im Gras: Beine nach vorn, Arme locker
+        t.lL = t.lR = -1.45; t.y = -SIT; t.tx = 0.06; t.aLx = t.aRx = -0.35; t.aLz = t.aRz = 0.12; t.hz = Math.sin(T * 0.6) * 0.06; t.rz = 0; t.tail = Math.sin(T * 1.1) * 0.1;
         break;
       case 'surprised':
         t.y += Math.max(0, Math.sin(Math.min(Math.PI, moodT * 7))) * 0.2; t.hx = -0.15; t.aLx = t.aRx = -0.3; t.aLz = t.aRz = 1.1; t.ear = 0.35; t.eye = 1.3;
@@ -828,6 +844,7 @@ const VTEXT = {
   koko: ['Hallo … ganz … in … Ruhe. So ist das Leben am schönsten.', 'Tee braucht Zeit. Freundschaft auch. Und Nickerchen erst recht.', 'Ich habe heute schon zwölf Stunden geschlafen. Ein produktiver Tag!'],
   pia: ['Halt still! Ich male dich gerade. … So, fertig. Du bist ein Kreis mit Hut.', 'Diese Insel hat so schöne Farben! Ich male trotzdem in Schwarz-Weiß.', 'Bambus ist mein Lieblingsessen – und mein Lieblingspinsel.'],
 };
+for (const [id, v] of Object.entries(VIS37)) VTEXT[id] = v.text; // Inselleben 37
 Object.assign(VTEXT, { // Inselleben 34
   rasmus: ['Schau, ein Knopf mit vier Löchern! So einen hab ich noch nicht.', 'Unter jedem Stein kann ein Schatz liegen. Meistens ist es ein Käfer. Auch gut!', 'Ich wasche alles zweimal. Sogar das Wasser.'],
   ella: ['Guten … ach, es ist ja schon Nachmittag. Verzeihung.', 'Heute Nacht steht der Große Wagen besonders schön. Schau hoch!', 'Ich lese gerade drei Bücher gleichzeitig. Ein Flügel reicht zum Umblättern.'],
@@ -851,11 +868,12 @@ export function npcLine(id, ctx = {}) {
   const wl = { storm: ['Hast du den Donner gehört?! Ich hab mich fast unter meinem Kissen versteckt!', 'Gewitter … ich zähle immer die Sekunden zwischen Blitz und Donner. Bis jetzt: drei!', 'Bei Gewitter soll man sich ja nicht unter Bäume stellen. Gut, dass wir so viele Häuser haben!'],
     fog: ['Huch, wer ist da? … Ach, du bist es! Bei dem Nebel erkenne ich ja gar nichts.', 'Nebel ist wie eine kuschelige Decke für die ganze Insel, findest du nicht?', 'Im Nebel sollen ganz besondere Falter unterwegs sein. Hast du schon einen gesehen?'] }[ctx.weather];
   const ty = typeOf(id), hb = HOBBIES[hobbyOf(id)]; // Persönlichkeit und Hobby (Inselleben 34)
-  const pools = [[ty?.[1], 2.5], [hobbyTime(id, h) && hb?.[2], 6], [L[time], 3], [L.tier[tier], 3], [wl || L[ctx.weather] || L.sun, 1.5], [L[ctx.season], 1], [L.tips, 1.5], [L.gossip, 1], [ctx.partner && L.partner, 1.2]]
+  const T37 = TALK37[PERSONA[id]?.[0]], dl = T37 && ctx.deed && T37.deed[ctx.deed.k], deed = dl && (!dl.includes('{x}') || ctx.deed.name) ? [dl] : null; // Inselleben 37: mehr Sätze je Persönlichkeit, auch über das, was ihr gerade getan habt
+  const pools = [[deed, 5], [T37 && [...(T37[ctx.weather] || T37.sun), ...T37[time], ...(T37[ctx.season] || []), ...T37.any], 5], [ty?.[1], 2.5], [hobbyTime(id, h) && hb?.[2], 6], [L[time], 3], [L.tier[tier], 3], [wl || L[ctx.weather] || L.sun, 1.5], [L[ctx.season], 1], [L.tips, 1.5], [L.gossip, 1], [ctx.partner && L.partner, 1.2]]
     .filter(([p]) => p);
   let r = Math.random() * pools.reduce((s, [, w]) => s + w, 0), pool = pools[0][0];
   for (const [p, w] of pools) if ((r -= w) < 0) { pool = p; break; }
-  const line = fill(pick(pool), { p: ctx.player || 'du', q: ctx.partner || '' });
+  const line = fill(pick(pool), { p: ctx.player || 'du', q: ctx.partner || '', x: ctx.deed?.name || '' });
   return Math.random() < 0.3 ? withPhrase(line, id, ctx.phrase) : line; // manchmal mit der eigenen Floskel (ctx.phrase: von euch vorgeschlagen)
 }
 

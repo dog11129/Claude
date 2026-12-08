@@ -1,3 +1,4 @@
+import { VIS37 } from '../data37.js';
 // Inselleben 34 „Inselalltag“: Persönlichkeit der Nachbarn – acht Typen mit eigenen Sprüchen, ein Hobby und eine
 // Floskel je Nachbar. Reine Daten (npc.js mischt die Sprüche in die Gespräche, world.js zeigt die Hobbys).
 export const TYPES = {
@@ -25,6 +26,7 @@ export const PERSONA = {
   koko: ['vertraeumt', 'lesen', 'gääähn'], pia: ['vornehm', 'singen', 'oh là là'],
   rasmus: ['munter', 'turnen', 'tadaa'], ella: ['vornehm', 'lesen', 'schuhu'], fiete: ['brummig', 'angeln', 'tja'], nele: ['herzlich', 'singen', 'ach du'], momo: ['fuersorglich', 'singen', 'piep'], theo: ['brummig', 'lesen', 'hmpf'],
 };
+for (const [id, v] of Object.entries(VIS37)) PERSONA[id] = v.persona; // Inselleben 37
 export const typeOf = id => TYPES[PERSONA[id]?.[0]] || null;
 export const hobbyOf = id => PERSONA[id]?.[1] || null;
 export const phraseOf = id => PERSONA[id]?.[2] || '';

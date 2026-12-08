@@ -9,6 +9,7 @@ import { ITEMS_21 } from './models-21.js';
 import { ITEMS_22 } from './models-22.js';
 import { ITEMS_23 } from './models-23.js';
 import { ITEMS_24 } from './models-24.js';
+import { FISH_LOOK37 } from './data37.js';
 
 const PI = Math.PI;
 const EYE = 0x2b2222, WHITE = 0xffffff;
@@ -638,4 +639,20 @@ export function itemModel(id) {
   const [parts, glow] = Array.isArray(r[0]) ? r : [r, []];
   return model(parts.filter(Boolean), glow, false);
 }
+// Inselleben 37: 22 Fische (nur Farben und Form), 6 Insekten, 10 Meerestiere
+Object.assign(FISH_LOOK, FISH_LOOK37);
+Object.assign(BUG_MODELS, {
+  zipfelfalter: () => butterfly(0x6a4a2a, 0x8a6a3a, 0xf29a3a, 0.8), schillerfalter: () => butterfly(0x3a4ac8, 0x5a3a8a, 0xf4f4f0, 1.1), baerenspinner: () => schwaermer(0x4a3424, 0xe8502a, 0xf4f0e0),
+  junikaefer: () => kaefer(0xb8884a, 0x8a6030), florfliege: () => dragonfly(0x8fd670, 0xe8f8e0, 0xf2c84a),
+  weinbergschnecke: () => [...haus34(0xc8a070, 0xa88050), ell(0.09, 0xe8d8b8, 0.04, 0.06, 0, 2.8, 0.6, 0.9), ball(0.02, 0x3a3434, 0.27, 0.18, 0.03), ball(0.02, 0x3a3434, 0.27, 0.18, -0.03)],
+});
+Object.assign(SEA_MODELS, {
+  strandschnecke: () => haus34(0x8a7a6a, 0xc8b8a0), ohrenqualle: () => qualle34(0xd8e8ff, 0xc0a0e8), springkrebs: () => crab(0xe8703a, 0xf2903a), kaisergranat: () => lobster(0xf29a6a),
+  herzigel: () => [ell(0.2, 0xb89ac8, 0, 0.14, 0, 1.1, 0.7, 1), ...Array.from({ length: 12 }, (_, i) => { const a = i / 12 * PI * 2; return ball(0.035, 0x8a6aa0, Math.cos(a) * 0.17, 0.2 + (i % 2) * 0.05, Math.sin(a) * 0.15); })],
+  seehase: () => [ell(0.17, 0x8a5a7a, 0, 0.12, 0, 1.6, 0.7, 0.9), ell(0.04, 0xa87a98, 0.2, 0.26, 0.05, 0.7, 1.8, 0.7), ell(0.04, 0xa87a98, 0.2, 0.26, -0.05, 0.7, 1.8, 0.7), ball(0.05, 0x6a3a5a, -0.1, 0.2, 0)],
+  messermuschel: () => [ell(0.07, 0xd8c8a0, 0, 0.06, 0, 5, 0.6, 1), ell(0.06, 0xa89870, 0, 0.09, 0.01, 4.6, 0.3, 0.8)],
+  seefeder: () => [cyl(0.02, 0.03, 0.5, 0xf2b8a0, 0, 0.25, 0, 6), ...Array.from({ length: 6 }, (_, i) => ell(0.05, 0xf29a8a, (i % 2 ? 1 : -1) * 0.09, 0.2 + i * 0.05, 0, 1.8, 0.5, 0.5, 0, 0, (i % 2 ? 1 : -1) * 0.5))],
+  seelilie: () => [cyl(0.03, 0.04, 0.3, 0xc88aa0, 0, 0.15, 0, 8), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * PI * 2; return ell(0.035, i % 2 ? 0xf2a0c0 : 0xe07aa0, Math.cos(a) * 0.12, 0.38, Math.sin(a) * 0.12, 2.6, 0.6, 0.6, 0, -a, 0.5); })],
+  pfeilschwanzkrebs: () => [ell(0.24, 0x7a6a4a, 0.05, 0.1, 0, 1.2, 0.5, 1), ell(0.15, 0x6a5a3e, -0.2, 0.08, 0, 1, 0.5, 0.9), cyl(0.012, 0.004, 0.36, 0x5a4a32, -0.5, 0.07, 0, 5, 0, 0, PI / 2), ball(0.02, 0x2a2222, 0.16, 0.19, 0.1), ball(0.02, 0x2a2222, 0.16, 0.19, -0.1)],
+});
 export const ITEM_MODEL_IDS = [...Object.keys(FISH_LOOK), ...Object.keys(SEA_MODELS), ...Object.keys(BUG_MODELS), ...Object.keys(FOSSIL_MODELS), ...Object.keys(DISH_MODELS), ...Object.keys(GEAR_MODELS), ...Object.keys(NEW_MODELS), ...Object.keys(PRODUCE)];

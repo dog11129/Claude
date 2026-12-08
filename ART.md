@@ -196,6 +196,15 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 37 „Volle Insel“: 50 Stücke und zwölf Figuren (08.12.2026, Cloud)
+
+- **38 Tiere** (`items17.glb`): 22 Fische über `FISH_LOOK37` (nur Farben und Form), 6 Insekten und 10 Meerestiere aus den
+  vorhandenen Bausteinen (`butterfly`, `kaefer`, `haus34`, `crab` …) in `src/itemmodels.js`.
+- **Zwölf Fotos** der neuen Zuzügler (`furniture17.glb`, entstehen aus `PHOTO34`).
+- **Zwölf Figuren** (`VIS37` in `src/data37.js`): Eichhörnchen, Wildschwein, Katze, Hund, Schwan, Robbe, Frosch, Hahn, Kuh,
+  Waschbär, Schildkröte, Panda ➜ `characters.glb` (504 Teile). Gesten sind Bewegung im Code, keine neuen Teile.
+- Lauf wie zuvor mit `SUFFIX = '17'`.
+
 ## Inselleben 36 „Noch näher dran“: 27 Stücke und zwei Figuren (08.12.2026, Cloud)
 
 - **18 Möbel** (`src/models-36.js`): zwölf Sternzeichen-Leuchten (nachtblauer Sockel, goldener Stab, leuchtende Kugel, obenauf

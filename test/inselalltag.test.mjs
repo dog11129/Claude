@@ -55,7 +55,7 @@ test('Sechs neue Nachbarn können sich bewerben: Besucherdaten, Bewerbungstext, 
     assert.ok(APPLY_TEXT[id], `${id} hat einen Bewerbungstext`);
     assert.ok(P.PERSONA[id] && PHOTO34[id] && FURNITURE['foto_' + id], `${id}: Eigenleben und Foto`);
   }
-  assert.deepEqual(VISITOR_IDS.slice(-6), ['rasmus', 'ella', 'fiete', 'nele', 'momo', 'theo'], 'hinten angehängt – alte Zimmer bleiben an ihrem Platz');
+  assert.deepEqual(VISITOR_IDS.slice(6, 12), ['rasmus', 'ella', 'fiete', 'nele', 'momo', 'theo'], 'hinten angehängt – alte Zimmer bleiben an ihrem Platz (seit Inselleben 37 folgen zwölf weitere)');
 });
 
 test('Kunsthändlerin: nur mittwochs und samstags, vier Werke mit mindestens einem echten und einer Fälschung, ein Kauf am Tag', () => {

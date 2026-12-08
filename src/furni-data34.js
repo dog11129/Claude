@@ -1,3 +1,4 @@
+import { VIS37 } from './data37.js';
 // Inselleben 34 „Inselalltag“: Möbel, die es nur im Spielverlauf gibt – Fotos der Nachbarn (beste Freundschaft),
 // Kunstwerke vom Kunsthändler (echt oder gefälscht) und Mini-Skelette (vollständige Skelette im Museum).
 // Reine Daten; Modelle: src/models-34.js. Neue Schlüssel nur anhängen.
@@ -11,6 +12,7 @@ export const PHOTO34 = {
   rasmus: [0x8a8a92, 0xe8e8ee, 0xffb347, 'r', 'Rasmus'], ella: [0xa8825a, 0xf0e0c0, 0x6a5acd, 'b', 'Ella'], fiete: [0x7a5234, 0xd8b890, 0x5aa0d8, 'r', 'Fiete'],
   nele: [0xc89060, 0xf4e4c8, 0x8fd694, 's', 'Nele'], momo: [0xc8c8d0, 0xf4f0f0, 0xffd23f, 'r', 'Momo'], theo: [0x4a4a52, 0xf4f4f4, 0xb85a3a, 'r', 'Theo'],
 };
+for (const [id, v] of Object.entries(VIS37)) PHOTO34[id] = [...v.photo, v.name]; // Inselleben 37
 // Kunstwerke: [id, Name, Art]. Jedes gibt es echt (kunst_<id>) und als Fälschung (kunst_<id>_f) mit einem sichtbaren Unterschied.
 export const ART34 = [
   ['abendhafen', 'Abend am Hafen', 'bild'], ['seerosenteich', 'Seerosen am Teich', 'bild'], ['apfelstill', 'Stillleben mit Äpfeln', 'bild'], ['bergsee', 'Bergsee im Morgenlicht', 'bild'],

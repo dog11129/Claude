@@ -33,6 +33,8 @@ import * as E34 from './extras34.js';
 import * as E35 from './extras35.js';
 import * as E36 from './extras36.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
+import { VIS37 } from './data37.js';
+import { migrate37 } from './extras37.js';
 
 // Pixel-Muster prüfen (wie in patterns.js, aber ohne three.js, damit es in Node-Tests läuft)
 export const PAT_SLOTS = 8;
@@ -439,6 +441,7 @@ export const VISITORS = {
   momo: { name: 'Momo', icon: '🐭', likes: ['weizen', 'kirsche', 'honig', 'apfel'], loves: ['honigbrot', 'kirschtorte'] },
   theo: { name: 'Theo', icon: '🦡', likes: ['kiefernzapfen', 'honig', 'barsch', 'orange'], loves: ['waldtee', 'fischsuppe'] },
 };
+for (const [id, v] of Object.entries(VIS37)) VISITORS[id] = { name: v.name, icon: v.icon, likes: v.likes, loves: v.loves }; // Inselleben 37
 export const VISITOR_KEYS = Object.keys(VISITORS);
 export const MAX_RESIDENTS = 4;
 const vname = id => `${VISITORS[id].icon} ${VISITORS[id].name}`;
@@ -559,6 +562,7 @@ export function migrateX(s) {
   E34.migrate34(s);
   E35.migrate35(s);
   E36.migrate36(s);
+  migrate37(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
   for (const k of ['flagPat', 'pathPat']) if (!(Number.isInteger(s[k]) && s.patterns[s[k]])) s[k] = null;

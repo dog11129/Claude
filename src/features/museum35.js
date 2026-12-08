@@ -15,7 +15,7 @@ const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) =
 // Feste Plätze: { x, z, k: Möbel, ids: was dort hingehört } – leere Becken und Sockel zeigen, was noch fehlt
 function build() {
   const out = [], fill = (cells, k, groups) => groups.forEach((ids, i) => { if (cells[i]) out.push({ x: cells[i][0], z: cells[i][1], k, ids }); });
-  fill(grid([-11, -9, -7, -5]), 'aquarium', chunk([...MUSEUM.fish, ...MUSEUM.sea], 4));
+  fill(grid([-11, -9, -7, -5]), 'aquarium', chunk([...MUSEUM.fish, ...MUSEUM.sea], 5));
   fill(grid([-2, 0, 2, 4]), 'terrarium', chunk(MUSEUM.bug, 4));
   fill([...grid([7, 9, 11]), [-6, 13], [-4, 13], [-6, 15], [-4, 15], [4, 13], [6, 13], [4, 15], [6, 15]], 'mus_sockel',
     [...Object.keys(SKELETONS).map(skelParts), ...MUSEUM.fossil.filter(id => !skelOf(id)).map(id => [id]), ...MUSEUM.gem.map(id => [id])]);

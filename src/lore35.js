@@ -1,3 +1,4 @@
+import { LORE37 } from './data37.js';
 // Inselleben 35: ein eigener Spruch je Tier beim Fang und ein Satz von Professor Grabowski zu jedem Museumsstück.
 // LORE[id] = [Fangspruch, Museumswissen] · FACTS[id] = Museumswissen für alles, was man nicht fängt (reine Texte).
 export const LORE = {
@@ -167,6 +168,7 @@ export const LORE = {
   vogelspinne: ['Mutig, mutig.', 'Vogelspinnen sind scheu. Ihr Biss ist meist harmloser als ein Wespenstich – trotzdem: Abstand!'],
   skorpion: ['Das war knapp.', 'Skorpione leuchten unter UV-Licht blaugrün. Warum, weiß niemand genau.'],
 };
+Object.assign(LORE, LORE37); // Inselleben 37: 38 Tiere mehr
 export const FACTS = {
   // Fossilien und Skelette (Skelett-Teile unter dem Namen des Tiers)
   ammonit: 'Ammoniten waren Tintenfische mit Schneckenhaus und schwammen in allen Urmeeren.',

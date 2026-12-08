@@ -4,6 +4,7 @@ import { FURNITURE } from '../furni-data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
 import { fmt } from './util.js';
+import { VIS37 } from '../data37.js';
 
 // =====================================================================
 // Nachbarzimmer einrichten: drei Wünsche je Nachbar, am Ende ein Dankeschön
@@ -30,6 +31,7 @@ export const NWISH = {
   momo: [{ t: 'Etwas für die Küche! Wo soll ich sonst die ganzen Vorräte lassen?', cat: 'kueche', n: 1 }, { t: 'Einen Tisch für Gäste. Es soll ja jeder satt werden.', cat: 'tische', n: 1 }, { t: 'Sechs Sachen von euch, und ich koche für die ganze Insel!', total: 6 }],
   theo: [{ t: 'Einen Sessel. Einen richtigen. Kein neumodischer Kram.', cat: 'sitzen', n: 1 }, { t: 'Zwei Lampen, es wird früh dunkel.', cat: 'licht', n: 2 }, { t: 'Sechs Sachen von euch … hmpf. Das wäre schon schön.', total: 6 }],
 };
+for (const [id, v] of Object.entries(VIS37)) NWISH[id] = v.wishes; // Inselleben 37
 export function roomStuff(s, id) {
   const R = S.roomOf(s, id), all = [...Object.entries(R.items), ...Object.entries(R.rugs), ...Object.entries(R.walls)];
   return all.filter(([k, o]) => FURNITURE[o?.k] && !o.npc && !(k === '-2,-1' && o.k === 'einzelbett' && !o.by)).map(([, o]) => o.k); // nur, was ihr hingestellt habt

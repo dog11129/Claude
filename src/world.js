@@ -34,6 +34,7 @@ import { visitor, visitSpot } from './extras32.js';
 import { wearOf, sickId, artOpen, artOffer, ART_AT } from './extras34.js';
 import { sync35, mark35, hidePos35, feud35 } from './world-35.js';
 import { sync36, mark36 } from './world-36.js';
+import { life37, cheer37 } from './world-37.js';
 import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
 const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
 import { updateIslandW, syncSled } from './world-extra.js';
@@ -1527,7 +1528,7 @@ export class World {
         const [x, y] = pr.turn % 2 ? [b, a] : [a, b];
         const feud = feud35(s, a, b);
         this.npcBubble(x, chatLine(x, y, { weather: s.weather, season: this.season, hour, fest: festOf(s.day), bday, feud }));
-        if (!feud && Math.random() < 0.4) this.npcSay(x, 'happy');
+        if (!feud && Math.random() < 0.4) { const m = Math.random() < 0.5 ? 'laugh' : 'happy'; this.npcSay(x, m); if (m === 'laugh') this.npcSay(y, 'laugh'); } // Inselleben 37: manchmal lachen beide
         pr.turn++;
         pr.next = this.time + 3.5 + Math.random() * 3 + (pr.turn % 4 === 0 ? 10 : 0);
       }
@@ -1569,6 +1570,7 @@ export class World {
       const hy = e.hop < 1 && this.animations !== false ? Math.abs(Math.sin(e.hop * Math.PI * 2)) * 0.18 * (1 - e.hop * 0.5) : 0;
       e.m.position.set(e.x, hy + bridgeY(e.x, e.z), e.z);
       e.m.rotation.y += angDiff(e.m.rotation.y, e.ry) * Math.min(1, dt * 8);
+      life37(this, id, e, e.speed > 0.05 || !!(hb && Math.hypot(e.x - hb.x, e.z - hb.z) < 0.7), talk || hid); // Inselleben 37: winken, hinsetzen
       const md = this.npcMood[id], far = Math.hypot(e.x - this.target.x, e.z - this.target.z) > 30; // weit weg: nicht animieren (Handy-Tempo)
       if (!far) e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: md && md.until > this.time ? md.mood : null, time: this.time });
       if (!far && !hid) this.tag('npc' + id, `${NPCS[id].icon} ${NPCS[id].name}${taleMark(s, id)}`, e.x, (e.m.userData.headTop || 1.3) + 0.3, e.z, 'name npc');
@@ -1618,6 +1620,7 @@ export class World {
     return best;
   }
   npcSay(id, mood) { this.npcMood[id] = { mood, until: this.time + 2.5 }; const e = this.npcM?.get(id); if (e) e.hop = 0; }
+  cheer(x, z) { cheer37(this, x, z); } // Inselleben 37: Staunen und Applaus der Umstehenden
   npcBubble(id, text) { const e = this.npcM?.get(id); if (e) { e.bubble = { text, until: this.time + 5 }; e.hop = 0; } }
 
   // ---------- Insel-Designer: selbst verlegte Wege ----------
@@ -2177,7 +2180,8 @@ export class World {
       e.speed += (Math.min(0.7, v) - e.speed) * Math.min(1, dt * 6);
       e.m.position.set(e.x, bridgeY(e.x, e.z), e.z);
       e.m.rotation.y += angDiff(e.m.rotation.y, e.ry) * Math.min(1, dt * 8);
-      e.m.userData.update(dt, { speed: e.speed, talking: talk, time: this.time });
+      life37(this, id, e, e.speed > 0.05 || !!atHobby, talk);
+      e.m.userData.update(dt, { speed: e.speed, talking: talk, mood: this.npcMood[id]?.until > this.time ? this.npcMood[id].mood : null, time: this.time });
       const r = s.residents?.[id];
       this.tag('vis' + id, `${NPCS[id].icon} ${NPCS[id].name}${r?.ask ? ' 💭' : s.camper?.id === id ? ' 🏕️' : ''}`, e.x, (e.m.userData.headTop || 1.2) + 0.3, e.z, 'name npc');
     }

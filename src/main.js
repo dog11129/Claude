@@ -48,6 +48,7 @@ import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
 import { dangerSeen, sickId } from './extras34.js';
 import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 } from './client/fun15.js';
 import { initFun16, ui36, home36, net36, tick36 } from './client/fun16.js';
+import { deedOf } from './extras37.js';
 import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
 import { loveSocial } from './extras10.js';
@@ -691,6 +692,7 @@ function onRes(r) {
   else if (r.msg && !r.ok) play('fail');
   if (r.msg) toast(r.msg);
   if (r.duel) setTimeout(() => toast(r.duel, 'ach'), 900);
+  if (r.caught && ITEMS[r.caught].cat !== 'trash') world.cheer(G.players[G.me].x, G.players[G.me].z); // Inselleben 37: wer in der Nähe steht, staunt oder klatscht
   if (r.caught) toast(`${['fish', 'trash'].includes(ITEMS[r.caught].cat) ? '🎣' : ITEMS[r.caught].cat === 'bug' && !FOSSIL_IDS.includes(r.caught) ? '🦋' : '⛏️'} ${ITEMS[r.caught].icon} ${ITEMS[r.caught].name}! ${caught35(r.caught)}`.trim()); // mit Fangspruch (Inselleben 35)
   if (r.learned) { play('level'); world.float(G.players[G.me].x, G.players[G.me].z, '📜✨', 2); }
   // Fundstück kurz hochhalten (nur bei Dingen, die man noch nicht oft hat)
@@ -2486,7 +2488,7 @@ function arrive(me, at, act) {
 // ---------- Gespräche mit Nachbarn ----------
 function talkCtx(id) {
   const s = G.s, partner = Object.values(G.players).find(p => p.id !== G.me);
-  return { hearts: S.hearts(s, id), season: S.seasonOf(s.day), weather: s.weather, hour: 6 + s.dayTime * 18, player: nickOf(s, G.players[G.me]?.key || 'host', id) || profile.name, phrase: s.u35?.phrase?.[id] || '', partner: partner?.name || null, day: s.day, fest: S.festOf(s.day), bday: S.birthdayOf(s.day) };
+  return { hearts: S.hearts(s, id), season: S.seasonOf(s.day), weather: s.weather, hour: 6 + s.dayTime * 18, player: nickOf(s, G.players[G.me]?.key || 'host', id) || profile.name, phrase: s.u35?.phrase?.[id] || '', deed: deedOf(s, G.players[G.me]?.key || 'host'), partner: partner?.name || null, day: s.day, fest: S.festOf(s.day), bday: S.birthdayOf(s.day) };
 }
 const anyOf = a => a[Math.floor(Math.random() * a.length)];
 function openTalk(id) {

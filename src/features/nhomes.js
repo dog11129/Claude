@@ -6,6 +6,7 @@ import * as X from '../extras.js';
 import { FURNITURE } from '../furni-data.js';
 import * as S from '../state.js';
 import { NWISH } from './nrooms.js';
+import { VIS37 } from '../data37.js';
 
 // Geschmack: Möbel in der Reihenfolge, in der sie angeschafft werden; Tapeten und Böden zum Wechseln
 export const NTASTE = {
@@ -48,6 +49,7 @@ export const NTASTE = {
   theo: { furn: ['schaukelstuhl', 'buecherregal', 'petroleumlampe', 'kommode', 'flickenteppich', 'wanduhr', 'kerzen', 'nachttisch', 'couchtisch', 'bild', 'teddy', 'teppich_rund'],
     walls: ['holz', 'vanille', 'karo'], floors: ['dunkel', 'parkett', 'dielen'], word: 'altmodisch-gemütlich' },
 };
+for (const [id, v] of Object.entries(VIS37)) NTASTE[id] = v.home; // Inselleben 37
 export const NPC_CAP = { items: 6, walls: 2, rugs: 1 }; // so viel stellt ein Nachbar höchstens selbst auf
 export const ROOM_CAP = 15;                              // … und nur, solange das Zimmer nicht schon voll ist
 const START = 4, GAP = 2, RESTYLE_GAP = 5;

@@ -41,6 +41,8 @@ import * as E33 from './extras33.js';
 import * as E34 from './extras34.js';
 import * as E35 from './extras35.js';
 import * as E36 from './extras36.js';
+import { VIS37 } from './data37.js';
+import { did37 } from './extras37.js';
 import { factOf } from './lore35.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
@@ -392,7 +394,8 @@ export const nroomZ = id => NROOM_Z0 + ROOM_IDS.indexOf(id) * NROOM_DZ;
 export const roomIdAt = z => (z < -30 ? V.xroomAt(z) : z < NROOM_Z0 - NROOM_DZ / 2 ? null : ROOM_IDS[Math.round((z - NROOM_Z0) / NROOM_DZ)] || null);
 const NROOM_STYLE = { mira: ['rosa', 'dielen'], bruno: ['holz', 'dunkel'], pippa: ['karo', 'fliesen'], lio: ['bluemchen', 'parkett'], kalle: ['mint', 'moos'], wanda: ['sterne', 'stein'],
   flocke: ['wolken', 'teppich'], pingo: ['mint', 'fliesen'], olli: ['karo', 'dielen'], kruemel: ['vanille', 'parkett'], koko: ['bluemchen', 'moos'], pia: ['pfingstrosen', 'rosadielen'],
-  rasmus: ['karo', 'dielen'], ella: ['sterne', 'dunkel'], fiete: ['holz', 'parkett'], nele: ['bluemchen', 'moos'], momo: ['vanille', 'fliesen'], theo: ['holz', 'dunkel'] };
+  rasmus: ['karo', 'dielen'], ella: ['sterne', 'dunkel'], fiete: ['holz', 'parkett'], nele: ['bluemchen', 'moos'], momo: ['vanille', 'fliesen'], theo: ['holz', 'dunkel'],
+  ...Object.fromEntries(Object.entries(VIS37).map(([id, v]) => [id, v.style])) }; // Inselleben 37
 export const nroomBlank = id => ({ wall: NROOM_STYLE[id]?.[0] || 'vanille', floor: NROOM_STYLE[id]?.[1] || 'dielen', items: { '-2,-1': { k: 'einzelbett', r: 0 } }, rugs: {}, walls: {}, w: 0 });
 const blankRooms = {};
 // Ein Zimmer: eigenes Haus (id = null) oder das Zimmer eines Nachbarn
@@ -2074,7 +2077,7 @@ export function act(s, a, who) {
   if ((a.t === 'order' || a.t === 'mail') && !Number.isInteger(a.i)) return out;
   if (a.t === 'claim' && a.q !== 'story' && ![0, 1, 2].includes(a.q)) return out;
   out.ok = ACTIONS[a.t](s, a, out);
-  if (out.ok) { checkAchievements(s, out); X.afterAct(s, a, out); }
+  if (out.ok) { checkAchievements(s, out); X.afterAct(s, a, out); did37(s, a, out); } // did37: Gesprächsstoff für die Nachbarn (Inselleben 37)
   return out;
 }
 

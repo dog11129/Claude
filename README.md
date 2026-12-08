@@ -94,6 +94,12 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🏕️ Neu: Volle Insel (Inselleben 37)
+- **38 Tiere mehr** (`src/data37.js`: `FISH37`, `BUGS37`, `SEA37`): jetzt 80 Fische, 80 Insekten, 40 Meerestiere, jedes mit Fangspruch und Museumswissen (`LORE37`). Die Aquarien im Museum fassen dafür fünf statt vier Tiere.
+- **Zwölf neue Zuzügler** (`VIS37`): Aussehen, Stimme, drei eigene Sätze, Zimmer, Vorlieben, Foto, Persönlichkeit, Wünsche, Bewerbung und Geschmack stehen in einer Tabelle und hängen sich in `npc.js`, `state.js`, `extras.js`, `furni-data34.js` und `features/` ein. Sie stehen hinten in `VISITOR_IDS` – alte Zimmer bleiben an ihrem Platz; die Wohnzone reicht jetzt bis z = 1240.
+- **Mehr Sätze** (`src/talk37.js`, 208 Stück): je Persönlichkeit für Wetter, Tageszeit, Jahreszeit und acht Taten. `did37` (in `state.act`) merkt sich die letzte Tat je Spieler in `s.u37.did`, `deedOf` gibt sie drei Insel-Stunden lang ans Gespräch.
+- **Gesten** (`npc.js`: `wave`, `sit`, `laugh`, `clap`; `src/world-37.js`): winken beim Näherkommen, hinsetzen, gemeinsames Lachen beim Plaudern, Staunen oder Applaus bei einem Fang in der Nähe (`world.cheer`).
+
 ### 🎉 Neu: Noch näher dran (Inselleben 36)
 - **Museum:** Fossilien sind ausgegraben erst „unbestimmt“ (`fossil_roh`), der Professor bestimmt sie (`identify` in `src/state.js`). Eigener **Ausstellungsraum** über die Treppe im Museum (`gal36`, 30.000 Taler, ein normales Zimmer `galerie`). **Museumstag** mit drei Stempelpulten (`stamp36`).
 - **Heimatfrucht** (`s.u36.native`, aus dem Inselnamen): fremdes Obst bringt ×1,5 (`fruitFactor` in `price`), am Heimatbaum hängt mit 4 % eine perfekte Frucht.

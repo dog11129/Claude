@@ -3,6 +3,7 @@ import { MAP, MAP0, SPAWN, POND, grass, sand, onPath, onPlaza, rng, OLD, LOBES, 
 import { PLACE31 } from './furni-data31.js';
 import { FISH34, BUGS34, SEA34, FOSSILS34, HATS34 } from './items34.js';
 import { ART_REAL } from './furni-data34.js';
+import { FISH37, BUGS37, SEA37, VIS37 } from './data37.js';
 export { MAP, SPAWN, POND };
 
 export const DAY = 420;          // Sekunden pro Spieltag
@@ -411,6 +412,7 @@ export const FISH = [
   ['quastenflosser', 'Quastenflosser', '🐟', 18000, [0, 0, 0], null, 'sea', 5, null, 'bait'],
 ];
 FISH.push(...FISH34); // Inselleben 34: 30 weitere Fische
+FISH.push(...FISH37); // Inselleben 37: noch 22 – jetzt 80
 const NOT_MUSEUM = ['flaschenpost', 'schatz'];
 for (const [id, name, icon, sell] of FISH) ITEMS[id] = { name, icon, sell, cat: NOT_MUSEUM.includes(id) ? 'misc' : 'fish', xp: Math.ceil(sell / 150) };
 
@@ -470,6 +472,7 @@ export const BUGS = [
 // Inselleben 33: Legenden – Gewicht 0, sie kommen nur mit dem Lockstoff (Index 9)
 BUGS.push(['regenbogenfalter', 'Regenbogenfalter', '🌈', 10000, null, 'day', 0, null, null, 'lure'], ['mondspinner', 'Mondspinner', '🌙', 12000, null, 'night', 0, null, null, 'lure']);
 BUGS.push(...BUGS34); // Inselleben 34: 24 weitere Insekten, dazu Vogelspinne und Skorpion
+BUGS.push(...BUGS37); // Inselleben 37: noch 6 – jetzt 80
 for (const b of BUGS) b[4] ||= ['spring', 'summer', 'autumn', 'winter'];
 
 // Ausgrabungen (Schaufel an den Stern-Rissen): [id, Name, Symbol, Preis, Gewicht]
@@ -503,6 +506,7 @@ export const SEA = [
   ['riesenmuschel', 'Riesenmuschel', '🐚', 9000, 0, 'lamp'], // Inselleben 33: Gewicht 0 – nur mit der Taucherlampe (Index 5)
 ];
 SEA.push(...SEA34); // Inselleben 34: 20 weitere Meerestiere
+SEA.push(...SEA37); // Inselleben 37: noch 10 – jetzt 40
 export const DIVES = 8;
 
 // Platzierbare Dinge: Deko und Obstbäume. solid = man kann nicht hindurchlaufen. glow = leuchtet nachts.
@@ -1160,7 +1164,7 @@ export const DIG_SPOTS_PER_DAY = 5;
 
 // Nachbarn: Vorlieben (Geschenke), Lieblingsort (sie spazieren dort herum), Dankesgeschenk im Brief
 // Besuch vom Campingplatz, der einziehen kann (Daten in extras.js: VISITORS) – ihre Zimmer liegen hinter denen der Nachbarn
-export const VISITOR_IDS = ['flocke', 'pingo', 'olli', 'kruemel', 'koko', 'pia', 'rasmus', 'ella', 'fiete', 'nele', 'momo', 'theo']; // neue nur anhängen: die Reihenfolge bestimmt die Zimmerplätze
+export const VISITOR_IDS = ['flocke', 'pingo', 'olli', 'kruemel', 'koko', 'pia', 'rasmus', 'ella', 'fiete', 'nele', 'momo', 'theo', ...Object.keys(VIS37)]; // neue nur anhängen: die Reihenfolge bestimmt die Zimmerplätze
 export const NPC_DATA = {
   mira: { name: 'Mira', icon: '🦔', likes: ['erdbeermarmelade', 'apfel', 'kirsche', 'tulpe', 'weizen'], loves: ['kirschtorte', 'apfelkuchen'], dislikes: ['kugelfisch', 'krebs'], spot: [-12, 4, 2.6, 1.6], gift: ['apfelkuchen', 1] },
   bruno: { name: 'Bruno', icon: '🐻', likes: ['apfelmus', 'holz', 'apfel', 'brot', 'forelle'], loves: ['lachs', 'eintopf'], dislikes: ['stein', 'unkraut'], spot: [12.6, 4.6, 1.8, 1.3], gift: ['holz', 15] },

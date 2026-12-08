@@ -3,6 +3,7 @@
 import * as S from '../state.js';
 import * as X from '../extras.js';
 import { who, fmt, note, rnd } from './util.js';
+import { VIS37 } from '../data37.js';
 
 const h32 = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 13; return (Math.imul(h, 0x27d4eb2f) ^ (h >>> 16)) >>> 0; };
 export const weekOf = day => Math.floor((day - 1) / 7);
@@ -25,6 +26,7 @@ export const APPLY_TEXT = {
   momo: 'Ich koche immer für sechs und bin nur eine. Ihr hättet also immer etwas zu essen.',
   theo: 'Ich suche ein ruhiges Plätzchen. Aber nicht zu ruhig. Geschichten brauchen Zuhörer.',
 };
+for (const [id, v] of Object.entries(VIS37)) APPLY_TEXT[id] = v.apply; // Inselleben 37
 export function housing(s, a, out) {
   if (a.op === 'accept') {
     const H = s.housing ||= {};
