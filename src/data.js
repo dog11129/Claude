@@ -601,7 +601,6 @@ export const PLACE = {
   kakteengruppe: { name: 'Kakteen',      icon: '🌵', buy: 900,  lvl: 2, kind: 'deco', solid: 1, garden: 1 },
   kuebelpalme: { name: 'Kübelpalme',     icon: '🌴', buy: 1400, lvl: 2, kind: 'deco', solid: 1, garden: 1 },
   blumenkuebel: { name: 'Blumenkübel',   icon: '🪴', buy: 700,  lvl: 1, kind: 'deco', solid: 1, garden: 1 },
-  grashuegel:   { name: 'Grashügel',     icon: '⛰️', buy: 400,  lvl: 1, kind: 'deco', solid: 1, garden: 1, desc: 'Ein kleiner Hügel für eure Wiese' }, // Inselleben 36
   kraeuterbeet: { name: 'Kräuterbeet',   icon: '🌱', buy: 800,  lvl: 1, kind: 'deco', solid: 1, garden: 1 },
   efeusaeule: { name: 'Efeusäule',       icon: '🏛️', buy: 1300, lvl: 3, kind: 'deco', solid: 1, garden: 1 },
   zierkuerbisse: { name: 'Zierkürbisse', icon: '🎃', buy: 600,  lvl: 2, kind: 'deco', garden: 1 },
@@ -1272,7 +1271,6 @@ export const PAVE = {
   holz:   { name: 'Holzdielen', icon: '🪵', col: '#c89564' },
   sand:   { name: 'Sandweg', icon: '🏖️', col: '#eedcaa' },
   muster: { name: 'Muster-Weg', icon: '🎨', col: '#f2c9d8' }, // zeigt das gewählte eigene Muster
-  wasser: { name: 'Wasserfläche', icon: '💧', col: '#79c3ea' }, // Inselleben 36: flache Teiche und Bachläufe zum Selbstanlegen (begehbar)
   // Inselleben 14: vier neue Sorten – alle Wege bekommen von selbst runde Ecken und einen Rand
   kies:      { name: 'Kiesweg', icon: '⚪', col: '#d9d4cc' },
   sandstein: { name: 'Sandsteinplatten', icon: '🟨', col: '#e6cf9c' },

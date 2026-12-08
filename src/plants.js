@@ -14,7 +14,6 @@ import { PLACE_23 } from './models-23.js';
 import { PLACE_24 } from './models-24.js';
 import { PLACE_15 } from './models-15.js';
 import { PLACE_29, PLACE_30 } from './models-29.js';
-import { PLACE_36 } from './models-36.js';
 import { PLACE_31 } from './models-31.js';
 import { CROPS } from './data.js';
 
@@ -881,7 +880,6 @@ Object.assign(PLACE, PLACE_23); // Inselleben 23: Gartenschmuck Stufe IV/V (mode
 Object.assign(PLACE, PLACE_15); // Inselleben 15: Federballnetz, Erinnerungsbaum, Koi-Deko, geschnitzte Kürbisse, Lebkuchenhaus (models-15.js)
 Object.assign(PLACE, PLACE_29); // Inselleben 29: zwölf Inselprojekte, zwanzig Deko-Sachen für draußen (models-29.js)
 Object.assign(PLACE, PLACE_30); // Inselleben 30: Obsidianlaterne und Glutbrunnen aus der Lavaschmiede
-Object.assign(PLACE, PLACE_36); // Inselleben 36: Grashügel
 Object.assign(PLACE, PLACE_31); // Inselleben 31: 18 Deko-Sachen für draußen (models-31.js)
 // Zaunstück passend zur Nachbarschaft (mask: 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen)
 export const fencePiece = (kind, mask) => make('fz' + kind + (mask & 15), () => fenceParts(kind, mask));

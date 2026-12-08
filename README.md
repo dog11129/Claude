@@ -106,7 +106,7 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Vier kleine Festtage** (`FESTS` mit `soft: 1` – `festOf` zählt sie nicht, damit Tagesereignis, Post und Besucher wie immer laufen; dafür `softFestOf`): Federfest, Irrgartentag, Museumstag, Erntefest. Der **Irrgarten** ist ein errechnetes Zimmer (`mazeRoom`, 15 × 15, jede Zelle erreichbar, je Festtag neu).
 - **Nachbarn:** einer bastelt täglich und verschenkt einen Bauplan (`craft36`), Briefe mit Antwort am nächsten Morgen (`letter36`), Besuch im eigenen Zimmer (`visit36`) und Einladung zum Tee (`invite36`), Wiedersehen nach mindestens drei echten Tagen Pause (`tick36`, `back36`), Floh fangen oder Kescher-Streich (`net36`), Floskeln und Spitznamen sprechen sich herum.
 - **Sternzeichen-Leuchten:** zwölf Zeichen im 28-Tage-Jahr; nach einer Sternschnuppen-Nacht gibt es einen Zeichensplitter und den Bauplan des aktuellen Zeichens (`starNight`; `star`-Baupläne kommen nie aus der Flaschenpost). **Zauberstab** (drei Sternsplitter) merkt sich vier Outfits im Profil des Geräts. **Glücksfarbe** von Fenja (`u35.color`, `lucky36`).
-- **Wasserfläche** als elfte Wegart (`PAVE.wasser`, flach und begehbar), **Grashügel** als Deko. Gefälschte Statuen schweben nachts (`spook36`).
+- Gefälschte Statuen schweben nachts (`spook36`). Die Wasserfläche als Wegart und der Grashügel als Deko sind mit Inselleben 37 wieder entfernt – „Gelände formen“ kann beides längst; `migrate` räumt alte Stände auf und erstattet gekaufte Hügel.
 - Regeln in `src/extras36.js`, Texte in `src/talk36.js`, Zustand in `s.u36`; alte Spielstände bekommen nur dieses Feld. Fenster in `src/ui-extra22.js`, Browser-Teil in `src/client/fun16.js`, Welt in `src/world-36.js`.
 
 ### 🏛️ Neu: Wie im Original (Inselleben 35)

@@ -308,6 +308,12 @@ export function migrate(s) {
   // Hausplatz zuerst: das Aufräumen unten muss wissen, wo das Haus JETZT steht (sonst verschwänden nach einem Umzug Deko und Beete am alten Platz)
   s.housePos = s.housePos && Number.isInteger(s.housePos.dx) && Number.isInteger(s.housePos.dz) && Math.abs(s.housePos.dx) <= MAP && Math.abs(s.housePos.dz) <= MAP ? { dx: s.housePos.dx, dz: s.housePos.dz } : null;
   applyHouse(s);
+  // Inselleben 37: Wasserfläche und Grashügel gibt es nicht mehr (Gelände formen kann beides längst) – gekaufte Hügel werden erstattet
+  for (const k of Object.keys(s.paths || {})) if (s.paths[k] === 'wasser') delete s.paths[k];
+  for (const b of [...Object.values(s.pinv), s.box]) if (b.grashuegel > 0) { s.money += 400 * Math.floor(b.grashuegel); delete b.grashuegel; }
+  for (const [k, o] of Object.entries(s.obj)) if (o?.k === 'grashuegel') { s.money += 400; delete s.obj[k]; }
+  for (const [k, g] of Object.entries(s.ground || {})) if (g?.id === 'grashuegel') { s.money += 400; delete s.ground[k]; } // noch nicht aufgehobenes Ballongeschenk
+  for (const m of Array.isArray(s.mail) ? s.mail : []) if (m?.item === 'grashuegel') { s.money += 400; m.item = null; } // Geschenk im Briefkasten
   for (const [k, o] of Object.entries(s.obj)) {
     const p = PLACE[o?.k], [x, z] = k.split(',').map(Number);
     if (p && !buildingAt(x, z) && !resAt(s, k) && grass(x, z)) continue;

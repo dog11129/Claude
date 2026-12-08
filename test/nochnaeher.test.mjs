@@ -247,12 +247,19 @@ test('Glücksfarbe: Fenja nennt sie, wer sie trägt, bekommt einen Glücksgrosch
   s.day++; assert.equal(E.luckyColor(s), -1);
 });
 
-test('Wasserflächen und Grashügel, Spuk nur an Fälschungen', () => {
+test('Wasserfläche und Grashügel sind wieder weg: alte Stände werden aufgeräumt und erstattet; Spuk nur an Fälschungen', () => {
   const s = fresh();
-  let spot = null; for (let x = -10; x < 10 && !spot; x++) for (let z = 4; z < 16 && !spot; z++) if (S.canPlace(s, x, z)) spot = [x, z];
-  assert.ok(PAVE.wasser); assert.ok(act(s, { t: 'pave', x: spot[0], z: spot[1], k: 'wasser' }).ok); assert.equal(s.paths[spot.join(',')], 'wasser');
-  assert.ok(act(s, { t: 'pave', x: spot[0], z: spot[1], k: null }).ok);
-  assert.ok(PLACE.grashuegel.buy > 0 && ITEMS.grashuegel);
+  let spot = null; for (let x = -10; x < 10 && !spot; x++) for (let z = 4; z < 16 && !spot; z++) if (S.canPlace(s, x, z) && S.canPlace(s, x + 1, z)) spot = [x, z];
+  assert.ok(!PAVE.wasser && !PLACE.grashuegel && !ITEMS.grashuegel);
+  assert.ok(!act(s, { t: 'pave', x: spot[0], z: spot[1], k: 'wasser' }).ok);
+  // ein Stand aus der Fassung davor: Wasserweg, Hügel aufgestellt, in der Tasche und in der Kiste
+  const money = s.money, k = spot.join(','), k2 = (spot[0] + 1) + ',' + spot[1];
+  s.paths[k] = 'wasser'; s.paths['0,9'] = 'stein'; s.obj[k2] = { k: 'grashuegel', r: 0 }; s.pinv.host.grashuegel = 2; s.box.grashuegel = 1; s.pinv.host.holz = 5;
+  s.ground['3,9'] = { id: 'grashuegel', n: 1 }; s.mail.push({ kind: 'note', from: 'rosi', title: 'Für euch', text: 'Ein Hügel!', item: 'grashuegel', n: 1, day: s.day });
+  const t = S.migrate(JSON.parse(JSON.stringify(s)));
+  assert.ok(!t.paths[k] && t.paths['0,9'] === 'stein' && !t.obj[k2] && !t.pinv.host.grashuegel && !t.box.grashuegel);
+  assert.equal(t.money, money + 6 * 400); assert.equal(t.pinv.host.holz, 5); assert.ok(!t.ground['3,9'] && t.mail.at(-1).item === null && t.mail.at(-1).text === 'Ein Hügel!');
+  assert.equal(S.migrate(JSON.parse(JSON.stringify(t))).money, t.money); // zweimal laden erstattet nicht doppelt
   assert.ok(isFake('kunst_steinhase_f') && !isFake('kunst_steinhase'));
 });
 

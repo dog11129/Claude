@@ -210,7 +210,7 @@ mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 - **18 Möbel** (`src/models-36.js`): zwölf Sternzeichen-Leuchten (nachtblauer Sockel, goldener Stab, leuchtende Kugel, obenauf
   das Sinnbild), Federlampe, Federfächer, Festtrommel, Festtafel, Irrgarten-Hecke, Heckenfigur ➜ `furniture16.glb`.
 - **Acht Gegenstände** (`NEW_MODELS`): Unbestimmtes Fossil, Perfekte Frucht, drei Federn, Zeichensplitter, Zauberstab, Floh
-  ➜ `items16.glb`. **Ein Stück für draußen** (`PLACE_36`): Grashügel ➜ `place16.glb`.
+  ➜ `items16.glb`. Der Grashügel in `place16.glb` wird seit Inselleben 37 nicht mehr benutzt.
 - **Zwei Figuren** in `src/npc.js`: Tänzerin Rosalie (Flamingo), Koch Bertram (Dachs) ➜ `characters.glb` (408 Teile).
 - Lauf wie zuvor: `dump-models.mjs`, die 27 Namen nach `blender/pending.json`, `remaster.py` mit `SUFFIX = '16'`, Draco,
   `icons-cloud.py`, `import-icons.py --rand`, `furni-tops.cjs`.
