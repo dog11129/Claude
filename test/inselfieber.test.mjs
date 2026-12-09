@@ -151,3 +151,20 @@ test('Fotofilter rechnen Bildpunkt für Bildpunkt und bleiben im gültigen Berei
   for (const [k] of T.FILTERS.slice(1)) { const d = filterPixels(new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255, 200, 40, 90, 128]), k); assert.ok([...d].every(v => v >= 0 && v <= 255)); assert.equal(d[3], 255); assert.equal(d[11], 128, 'Deckkraft bleibt'); }
   const sw = filterPixels(new Uint8ClampedArray([200, 40, 90, 255]), 'sw'); assert.ok(sw[0] === sw[1] && sw[1] === sw[2]);
 });
+
+test('Tageslänge: der helle Tag (6–20 Uhr) dauert zehn Minuten, die Nacht so lang wie früher – Reifes bleibt reif, zweimal Laden ändert nichts', async () => {
+  const { DAY, NIGHT_T, DAY_PART, NIGHT_PART, PLACE } = await import('../src/data.js');
+  assert.equal(DAY_PART, 600); assert.ok(Math.abs(NIGHT_PART - 4 / 18 * 420) < 1e-9); assert.equal(DAY, DAY_PART + NIGHT_PART); assert.equal(PLACE.apfelbaum.every, 2 * DAY);
+  const old = S.migrate(S.newFarm('Alt')); delete old.dayLen; const d0 = old.dayTime;
+  const free = []; for (let x = -12; x < 12 && free.length < 4; x += 2) for (let z = 4; z < 18 && free.length < 4; z += 2) if (S.canPlace(old, x, z)) free.push(`${x},${z}`);
+  const [k1, k2, k3, k4] = free;
+  Object.assign(old.obj, { [k1]: { k: 'huehnerstall', r: 0, t: 420 }, [k2]: { k: 'apfelbaum', r: 0, t: 420 }, [k3]: { k: 'beerenstrauch', r: 0, t: 0 }, [k4]: { k: 'bank', r: 0 } });
+  const s = S.migrate(JSON.parse(JSON.stringify(old)));
+  assert.ok(s.obj[k1].t >= PLACE.huehnerstall.every - 1e-6, 'die Eier liegen weiter bereit'); assert.ok(Math.abs(s.obj[k2].t - DAY) < 1e-6, 'halb gereift bleibt halb'); assert.equal(s.obj[k3].t, 0); assert.equal(s.obj[k4].t, undefined);
+  assert.equal(s.dayLen, DAY); assert.equal(s.dayTime, d0, 'die Uhrzeit bleibt');
+  const again = S.migrate(JSON.parse(JSON.stringify(s))); assert.equal(again.obj[k2].t, s.obj[k2].t); assert.equal(again.dayLen, DAY);
+  // tags: fünf Minuten = halber heller Tag (6 ➜ 13 Uhr); nachts: 42 Sekunden = ein Zehntel Tag wie früher
+  s.dayTime = 0; S.tick(s, 300, true); assert.ok(Math.abs(s.dayTime - NIGHT_T / 2) < 1e-9); assert.ok(Math.abs(6 + s.dayTime * 18 - 13) < 1e-6);
+  s.dayTime = NIGHT_T + 0.01; S.tick(s, 42, true); assert.ok(Math.abs(s.dayTime - (NIGHT_T + 0.11)) < 1e-9);
+  s.real = true; s.dayTime = 0.2; S.tick(s, 100, true); assert.equal(s.dayTime, 0.2, 'im Echtzeit-Modus stellt der Host die Uhr');
+});

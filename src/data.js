@@ -6,7 +6,10 @@ import { ART_REAL } from './furni-data34.js';
 import { FISH37, BUGS37, SEA37, VIS37 } from './data37.js';
 export { MAP, SPAWN, POND };
 
-export const DAY = 420;          // Sekunden pro Spieltag
+// Der Inseltag läuft von 6 bis 24 Uhr. Seit Inselleben 39 vergeht die Zeit ungleich schnell: der helle Tag (6–20 Uhr) dauert
+// zehn Minuten, die Nacht (20–24 Uhr) so lang wie eh und je (vier Stunden vom alten 420-Sekunden-Tag).
+export const NIGHT_T = (20 - 6) / 18, DAY_PART = 600, NIGHT_PART = (1 - NIGHT_T) * 420; // NIGHT_T: dayTime, ab dem Nacht ist
+export const DAY = DAY_PART + NIGHT_PART; // Sekunden pro Spieltag (gut 693) – so lange brauchen auch Bäume und Ställe für „einen Tag“
 export const WET = 150;          // so lange bleibt gegossener Boden nass
 
 // Jahreszeiten: je 7 Tage. Pflanzen wachsen in ihrer Saison schneller.

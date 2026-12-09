@@ -100,6 +100,7 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Fenster und Spieler-Seite** (`src/ui-extra23.js`, `src/client/fun17.js`, `src/world-39.js`): Handy-App 📅 Stempel, Sammler- und Otter-Fenster, Wespenschwarm, Winterlichter in den Bäumen, geschwollenes Auge (`avatar.js`), Raumklang (`audio.roomAmb`), Fotomodus mit Filtern (CSS-Vorschau, `filterPixels` fürs gespeicherte Bild), Rahmen (`drawFrame`) und Selfie (`world.selfie39`), Fang-Kamera (`world.catch39`).
 - **Möbel** (`src/furni-data39.js`, `src/models-39.js`): Meerjungfrau-Reihe (Bauplan nur vom Otter), Winterschmuck aus Zierkugeln (ohne Bauplan), Geschenkeberg, zehn Stücke für den Laden.
 - **Bambushain neu gestaltet** (`world-extra4.js`, `features/bamboo.js` `GROVES`): schlanker Bambus mit Blättern, Moosboden, Steingarten, Teehaus mit Veranda; alle Spielstellen liegen, wo sie lagen. Modelle in `world18.glb`.
+- **Tageslänge** (`data.js`: `NIGHT_T`, `DAY_PART`, `NIGHT_PART`, `DAY`): der helle Tag von 6 bis 20 Uhr dauert zehn Minuten, die Nacht von 20 bis 24 Uhr wie bisher gut anderthalb; `state.tick` lässt die Uhr tags langsamer laufen. `migrate` rechnet angefangene Reifezeiten einmal um (`s.dayLen`).
 - Schon vorhanden und deshalb nicht noch einmal gebaut: Blumen kreuzen (`HYBRIDS`, Pfingstrosen) und der Angriff von Skorpion und Vogelspinne (Inselleben 34).
 
 ### 🖼️ Neu: Wie gemalt (Inselleben 38)

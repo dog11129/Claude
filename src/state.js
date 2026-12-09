@@ -1,6 +1,6 @@
 // Spiellogik ohne Grafik: Welt-Zustand, Zeit, Aktionen. Läuft beim Host; Gäste rechnen nur zur Anzeige mit.
 import {
-  DAY, WET, MAP, CROPS, ANIMALS, PENS, BUILDINGS, ITEMS, FISH, PLACE,
+  DAY, NIGHT_T, DAY_PART, NIGHT_PART, WET, MAP, CROPS, ANIMALS, PENS, BUILDINGS, ITEMS, FISH, PLACE,
   UPGRADES, needXp, MAX_LEVEL, ACHIEVEMENTS, SEASON_LEN, SEASON_IDS, isFlower,
   RES_SPOTS, TREE_FRUIT, FRUIT_REGROW, BUGS, FOSSILS, SHELLS, SHELLS_PER_DAY, WEEDS_PER_DAY, RECIPES, DIG_SPOTS_PER_DAY,
   NPC_DATA, NPC_IDS, VISITOR_IDS, STORY, DAILY, MUSEUM_ALL, NPC_PLAN, PAVE, BALLOON_GIFTS, weekday, TURNIP_STACK, SEA, DIVES, STARTER_DIY, DIY_IDS,
@@ -309,6 +309,8 @@ export function migrate(s) {
   // Hausplatz zuerst: das Aufräumen unten muss wissen, wo das Haus JETZT steht (sonst verschwänden nach einem Umzug Deko und Beete am alten Platz)
   s.housePos = s.housePos && Number.isInteger(s.housePos.dx) && Number.isInteger(s.housePos.dz) && Math.abs(s.housePos.dx) <= MAP && Math.abs(s.housePos.dz) <= MAP ? { dx: s.housePos.dx, dz: s.housePos.dz } : null;
   applyHouse(s);
+  // Inselleben 39: ein Inseltag dauert gut 693 statt 420 Sekunden – was an Bäumen und in Ställen schon gereift war, bleibt genauso weit
+  if (s.dayLen !== DAY) { const k = DAY / (s.dayLen > 0 ? s.dayLen : 420); for (const o of Object.values(s.obj)) if (PLACE[o?.k]?.kind === 'producer' && o.t > 0) o.t *= k; s.dayLen = DAY; }
   // Inselleben 37: Wasserfläche und Grashügel gibt es nicht mehr (Gelände formen kann beides längst) – gekaufte Hügel werden erstattet
   for (const k of Object.keys(s.paths || {})) if (s.paths[k] === 'wasser') delete s.paths[k];
   for (const b of [...Object.values(s.pinv), s.box]) if (b.grashuegel > 0) { s.money += 400 * Math.floor(b.grashuegel); delete b.grashuegel; }
@@ -660,7 +662,11 @@ export function tick(s, dt, auth) {
   let changed = false;
   if (s.tour && !Number.isFinite(s.tour.end)) s.tour = null;
   s.time += dt;
-  if (!s.real) s.dayTime += dt / DAY; // Echtzeit: der Host stellt die Uhr nach der echten Uhrzeit (realClock)
+  if (!s.real) { // tags läuft die Uhr langsamer als nachts (data.js). Echtzeit: der Host stellt die Uhr nach der echten Uhrzeit (realClock)
+    const day = s.dayTime < NIGHT_T ? Math.min(dt, (NIGHT_T - s.dayTime) * DAY_PART / NIGHT_T) : 0; // ein langer Schritt (Tab im Hintergrund) kann über 20 Uhr hinausreichen
+    s.dayTime += day * NIGHT_T / DAY_PART + (dt - day) * (1 - NIGHT_T) / NIGHT_PART;
+    if (s.dayTime > 1 - 1e-9 && s.dayTime < 1) s.dayTime = 1; // Rundungsrest: ein voller Tag ist ein voller Tag
+  }
   if (s.dayTime >= 1) {
     if (auth) { newDay(s); changed = true; } else s.dayTime = 0.9999;
   }
