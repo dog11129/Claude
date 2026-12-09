@@ -7,7 +7,7 @@ import { bmv } from './blend.js';
 import { placeBorder } from './areaborder.js';
 import * as E from './extras19.js';
 import { XROOMS, xroomOpen } from './features/home2.js';
-import { AREAS, NODES, pathX, areaBlock } from './areas.js';
+import { AREAS, areaProps } from './areas.js';
 import { WORKS } from './features/areas2.js';
 
 const PI = Math.PI, at = (q, X, Z) => (q.g.translate(X, 0, Z), q);
@@ -201,16 +201,13 @@ function betrieb(id, lv) {
 // Verschönerung der bestehenden Gebiete: Laternen entlang des Wegs (leuchten nachts), zwei Bänke und eine Tafel am Eingang
 function areaDeko(id) {
   const A = AREAS[id], p = [], gl = [], cave = !!A.cave, lights = [];
-  for (let z = A.d - 2.5, k = 0; z > -A.d + 2; z -= 4.4, k++) {
-    const x = pathX(id, z) + (k % 2 ? 1.45 : -1.45);
-    if (NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 0.9) || areaBlock(id, x, z, 0.5)) continue;
+  const P = areaProps(id);
+  for (const [x, z] of P.lamps) {
     if (cave) { p.push(M.cyl(0.16, 0.2, 0.14, 0x6a6470, x, 0.07, z, 7), M.cone(0.13, 0.5, 0x8a7ad8, x, 0.4, z, 5)); gl.push(M.cone(0.09, 0.36, 0xb8a8ff, x, 0.42, z, 5)); }
     else lantern(x, z, p, gl);
     lights.push([A.x + x, A.z + z]);
   }
-  for (const [z, s] of [[A.d - 5.5, 1], [-A.d + 6, -1]]) { // Bänke am Weg, dem Weg zugewandt
-    const x = pathX(id, z) + s * 2.1;
-    if (NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) || areaBlock(id, x, z, 0.8)) continue;
+  for (const [x, z, s] of P.benches) { // Bänke am Weg, dem Weg zugewandt
     p.push(M.box(0.3, 0.07, 1.2, cave ? 0x8a8490 : 0xc89a66, x, 0.4, z), M.box(0.07, 0.5, 1.2, cave ? 0x7a7480 : 0xb08a58, x + s * 0.17, 0.62, z), ...[-0.45, 0.45].map(dz => M.box(0.26, 0.4, 0.08, cave ? 0x6a6470 : 0x8a6a4a, x, 0.2, z + dz)));
   }
   const [bx, bz] = E.boardAt(id); // Tafel am Eingang

@@ -47,7 +47,7 @@ import * as E39 from './extras39.js';
 import { factOf } from './lore35.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
-import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
+import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, gateBlock, propBlock, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
 export { AREAS, NODES, areaOf };
 import { PROJECTS, STREET, TROPIC, zoneOf, STREET_SHOPS, streetWalk, streetShopAt, TROPIC_HUT, TROPIC_TREES, onDock, tropicWalk, tropicTree, ORDS, ORD_PRICE, ord, awakeHours, sellFactor, buyPrice, WARDROBE, SONGS, TOURS, tourTargets, MEDAL_SHOP, BOAT_PRICE, concertNow, homeScore, hhaRank, islandScore, fmt } from './newleaf.js';
 export { zoneOf, STREET, TROPIC };
@@ -584,10 +584,11 @@ export function blocked(s, x, z, swim) {
     if (E9.blockedArea9(id, Math.round(lx), Math.round(lz))) return true; // Bewohner, Kristalle
     if (areaTreeBlock(id, lx, lz)) return true; // Randbäume in den Ecken
     if (areaBlock(id, lx, lz)) return true; // Teich, Mühle, See, Lagerfeuer (Inselleben 13)
+    if (propBlock(id, lx, lz)) return true; // Laternen, Bänke, Tafel, Stempelpfosten (Inselleben 40)
     if (E19.betriebBlocked(s, id, lx, lz)) return true; // Sägewerk, Imkerei, Schmelzhütte (Inselleben 19)
     return !!(n && SOLID.includes(n.kind));
   }
-  if (gateAt(Math.round(x), Math.round(z))) return true;
+  if (gateBlock(x, z)) return true; // Tore zu den Gebieten (Inselleben 40)
   if (bridgeRail(x, z)) return true; // Brückengeländer
   if (pondAt(x, z) && W4.isWinter(s)) return false; // im Winter ist der Teich zugefroren: Eislaufen!
   if (swim && swimmable(x, z)) return Math.abs(x - PIER.x) < PIER.w + 0.3 && z > PIER.z0 && z < PIER.z1; // unter dem Steg durch geht nicht

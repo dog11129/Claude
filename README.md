@@ -95,11 +95,12 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
 ### 🚶 Neu: Wie von selbst (Inselleben 40)
-- **Durch Türen hineinlaufen** (`src/move40.js` `isDoor`, `doorFront`; `main.js` `G.push40`): wer kurz gegen eine Tür drückt, geht hinein – Haus, Museum und Nachbarhäuser vorn in der Mitte nach Norden, die Tore zu Kiefernwald, Blütenwiese, Kristallhöhle, das Tor zur Bummelgasse und die Häuschen der Zugezogenen aus jeder Richtung. Läden und Stände öffnen weiter nur mit E bzw. Antippen.
-- **An Ecken vorbeigleiten** (`slideMove`): wer eine Kante knapp streift, rutscht seitlich drumherum statt hängenzubleiben; frontal (und vor Türen) bleibt man stehen. Große Schritte bei wenig Bildern je Sekunde werden geteilt, sodass man bis ans Hindernis herankommt (vorher blieb man auf langsamen Geräten ein Stück davor stehen – z. B. vor der Haustür und am Ausgang der Gebiete).
+- **Tore zu den Gebieten so fest, wie sie aussehen** (`areas.js` `gateBlock`, statt nur das Feld in der Mitte): Felsbogen und Laternen der Kristallhöhle, Treppe mit Geländer zum Kiefernwald, Pfosten und Durchgang des Blumentors. Man bleibt davor stehen und geht mit E hinein (wie bisher).
+- **In den Gebieten** (`areas.js` `areaProps`, `propBlock`): Laternen am Weg, die Tafel und der Stempelpfosten am Eingang sind fest. `world-extra14.js` zeichnet sie aus denselben Daten; Bänke bleiben begehbar (dort liegen manchmal Fundstücke).
+- **An Ecken vorbeigleiten** (`src/move40.js` `slideMove`): wer eine Kante knapp streift, rutscht seitlich drumherum statt hängenzubleiben; frontal und vor Türen (`isDoor`) bleibt man stehen. Große Schritte bei wenig Bildern je Sekunde werden geteilt – vorher blieb man auf langsamen Geräten ein Stück vor Hindernissen stehen (z. B. vor der Haustür und am Ausgang der Gebiete).
 - **Weich anlaufen** (`ease`): aus dem Stand in gut 0,15 s auf Tempo, ins Rennen in gut 0,3 s.
 - **Gespräche:** E, Leertaste oder Enter zeigen den Satz sofort ganz.
-- Nur Spieler-Seite, kein neues Zustandsfeld: Spielstände (auch die Serverwelt) bleiben unverändert. Test: `test/wievonselbst.test.mjs`.
+- Kein neues Zustandsfeld: Spielstände (auch die Serverwelt) bleiben unverändert. Test: `test/wievonselbst.test.mjs`.
 
 ### 🐝 Neu: Inselfieber (Inselleben 39)
 - **Regeln** (`src/extras39.js`, Zustand `s.u39`, Texte `src/talk39.js`): Tagesware (`hotOf`, doppelter Ladenpreis über `state.price`), Geschenkpapier (`wrap` aus `gift`/`vgift`), Tagesstempel nach echten Tagen (`stamp39`), Wespen (`waspStart` aus `state.shake`, `wasp39`, `heal39`), Bescherung am Lichterfest (`wichtel39`), Zierkugeln im Winter (`kugel`), Sammler (`col39`: 1,5-facher Preis, Modell per Post), Otter (`otterMaybe` aus `state.dive`, `otter39`), Raumklang (`amb39`), Nachbarhaus umsetzen (`move39`).

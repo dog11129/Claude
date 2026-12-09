@@ -9,7 +9,7 @@ import { ITEMS } from './data.js';
 import { FURNITURE } from './furni-data.js';
 import * as S from './state.js';
 import { XROOMS, xroomOpen, xroomBlank } from './features/home2.js';
-import { AREAS, NODES, nodeToday, pathX } from './areas.js';
+import { AREAS, NODES, nodeToday, pathX, areaProps } from './areas.js';
 import { WORKS } from './features/areas2.js';
 import { stuff, keep } from './extras17.js';
 import { note, fmt } from './features/util.js';
@@ -195,7 +195,7 @@ export const BETRIEB_MATS = [{ holz: 20, stein: 10 }, { holz: 40, stein: 30, eis
 export const betrLv = (s, id) => s.u19?.betr?.[id]?.lv | 0;
 export const betriebBlocked = (s, id, lx, lz) => betrLv(s, id) > 0 && Math.hypot(lx - WORKS[id][0], lz - WORKS[id][1]) < 1.25;
 // Tafel am Eingang jedes Gebiets: was dort heute wächst (für alle gleich, steht fest je Tag)
-export const boardAt = id => [pathX(id, AREAS[id].d - 1.2) - 2.0, AREAS[id].d - 1.4]; // links vom Weg – rechts steht die Stempelstelle
+export const boardAt = id => areaProps(id).board; // links vom Weg – rechts steht die Stempelstelle
 const KIND_ICON = { pine: '🌲', mush: '🍄', berry: '🫐', hive: '🍯', bloom: '🌸', ore: '⛏️', spot: '✨' };
 export function areaToday(id, day) {
   const n = {};

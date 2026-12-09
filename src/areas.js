@@ -80,6 +80,28 @@ for (const [id, list] of Object.entries(LAYOUT)) {
   if (G) fill(A.w, A.d, G.more, (x, z) => Math.abs(x) > G.was[0] - 1 || Math.abs(z) > G.was[1] - 1);
   NODES[id] = out;
 }
+// Inselleben 40: Laternen am Weg, die Tafel und der Stempelpfosten am Eingang (world-extra14 areaDeko zeichnet sie, dazu Bänke)
+// sind fest – vorher lief man hindurch. Lage wie gehabt; die Rechnung steht nur jetzt hier, damit Regeln und Bild dieselbe nehmen.
+const PROPS = {};
+export function areaProps(id) {
+  if (PROPS[id]) return PROPS[id];
+  const A = AREAS[id], lamps = [], benches = [];
+  for (let z = A.d - 2.5, k = 0; z > -A.d + 2; z -= 4.4, k++) {
+    const x = pathX(id, z) + (k % 2 ? 1.45 : -1.45);
+    if (NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 0.9) || areaBlock(id, x, z, 0.5)) continue;
+    lamps.push([x, z]);
+  }
+  for (const [z, s] of [[A.d - 5.5, 1], [-A.d + 6, -1]]) { // Bänke am Weg, dem Weg zugewandt
+    const x = pathX(id, z) + s * 2.1;
+    if (!NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) && !areaBlock(id, x, z, 0.8)) benches.push([x, z, s]);
+  }
+  const posts = A.cave ? [] : [[2.2, A.d - 1.4]]; // Stempelpfosten (features/stamps.js)
+  return (PROPS[id] = { lamps, benches, posts, board: [pathX(id, A.d - 1.2) - 2.0, A.d - 1.4] });
+}
+export function propBlock(id, lx, lz) {
+  const P = areaProps(id), near = ([x, z]) => Math.hypot(lx - x, lz - z) < 0.15; // schmal: Fundstücke dürfen dicht daneben liegen
+  return P.lamps.some(near) || P.posts.some(near) || (Math.abs(lx - P.board[0]) <= 0.55 && Math.abs(lz - P.board[1]) <= 0.1); // Bänke nicht: dort liegen manchmal Fundstücke
+}
 export const nodeAt = (id, x, z) => NODES[id]?.find(n => n.x === x && n.z === z) || null;
 export const SOLID = ['pine', 'ore', 'hive'];
 
@@ -93,6 +115,14 @@ export function areaOf(p) {
 export const inArea = (id, lx, lz) => Math.abs(lx) <= AREAS[id].w + 0.4 && Math.abs(lz) <= AREAS[id].d + 0.4;
 export const areaExit = (id, lx, lz) => Math.abs(lx) <= 1.2 && lz > AREAS[id].d - 0.2;
 export const gateAt = (x, z) => AREA_IDS.find(id => AREAS[id].gate[0] === x && AREAS[id].gate[1] === z) || null;
+// Inselleben 40: Die Tore auf der Insel sind so fest, wie sie aussehen (vorher sperrte nur das eine Feld in der Mitte –
+// durch Felsbogen, Treppengeländer und Torpfosten lief man hindurch). Man bleibt davor stehen und geht mit E hinein.
+const GATE_SHAPE = {
+  wald: (dx, dz) => Math.abs(dx) <= 0.75 && dz >= -2.6 && dz <= 0.3, // Holztreppe mit Geländer die Klippe hinauf
+  hoehle: (dx, dz) => (dx / 2.1) ** 2 + ((dz + 0.7) / 1.1) ** 2 < 1 || Math.hypot(Math.abs(dx) - 1.1, dz - 0.3) < 0.2, // Felsbogen, zwei Laternen
+  wiese: (dx, dz) => Math.abs(dx) <= 0.95 && Math.abs(dz) <= 0.15, // Blumentor: Pfosten und Durchgang
+};
+export const gateBlock = (x, z) => AREA_IDS.some(id => { const [gx, gz] = AREAS[id].gate; return Math.abs(x - gx) < 3 && Math.abs(z - gz) < 3 && GATE_SHAPE[id](x - gx, z - gz); });
 
 // Jeden Tag anders: welche Pilze/Beeren/Blumen sind heute da? (fest je Tag, damit alle dasselbe sehen)
 const hash = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 13; return ((Math.imul(h, 0x27d4eb2f) ^ (h >>> 16)) >>> 0) / 4294967296; };

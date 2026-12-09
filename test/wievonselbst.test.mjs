@@ -1,9 +1,9 @@
 // Inselleben 40 „Wie von selbst“: an Ecken vorbeigleiten, weich anlaufen, durch Türen und Tore einfach hineinlaufen
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { slideMove, ease, isDoor, doorFront } from '../src/move40.js';
-import { BUILDINGS } from '../src/data.js';
-import { buildingAt } from '../src/state.js';
+import { slideMove, ease, isDoor } from '../src/move40.js';
+import * as S from '../src/state.js';
+import { AREAS, AREA_IDS, areaProps } from '../src/areas.js';
 
 // ein Feld (0,0) ist besetzt; die Figur hat Radius 0,25 → gesperrt ist |x|,|z| < 0,75
 const free = (x, z) => !(Math.abs(x) < 0.75 && Math.abs(z) < 0.75);
@@ -37,15 +37,37 @@ test('Anlaufen: weich, aber schnell auf vollem Tempo', () => {
   assert.equal(ease(0.5, 1, 1, 9), 1);
 });
 
-test('Türen: nur Eingänge zählen, nicht Läden oder Werkzeug-Aktionen', () => {
+test('Vor Türen gleitet man nicht vorbei (man geht mit E hinein)', () => {
   for (const r of [{ enter: true }, { visit: 'mira' }, { go: 'wald' }, { go: 'street' }, { go: 'xroom:museum' }]) assert.ok(isDoor(r), JSON.stringify(r));
-  for (const r of [null, { ui: 'shop' }, { go: 'pier' }, { go: 'island' }, { a: { t: 'chop' }, go: 'wald' }]) assert.ok(!isDoor(r), JSON.stringify(r));
+  for (const r of [null, { ui: 'shop' }, { go: 'pier' }, { a: { t: 'chop' }, go: 'wald' }]) assert.ok(!isDoor(r), JSON.stringify(r));
+  assert.deepEqual(slideMove(0.6, 0.8, 0, -0.1, free, false), [0.6, 0.8]);
 });
 
-test('Türen: feste Gebäude nur vorn in der Mitte und nach Norden drückend, Tore aus jeder Richtung', () => {
-  const H = BUILDINGS.house, r = { enter: true, tiles: [[H.cx, H.z1]] };
-  assert.ok(doorFront(r, { x: H.cx, z: H.z1 + 0.8 }, [0, -1], buildingAt, BUILDINGS));
-  assert.ok(!doorFront(r, { x: H.x0, z: H.z1 + 0.8 }, [0, -1], buildingAt, BUILDINGS), 'am Rand der Hauswand');
-  assert.ok(!doorFront(r, { x: H.cx, z: H.z1 + 0.8 }, [1, -0.2], buildingAt, BUILDINGS), 'seitlich entlang');
-  assert.ok(doorFront({ go: 'wald', tiles: [[-17, -15]] }, { x: -16, z: -15 }, [-1, 0], buildingAt, BUILDINGS));
+// Tore auf der Insel: so fest, wie sie aussehen – und von vorn kommt man mit E hinein
+const fresh = () => S.migrate({ name: 'T' });
+const walkTo = (s, x, z, dz) => { for (let i = 0; i < 60; i++) { const nz = z + dz; if ([[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, nz + b))) break; z = nz; } return z; };
+test('Tore: Felsbogen, Treppe und Torpfosten sind fest, nicht nur das Feld in der Mitte', () => {
+  const s = fresh(), [hx, hz] = AREAS.hoehle.gate, [wx, wz] = AREAS.wald.gate, [bx, bz] = AREAS.wiese.gate;
+  assert.ok(S.blocked(s, hx - 1.5, hz - 0.6) && S.blocked(s, hx + 1.5, hz - 0.6), 'Felsbogen seitlich');
+  assert.ok(S.blocked(s, wx, wz - 1.5) && S.blocked(s, wx + 0.6, wz - 1), 'Treppe mit Geländer');
+  assert.ok(S.blocked(s, bx + 0.85, bz) && S.blocked(s, bx - 0.85, bz), 'Torpfosten');
+  assert.ok(!S.blocked(s, bx, bz + 0.5) && !S.blocked(s, bx, bz - 0.5), 'vor und hinter dem Blumentor ist frei');
+});
+test('Tore: von vorn laufen, stehen bleiben, E zeigt den Weg ins Gebiet', () => {
+  const s = fresh();
+  for (const id of AREA_IDS) {
+    s.areas = { [id]: { open: 1 } };
+    const [gx, gz] = AREAS[id].gate, z = walkTo(s, gx, gz + 1.1, -0.05); // (auf einer neuen Insel steht vor der Höhle ein Baum)
+    assert.ok(z > gz && z < gz + 1, `${id}: steht dicht davor (${z - gz})`);
+    const r = S.resolve(s, { x: gx, z, ry: Math.PI, key: 'host' }, 'hand', null);
+    assert.equal(r?.go, id, `${id}: ${r?.label}`);
+  }
+});
+test('Gebiete: Laternen, Tafel und Stempelpfosten am Eingang sind fest, der Weg hinaus bleibt frei', () => {
+  const s = fresh();
+  for (const id of AREA_IDS) {
+    const A = AREAS[id], P = areaProps(id), at = (x, z) => S.blocked(s, A.x + x, A.z + z);
+    for (const [x, z] of [...P.lamps, ...P.posts, P.board]) assert.ok(at(x, z), `${id} ${x},${z}`);
+    for (let z = A.d - 3; z <= A.d + 0.6; z += 0.25) assert.ok(!at(0, z), `${id}: Ausgang frei bei ${z}`);
+  }
 });
