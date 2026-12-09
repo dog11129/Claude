@@ -892,9 +892,13 @@ button.ck15{animation:adv15 1.6s ease-in-out infinite}.ck15.open{transform:rotat
     <div class="dlgbtns"><button class="btn white" data-dlg="talk">💬 Plaudern</button><button class="btn pink" data-dlg="gift">🎁 Geschenk</button><button class="btn pink hidden" data-dlg="tale" id="dlgtale">📖 Geschichte</button><button class="btn pink hidden" data-dlg="deliv" id="dlgdeliv">📦 Lieferung</button><button class="btn pink hidden" data-dlg="nwish" id="dlgwish">🏠 Schau mal!</button><button class="btn white" data-dlg="bye">👋 Tschüss</button></div>
   </div>
 </div>
+<canvas id="photoover" class="hidden" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
 <div id="photobar" class="hidden">
   <button class="round" data-prot="-1">⟲</button>
   <button id="shutter">📸</button>
+  <button class="round" id="photofilter" title="Filter wechseln">🎨</button>
+  <button class="round" id="photoframe" title="Rahmen wechseln">🖼️</button>
+  <button class="round" id="photoselfie" title="Selfie: Kamera vor dir">🤳</button>
   <button class="round" id="riddlebtn" title="Als Foto-Rätsel schicken">🧩</button>
   <button class="round" id="photoentry" title="Beim Fotowettbewerb einreichen">🏆</button>
   <button class="round" data-prot="1">⟳</button>

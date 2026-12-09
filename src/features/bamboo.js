@@ -11,6 +11,8 @@ export const CLUMPS = [[-8, -5], [-5.5, -6.5], [-8.5, -1.5], [-6.5, 2.5], [-8.5,
 export const LANTERNS = [[-2.4, -3.6], [2.4, -3.6], [-2.4, 0.4], [2.4, 0.4], [-2.4, 3.8], [2.4, 3.8]];
 export const TEAHOUSE = { x: 0, z: -6.2, w: 2.4, d: 1.4 };
 export const FOUNTAIN = [5, -2.2]; // Wasserspiel (Bambusrohr, das ins Becken kippt)
+// Inselleben 39: Bambusgruppen, die immer stehen – dicht am Zaun, wo niemand entlang muss (nur Zierde, nicht zu ernten)
+export const GROVES = [[-10.3, -7.2], [-10.4, -3.4], [-10.4, 1.4], [-10.2, 7.3], [10.3, -7.3], [10.4, -3.6], [10.4, 1.2], [10.2, 7.3], [-4.3, -7.4], [4.2, -7.5], [-6.3, 7.4], [6.5, 7.4]];
 export const SHOOT_SPOTS = [[-5, -3], [-4, 0.6], [-5.6, 4.5], [5, 0.4], [4.4, 4.6], [-1.2, 6.2], [1.4, -1.4], [-6.4, -3.6], [6.2, -4]];
 const h32 = (a, b) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35); h ^= h >>> 13; return (Math.imul(h, 0x27d4eb2f) ^ (h >>> 16)) >>> 0; };
 export const shootsToday = day => SHOOT_SPOTS.map((p, i) => i).filter(i => h32(day, i + 5) % 9 < 4);
@@ -23,7 +25,7 @@ export function blockedBambus(s, x, z) {
   if (Math.abs(lx) > BAMBUS.w || Math.abs(lz) > BAMBUS.d) return true;
   if (Math.abs(lx - TEAHOUSE.x) < TEAHOUSE.w && Math.abs(lz - TEAHOUSE.z) < TEAHOUSE.d) return true;
   if (Math.hypot(lx - FOUNTAIN[0], lz - FOUNTAIN[1]) < 0.9) return true;
-  return CLUMPS.some(([cx, cz]) => Math.hypot(lx - cx, lz - cz) < 0.75) || LANTERNS.some(([cx, cz]) => Math.hypot(lx - cx, lz - cz) < 0.35);
+  return CLUMPS.some(([cx, cz]) => Math.hypot(lx - cx, lz - cz) < 0.75) || LANTERNS.some(([cx, cz]) => Math.hypot(lx - cx, lz - cz) < 0.35) || GROVES.some(([cx, cz]) => Math.hypot(lx - cx, lz - cz) < 0.5);
 }
 export function resolveBambus(s, me, sel, at) {
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9, lx = px - BAMBUS.x, lz = pz - BAMBUS.z, B = s.bambus;

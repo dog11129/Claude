@@ -48,6 +48,7 @@ import { initFun14, tick34, netSwing34, vaultTry34 } from './client/fun14.js';
 import { dangerSeen, sickId } from './extras34.js';
 import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 } from './client/fun15.js';
 import { initFun16, ui36, home36, net36, tick36 } from './client/fun16.js';
+import { initFun17, net39, result39, photo39, tick39 } from './client/fun17.js';
 import { deedOf } from './extras37.js';
 import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
@@ -114,6 +115,7 @@ initFun11({ get G() { return G; }, get profile() { return profile; }, world, sen
 initFun15({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, say: t => say2(t), closeTalk: () => closeTalk(), fade: () => fade(), select: (id, quiet) => select(id, quiet) });
 initFun16({ get G() { return G; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, saveProfile: () => saveProfile(),
   wear: look => { profile.look = cleanLook(look); saveProfile(); sendLook(); } });
+initFun17({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; } });
 initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
@@ -692,6 +694,8 @@ function onRes(r) {
   else if (r.msg && !r.ok) play('fail');
   if (r.msg) toast(r.msg);
   if (r.duel) setTimeout(() => toast(r.duel, 'ach'), 900);
+  result39(r); // Inselleben 39: der Otter taucht auf
+  if (r.caught && ITEMS[r.caught].cat !== 'trash') world.catch39 = world.time + 2.6; // Inselleben 39: Fang-Kamera
   if (r.caught && ITEMS[r.caught].cat !== 'trash') world.cheer(G.players[G.me].x, G.players[G.me].z); // Inselleben 37: wer in der Nähe steht, staunt oder klatscht
   if (r.caught) toast(`${['fish', 'trash'].includes(ITEMS[r.caught].cat) ? '🎣' : ITEMS[r.caught].cat === 'bug' && !FOSSIL_IDS.includes(r.caught) ? '🦋' : '⛏️'} ${ITEMS[r.caught].icon} ${ITEMS[r.caught].name}! ${caught35(r.caught)}`.trim()); // mit Fangspruch (Inselleben 35)
   if (r.learned) { play('level'); world.float(G.players[G.me].x, G.players[G.me].z, '📜✨', 2); }
@@ -1699,7 +1703,7 @@ $('shutter').onclick = async () => {
   play('shutter');
   $('flash').classList.add('on');
   setTimeout(() => $('flash').classList.remove('on'), 60);
-  const url = world.snapshot();
+  const url = await photo39(world.snapshot()); // Inselleben 39: Filter und Rahmen
   const id = await photos.add(isleKey(), await photos.shrink(url, 1100, 0.86), { kind: 'photo', day: G?.s?.day });
   toast(id ? '📸 Foto im Fotobuch gespeichert! (📱 → 📸 Fotobuch → 🖼️ Fotos)' : '📸 Foto konnte nicht gespeichert werden');
 };
@@ -2192,6 +2196,7 @@ function execute(r, fresh) {
     G.netCool = performance.now() + 900;
     animate('net');
     if (netSwing34(r.net.x, r.net.z)) return; // Vogelspinne oder Skorpion erwischt (Inselleben 34)
+    if (net39()) return; // Wespenschwarm erwischt (Inselleben 39)
     if (r.tropic) { // Tropeninsel: überall flattert etwas
       if (Math.random() < 0.5) send({ t: 'tbug' }); else { toast('🦋 Daneben! Auf der Tropeninsel flattert es überall – nochmal!'); play('fail'); }
       return;
@@ -2985,6 +2990,7 @@ function gameFrame(dt, now) {
   tick34(dt);
   tick35(dt);
   tick36();
+  tick39();
   updateRide(dt);
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)

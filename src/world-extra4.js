@@ -83,41 +83,72 @@ function updateMoor(zones, world, s, t) {
 }
 
 // ---------- Bambushain ----------
+// Inselleben 39: der Hain ist neu gestaltet – schlanker, hoher Bambus mit hängenden Blättern, Moosboden mit Laub,
+// Steingarten, Trittsteine mit Randsteinen und ein Teehaus mit Veranda. Alle Stellen zum Spielen liegen, wo sie lagen.
+const BAM = [0x86bf52, 0x74ad44, 0x95c860], BLEAF = [0x7fc45c, 0x96d46e, 0x69b04c], MOSS = [0x5f9949, 0x6ca854, 0x78b45e];
+const rnd7 = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const bambooClump = (x, z, h, seed, cut) => {
-  const out = [];
-  for (let i = 0; i < 7; i++) {
-    const a = seed + i * 2.2, r = 0.12 + (i % 3) * 0.14, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, hh = cut ? 0.35 + (i % 2) * 0.15 : h * (0.75 + (i % 4) * 0.12);
-    out.push(M.cyl(0.055, 0.065, hh, i % 2 ? 0x7fbf4a : 0x6aac3e, bx, hh / 2, bz, 7));
-    if (!cut) { for (let y = 0.6; y < hh; y += 0.55) out.push(M.cyl(0.07, 0.07, 0.04, 0x5a9a34, bx, y, bz, 7)); out.push(M.ball(0.3, 0x8fd068, bx, hh, bz, 1, 0.45, 1.3, 7), M.ball(0.22, 0x9adb72, bx + 0.15, hh - 0.4, bz, 1.3, 0.4, 0.8, 7)); }
+  const out = [M.ball(0.46, MOSS[0], x, 0.02, z, 1.3, 0.16, 1.3, 8)]; // Moospolster am Fuß
+  for (let i = 0; i < 5; i++) {
+    const a = seed + i * 2.4, r = 0.1 + (i % 3) * 0.15, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r, col = BAM[i % 3];
+    if (cut) { const hh = 0.3 + (i % 3) * 0.12; out.push(M.cyl(0.05, 0.06, hh, col, bx, hh / 2, bz, 7), M.cyl(0.038, 0.038, 0.02, 0xdce8ac, bx, hh + 0.008, bz, 7)); continue; }
+    const hh = h * (0.72 + (i % 4) * 0.1), lx = Math.cos(a) * 0.05, lz = Math.sin(a) * 0.05; // die Halme neigen sich leicht nach außen
+    out.push(M.cyl(0.034, 0.056, hh, col, bx + lx * hh / 2, hh / 2, bz + lz * hh / 2, 6, lz, 0, -lx));
+    for (let y = 0.6; y < hh - 0.3; y += 0.85) out.push(M.cyl(0.058 - y * 0.004, 0.058 - y * 0.004, 0.035, 0x5f9a36, bx + lx * y, y, bz + lz * y, 6));
+    for (let j = 0; j < 3; j++) { // Blattbüschel: schmale, hängende Blätter im oberen Drittel (abwechselnd längs und quer)
+      const y = hh * (0.6 + j * 0.17), q = a + j * 1.9, d = 0.26 + (j % 2) * 0.12, px = bx + lx * y + Math.cos(q) * d, pz = bz + lz * y + Math.sin(q) * d;
+      out.push(M.ball(0.34, BLEAF[(i + j) % 3], px, y, pz, 1.3, 0.1, 0.24, 6), M.ball(0.3, BLEAF[(i + j + 1) % 3], px + Math.cos(q + 1) * 0.14, y - 0.15, pz + Math.sin(q + 1) * 0.14, 0.24, 0.1, 1.25, 6));
+    }
+    out.push(M.ball(0.26, BLEAF[i % 3], bx + lx * hh, hh + 0.05, bz + lz * hh, 0.9, 0.35, 0.9, 5));
   }
   return out;
 };
 function buildBambus() {
-  const g = new THREE.Group(), X = E.BAMBUS.x, Z = E.BAMBUS.z, T = E.TEAHOUSE, parts = [], glow = [];
+  const g = new THREE.Group(), X = E.BAMBUS.x, Z = E.BAMBUS.z, T = E.TEAHOUSE, W = E.BAMBUS.w, D = E.BAMBUS.d, parts = [], glow = [], r = rnd7(77);
   const plane = (w, d, col, y, x = X, z = Z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w / 2.5), Math.ceil(d / 2.5)), new THREE.MeshLambertMaterial({ color: col })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); g.add(m); return m; };
-  plane(140, 140, 0x5f9a4a, -0.03);
-  plane(E.BAMBUS.w * 2 + 3, E.BAMBUS.d * 2 + 3, 0x79b05a, -0.015);
-  const p0 = T.z + T.d + 0.4, p1 = E.BAMBUS.d + 1;
-  plane(1.8, p1 - p0, 0xd8d0c0, -0.005, X, Z + (p0 + p1) / 2); // Kiesweg
-  // Trittsteine
-  for (let z = T.z + T.d + 0.6; z < E.BAMBUS.d; z += 1.1) parts.push(M.cyl(0.36, 0.38, 0.06, 0xb0aaa0, (z % 2) * 0.2 - 0.1, 0.02, z, 9));
-  // Steinlaternen
-  E.LANTERNS.forEach(([x, z]) => { parts.push(M.cyl(0.2, 0.26, 0.12, 0x9a968c, x, 0.06, z, 6), M.cyl(0.08, 0.1, 0.55, 0xa8a49a, x, 0.4, z, 6), M.box(0.38, 0.06, 0.38, 0x9a968c, x, 0.7, z), M.cone(0.34, 0.24, 0x8a867c, x, 1.08, z, 4, 0, Math.PI / 4), M.ball(0.06, 0x8a867c, x, 1.22, z)); glow.push(M.box(0.24, 0.24, 0.24, 0xffcf80, x, 0.85, z)); });
-  // Teehaus: Holzrahmen, Papierwände, geschwungenes Dach, Veranda
-  parts.push(M.box(T.w * 2 + 0.4, 0.25, T.d * 2 + 0.9, 0x9c7a52, T.x, 0.12, T.z + 0.25), M.box(T.w * 2, 1.5, T.d * 2, 0xf6efdc, T.x, 1.0, T.z));
-  for (const x of [-T.w, -T.w / 2, 0, T.w / 2, T.w]) parts.push(M.box(0.08, 1.6, 0.08, 0x6a4a2a, T.x + x, 1.0, T.z + T.d + 0.02));
-  parts.push(M.box(T.w * 2, 0.06, 0.06, 0x6a4a2a, T.x, 1.25, T.z + T.d + 0.03), M.box(T.w * 2 + 1.2, 0.12, T.d * 2 + 1.4, 0x4a5a5a, T.x, 1.85, T.z), M.box(T.w * 2 + 0.4, 0.5, T.d * 2 + 0.6, 0x5a6a6a, T.x, 2.1, T.z), M.box(T.w * 1.2, 0.18, 0.4, 0x4a5a5a, T.x, 2.42, T.z));
-  parts.push(M.box(1.1, 1.2, 0.05, 0xb85a4a, T.x, 0.85, T.z + T.d + 0.04)); // Vorhang am Eingang
-  // Wasserspiel: Becken & Zulauf (das kippende Rohr bewegt sich)
+  plane(140, 140, 0x4f8a42, -0.03);
+  plane(W * 2 + 3, D * 2 + 3, 0x66a04e, -0.015);
+  const p0 = T.z + T.d + 1.0, p1 = D + 1;
+  plane(1.9, p1 - p0, 0xd9d2c2, -0.005, X, Z + (p0 + p1) / 2); // Kiesweg
+  // Moosboden: Polster in drei Grüntönen, dazwischen gefallenes Laub
+  for (let i = 0; i < 40; i++) { const x = (r() - 0.5) * (W * 2 - 1), z = (r() - 0.5) * (D * 2 - 1); if (Math.abs(x) < 1.3) continue; parts.push(M.ball(0.5 + r() * 0.8, MOSS[i % 3], x, 0, z, 1, 0.025, 0.6 + r() * 0.4, 14)); }
+  for (let i = 0; i < 60; i++) { const x = (r() - 0.5) * (W * 2 - 0.6), z = (r() - 0.5) * (D * 2 - 0.6); parts.push(M.cone(0.05, 0.22, i % 3 ? 0xc9d47c : 0xe2cf7a, x, 0.012, z, 4, Math.PI / 2, r() * 6)); }
+  // Weg: unregelmäßige Trittsteine, links und rechts kleine Randsteine
+  for (let z = T.z + T.d + 1.3, i = 0; z < D; z += 1.05, i++) parts.push(M.ball(0.4 + (i % 3) * 0.05, i % 2 ? 0xb6b0a4 : 0xa49e92, (i % 2) * 0.3 - 0.15, 0.015, z, 1, 0.09, 0.8 + (i % 2) * 0.15, 8));
+  for (let z = p0; z < D + 0.6; z += 0.62) for (const sx of [-1, 1]) parts.push(M.ball(0.11 + r() * 0.05, r() < 0.5 ? 0x9a968c : 0x86837a, sx * (1.0 + r() * 0.08), 0.04, z + r() * 0.2, 1, 0.7, 1, 6));
+  // Steinlaternen (an den alten Plätzen), jede auf einem Moospolster
+  E.LANTERNS.forEach(([x, z]) => { parts.push(M.ball(0.42, MOSS[1], x, 0.01, z, 1, 0.1, 1, 7), M.cyl(0.2, 0.26, 0.12, 0x9a968c, x, 0.06, z, 6), M.cyl(0.08, 0.1, 0.55, 0xa8a49a, x, 0.4, z, 6), M.box(0.38, 0.06, 0.38, 0x9a968c, x, 0.7, z), M.cone(0.36, 0.24, 0x8a867c, x, 1.08, z, 4, 0, Math.PI / 4), M.ball(0.06, 0x8a867c, x, 1.22, z)); glow.push(M.box(0.24, 0.24, 0.24, 0xffcf80, x, 0.85, z)); });
+  // Teehaus: Steinsockel, Veranda mit Stufe und Pfosten, Papierwände mit Sprossen, geschwungenes Dach, zwei Papierlaternen
+  const tw = T.w, td = T.d, WD = 0x6a4a2a, WL = 0x9c7a52, PAPER = 0xf6efdc, ROOF = 0x44575a, ROOFL = 0x566c6e;
+  parts.push(M.box(tw * 2 + 1.0, 0.16, td * 2 + 1.5, 0x9a968c, T.x, 0.08, T.z + 0.3), M.box(tw * 2 + 0.6, 0.14, td * 2 + 1.2, WL, T.x, 0.23, T.z + 0.3), M.box(1.3, 0.12, 0.4, 0xa49e92, T.x, 0.06, T.z + td + 1.15));
+  parts.push(M.box(tw * 2, 1.45, td * 2, PAPER, T.x, 1.02, T.z));
+  for (const x of [-tw, -tw / 2, 0, tw / 2, tw]) parts.push(M.box(0.09, 1.5, 0.09, WD, T.x + x, 1.02, T.z + td + 0.02));
+  for (const y of [0.62, 1.0, 1.38]) parts.push(M.box(tw * 2, 0.035, 0.04, WD, T.x, y, T.z + td + 0.03));
+  for (const x of [-tw * 0.75, -tw * 0.25, tw * 0.25, tw * 0.75]) parts.push(M.box(0.03, 1.1, 0.04, WD, T.x + x, 1.0, T.z + td + 0.03));
+  for (const sx of [-1, 1]) parts.push(M.box(0.09, 1.5, td * 2, WD, T.x + sx * tw, 1.02, T.z), M.cyl(0.07, 0.08, 1.6, WD, T.x + sx * (tw + 0.15), 1.05, T.z + td + 0.75, 8));
+  parts.push(M.box(tw * 2 + 0.5, 0.08, 0.08, WD, T.x, 1.82, T.z + td + 0.75));
+  parts.push(M.box(1.1, 0.5, 0.05, 0xb85a4a, T.x, 1.42, T.z + td + 0.05), M.box(0.5, 0.75, 0.04, 0xb85a4a, T.x - 0.29, 0.86, T.z + td + 0.05), M.box(0.5, 0.75, 0.04, 0xb85a4a, T.x + 0.29, 0.86, T.z + td + 0.05)); // geteilter Vorhang
+  parts.push(M.cone(tw * 1.9, 0.75, ROOF, T.x, 2.2, T.z + 0.25, 4, 0, Math.PI / 4), M.box(tw * 2 + 1.5, 0.1, td * 2 + 2.0, ROOFL, T.x, 1.85, T.z + 0.25), M.box(tw * 1.2, 0.16, 0.3, ROOFL, T.x, 2.6, T.z + 0.25));
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(M.cone(0.16, 0.34, ROOFL, T.x + sx * (tw + 0.72), 1.98, T.z + 0.25 + sz * (td + 0.97), 4, sz * -0.6, 0, sx * 0.6)); // hochgezogene Dachecken
+  for (const sx of [-1, 1]) { parts.push(M.cyl(0.01, 0.01, 0.3, WD, T.x + sx * 1.5, 1.66, T.z + td + 0.75, 4), M.cyl(0.1, 0.1, 0.03, WD, T.x + sx * 1.5, 1.52, T.z + td + 0.75, 8)); glow.push(M.ball(0.13, 0xffd9a0, T.x + sx * 1.5, 1.38, T.z + td + 0.75, 1, 1.2, 1, 8)); }
+  // Steingarten neben dem Teehaus: geharkter Kies mit drei bemoosten Steinen
+  const [gx, gz] = [4.6, -5.6];
+  parts.push(M.ball(1.5, 0xe4decf, gx, 0.008, gz, 1, 0.02, 0.72, 12));
+  for (const rr of [0.5, 0.8, 1.1, 1.35]) for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; parts.push(M.box(rr * 0.46, 0.012, 0.03, 0xcfc8b8, gx + Math.cos(a) * rr, 0.03, gz + Math.sin(a) * rr * 0.72, -a + Math.PI / 2)); }
+  for (const [x, z, s] of [[0, 0, 1], [0.55, 0.25, 0.6], [-0.5, -0.2, 0.75]]) parts.push(M.ball(0.3 * s, 0x8f8b82, gx + x, 0.14 * s, gz + z, 1.2, 0.85, 1, 7), M.ball(0.2 * s, MOSS[2], gx + x - 0.05, 0.3 * s, gz + z, 1.2, 0.4, 1, 6));
+  // Wasserspiel: Becken im Steinkranz, Zulauf (das kippende Rohr bewegt sich)
   const [fx, fz] = E.FOUNTAIN;
   parts.push(M.cyl(0.5, 0.55, 0.25, 0x9a968c, fx, 0.12, fz, 10), M.cyl(0.05, 0.05, 0.9, 0x7a9a4a, fx + 0.5, 0.45, fz - 0.4, 6), M.cyl(0.04, 0.04, 0.7, 0x7a9a4a, fx + 0.35, 0.85, fz - 0.4, 6, 0, 0, Math.PI / 2.4));
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; parts.push(M.ball(0.16 + (i % 3) * 0.04, i % 2 ? 0x8f8b82 : 0xa49e92, fx + Math.cos(a) * 0.72, 0.07, fz + Math.sin(a) * 0.72, 1, 0.7, 1, 6)); }
   const pool = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshLambertMaterial({ color: 0x6ab8c8 }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(X + fx, 0.26, Z + fz); g.add(pool);
   // Zaun & Tor im Süden
-  for (let x = -E.BAMBUS.w - 0.8; x <= E.BAMBUS.w + 0.8; x += 0.5) if (Math.abs(x) > 1.4) parts.push(M.cyl(0.04, 0.04, 0.9, 0x8fbf5a, x, 0.45, E.BAMBUS.d + 0.8, 6));
-  parts.push(M.box(E.BAMBUS.w * 2 + 1.6, 0.04, 0.04, 0x6a8a3a, 0, 0.7, E.BAMBUS.d + 0.8));
-  parts.push(...[-1.3, 1.3].map(x => M.cyl(0.13, 0.15, 2.6, 0xc8503a, x, 1.3, E.BAMBUS.d + 0.8, 8)), M.box(3.6, 0.2, 0.26, 0x3a2a2a, 0, 2.7, E.BAMBUS.d + 0.8), M.box(3.0, 0.14, 0.18, 0xc8503a, 0, 2.3, E.BAMBUS.d + 0.8));
-  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; parts.push(...bambooClump(Math.cos(a) * (E.BAMBUS.w + 3), Math.sin(a) * (E.BAMBUS.d + 3), 5, i, false)); }
+  for (let x = -W - 0.8; x <= W + 0.8; x += 0.5) if (Math.abs(x) > 1.4) parts.push(M.cyl(0.04, 0.04, 0.9, 0x8fbf5a, x, 0.45, D + 0.8, 6));
+  parts.push(M.box(W * 2 + 1.6, 0.04, 0.04, 0x6a8a3a, 0, 0.7, D + 0.8));
+  parts.push(...[-1.3, 1.3].map(x => M.cyl(0.13, 0.15, 2.6, 0xc8503a, x, 1.3, D + 0.8, 8)), M.box(3.6, 0.2, 0.26, 0x3a2a2a, 0, 2.7, D + 0.8), M.box(3.0, 0.14, 0.18, 0xc8503a, 0, 2.3, D + 0.8));
+  // Bambus, der immer steht: dichte Gruppen entlang des Zauns (bamboo.js GROVES – dort geht man nicht durch) und ringsum im Wald
+  E.GROVES.forEach(([x, z], i) => parts.push(...bambooClump(x, z, 5.4 + (i % 3) * 0.6, i * 1.7 + 0.4, false)));
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3; parts.push(...bambooClump(Math.cos(a) * (W + 3), Math.sin(a) * (D + 3), 5.6, i, false)); }
   g.add(bmv('zone_bambus', parts.map(q => at(q, X, Z)), glow.map(q => at(q, X, Z))), placeBorder('bambus', E.BAMBUS));
   const pipe = bm('bambus_pipe', [M.cyl(0.06, 0.06, 1.0, 0x8fbf5a, 0, 0, 0, 7, 0, 0, Math.PI / 2), M.cyl(0.03, 0.03, 0.3, 0x6a4a2a, 0, -0.15, 0, 5)]);
   pipe.position.set(X + fx - 0.2, 0.62, Z + fz - 0.4); g.add(pipe);

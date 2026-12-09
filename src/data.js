@@ -921,7 +921,12 @@ for (const [id, name, icon, sell] of BUGS) ITEMS[id] = { name, icon, sell, cat: 
 // Inselleben 34: Kopfschmuck zum Verschenken, Medizin, Leiter und Sprungstab
 for (const [id, [name, icon, buy]] of Object.entries(HATS34)) ITEMS[id] = { name, icon, buy, lvl: 2, sell: Math.round(buy / 4), cat: 'misc', hat: true };
 Object.assign(ITEMS, {
-  medizin:    { name: 'Medizin',    icon: '💊', buy: 400,  lvl: 1, sell: 100, cat: 'misc', desc: 'Macht kranke Nachbarn wieder gesund' },
+  medizin:    { name: 'Medizin',    icon: '💊', buy: 400,  lvl: 1, sell: 100, cat: 'misc', desc: 'Macht kranke Nachbarn wieder gesund – und hilft gegen Wespenstiche' },
+  // Inselleben 39: Geschenkpapier, die gefangene Wespe, Zierkugeln aus den Winterbäumen, Perlmutt vom Otter
+  geschenkpapier: { name: 'Geschenkpapier', icon: '🎁', buy: 150, lvl: 1, sell: 30, cat: 'misc', desc: 'Liegt ein Bogen in der Tasche, wird das nächste Geschenk eingepackt – das bringt mehr Freundschaft' },
+  wespe:      { name: 'Wespe',      icon: '🐝', sell: 1500, cat: 'misc', xp: 4, desc: 'Mit dem Kescher erwischt, bevor sie stechen konnte' },
+  zierkugel:  { name: 'Zierkugel',  icon: '🔴', sell: 120, cat: 'mat', xp: 1, desc: 'Im Winter aus den Bäumen geschüttelt – für Winterschmuck an der Werkbank' },
+  perlmutt:   { name: 'Perlmutt',   icon: '🐚', sell: 400, cat: 'mat', xp: 2, desc: 'Vom Otter – für die Meerjungfrau-Möbel' },
   // Inselleben 35: Müll von der Angel, Fallgrube, Sachen für die Hand – und vier Dinge, die nur in der Welt liegen (nie in der Tasche)
   alterstiefel: { name: 'Alter Stiefel', icon: '🥾', sell: 5, cat: 'trash', desc: 'Müll von der Angel – an der Werkbank wird ein Blumentopf daraus' },
   blechdose:  { name: 'Blechdose',  icon: '🥫', sell: 5, cat: 'trash', desc: 'Müll von der Angel – zwei ergeben eine Dosenlaterne' },
@@ -1176,9 +1181,11 @@ export const NPC_IDS = Object.keys(NPC_DATA);
 
 // Möbel fürs Haus (Daten in furni-data.js): kaufen im Laden, manche selbst bauen
 import { FURNITURE as FURN } from './furni-data.js';
+// Inselleben 39: Sammlermodelle – eins je Fisch, Insekt und Meerestier (model39: das Tier steht auf einem Sockel, furniture.js setzt es zusammen)
+for (const [id, name, icon, sell] of [...FISH, ...BUGS, ...SEA]) FURN['modell_' + id] ||= { name: `Modell: ${name}`, icon, cat: 'deko', w: 1, d: 1, lvl: 1, buy: 0, sell: Math.max(200, sell), solid: true, small: true, rare: 'u39', excl: true, model39: id };
 for (const [id, f] of Object.entries(FURN)) {
   ITEMS[id] = { name: f.name, icon: f.icon, buy: f.buy, lvl: f.lvl, furn: id, ...(f.sell ? { sell: f.sell } : {}) }; // sell: fester Wert (z. B. Inselleben 24), sonst rechnet der Tauschstand ihn aus
-  if (f.craft) RECIPES['f_' + id] = { st: 'craft', out: id, n: 1, in: f.craft, lvl: f.lvl, ...(f.star ? { star: 1 } : {}) }; // star: Bauplan kommt nur aus einer Sternschnuppen-Nacht
+  if (f.craft) RECIPES['f_' + id] = { st: 'craft', out: id, n: 1, in: f.craft, lvl: f.lvl, ...(f.star ? { star: 1 } : {}), ...(f.otter ? { otter: 1 } : {}), ...(f.gem ? { gem: 1 } : {}) }; // star: Bauplan nur aus einer Sternschnuppen-Nacht, otter: nur vom Otter, gem: ohne Bauplan
 }
 
 // Quests: die Insel-Geschichte (nacheinander) und tägliche Aufgaben. ev = Ereignis, n = Ziel
@@ -1296,7 +1303,7 @@ export const NPC_PLAN = {
 // ---------- Baupläne (DIY) ----------
 // Werkbank-Rezepte muss man erst finden: Flaschenpost am Strand, Geschenkballons, Nachbarn.
 export const STARTER_DIY = ['r_zaun', 'r_weg', 'r_bank', 'f_hocker', 'f_stuhl', 'f_kiste'];
-export const DIY_IDS = Object.keys(RECIPES).filter(k => RECIPES[k].st === 'craft' && !RECIPES[k].gem && !RECIPES[k].star);
+export const DIY_IDS = Object.keys(RECIPES).filter(k => RECIPES[k].st === 'craft' && !RECIPES[k].gem && !RECIPES[k].star && !RECIPES[k].otter);
 // Erfolge fürs Bürgermeister-Update
 ACHIEVEMENTS.push(...[
   ['projekt1', '🏗️', 'Spatenstich', 'Das erste Inselprojekt eingeweiht', s => (s.mayor?.built || 0) >= 1, 2000],

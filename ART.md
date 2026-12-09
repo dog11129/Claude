@@ -196,6 +196,16 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 39 „Inselfieber“: 27 Stücke, drei Figuren, Bambushain (09.12.2026, Cloud)
+
+- **23 Möbel** (`furniture18.glb`, `src/models-39.js`): Meerjungfrau-Reihe (acht), Winterschmuck (vier), Geschenkeberg, zehn für den Laden.
+  **4 Dinge** (`items18.glb`): Geschenkpapier, Wespe, Zierkugel, Perlmutt. Lauf wie zuvor mit `SUFFIX = '18'`.
+- **Drei Figuren** (Emil das Erdmännchen, Hein der Reiher, Ole der Otter) ➜ `characters.glb` (528 Teile).
+- **Bambushain** (`world18.glb`): `python3 tools/capture-world.py`, dann `remaster.py` mit `PLAN = art/remaster/world.json`,
+  `PACKS = ['world']`, `SUFFIX = '18'` und `ONLY_MODELS` = `zone_bambus` + alle `bambus_clump_*`; danach `python3 tools/prune-packs.py`
+  (nimmt die alten Fassungen aus `world2.glb`).
+- Die 200 Sammlermodelle sind keine eigenen Modelle: Museumssockel + Tier, zur Laufzeit zusammengesetzt.
+
 ## Inselleben 37 „Volle Insel“: 50 Stücke und zwölf Figuren (08.12.2026, Cloud)
 
 - **38 Tiere** (`items17.glb`): 22 Fische über `FISH_LOOK37` (nur Farben und Form), 6 Insekten und 10 Meerestiere aus den

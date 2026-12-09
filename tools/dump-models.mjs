@@ -71,7 +71,7 @@ for (const v of E15.KOI_IDS) add('place', 'koi15_' + v, () => M0.model(M15.koiPa
 const BU = await import('../src/buildings.js'), E21 = await import('../src/extras21.js');
 for (const id of Object.keys(E21.SHOPS21)) for (let t = 0; t <= 5; t++) add('shops', `${id}21_${t}`, () => BU.building(id + '21', t, 'summer'));
 for (let t = 2; t <= 5; t++) add('shops', `shopdeko_${t}`, () => BU.building('shopdeko', t, 'summer'));
-for (const id of Object.keys(FURNITURE)) add('furniture', id, () => F.makeFurniture(id));
+for (const id of Object.keys(FURNITURE)) if (!FURNITURE[id].model39) add('furniture', id, () => F.makeFurniture(id)); // Sammlermodelle setzt das Spiel aus zwei vorhandenen Modellen zusammen
 for (const id of IM.ITEM_MODEL_IDS) if (D.ITEMS[id] && !id.startsWith('s_')) add('items', 'item_' + id, () => IM.itemModel(id));
 for (const k of Object.keys(D.CROPS)) if (D.ITEMS['s_' + k]) add('items', 'item_s_' + k, () => IM.itemModel('s_' + k));
 for (const [k] of Object.entries(D.CROPS)) for (const st of [1, 2, 3]) add('crops', `crop_${k}_${st}`, () => P.crop(k, st));

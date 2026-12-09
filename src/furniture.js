@@ -24,6 +24,8 @@ import { FURN_31 } from './models-31.js';
 import { FURN_34 } from './models-34.js';
 import { FURN_35 } from './models-35.js';
 import { FURN_36 } from './models-36.js';
+import { FURN_39 } from './models-39.js';
+import { itemModel } from './itemmodels.js';
 export { FURNITURE, WALLS, FLOORS };
 
 const PI = Math.PI, H = PI / 2;
@@ -465,6 +467,7 @@ for (const [k, fn] of Object.entries(FURN_30)) MAKE[k] ||= fn; // Feuer und Feri
 for (const [k, fn] of Object.entries(FURN_34)) MAKE[k] ||= fn; // Inselalltag: Fotos, Kunst, Mini-Skelette (models-34.js)
 for (const [k, fn] of Object.entries(FURN_35)) MAKE[k] ||= fn; // Wie im Original: Museumssockel, Klangfiguren, Basteleien aus Müll (models-35.js)
 for (const [k, fn] of Object.entries(FURN_36)) MAKE[k] ||= fn; // Noch näher dran: Sternzeichen-Leuchten, Feststücke, Irrgarten (models-36.js)
+for (const [k, fn] of Object.entries(FURN_39)) MAKE[k] ||= fn; // Inselfieber: Meerjungfrau-Reihe, Winterschmuck, Laden (models-39.js)
 for (const [k, fn] of Object.entries(FURN_31)) MAKE[k] ||= fn; // Teppichwelt: Teppiche für die älteren Serien, 50 Einzelstücke (models-31.js)
 for (const [k, fn] of Object.entries(FURN_23)) MAKE[k] ||= fn; // Sternenglanz, Sammlerstücke IV/V, Levelgeschenke 32–50, Türen (models-23.js)
 for (const [k, fn] of Object.entries(FURN_22)) MAKE[k] ||= fn; // Türen zu Atelier, Musikzimmer, Wellness-Oase, Sternwarte (models-22.js)
@@ -487,6 +490,13 @@ function instance([geo, glow], shadow) {
 }
 
 export function makeFurniture(id) {
+  const tier = FURNITURE[id]?.model39; // Inselleben 39, Sammlermodell: das Tier doppelt so groß auf einem kleinen Sockel (zwei vorhandene Modelle, kein eigenes)
+  if (tier) {
+    const g = new THREE.Group(), base = makeFurniture('mus_sockel'), m = itemModel(tier);
+    base.scale.set(0.62, 0.32, 0.62); g.add(base);
+    if (m) { m.scale.setScalar(1.9); m.position.y = 0.2; g.add(m); }
+    return g;
+  }
   return instance(built('f' + id, MAKE[id] || (() => [box(0.5, 0.5, 0.5, 0xff00ff, 0, 0.25, 0)])), !FURNITURE[id]?.rug);
 }
 

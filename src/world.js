@@ -38,6 +38,8 @@ import { sync35, mark35, hidePos35, feud35 } from './world-35.js';
 import { sync36, mark36 } from './world-36.js';
 import { life37, cheer37 } from './world-37.js';
 import { heads38, look38, turn38 } from './world-38.js';
+import { sync39 } from './world-39.js';
+import { stung } from './extras39.js';
 import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
 const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
 import { updateIslandW, syncSled } from './world-extra.js';
@@ -1189,6 +1191,7 @@ export class World {
     this.syncVisit(s);
     this.syncArt(s);
     sync35(this, s, this.dt || 0.016); // Inselleben 35: Professor, Fundsache, Gestrandeter, Geldbaum, Wahrsagerin
+    sync39(this, s, this.dt || 0.016); // Inselleben 39: Sammler, Otter, Wespen, Winterlichter
     sync36(this, s, this.dt || 0.016); // Inselleben 36: Federn, Festgäste, Treppe und Stempel im Museum, Besuch zu Hause
   }
   // Inselleben 34: Hobby-Platz eines Nachbarn (zwei Stunden am Tag) – am Teich angeln, auf dem Platz singen, auf der Wiese turnen oder lesen
@@ -1853,7 +1856,7 @@ export class World {
       if (deep && Math.random() < 0.05) this.burst(e.x + Math.sin(e.ry) * 0.15, e.z + Math.cos(e.ry) * 0.15, 'bubble', 1.4);
       const disco = !p.pose && e.speed < 0.05 && this.disco?.some(([dx, dz]) => Math.hypot(e.x - dx, e.z - dz) < 2.3); // im Takt: alle tanzen zur selben Uhr
       const emote = p.emoteUntil > now ? p.emote : disco ? '💃' : null;
-      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false });
+      e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false, sting: this.lastS ? stung(this.lastS, p.key || 'host') : false });
       // Inselleben 38: Staubwölkchen beim Rennen (draußen, zu Fuß)
       if (p.run && e.speed > 0.7 && !p.sw && !p.pose && !bk && !po && !td && !tp && !tn && e.x < HOME_X / 2 && this.animations !== false && this.time > (e.dust38 || 0)) { e.dust38 = this.time + 0.22; this.burst(e.x - Math.sin(e.ry) * 0.25, e.z - Math.cos(e.ry) * 0.25, 'step'); }
       this.syncBike(e, bk, dt);
@@ -2296,7 +2299,7 @@ export class World {
     } else {
       // Inselleben 38: Gesprächskamera – beim Reden mit Nachbarn draußen fährt die Kamera näher heran und nimmt beide in die Mitte
       const tkN = pl && this.npcTalk && !opt.photo && this.animations !== false && pl.x < HOME_X / 2 ? this.npcEnt(this.npcTalk.id) : null, tkE = tkN && Math.hypot(tkN.x - pl.x, tkN.z - pl.z) < 4 ? tkN : null; // nur wer wirklich danebensteht (nicht am Telefon)
-      const tk = this.talkK = (this.talkK || 0) + ((tkE ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3);
+      const tk = this.talkK = (this.talkK || 0) + ((tkE || (this.catch39 > this.time && this.animations !== false && !opt.photo) ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3); // catch39: beim Fang kurz heran (main.js)
       if (pl) {
         if (Math.abs(pl.x - this.target.x) > 40 || Math.abs(pl.z - this.target.z) > 40) this.target.set(pl.x, 0, pl.z); // Tür, Tor, Boot: Kamera springt mit
         this.target.x += ((tkE ? (pl.x + tkE.x) / 2 : pl.x) - this.target.x) * Math.min(1, dt * 6 * cs);
@@ -2317,6 +2320,9 @@ export class World {
       cam.lerp(this.v.set(this.target.x + sy * 1.6, 1.5, this.target.z + cy * 1.6), k);
       const lx = tgx * (1 - k) + (cam.x - sy * 10) * k, lz = tgz * (1 - k) + (cam.z - cy * 10) * k, ly = 0.6 * (1 - k) + (cam.y + 5.8) * k;
       this.camera.lookAt(lx, ly + this.rideY * (1 - k), lz);
+      if (opt.photo && this.selfie39 && pl) { // Inselleben 39, Selfie: die Kamera steht auf Augenhöhe vor der Figur
+        const sd = 2.8 * this.zoom; cam.set(pl.x + Math.sin(pl.ry) * sd, 1.2, pl.z + Math.cos(pl.ry) * sd); this.camera.lookAt(pl.x, 0.95, pl.z);
+      }
     }
     this.sky.position.copy(this.camera.position);
     for (const c of this.clouds) {

@@ -83,10 +83,10 @@ function render(id) {
 
 // HTML für ein Gegenstandsbild (Emoji als Platzhalter, bis das Bild gerendert ist)
 export function itemIcon(id, cls = '') {
-  const u = urls.get(id), it = ITEMS[id];
+  const u = iconUrl(id), it = ITEMS[id];
   return u ? `<img class="iic ${cls}" src="${u}" alt="${it?.icon || ''}" draggable="false">` : `<span class="iic emo ${cls}" data-icon="${id}">${it?.icon || '❔'}</span>`;
 }
-export const iconUrl = id => urls.get(id) || null;
+export const iconUrl = id => urls.get(id) || (typeof id === 'string' && id.startsWith('modell_') && urls.get(id.slice(7))) || null; // Sammlermodell (Inselleben 39): das Bild des Tiers
 
 // Platzhalter in einem Bereich nach und nach gegen Bilder tauschen (ein paar pro Bild, damit nichts ruckelt)
 const queue = new Set();

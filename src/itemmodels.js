@@ -9,6 +9,7 @@ import { ITEMS_21 } from './models-21.js';
 import { ITEMS_22 } from './models-22.js';
 import { ITEMS_23 } from './models-23.js';
 import { ITEMS_24 } from './models-24.js';
+import { ITEMS_39 } from './models-39.js';
 import { FISH_LOOK37 } from './data37.js';
 
 const PI = Math.PI;
@@ -489,6 +490,7 @@ const NEW_MODELS = {
   ...ITEMS_22, // Inselleben 22: Blüten von der Blüteninsel (models-22.js)
   ...ITEMS_23, // Inselleben 23: Mondperle, Phönixfeder, Sternenherz (models-23.js)
   ...ITEMS_24, // Inselleben 24: die 30 Entdeckungen (models-24.js)
+  ...ITEMS_39, // Inselleben 39: Geschenkpapier, Wespe, Zierkugel, Perlmutt (models-39.js)
   // Inselleben 9: Fundstücke aus den Gebieten
   waldmoos: () => [ell(0.24, 0x5fa84a, 0, 0.08, 0, 1.2, 0.45, 1), ell(0.16, 0x7cc85a, 0.1, 0.13, 0.05, 1, 0.5, 1), ell(0.12, 0x4f9a3c, -0.12, 0.12, -0.04, 1, 0.55, 1), ...[0, 1, 2].map(i => cyl(0.008, 0.008, 0.1, 0xc8a06a, -0.06 + i * 0.07, 0.2, 0.06 - i * 0.04, 4)), ...[0, 1, 2].map(i => ball(0.018, 0xd86a3a, -0.06 + i * 0.07, 0.25, 0.06 - i * 0.04))],
   harzperle: () => [ell(0.17, 0xffa82a, 0, 0.17, 0, 1, 1.15, 1), ell(0.07, 0xffe08a, -0.06, 0.24, 0.1, 1, 1, 0.5), ell(0.03, 0x8a5a2a, 0.03, 0.12, 0.05, 1, 0.6, 1)],

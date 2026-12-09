@@ -728,6 +728,7 @@ export function makeAvatar(look) {
     torso.rotation.set(c.tx, c.ty, c.tz);
     body.scale.y = 1 + br * 0.012;
     neck.rotation.set(c.hx, c.hy, c.hz);
+    if (root.userData.bump) root.userData.bump.visible = !!st.sting;
     legL.rotation.set(c.lLx, 0, c.lLz); legR.rotation.set(c.lRx, 0, -c.lRz);
     armL.rotation.set(c.aLx, 0, c.aLz); armR.rotation.set(c.aRx, 0, -c.aRz);
     hand.rotation.x = (level ? -(c.aRx + c.tx) : 0) + c.hand;
@@ -743,6 +744,8 @@ export function makeAvatar(look) {
     face.think.visible = ex === 'think'; face.think.position.y = 0.22 + Math.sin(T * 3) * 0.02;
   };
   root.userData.neck = neck;
+  const bump = mesh(new THREE.SphereGeometry(0.075, 10, 8).scale(1, 0.8, 0.5), neck, 0.115, HEAD + EY, 0.262); // Inselleben 39: Wespenstich – ein Auge ist zugeschwollen
+  bump.material = new THREE.MeshLambertMaterial({ color: 0xf29a9a }); bump.visible = false; root.userData.bump = bump;
   root.userData.update(1, {});
   return root;
 }

@@ -187,6 +187,20 @@ export function play(name) {
   SFX[name](ctx.currentTime + 0.01);
 }
 
+// Inselleben 39: Geräuschkulisse je Zimmer – wie die Gebiets-Geräusche aus kurzem Rauschen und Tönen gemischt.
+// Nach ambience() aufrufen (das stellt den Regen drinnen sonst wieder ab).
+let nextRoom = 0;
+export function roomAmb(kind) {
+  if (!kind || !ctx || ctx.state !== 'running' || !audio.sound) return;
+  const t = ctx.currentTime;
+  if (kind === 'regen') { rainGain.gain.setTargetAtTime(0.22, t, 0.8); return; }
+  if (t < nextRoom) return;
+  if (kind === 'meer') { nextRoom = t + 3.4 + Math.random() * 1.6; noise(t, 3.2, 420, 0.09, ambGain, 0.4); noise(t + 1.5, 1.6, 1400, 0.035, ambGain, 0.6); }
+  else if (kind === 'kamin') { nextRoom = t + 0.12 + Math.random() * 0.5; noise(t, 0.02, 2400 + Math.random() * 2600, 0.05, ambGain, 5); if (Math.random() < 0.15) noise(t, 0.5, 180, 0.03, ambGain, 0.6); }
+  else if (kind === 'grillen') { nextRoom = t + 0.9 + Math.random() * 1.4; for (let i = 0; i < 4; i++) tone(4200 + Math.random() * 300, t + i * 0.07, 0.04, 'sine', 0.02, ambGain); }
+  else if (kind === 'wind') { nextRoom = t + 2.6 + Math.random() * 2; noise(t, 3, 300 + Math.random() * 200, 0.06, ambGain, 1.2); }
+}
+
 // Umgebung: Vögel am Tag, Grillen in der Nacht, Regen, Schritte
 let nextFire = 0, nextZone = 0;
 export function ambience({ day, night, rain, walking, area, storm, fog, underwater, fire }) {

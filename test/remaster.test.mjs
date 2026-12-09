@@ -26,7 +26,7 @@ test('alle Modell-Pakete aus packs.json gibt es, die neuen Blender-Pakete stehen
 test('jedes Möbelstück, jede Deko, jedes Beet hat ein Blender-Modell', () => {
   const all = new Set();
   for (const f of JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8'))) for (const n of roots(glb(f))) all.add(n);
-  const missF = Object.keys(FURNITURE).filter(k => !all.has(k) && !CODE_ONLY.has(k));
+  const missF = Object.keys(FURNITURE).filter(k => !all.has(k) && !CODE_ONLY.has(k) && !FURNITURE[k].model39); // Sammlermodelle (Inselleben 39): Sockel + Tier, beides vorhandene Modelle
   assert.deepEqual(missF, [], 'Möbel ohne Modell');
   const alias = { kuerbislaterne: 'lantern_pumpkin', schneemann: 'snowman', herzballon: 'heart_balloon', torte: 'cake' };
   const garden = ['apfelbaum', 'orangenbaum', 'pfirsichbaum', 'kirschenbaum', 'birnbaum', 'mangobaum', 'bananenbaum', 'eiernest'];
@@ -69,7 +69,7 @@ test('eigene Icons: jede Datei gehört zu einem Gegenstand und ist eingetragen',
     assert.ok(existsSync(new URL(`assets/icons/${id}.webp`, R)), id);
   }
   for (const id of ['pfingstrosensofa', 'pfingstrose_koralle', 's_pfingstrose_weiss', 'marktstand', 'nistkasten', 'laubfrosch', 'kleehonig', 'holz']) assert.ok(ids.includes(id), id);
-  const missing = Object.keys(D.ITEMS).filter(id => !ids.includes(id));
+  const missing = Object.keys(D.ITEMS).filter(id => !ids.includes(id) && !(FURNITURE[id]?.model39 && ids.includes(FURNITURE[id].model39))); // Sammlermodelle zeigen das Bild ihres Tiers
   assert.deepEqual(missing, [], 'jeder Gegenstand hat ein eigenes Bild');
 });
 
@@ -85,8 +85,10 @@ test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbau
 
 test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => {
   const names = new Set(roots(glb('world2')));
-  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_bambus', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone9_deer',
-    'zone_depth_0', 'gate_wald', 'gate_wald_open', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest', 'bambus_clump_0_cut']) assert.ok(names.has(n), n);
+  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone9_deer',
+    'zone_depth_0', 'gate_wald', 'gate_wald_open', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest']) assert.ok(names.has(n), n);
+  const b18 = new Set(roots(glb('world18'))); // Inselleben 39: der neu gestaltete Bambushain
+  for (const n of ['zone_bambus', 'bambus_clump_0', 'bambus_clump_0_cut', 'bambus_clump_10_cut']) assert.ok(b18.has(n) && !names.has(n), n);
   const pre = ['zone_', 'zone13_', 'zone9_', 'fair_', 'gate_', 'ride_', 'wild_', 'moor_', 'bambus_', 'graft_', 'move_box', 'fish_bobber', 'eiernest_nest'];
   for (const n of names) assert.ok(pre.some(p => n.startsWith(p)), n);
 });

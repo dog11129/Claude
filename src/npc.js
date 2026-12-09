@@ -387,6 +387,10 @@ const EXTRA35 = {
   // Inselleben 36: Festgäste auf dem Dorfplatz
   rosalie: ['Rosalie', 'Flamingo', '💃', 'Tänzerin', { fur: 0xff9ab8, face: 0xffc4d6, belly: 0xffd9e4, cloth: 0xe8507a, snout: 'beak', tail: 'flat' }, { pitch: 600, wave: 'sine', bright: 0.3, speed: 22, wob: 3 }],
   bertram: ['Bertram', 'Dachs', '👨‍🍳', 'Koch', { fur: 0x6a6a72, face: 0xf4f4f0, belly: 0xffffff, cloth: 0xfaf6ee, ears: 'round', snout: 'muzzle', cheeks: true }, { pitch: 190, wave: 'triangle', speed: 40, gap: 110, wob: 1 }],
+  // Inselleben 39: die beiden Sammler und der Otter
+  emil: ['Emil', 'Erdmännchen', '🔍', 'Insektenfreund', { fur: 0xd8b888, face: 0xf4e2c4, belly: 0xf4e2c4, cloth: 0x6a8f4a, ears: 'tiny', snout: 'muzzle' }, { pitch: 480, wave: 'triangle', speed: 26, gap: 70, wob: 2 }],
+  hein: ['Hein', 'Reiher', '🎣', 'Angelfreund', { fur: 0x9fb4c4, face: 0xf4f4f0, belly: 0xffffff, cloth: 0xe8b23a, snout: 'beak', tail: 'flat' }, { pitch: 210, wave: 'sawtooth', bright: 0.2, speed: 44, gap: 120, wob: 1 }],
+  ole: ['Ole', 'Otter', '🦦', 'Muschelfreund', { fur: 0x8a6a4a, face: 0xe8d2b0, belly: 0xe8d2b0, cloth: 0x8a6a4a, ears: 'tiny', snout: 'muzzle', cheeks: true, tail: 'flat' }, { pitch: 260, wave: 'sine', speed: 46, gap: 130, wob: 1 }],
   fenja: ['Fenja', 'Fledermaus', '🔮', 'Wahrsagerin', { fur: 0x6b5a7b, face: 0xe8d8f0, belly: 0x8a78a0, cloth: 0x3a2a5a, ears: 'fluffy', snout: 'nose' }, { pitch: 440, wave: 'sine', speed: 34, gap: 90, wob: 2 }],
 };
 for (const [id, [name, species, icon, role, look, voice]] of Object.entries(EXTRA35)) {

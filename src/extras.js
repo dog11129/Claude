@@ -32,6 +32,7 @@ import * as E32 from './extras32.js';
 import * as E34 from './extras34.js';
 import * as E35 from './extras35.js';
 import * as E36 from './extras36.js';
+import * as E39 from './extras39.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
 import { VIS37 } from './data37.js';
 import { migrate37 } from './extras37.js';
@@ -511,7 +512,7 @@ export function befriend(s, id, pts) {
   const r = s.residents?.[id];
   if (r) r.f = Math.min(330, (r.f || 0) + Math.round(pts * 0.3));
 }
-const vok = (s, id) => typeof id === 'string' && VISITORS[id] && (s.residents?.[id] || s.camper?.id === id);
+const vok = (s, id) => typeof id === 'string' && Object.hasOwn(VISITORS, id) && ((s.residents && Object.hasOwn(s.residents, id)) || s.camper?.id === id); // hasOwn: 'toString' & Co. sind keine Besucher
 const vrec = (s, id) => s.residents?.[id] || (s.camper?.id === id ? s.camper : null);
 
 // ---------- Neue Felder für alte Spielstände ----------
@@ -562,6 +563,7 @@ export function migrateX(s) {
   E34.migrate34(s);
   E35.migrate35(s);
   E36.migrate36(s);
+  E39.migrate39(s);
   migrate37(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
@@ -611,6 +613,7 @@ export function morningX(s) {
   E32.morning32(s); // kommt heute ein Nachbar zu Besuch?
   E34.morning34(s); // Fotos bei bester Freundschaft, kranke Nachbarn
   E35.morning35(s); // Bitten, Streit, Fundsachen, Gestrandeter, glitzernde Stelle
+  E39.morning39(s); // Wespenstiche heilen über Nacht, Sammlermodelle kommen per Post
   E36.morning36(s); // Briefantworten, Federn, bastelnde Nachbarn, Floh, Besuch, Einladung, wandernde Floskeln
   makePaper(s);
   E9.paper9(s);
@@ -635,6 +638,7 @@ export function tickX(s, dt, auth) {
   changed = E21.tick21(s) || changed; // Level-Brief gleich beim Aufstieg, nicht erst am nächsten Tag
   changed = E35.tick35(s, dt) || changed; // Versteckspiel: die Suchzeit läuft ab
   changed = E36.tick36(s) || changed; // Wiedersehen nach einer Pause
+  changed = E39.tick39(s) || changed; // Wespen
   const t = realToday().iso;
   if (t !== lastDate || s.id !== lastId) { lastDate = t; lastId = s.id; changed = annivCheck(s) || changed; changed = E11.coupleCheck(s) || changed; changed = E15.tick15(s) || changed; changed = E16.tick16(s) || changed; changed = E17.tick17(s) || changed; changed = E18.tick18(s) || changed; changed = E19.tick19(s) || changed; changed = E20.tick20(s) || changed; changed = E22.tick22(s) || changed; changed = E24.tick24(s) || changed; }
   return changed;
@@ -767,6 +771,7 @@ export const X_ACTIONS = {
     out.snd = love ? 'love' : 'harvest';
     S.questEventX(s, 'gift', 1, out);
     E34.onGift(s, a.id, a.item, out); // Kopfschmuck wird gleich aufgesetzt (Inselleben 34)
+    E39.wrap(s, a.id, love ? 'love' : 'like', out); // Geschenkpapier (Inselleben 39)
     return true;
   },
   vinvite(s, a, out) { // Besuch zum Bleiben einladen
