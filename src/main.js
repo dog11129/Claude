@@ -49,6 +49,7 @@ import { dangerSeen, sickId } from './extras34.js';
 import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 } from './client/fun15.js';
 import { initFun16, ui36, home36, net36, tick36 } from './client/fun16.js';
 import { initFun17, net39, result39, photo39, tick39 } from './client/fun17.js';
+import { slideMove, ease, isDoor, doorFront, PUSH_T } from './move40.js';
 import { deedOf } from './extras37.js';
 import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
@@ -1745,6 +1746,7 @@ addEventListener('keydown', e => {
     else if (panels.open) panels.close(); else panels.show('settings');
     return;
   }
+  if (G.talk && (k === 'e' || k === ' ' || k === 'enter') && !e.repeat) { if (typeTimer) $('dlgtext').click(); e.preventDefault(); return; } // wie im Original: Aktionstaste zeigt den Satz sofort ganz (Inselleben 40)
   if (editor.isOpen || G.talk) return;
   if (k === 'p') { setPhoto(!G.photo); return; }
   if (k === 'z' || k === 'c') { keys.add(k); return; } // gedrückt halten = gleichmäßig drehen
@@ -2920,13 +2922,15 @@ function gameFrame(dt, now) {
     if (me.pose) standUp(me);
     const swim = (s.inv.neopren || 0) > 0 && !S.inside(me);
     me.run = !me.sw && (keys.has('shift') || Math.hypot(joy.x, joy.y) > 0.92);
-    const sp = SPEED[walkLevel(s, settings)] * dt * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : me.run ? 1.6 : 1) * (1 + E27.lvB(s, 'walk') / 100);
+    G.acc40 = ease(G.acc40 || 0, 1, dt, 9); G.run40 = ease(G.run40 || 1, me.run ? 1.6 : 1, dt, 5); // weich anlaufen und ins Rennen kommen (Inselleben 40)
+    const sp = SPEED[walkLevel(s, settings)] * dt * (0.3 + 0.7 * G.acc40) * (me.sw ? 0.65 : me.bike || me.td ? 1.75 : me.pony ? 1.7 : me.sled ? 1.55 : G.run40) * (1 + E27.lvB(s, 'walk') / 100);
     const free = (x, z) => E14.terraPass(s, me.x, me.z, x, z, s.inv.leiter > 0) && ![[0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([a, b]) => S.blocked(s, x + a, z + b, swim)); // auf Hügel nur über Treppen
     const stuck = !free(me.x, me.z);
+    const x0 = me.x, z0 = me.z; G.dir40 = [wx, wz];
     if (!iceMove(me, wx * sp, wz * sp, free)) { // auf dem Eis rutscht man (client/fun2.js)
-      if (stuck || free(me.x + wx * sp, me.z)) me.x += wx * sp;
-      if (stuck || free(me.x, me.z + wz * sp)) me.z += wz * sp;
+      if (stuck) { me.x += wx * sp; me.z += wz * sp; } else [me.x, me.z] = slideMove(me.x, me.z, wx * sp, wz * sp, free, !isDoor(G.ctx)); // an Ecken vorbeigleiten (Inselleben 40)
     }
+    G.push40 = !G.goal && Math.hypot(me.x - x0, me.z - z0) < sp * 0.3 ? (G.push40 || 0) + dt : 0; // gegen eine Tür drücken
     me.ry = Math.atan2(wx, wz);
     vaultTry34(me, wx, wz, dt); // Sprungstab: mit Anlauf über ein Feld eigenes Wasser (Inselleben 34)
     if (G.fishing) stopFishing();
@@ -2937,7 +2941,7 @@ function gameFrame(dt, now) {
     if (E19.PLACES[zoneOf(me)] && me.z - E19.PLACES[zoneOf(me)].z > E19.PLACES[zoneOf(me)].d + 1.9) travel('pier');
     if (zoneOf(me) === 'bluete' && me.z - E22.ISLE.z > E22.isleR(G.s) + 1.9) travel('pier');
     if (me.x < -150) { const A = S.AREAS[S.areaOf(me)]; if (me.z - A.z > A.d + 0.7) travel('island'); }
-  } else me.run = false;
+  } else { me.run = false; G.acc40 = 0; G.run40 = 1; G.push40 = 0; }
   const wasSw = me.sw;
   me.sw = !S.inside(me) && S.swimmable(me.x, me.z) && me.pose !== 'sit' && !G.ride && !G.canoe && !G.surf8;
   if (me.bike && (me.sw || S.inside(me) || ['reef', 'wreck', 'depths'].includes(zoneOf(me)) || me.pose || !(s.inv.fahrrad > 0))) setBike(false, true);
@@ -2974,6 +2978,7 @@ function gameFrame(dt, now) {
     bump('actbtn', 'pop');
   }
   if (actHeld && now > nextAct) { nextAct = now + 300; execute(G.ctx, false); }
+  if (G.push40 > PUSH_T && isDoor(G.ctx) && !S.inside(me) && doorFront(G.ctx, me, G.dir40, S.buildingAt, BUILDINGS)) { G.push40 = 0; execute(G.ctx, true); } // gegen die Tür gelaufen: hinein (Inselleben 40)
   updateFishing(dt);
   updateKite(dt);
   updateW(dt);

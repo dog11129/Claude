@@ -94,6 +94,13 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🚶 Neu: Wie von selbst (Inselleben 40)
+- **Durch Türen hineinlaufen** (`src/move40.js` `isDoor`, `doorFront`; `main.js` `G.push40`): wer kurz gegen eine Tür drückt, geht hinein – Haus, Museum und Nachbarhäuser vorn in der Mitte nach Norden, die Tore zu Kiefernwald, Blütenwiese, Kristallhöhle, das Tor zur Bummelgasse und die Häuschen der Zugezogenen aus jeder Richtung. Läden und Stände öffnen weiter nur mit E bzw. Antippen.
+- **An Ecken vorbeigleiten** (`slideMove`): wer eine Kante knapp streift, rutscht seitlich drumherum statt hängenzubleiben; frontal (und vor Türen) bleibt man stehen. Große Schritte bei wenig Bildern je Sekunde werden geteilt, sodass man bis ans Hindernis herankommt (vorher blieb man auf langsamen Geräten ein Stück davor stehen – z. B. vor der Haustür und am Ausgang der Gebiete).
+- **Weich anlaufen** (`ease`): aus dem Stand in gut 0,15 s auf Tempo, ins Rennen in gut 0,3 s.
+- **Gespräche:** E, Leertaste oder Enter zeigen den Satz sofort ganz.
+- Nur Spieler-Seite, kein neues Zustandsfeld: Spielstände (auch die Serverwelt) bleiben unverändert. Test: `test/wievonselbst.test.mjs`.
+
 ### 🐝 Neu: Inselfieber (Inselleben 39)
 - **Regeln** (`src/extras39.js`, Zustand `s.u39`, Texte `src/talk39.js`): Tagesware (`hotOf`, doppelter Ladenpreis über `state.price`), Geschenkpapier (`wrap` aus `gift`/`vgift`), Tagesstempel nach echten Tagen (`stamp39`), Wespen (`waspStart` aus `state.shake`, `wasp39`, `heal39`), Bescherung am Lichterfest (`wichtel39`), Zierkugeln im Winter (`kugel`), Sammler (`col39`: 1,5-facher Preis, Modell per Post), Otter (`otterMaybe` aus `state.dive`, `otter39`), Raumklang (`amb39`), Nachbarhaus umsetzen (`move39`).
 - **Sammlermodelle**: `data.js` legt für jeden Fisch, jedes Insekt und Meerestier ein Möbel `modell_<id>` an (`model39`); `makeFurniture` setzt es aus dem Museumssockel und dem Tiermodell zusammen, das Symbol ist das des Tiers – keine neuen Dateien.
