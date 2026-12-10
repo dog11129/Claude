@@ -97,9 +97,15 @@ audio.weather = typeof settings.weather === 'number' ? settings.weather : 1;
 // Blender-Modelle laden (der Ladebildschirm zeigt den Fortschritt)
 // Modell-Pakete: Liste in assets/models/packs.json (dort neue Pakete eintragen, z. B. "custom"), sonst die eingebauten
 const PACKS = await fetch('assets/models/packs.json').then(r => (r.ok ? r.json() : null)).catch(() => null) || ['buildings', 'nature', 'crops', 'place', 'furniture', 'characters', 'sky', 'extras'];
-await Promise.all([loadIconFiles(), loadAssets(PACKS, f => { const el = document.querySelector('#loading div'); if (el) el.innerHTML = `<span>🏝️</span><br>Kuschelinsel lädt… ${Math.round(f * 100)}%`; })]);
+// Inselleben 42 „Start in Sekunden“: Die Möbel sind über die Hälfte aller Modell-Daten und werden erst im Haus gebraucht – sie
+// kommen nach dem Start im Hintergrund (LATER). Bis dahin baut das Spiel Möbel wie früher aus Grundformen; wer ein Haus betritt,
+// wartet den Rest kurz ab (furnWait).
+const LATER = PACKS.filter(p => p.startsWith('furniture')), FIRST = PACKS.filter(p => !p.startsWith('furniture'));
+let furnReady = !LATER.length, furnLater = Promise.resolve();
+await Promise.all([loadIconFiles(), loadAssets(FIRST, f => { const el = document.querySelector('#loading div'); if (el) el.innerHTML = `<span>🏝️</span><br>Kuschelinsel lädt… ${Math.round(f * 100)}%`; })]);
 await loadTextures(['grass', 'path', 'cobble', 'glint', ...FLOORS.filter(f => !NO_TEX.has(f[0])).map(f => 'floor_' + f[0]), ...WALLS.filter(w => !NO_TEX.has(w[0])).map(w => 'wall_' + w[0])]);
 const world = new World($('c'), $('labels'), settings.quality);
+if (LATER.length) furnLater = loadAssets(LATER, null, true).then(() => { furnReady = true; world.assetEpoch = (world.assetEpoch | 0) + 1; world.roomSig = world.nroomSig = null; }); // danach bauen sich Zimmer und Einzelstücke einmal neu
 // Kleine Spiele & Ausflüge (client/fun.js) bekommen Zugriff auf das, was hier lebt – als Getter, weil G wechselt
 initFun({
   get G() { return G; }, world, $, profile, settings, store, touch, photos, get panels() { return panels; },
@@ -1029,6 +1035,12 @@ function wake() {
   toast('☀️ Guten Morgen! Ausgeschlafen in einen neuen Tag.', true);
 }
 // kurzer Übergang (Tür, Schlafen)
+// Möbel noch nicht da? Dann erst hinein, wenn sie ausgepackt sind
+function furnWait(go) {
+  if (furnReady) return go();
+  toast('📦 Die Möbel werden noch ausgepackt – einen Moment …');
+  const g = G; furnLater.then(() => { if (G === g && G?.ready) go(); });
+}
 function fade() {
   $('fade').classList.add('on');
   setTimeout(() => $('fade').classList.remove('on'), 350);
@@ -2237,6 +2249,7 @@ function execute(r, fresh) {
     play('click');
   } else if (r.enter || r.exit) {
     if (!fresh) return;
+    if (r.enter && !furnReady) return furnWait(() => execute(r, true));
     interrupt();
     fade();
     play('door');
@@ -2375,6 +2388,7 @@ function areaTravel(where, me) {
   return null;
 }
 function travel(where) {
+  if (!furnReady && /^(xroom|nroom):/.test(where)) return furnWait(() => travel(where));
   const me = G.players[G.me];
   interrupt();
   panels.close();
@@ -3149,4 +3163,4 @@ function demoFarm() {
 
 showMenu(joinParam ? 'join' : 'title');
 requestAnimationFrame(frame);
-window.__game = { get G() { return G; }, world, S, profile, settings, openTalk, social, showRiddle, panels, XS, send, travel, leave, SW };  // für Tests & Fehlersuche
+window.__game = { get G() { return G; }, world, S, profile, settings, openTalk, social, showRiddle, panels, XS, send, travel, leave, SW, get furnReady() { return furnReady; }, furnLater: () => furnLater };  // für Tests & Fehlersuche

@@ -57,11 +57,11 @@ export function hidePos35(s, id) {
 
 // Ein Ding in der Welt: bauen, wenn sig sich ändert; wegräumen, wenn sig leer ist
 export function thing(w, key, sig, make) {
-  const T = w.x35 ||= {}, e = T[key];
-  if (e && e.sig === sig) return e.m;
+  const T = w.x35 ||= {}, e = T[key], ep = w.assetEpoch | 0; // assetEpoch: nachgeladene Modelle (Möbel) ➜ einmal neu bauen
+  if (e && e.sig === sig && e.ep === ep) return e.m;
   if (e) { w.scene.remove(e.m); delete T[key]; }
   if (!sig) return null;
-  const m = make(); w.scene.add(m); T[key] = { sig, m };
+  const m = make(); w.scene.add(m); T[key] = { sig, m, ep };
   return m;
 }
 export const figure = (w, key, id, on, x, z, ry, dt, lying) => {

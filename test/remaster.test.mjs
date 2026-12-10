@@ -1,7 +1,7 @@
 // Blender-Nachbau (blender/remaster.py) und Blender-Icons: Pakete vollständig, Namen passen, Icons gehören zu echten Dingen
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 
 globalThis.document ||= { createElement: () => ({ getContext: () => null }) };
 const D = await import('../src/data.js');
@@ -157,4 +157,15 @@ test('compact(): Modell-Geometrie braucht weniger Speicher und bleibt gleich', a
   assert.ok(Math.abs(g.attributes.color.getX(0) - 0.25) < 1e-4);
   compact(g); // zweimal schadet nicht (geteilte Geometrie)
   assert.ok(g.attributes.normal.array instanceof Int16Array);
+});
+
+// Inselleben 42 „Start in Sekunden“: Möbel-Pakete kommen erst nach dem Start (main.js LATER). Das geht nur gut, solange kein
+// Modell-Name sowohl in einem Möbel-Paket als auch in einem anderen Paket steckt – sonst entschiede die Ladezeit, welches gewinnt.
+test('Möbel-Pakete laden später: kein Name doppelt in Möbel- und anderen Paketen, und sie sind der größere Teil', () => {
+  const packs = JSON.parse(readFileSync(new URL('../assets/models/packs.json', import.meta.url))), later = packs.filter(p => p.startsWith('furniture')), first = packs.filter(p => !p.startsWith('furniture'));
+  assert.ok(later.length >= 10 && first.length >= 10);
+  const firstNames = new Set(first.flatMap(p => roots(glb(p))));
+  for (const p of later) for (const n of roots(glb(p))) assert.ok(!firstNames.has(n), `${n} steckt in ${p} und in einem Start-Paket`);
+  const size = l => l.reduce((n, p) => n + statSync(new URL(`../assets/models/${p}.glb`, import.meta.url)).size, 0);
+  assert.ok(size(later) > size(first), 'die Möbel sind mehr als die Hälfte der Modell-Daten');
 });
