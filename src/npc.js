@@ -1,6 +1,7 @@
 // Dorfbewohner: vier Tier-Nachbarn mit eigenem Modell, Animation, Vorlieben und Sprüchen.
 // Aufbau wie avatar.js: Gelenk-Gruppen, jedes Teil EIN Mesh mit Vertex-Farben (merge + MAT) -> höchstens 10 Draw-Calls.
 import * as THREE from '../vendor/three.module.min.js';
+import { jointed, gait42 } from './joints42.js';
 import { MAT, merge, box, cyl } from './models.js';
 import { geometryOf } from './assets.js';
 import { typeOf, hobbyOf, hobbyTime, withPhrase, HOBBIES, PERSONA } from './features/persona.js';
@@ -421,16 +422,16 @@ function grp(parent, x = 0, y = 0, z = 0) {
   return g;
 }
 const cl = x => Math.min(1, Math.max(0, x));
-const REST = { y: 0, rz: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0, lL: 0, lR: 0, aLx: 0, aLz: 0.15, aRx: 0, aRz: 0.15, ear: 0, tail: 0, tailX: 0, eye: 1 };
+const REST = { y: 0, rz: 0, tx: 0, ty: 0, hx: 0, hy: 0, hz: 0, lL: 0, lR: 0, aLx: 0, aLz: 0.15, aRx: 0, aRz: 0.15, ear: 0, tail: 0, tailX: 0, eye: 1, kL: 0, kR: 0, eL: 0.1, eR: 0.1 }; // kL/kR Knie, eL/eR Ellbogen (Inselleben 42)
 
 export function makeNpc(id) {
   const K = kit(NPCS[id] ? id : 'mira'), G = K.gait;
   const root = new THREE.Group(), rig = grp(root), torso = grp(rig, 0, K.hip);
   const body = mesh(K.body, torso);
   const legL = grp(rig, K.legX, K.hip), legR = grp(rig, -K.legX, K.hip);
-  mesh(K.leg, legL); mesh(K.leg, legR);
+  const kneeL = jointed(K.leg, legL, mesh, grp), kneeR = jointed(K.leg, legR, mesh, grp); // Inselleben 42: Knie und Ellbogen, wo Arme und Beine lang genug sind
   const armL = grp(torso, K.armAt[0], K.armAt[1]), armR = grp(torso, -K.armAt[0], K.armAt[1]);
-  mesh(K.arm, armL); mesh(K.armR || K.arm, armR);
+  const elbL = jointed(K.arm, armL, mesh, grp), elbR = elbL ? jointed(K.armR || K.arm, armR, mesh, grp) : (mesh(K.armR || K.arm, armR), null); // nur beide Arme zusammen: sonst knickt die Hand mit Tasse oder Lupe mitten durch
   const neck = grp(torso, 0, K.neck);
   mesh(K.head, neck, 0, K.headY);
   const eyeG = grp(neck, 0, K.headY + K.eyeY), eyes = mesh(K.eyes, eyeG, 0, -K.eyeY, 0, false), joyM = mesh(K.joy, eyeG, 0, -K.eyeY, 0, false);
@@ -454,6 +455,7 @@ export function makeNpc(id) {
     if (s > 0.01) ph += dt * G.f * (0.6 + 0.4 * s);
     const sw = Math.sin(ph) * s;
     t.lL = sw * G.leg; t.lR = -sw * G.leg; t.aLx = -sw * G.arm; t.aRx = sw * G.arm;
+    { const j = gait42(ph, s); t.kL = j.kL * 0.8; t.kR = j.kR * 0.8; t.eL = 0.1 + j.eL * 0.7; t.eR = 0.1 + j.eR * 0.7; }
     t.aLz += Math.abs(Math.sin(ph)) * G.flap * s; t.aRz += Math.abs(Math.sin(ph)) * G.flap * s;
     t.y = Math.abs(Math.cos(ph)) * G.bob * s; t.rz = Math.sin(ph) * G.roll * s; t.tx = G.lean * s; t.ty = Math.sin(ph) * G.twist * s;
     t.tail = Math.sin(T * 2.2) * 0.15 + Math.sin(ph) * G.tail * s;
@@ -515,6 +517,8 @@ export function makeNpc(id) {
     body.scale.y = 1 + br * 0.015;
     neck.rotation.set(c.hx, c.hy, c.hz);
     legL.rotation.x = c.lL; legR.rotation.x = c.lR;
+    if (kneeL) kneeL.rotation.x = Math.max(0, c.kL); if (kneeR) kneeR.rotation.x = Math.max(0, c.kR);
+    if (elbL) elbL.rotation.x = -Math.max(0, c.eL); if (elbR) elbR.rotation.x = -Math.max(0, c.eR);
     armL.rotation.set(c.aLx, 0, c.aLz); armR.rotation.set(c.aRx, 0, -c.aRz);
     if (ears) ears.rotation.x = c.ear;
     if (tail) tail.rotation.set(c.tailX, c.tail, 0);

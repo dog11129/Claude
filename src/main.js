@@ -1103,6 +1103,7 @@ function enterGame() {
   world.target.set(me.x, 0, me.z);
   world.yaw = world.yawT = 0;
   world.zoom = 1;
+  world.boot42 = undefined; // Inselleben 42: was jetzt schon am Boden liegt, fällt nicht noch einmal vom Baum
   G.hotSig = null;
   wakeLock();
   applyLandscape();

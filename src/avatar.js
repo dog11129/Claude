@@ -1,6 +1,7 @@
 // Spieler-Avatare: anpassbares Aussehen, Gelenke (Hüfte, Schultern, Hals) für Animationen, Werkzeug in der Hand, Haustiere.
 // Jedes Körperteil ist EIN Mesh mit Vertex-Farben (merge + MAT) -> 8 Draw-Calls pro Spieler, 5 pro Haustier.
 import * as THREE from '../vendor/three.module.min.js';
+import { jointed, gait42 } from './joints42.js';
 import { patMesh } from './patterns.js';
 import { MAT, merge, box, ball, cyl, cone } from './models.js';
 import { keyedGeometry, hasModel } from './assets.js';
@@ -528,7 +529,7 @@ const HELD = {
 };
 
 // ---------- Avatar ----------
-const REST = { y: 0, rz: 0, rx: 0, ry: 0, z: 0, tx: 0, ty: 0, tz: 0, hx: 0, hy: 0, hz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, aLx: 0, aLz: 0.2, aRx: 0, aRz: 0.2, hand: 0 };
+const REST = { y: 0, rz: 0, rx: 0, ry: 0, z: 0, tx: 0, ty: 0, tz: 0, hx: 0, hy: 0, hz: 0, lLx: 0, lLz: 0, lRx: 0, lRz: 0, aLx: 0, aLz: 0.2, aRx: 0, aRz: 0.2, hand: 0, kL: 0, kR: 0, eL: 0.12, eR: 0.12 }; // kL/kR Knie, eL/eR Ellbogen (Inselleben 42)
 const cl = x => Math.min(1, Math.max(0, x)), ease = x => x * x * (3 - 2 * x);
 
 function mesh(g, parent, x = 0, y = 0, z = 0) {
@@ -562,6 +563,7 @@ function faceMat(e) {
 }
 const BLUSH_MAT = new THREE.MeshBasicMaterial({ color: 0xff7f9a, transparent: true, opacity: 0.55, depthWrite: false });
 const EXPR = { '🤗': 'love', '💞': 'love', '💫': 'sparkle', '🫂': 'shy', '❤️': 'love', '❤': 'love', '🥰': 'love', '😘': 'kiss', '😊': 'shy', '🙈': 'shy', '😢': 'cry', '😂': 'laugh', '😡': 'angry', '🎉': 'sparkle', '✨': 'sparkle', '🤔': 'think' };
+const MOUTH_MAT = new THREE.MeshBasicMaterial({ color: 0x7a3340 });
 function buildFace(neck) {
   const f = new THREE.Group();
   f.position.set(0, HEAD + EY, 0);
@@ -589,15 +591,18 @@ export function makeAvatar(look) {
   const armG = bgeo([l.top === 'hoodie' || l.top === 'kuschelpulli' ? 'av_arm_hoodie' : l.top === 'vest' ? 'av_arm_vest' : 'av_arm_short'], l, 'arm' + [l.top, l.topColor, l.skin], () => armParts(l));
   // Figur schaut nach +z: linke Seite = +x, rechte Seite = -x
   const legL = grp(hips, 0.095), legR = grp(hips, -0.095), armL = grp(torso, 0.21, 0.31), armR = grp(torso, -0.21, 0.31);
-  mesh(legG, legL); mesh(legG, legR); mesh(armG, armL); mesh(armG, armR);
-  if (l.nails && l.nails !== 'none') { const ng = bgeo(['av_nail_' + l.nails], l, 'nail' + l.nails, () => nailParts(l.nails)); mesh(ng, armL).castShadow = false; mesh(ng, armR).castShadow = false; }
-  if (l.wrist && l.wrist !== 'none') mesh(bgeo(['av_wrist_' + l.wrist], l, 'wrist' + l.wrist, () => wristParts(l.wrist)), armL).castShadow = false;
+  // Inselleben 42: Knie und Ellbogen (joints42.js) – der untere Teil hängt am Gelenk; was an Hand und Unterarm sitzt, auch
+  const kneeL = jointed(legG, legL, mesh, grp), kneeR = jointed(legG, legR, mesh, grp), elbL = jointed(armG, armL, mesh, grp), elbR = jointed(armG, armR, mesh, grp);
+  const foreL = elbL || armL, foreR = elbR || armR, offL = elbL ? -elbL.userData.y : 0, offR = elbR ? -elbR.userData.y : 0;
+  if (l.nails && l.nails !== 'none') { const ng = bgeo(['av_nail_' + l.nails], l, 'nail' + l.nails, () => nailParts(l.nails)); mesh(ng, foreL, 0, offL).castShadow = false; mesh(ng, foreR, 0, offR).castShadow = false; }
+  if (l.wrist && l.wrist !== 'none') mesh(bgeo(['av_wrist_' + l.wrist], l, 'wrist' + l.wrist, () => wristParts(l.wrist)), foreL, 0, offL).castShadow = false;
   if (l.neck && l.neck !== 'none') mesh(bgeo(['av_neck_' + l.neck], l, 'neck' + l.neck, () => neckParts(l.neck)), torso).castShadow = false;
-  const hand = grp(armR, 0, -0.25), neck = grp(torso, 0, 0.38);
+  const hand = grp(foreR, 0, -0.25 + offR), neck = grp(torso, 0, 0.38);
   mesh(bgeo(headNames(l), l, 'head' + [l.skin, l.hairStyle, l.hairColor, l.hat, l.glasses, l.topColor, l.bottomColor], () => headParts(l)), neck, 0, HEAD);
   const eyes = mesh(bgeo(['av_eyes_' + l.eyes], l, 'eyes' + l.eyes, () => eyeParts(l.eyes)), neck, 0, HEAD + EY);
   eyes.castShadow = false;
   const face = buildFace(neck);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(0.028, 12), MOUTH_MAT); mouth.position.set(0, HEAD + EY - 0.105, 0.268); mouth.rotation.x = 0.12; mouth.visible = false; mouth.castShadow = false; neck.add(mouth); // Inselleben 42: der Mund geht beim Reden auf und zu
   if (MAKEUP.some(k => l[k] !== 'none')) { const mk = mesh(geo('mk' + MAKEUP.map(k => l[k]).join(), () => makeupParts(l)), neck, 0, HEAD); mk.castShadow = false; }
   const hairN = `av_${HAT_HIDES.includes(l.hat) ? 'hairlow' : 'hair'}_${l.hairStyle}`;
   if (BL() && l.hairStyle !== 'bald' && !hasModel(hairN)) { // Frisur ohne Blender-Modell: aus Code (unter Hüten nur, was unten herausschaut)
@@ -634,13 +639,16 @@ export function makeAvatar(look) {
     // Inselleben 38: die Schultern drehen mit, der Kopf bleibt ruhig und nickt im Schritt; in Kurven legt sich die Figur hinein
     t.ty = sw * 0.14; t.hy = -sw * 0.1; t.hx = Math.cos(ph * 2) * 0.03 * s; t.rz -= Math.max(-0.16, Math.min(0.16, (st.turn || 0) * 0.035)) * s;
     if (st.run) { t.tx = 0.22 * s; t.aLz += 0.25; t.aRz += 0.25; t.y *= 1.6; }
+    Object.assign(t, gait42(ph, s, !!st.run)); t.eL += 0.12; t.eR += 0.12; // Knie beugen im Schwung, Ellbogen pendeln mit
+    t.eR += 0.45 * e; t.eL += 0.2 * e; // wer etwas tut, winkelt den Arm an
     if (st.swim) { // Kraulen: Arme drehen, Kopf über Wasser
       const w = T * (3 + 4 * s);
       t.aLx = Math.sin(w) * 1.5 - 1.0; t.aRx = Math.sin(w + Math.PI) * 1.5 - 1.0; t.aLz = t.aRz = 0.35; t.tx = 0.15 + 0.2 * s; t.lLx = t.lRx = 0; t.y = 0;
+      t.kL = 0.25 + Math.sin(w * 2) * 0.25; t.kR = 0.25 - Math.sin(w * 2) * 0.25; t.eL = 0.5 + Math.cos(w) * 0.4; t.eR = 0.5 - Math.cos(w) * 0.4; // Beinschlag, Arme ziehen durch
     }
     t.aLz += br * 0.03; t.aRz += br * 0.03; t.hx += br * 0.02;
     if (held === 'box') { t.aLx = t.aRx = -0.85; t.aLz = t.aRz = -0.25; }
-    if (st.pose === 'sit') { t.y = 0.13; t.rz = 0; t.tx = 0; t.lLx = t.lRx = -1.45; t.lLz = t.lRz = 0.08; t.aLx = t.aRx = -0.35; }
+    if (st.pose === 'sit') { t.y = 0.13; t.rz = 0; t.tx = 0; t.lLx = t.lRx = -1.45; t.lLz = t.lRz = 0.08; t.aLx = t.aRx = -0.35; t.kL = t.kR = 1.3; t.eL = t.eR = 0.55; } // Unterschenkel hängen, Hände im Schoß
     if (st.pose === 'wash') { t.aLx = t.aRx = -2.6 + Math.sin(T * 7) * 0.22; t.aLz = t.aRz = -0.2; } // unter der Dusche: Haare einschäumen
     if (st.pose === 'sleep') { t.rx = -1.5; t.y = 0.55; t.rz = 0; t.tx = 0; t.lLx = t.lRx = 0; t.aLx = t.aRx = 0; t.aLz = t.aRz = 0.15; t.hz = 0.25 + br * 0.03; eye = 0.08; }
 
@@ -731,7 +739,10 @@ export function makeAvatar(look) {
     if (root.userData.bump) root.userData.bump.visible = !!st.sting;
     legL.rotation.set(c.lLx, 0, c.lLz); legR.rotation.set(c.lRx, 0, -c.lRz);
     armL.rotation.set(c.aLx, 0, c.aLz); armR.rotation.set(c.aRx, 0, -c.aRz);
-    hand.rotation.x = (level ? -(c.aRx + c.tx) : 0) + c.hand;
+    if (kneeL) kneeL.rotation.x = Math.max(0, c.kL); if (kneeR) kneeR.rotation.x = Math.max(0, c.kR); // Knie beugen nur nach hinten,
+    if (elbL) elbL.rotation.x = -Math.max(0, c.eL); if (elbR) elbR.rotation.x = -Math.max(0, c.eR);     // Ellbogen nur nach vorn
+    hand.rotation.x = (level ? -(c.aRx + c.tx) + (elbR ? Math.max(0, c.eR) : 0) : 0) + c.hand;
+    mouth.visible = !!st.talk; if (st.talk) mouth.scale.set(0.8 + Math.abs(Math.sin(T * 11)) * 0.5, 0.35 + Math.abs(Math.sin(T * 13 + 1)) * 0.9, 1); // Mimik beim Reden
     eyes.scale.y = eye;
     // Gesichtsausdruck
     const ex = EXPR[st.emote] || null;
