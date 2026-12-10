@@ -132,7 +132,7 @@ initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n 
 initFun5({ get G() { return G; }, world, touch, get panels() { return panels; }, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), travel: w => travel(w), interrupt: () => interrupt(), listPhotos: async () => [...await photos.list(isleKey(), 'photo'), ...await photos.list(isleKey(), 'moment')] });
 // Alle Grafik-, Kamera- und Anzeige-Einstellungen anwenden
 function applyView() {
-  world.setQuality({ scale: settings.scale, shadows: settings.shadows, bloom: settings.bloom, grass: settings.grass, lights: settings.lights, view: settings.view, style: settings.style });
+  world.setQuality({ scale: settings.scale, shadows: settings.shadows, bloom: settings.bloom, grass: settings.grass, lights: settings.lights, view: settings.view, style: settings.style, water: settings.water, traces: settings.traces });
   world.camSmooth = settings.camSmooth;
   world.baseEl = settings.camAngle;
   world.animations = settings.anim;

@@ -114,10 +114,10 @@ export class Editor {
 
 // Einstellungen: dieselben Regler im Hauptmenü und im Spiel-Menü
 export const PRESETS = {
-  low:   { scale: 0.75, shadows: 0, bloom: false, grass: 0, lights: false, view: 0.8, fps: 30 },
-  mid:   { scale: 1.0, shadows: 1024, bloom: false, grass: 4, lights: false, view: 1, fps: 60 },
-  high:  { scale: 1.0, shadows: 2048, bloom: true, grass: 9, lights: true, view: 1.2, fps: 0 },
-  ultra: { scale: 1.25, shadows: 4096, bloom: true, grass: 12, lights: true, view: 1.5, fps: 0 },
+  low:   { scale: 0.75, shadows: 0, bloom: false, grass: 0, lights: false, view: 0.8, fps: 30, water: false, traces: false },
+  mid:   { scale: 1.0, shadows: 1024, bloom: false, grass: 4, lights: false, view: 1, fps: 60, water: false, traces: true },
+  high:  { scale: 1.0, shadows: 2048, bloom: true, grass: 9, lights: true, view: 1.2, fps: 0, water: true, traces: true },
+  ultra: { scale: 1.25, shadows: 4096, bloom: true, grass: 12, lights: true, view: 1.5, fps: 0, water: true, traces: true },
 };
 export const SETTING_DEFAULTS = { camSpeed: 1, mouseSens: 1, zoomSpeed: 1, invert: false, camAngle: 0.74, camSmooth: 1, uiScale: 1, anim: true, textScale: 1, cbMode: false, lefty: false, contrast: false, panelBg: 'klar', panelDim: 0.45, panelBlur: true, confirmSell: true, weather: 1, style: 'kuschel' };
 // tab: 'look' (Anzeige & Lesbarkeit), 'gfx' (Grafik), 'ctrl' (Steuerung), 'sound' (Klang) oder 'all' (Hauptmenü: alles)
@@ -151,6 +151,8 @@ export function settingsHtml(st, touch, tab = 'all') {
     ${row('Schatten', seg('shadows', [[0, 'Aus'], [1024, 'Weich'], [2048, 'Schön'], [4096, 'Scharf']]))}
     ${row('Leuchten (Bloom)', tog('bloom'), 'Lampen und Fenster strahlen nachts')}
     ${row('Laternenlicht', tog('lights'), 'Laternen beleuchten nachts ihre Umgebung')}
+    ${row('🌊 Echtes Wasser', tog('water'), 'Das Meer spiegelt Himmel und Insel, am Ufer sieht man den Grund, Wellen laufen aus – kostet Leistung')}
+    ${row('🌧️ Wetterspuren', tog('traces'), 'Regen macht alles nass und lässt Pfützen wachsen, Schnee bleibt nach und nach liegen und taut wieder')}
     ${row('Grashalme', rng('grass', 0, 12, 1, v => v ? v : 'Aus'), st.style === 'orig' ? 'Im Stil „Wie im Original“ ist der Rasen glatt' : '')}
     ${row('Sichtweite', rng('view', 0.6, 1.8, 0.1, pct))}
     ${row('Bilder pro Sekunde', seg('fps', [[30, '30'], [60, '60'], [0, 'Max']]), 'Begrenzen spart Akku')}`);

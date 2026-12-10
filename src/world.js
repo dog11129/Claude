@@ -62,7 +62,8 @@ import { terraY, HILL_H, terraTop } from './extras14.js';
 import { update15, furnSig15, furnPic15 } from './world-extra12.js';
 import { building } from './buildings.js';
 import { Zones } from './zones.js';
-import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry } from './assets.js';
+import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry, groundHook } from './assets.js';
+import { reflect42, traces42, REAL_GLSL } from './world-42.js';
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
@@ -152,9 +153,9 @@ const CLOUD_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false
 CLOUD_MAT.defines = { NO_CURVE: '' };
 
 export const QUALITY = {
-  low: { ratio: 1, shadows: 0, bloom: false, grass: 0, lights: 0 },
-  mid: { ratio: 1.5, shadows: 1024, bloom: false, grass: 4, lights: 0 },
-  high: { ratio: 2, shadows: 2048, bloom: true, grass: 9, lights: 4 },
+  low: { ratio: 1, shadows: 0, bloom: false, grass: 0, lights: 0, water: false, traces: false },
+  mid: { ratio: 1.5, shadows: 1024, bloom: false, grass: 4, lights: 0, water: false, traces: true },
+  high: { ratio: 2, shadows: 2048, bloom: true, grass: 9, lights: 4, water: true, traces: true }, // water/traces: Inselleben 42 (world-42.js)
 };
 
 function fenceMask(s, k) {
@@ -274,7 +275,7 @@ export class World {
   setQuality(q) {
     // style 'orig' (kurz: look) = Bildstil „Wie im Original“ – glatter, gemusterter Rasen statt Halmen, weiches Licht, runde Schatten, mehr Tiefenunschärfe
     const look = typeof q === 'object' && q.style === 'orig';
-    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: look ? 0 : q.grass, lights: q.lights ? 4 : 0, exact: true, look } : QUALITY[q] || QUALITY.mid;
+    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: look ? 0 : q.grass, lights: q.lights ? 4 : 0, exact: true, look, water: !!q.water, traces: !!q.traces } : QUALITY[q] || QUALITY.mid;
     if (this.groundMat) { this.groundMat.map = look ? this.lawnTex : this.grassTex; this.groundMat.needsUpdate = true; }
     this.quality = q;
     const r = this.renderer;
@@ -442,7 +443,7 @@ export class World {
         g.fillStyle = '#fff'; g.beginPath(); g.arc((cx + 16) % 128, (cy + 16) % 128, 2.6, 0, 7); g.fill(); // heller Tupfer dazwischen
       }
     }, [48, 48]);
-    const ground = new THREE.Mesh(geo, this.groundMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: this.Q?.look ? this.lawnTex : grassTex }));
+    const ground = new THREE.Mesh(geo, this.groundMat = groundHook(new THREE.MeshLambertMaterial({ vertexColors: true, map: this.Q?.look ? this.lawnTex : grassTex }), true));
     ground.receiveShadow = true;
     this.scene.add(ground);
     // Sand-Erdwege und der runde Dorfplatz (Kiesel-Textur aus Blender, 2 Felder je Kachel)
@@ -458,7 +459,7 @@ export class World {
       const map = pathTex.clone();
       map.repeat.set(w / tile, d / tile);
       map.needsUpdate = true;
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w * 2), Math.ceil(d * 2)), new THREE.MeshLambertMaterial({ color: 0xe9d29e, map })); // fein unterteilt, damit die Krümmung mitgeht
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d, Math.ceil(w * 2), Math.ceil(d * 2)), groundHook(new THREE.MeshLambertMaterial({ color: 0xe9d29e, map }))); // fein unterteilt, damit die Krümmung mitgeht
       p.rotation.x = -Math.PI / 2;
       p.position.set(x, 0.012, z);
       p.receiveShadow = true;
@@ -467,7 +468,7 @@ export class World {
     const pm = pathTex.clone();
     pm.repeat.set(PLAZA.r * 2 / tile, PLAZA.r * 2 / tile);
     pm.needsUpdate = true;
-    const plaza = new THREE.Mesh(new THREE.RingGeometry(0, PLAZA.r, 40, 8), new THREE.MeshLambertMaterial({ color: 0xefdcaa, map: pm }));
+    const plaza = new THREE.Mesh(new THREE.RingGeometry(0, PLAZA.r, 40, 8), groundHook(new THREE.MeshLambertMaterial({ color: 0xefdcaa, map: pm })));
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.set(PLAZA.x, 0.014, PLAZA.z);
     plaza.receiveShadow = true;
@@ -555,7 +556,9 @@ export class World {
     // Glitzern aus Blender (weiße Funkel auf Schwarz); ohne Textur ein schwarzes Pixel = kein Glitzern
     const glintT = tex('glint') || new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     glintT.needsUpdate = true;
-    const U = this.waterU = { t: { value: 0 }, night: { value: 0 }, ice: { value: 0 }, glint: { value: glintT } };
+    const U = this.waterU = { t: { value: 0 }, night: { value: 0 }, ice: { value: 0 }, glint: { value: glintT },
+      real: { value: 0 }, rainAmt: { value: 0 }, gam: { value: 0 }, tRefl: { value: null }, reflM: { value: new THREE.Matrix4() } }; // Inselleben 42: echtes Wasser (world-42.js)
+    this.seaY = SEA_Y;
     const GLINT = `uniform sampler2D glint;
       float sparkle(vec2 p, float t){ float a = smoothstep(0.35, 0.95, texture2D(glint, p * 0.21 + vec2(t * 0.012, t * 0.007)).r);
         float b = smoothstep(0.3, 0.9, texture2D(glint, p * 0.13 + vec2(-t * 0.009, t * 0.011)).r); return a * (0.35 + b * 0.9); }`;
@@ -571,7 +574,7 @@ export class World {
     const sea = new THREE.Mesh(seaGeo, new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false,
       vertexShader: vert,
-      fragmentShader: `uniform float t, night; varying vec3 vw; ${coastGL} ${GLINT}
+      fragmentShader: `uniform float t, night; varying vec3 vw; ${coastGL} ${GLINT} ${REAL_GLSL}
         void main(){
           float c = coast(vw.xz);
           vec3 shallow = vec3(0.42, 0.88, 0.86), mid = vec3(0.18, 0.66, 0.84), deep = vec3(0.10, 0.42, 0.72);
@@ -584,12 +587,20 @@ export class World {
           col += sparkle(vw.xz, t) * 0.45 * (1.0 - night * 0.7);
           col *= mix(1.0, 0.38, night);
           float a = mix(0.7, 0.96, smoothstep(-0.5, 2.0, c));
+          if (real > 0.5) { // echtes Wasser: Spiegelbild je nach Blickwinkel, am Ufer klarer, Wellen laufen aus, Regen schlägt Ringe
+            vec3 V = normalize(cameraPosition - vw); float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.5), rr = rings42(vw.xz, t) * rainAmt;
+            col = mix(col, refl42(vw, waves42(vw.xz, t) + rr * 0.02), clamp(0.4 + fres * 0.55, 0.0, 0.92) * (1.0 - foam * 0.8));
+            float ph = fract(t * 0.11 + sin(vw.x * 0.21) * 0.3 + sin(vw.z * 0.17) * 0.3), run = smoothstep(0.22, 0.0, abs(c - mix(2.6, 0.12, ph * ph))) * (1.0 - ph) * smoothstep(0.0, 0.15, ph);
+            col = mix(col, vec3(mix(1.0, 0.45, night)), run * 0.7) + rr * 0.25;
+            a = max(mix(0.5 + fres * 0.4, 0.96, smoothstep(-0.5, 2.6, c)), max(foam, run) * 0.9);
+          }
           gl_FragColor = vec4(col, a);
         }`,
     }));
     sea.position.y = SEA_Y;
     sea.renderOrder = 1;
     this.scene.add(sea);
+    this.noRefl42 = [sea]; // spiegeln sich nicht selbst
     // Fluss als Band von der Hochebene bis ins Meer; am Klippenrand fällt es senkrecht ab = Wasserfall
     const zs = [];
     for (let z = -26; z <= 24; z += 0.5) {
@@ -612,7 +623,7 @@ export class World {
     const river = new THREE.Mesh(rg, new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
       vertexShader: vert,
-      fragmentShader: `uniform float t, night, ice; varying vec3 vw; varying float vfall; ${GLINT}
+      fragmentShader: `uniform float t, night, ice; varying vec3 vw; varying float vfall; ${GLINT} ${REAL_GLSL}
         void main(){
           float flow = sin(vw.z * 3.0 - t * 4.0 + sin(vw.x * 2.0) * 1.5) * 0.5 + 0.5;
           vec3 col = mix(vec3(0.30, 0.74, 0.86), vec3(0.48, 0.86, 0.92), flow * 0.5);
@@ -621,11 +632,13 @@ export class World {
           col = mix(col, vec3(0.86, 0.94, 0.99), ice * 0.7 * (1.0 - vfall));
           col += sparkle(vw.xz * 1.6 + vec2(0.0, t * 0.5), t) * 0.35 * (1.0 - vfall) * (1.0 - ice);
           col *= mix(1.0, 0.38, night);
+          if (real > 0.5) col += rings42(vw.xz, t) * rainAmt * 0.25 * (1.0 - vfall) * (1.0 - ice);
           gl_FragColor = vec4(col, 0.9);
         }`,
     }));
     river.renderOrder = 1;
     this.scene.add(river);
+    this.noRefl42.push(river);
     this.fallAt = { x: riverX(cliffZ(riverX(-16))), z: cliffZ(riverX(-16)) + 0.3 };
     // Teich
     const pg = new THREE.RingGeometry(0, POND.r + 0.25, 48, 6);
@@ -634,7 +647,7 @@ export class World {
     const pond = new THREE.Mesh(pg, new THREE.ShaderMaterial({
       uniforms: U, transparent: true, depthWrite: false,
       vertexShader: vert,
-      fragmentShader: `uniform float t, night, ice; varying vec3 vw; ${GLINT}
+      fragmentShader: `uniform float t, night, ice; varying vec3 vw; ${GLINT} ${REAL_GLSL}
         void main(){
           vec2 q = vw.xz - vec2(${POND.cx.toFixed(2)}, ${POND.cz.toFixed(2)});
           float r = length(q) / ${(POND.r + 0.25).toFixed(2)};
@@ -644,12 +657,15 @@ export class World {
           c = mix(c, vec3(0.86, 0.94, 0.99), ice * 0.8);
           c += sparkle(vw.xz * 1.3, t * 0.6) * 0.35 * (1.0 - ice);
           c *= mix(1.0, 0.35, night);
+          if (real > 0.5 && ice < 0.5) { vec3 V = normalize(cameraPosition - vw); float fres = pow(1.0 - clamp(V.y, 0.0, 1.0), 2.5), rr = rings42(vw.xz, t) * rainAmt;
+            c = mix(c, refl42(vw, waves42(vw.xz * 2.0, t) * 0.6 + rr * 0.02), clamp(0.25 + fres * 0.6, 0.0, 0.85)) + rr * 0.25; }
           gl_FragColor = vec4(c, 0.92);
         }`,
     }));
     pond.position.set(POND.cx, SEA_Y + 0.08, POND.cz);
     pond.renderOrder = 1;
     this.scene.add(pond);
+    this.noRefl42.push(pond);
   }
 
   // Holzbrücken über den Fluss und der Steg ins Meer (aus Blender, sonst die alten Formen)
@@ -2220,6 +2236,7 @@ export class World {
   rotate(d) { this.yawT += d; }
 
   draw() {
+    reflect42(this); // Inselleben 42: Spiegelbild fürs Meer (nur wenn „Echtes Wasser“ an ist)
     if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
   }
 
@@ -2259,9 +2276,7 @@ export class World {
     this.syncConsts(s, info.night || 0, !!opt.sky);
     this.syncSkyGifts(opt.skyGifts);
     if (this.animations !== false) tickAssets(dt);
-    const sv = this.season === 'winter' && !indoors ? 0.85 : 0; // drinnen liegt kein Schnee auf den Möbeln
-    snow.value = indoors === this.snowIn ? snow.value + (sv - snow.value) * Math.min(1, dt * 2) : sv; // an der Haustür sofort, sonst weich (Jahreszeitenwechsel)
-    this.snowIn = indoors;
+    traces42(this, s, info.hour, info.night || 0, dt, indoors, tropic); // Schneedecke (drinnen keine), Nässe, Pfützen – Inselleben 42
     { // Rathausuhr und Wanduhren zeigen die Spielzeit (bzw. die echte Uhrzeit)
       const h = s.real ? (d => d.getHours() + d.getMinutes() / 60)(new Date()) : 6 + s.dayTime * 18;
       for (const c of [this.clock, ...[...(this.furnM?.values() || [])].map(e => e.clock)]) {

@@ -11,16 +11,35 @@ const mixers = new Set();
 
 // Außen-Material: wie MAT, dazu Schnee auf allem, was nach oben zeigt (Winter)
 export const snow = { value: 0 };
+// Inselleben 42, Wetterspuren (world-42.js): wet = Nässe 0…1 (Regen macht alles dunkler, oben mehr als an den Seiten),
+// cover = wie dicht die Schneedecke am Boden liegt (1 = geschlossen, darunter schaut im Winter Gras durch)
+export const wet = { value: 0 }, cover = { value: 1 };
 export const OUTDOOR = new THREE.MeshLambertMaterial({ vertexColors: true });
 OUTDOOR.onBeforeCompile = sh => {
   cozy(sh);
-  sh.uniforms.snowAmt = snow;
-  sh.fragmentShader = 'uniform float snowAmt;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+  sh.uniforms.snowAmt = snow; sh.uniforms.wetAmt = wet;
+  sh.fragmentShader = 'uniform float snowAmt, wetAmt;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
     `#include <emissivemap_fragment>
     float snowUp = smoothstep(0.5, 0.85, inverseTransformDirection(normal, viewMatrix).y);
+    diffuseColor.rgb *= 1.0 - wetAmt * (0.08 + 0.14 * snowUp);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.98, 1.0), snowUp * snowAmt);`);
 };
-OUTDOOR.customProgramCacheKey = () => 'cozy-snow';
+OUTDOOR.customProgramCacheKey = () => 'cozy-snow-wet';
+// Boden und Wege: nass dunkler; der Inselboden (patchy) zeigt unter einer dünnen Schneedecke noch Gras
+export function groundHook(mat, patchy = false) {
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.wetAmt = wet; sh.uniforms.coverAmt = cover;
+    sh.vertexShader = 'varying vec3 vWp42;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp42 = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = 'uniform float wetAmt, coverAmt; varying vec3 vWp42;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+      `#include <color_fragment>
+      ${patchy ? `float n42 = (sin(vWp42.x * 1.7) * sin(vWp42.z * 1.3) + sin((vWp42.x + vWp42.z) * 0.6 + 1.3) * 0.6 + sin(vWp42.x * 4.1 + vWp42.z * 3.3) * 0.25) / 1.85, th42 = mix(-0.2, 1.2, coverAmt);
+      float bare42 = smoothstep(th42, th42 + 0.12, n42) * smoothstep(0.66, 0.74, vColor.r) * step(vColor.r, vColor.b + 0.01) * step(coverAmt, 0.999); // nur auf Schnee (bläulich-weiß), nicht auf Sand
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.76, 0.52), bare42);` : ''}
+      diffuseColor.rgb *= 1.0 - wetAmt * 0.2;`);
+  };
+  mat.customProgramCacheKey = () => 'ground42' + (patchy ? 'p' : '');
+  return mat;
+}
 
 // Leuchtteile behalten ihre Farbe aus Blender (Flammen orange, Lampen gelb); die Welt dreht nachts die Helligkeit hoch
 export const GLOW_VC = new THREE.MeshBasicMaterial({ vertexColors: true });
