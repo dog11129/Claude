@@ -10,7 +10,7 @@ export const VOLCANO_PRICE = 1500;
 export const VOLCANO_LVL = 4;
 export const VOLC_DOCK = [0, VOLCANO.r - 1.5];
 export const VOLC_SPRINGS = [[-6, 1.5, 1.7], [5.5, 0.5, 1.6]]; // [x, z, Radius]
-export const VOLC_ROCKS = [[-9, -4], [9, -5], [-3, -7], [3.5, 6.5]];
+export const VOLC_ROCKS = [[-9, -4], [9, -5], [-6.4, -6.2], [3.5, 6.5]]; // der dritte lag bis Inselleben 41 bei [-3, -7] – unsichtbar im Berg
 export const VOLC_BUSHES = [[-7.5, 7], [8.5, 4.5], [0, 3]];
 export const VOLC_CONE = [0, -9, 4.2]; // Krater im Norden (fest)
 // Geysire: reihum sprudelt immer einer vier Sekunden lang – wer dann draufsteht, wird hochgetragen (einmal am Tag je Geysir)

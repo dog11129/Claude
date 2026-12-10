@@ -39,7 +39,8 @@ test('Zonen: Jahrmarkt bleibt, Moor und Bambushain liegen dahinter', () => {
   assert.equal(zoneOf({ x: 0, z: -1200 }), 'bambus');
   const s = fresh();
   assert.ok(!blocked(s, 0, -600 + 6), 'Jahrmarkt-Platz frei');
-  assert.ok(!blocked(s, -10, -900 + 7), 'Moorufer frei');
+  assert.ok(!blocked(s, -10, -900 + 1), 'Moorufer frei');
+  assert.ok(blocked(s, -10, -900 + 7), 'der Busch am Ufer ist fest (Inselleben 41)');
   assert.ok(blocked(s, 3, -900 - 1), 'im Teich');
   assert.ok(!blocked(s, 0, -900 - 1), 'auf dem Steg über den Teich');
   assert.ok(blocked(s, 0, -1200 + E.TEAHOUSE.z), 'Teehaus steht fest');

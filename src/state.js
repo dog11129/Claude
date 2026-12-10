@@ -555,8 +555,11 @@ function actRoom(s, a, out) {
 export const swimmable = (x, z) => isSea(x, z) && !onPier(x, z) && coast(x, z) < 7.5 && Math.abs(x) < ISLAND + 6 && Math.abs(z) < ISLAND + 6;
 // Inselleben 41 – Hitboxen, die zum Modell passen (alles an den echten Modellen gemessen):
 // Stempelpfosten auf der Insel
-let isleStamps;
-const stampPost = (x, z) => (isleStamps ||= STAMPS.filter(p => Math.abs(p[3]) < 60 && Math.abs(p[4]) < 60)).some(p => Math.hypot(p[3] - x, p[4] - z) < 0.2);
+// Stempelpfosten: auf der Insel, in der Bummelgasse und auf der Tropeninsel (die der Gebiete: areas.js propBlock)
+const stampPost = (x, z) => STAMPS.some(p => Math.hypot(p[3] - x, p[4] - z) < 0.2);
+// feste Deko der übrigen Orte (alle bei x = 0, Mitte z): ausgemessene Felder wie in den Gebieten (areas-mask.js, tools/area-mask.py)
+const DECO_ZONES = [['hang', -1800], ['bucht', -1500], ['moor', -900], ['tropic', 300], ['reef', 1200], ['wreck', 1500], ['volcano', 3200]];
+const zoneDeco = (x, z) => { for (const [id, oz] of DECO_ZONES) if (Math.abs(z - oz) < 60) return Math.abs(x) < 60 && decoBlock(id, x, z - oz); return false; };
 // was neben oder vor einem Gebäude über dessen Felder hinausragt: Auslagen links und rechts der Ladentür, Kisten neben Brunos
 // Haus, die breiteren Wände des ausgebauten Hauses (je Ausbaustufe: West, Ost, Süd)
 const HOUSE_SIDE = [[0, 0, 0], [0, 0, 0], [0.35, 0, 0], [0.35, 0, 0], [0.55, 0, 0], [0.7, 0.45, 0.35]];
@@ -576,6 +579,7 @@ function wideAt(s, x, z, cx, cz) {
 
 export function blocked(s, x, z, swim) {
   if (x > HOME_X / 2) return homeBlocked(s, x, z);
+  if (stampPost(x, z) || (Math.abs(z) > 150 && zoneDeco(x, z))) return true; // Inselleben 41: Stempelpfosten überall, feste Deko der übrigen Orte
   if (z < -1350 && Math.abs(x) < 150) { const p = E24.placeAt(x, z); if (p && E24.blocked24(s, p.id, p.lx, p.lz)) return true; } // Andenkenstand & Werkstück (Inselleben 24)
   if (z < -1950) return E22.blocked22(s, x, z); // Blüteninsel (Inselleben 22)
   if (z < -1350) return E19.blocked19(s, x, z); // Sonnenbucht, Sonnenhang
@@ -614,7 +618,7 @@ export function blocked(s, x, z, swim) {
   }
   if (gateBlock(x, z)) return true; // Tore zu den Gebieten (Inselleben 40)
   if (E41.blocked41(s, x, z)) return true; // Verschenkkiste vor dem Rathaus (Inselleben 41)
-  if (stampPost(x, z) || buildingExtra(s, x, z)) return true; // Stempelpfosten, Auslagen vor dem Laden, breite Hauswände (Inselleben 41)
+  if (buildingExtra(s, x, z)) return true; // Auslagen vor dem Laden, breite Hauswände (Inselleben 41)
   if (bridgeRail(x, z)) return true; // Brückengeländer
   if (pondAt(x, z) && W4.isWinter(s)) return false; // im Winter ist der Teich zugefroren: Eislaufen!
   if (swim && swimmable(x, z)) return Math.abs(x - PIER.x) < PIER.w + 0.3 && z > PIER.z0 && z < PIER.z1; // unter dem Steg durch geht nicht

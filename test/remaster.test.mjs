@@ -85,8 +85,9 @@ test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbau
 
 test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => {
   const names = new Set(roots(glb('world2')));
-  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone9_deer',
+  for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone9_deer',
     'zone_depth_0', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest']) assert.ok(names.has(n), n);
+  assert.deepEqual(roots(glb('world20')), ['zone_volcano']); assert.ok(!names.has('zone_volcano')); // Inselleben 41: Vulkaninsel neu – der dritte Obsidianfels steht jetzt sichtbar vor dem Berg
   const b18 = new Set(roots(glb('world18'))); // Inselleben 39: der neu gestaltete Bambushain
   for (const n of ['zone_bambus', 'bambus_clump_0', 'bambus_clump_0_cut', 'bambus_clump_10_cut']) assert.ok(b18.has(n) && !names.has(n), n);
   const pre = ['zone_', 'zone13_', 'zone9_', 'fair_', 'gate_', 'ride_', 'wild_', 'moor_', 'bambus_', 'graft_', 'move_box', 'fish_bobber', 'eiernest_nest'];

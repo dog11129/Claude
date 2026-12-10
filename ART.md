@@ -205,7 +205,9 @@ mit `ONLY` jetzt alle anderen Modelle aus der Szene.
   `gate41_*`, Baumkronenpfad `a41_krone`/`a41_wipfel`, Bach `a41_bach`, Gleis und Kristalle `a41_gleis`/`a41_gem_*`, `lore41`,
   `kiste41`/`kiste41_voll`. `python3 tools/capture-world.py`, `remaster.py` mit `PACKS = ['world']`, `SUFFIX = '19'`, danach
   `python3 tools/prune-packs.py` (alte Fassungen und die alten Tore `gate_*` raus aus `world2.glb`/`world5.glb`).
-- **Hitboxen aus den Modellen:** `python3 tools/area-mask.py` misst die feste Deko der drei Gebiete im Browser aus ➜ `src/areas-mask.js`;
+- **Vulkaninsel** (`world20.glb`): nur `zone_volcano`, weil der dritte Obsidianfels aus dem Berg herausgerückt ist. Lauf wie oben mit
+  `ONLY_MODELS = ['zone_volcano']`, `SUFFIX = '20'`, danach `python3 tools/prune-packs.py`.
+- **Hitboxen aus den Modellen:** `python3 tools/area-mask.py` misst die feste Deko der drei Gebiete und der übrigen Orte (`ZONES`) im Browser aus ➜ `src/areas-mask.js`;
   `node tools/place-wide.mjs` misst die Inselprojekte ➜ `src/place-wide.js`. Beide neu laufen lassen, wenn sich dort Modelle ändern.
 
 ## Inselleben 39 „Inselfieber“: 27 Stücke, drei Figuren, Bambushain (09.12.2026, Cloud)

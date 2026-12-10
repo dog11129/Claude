@@ -35,6 +35,7 @@ import * as E36 from './extras36.js';
 import * as E39 from './extras39.js';
 import * as E41 from './extras41.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
+import { tripEdge } from './decotrees.js';
 import { VIS37 } from './data37.js';
 import { migrate37 } from './extras37.js';
 
@@ -390,8 +391,13 @@ export function tripBlocked(s, x, z) {
   const lx = x - TRIP.x, lz = z - TRIP.z;
   if (!tripWalk(lx, lz)) return true;
   const n = tripNodeAt(s, Math.round(lx), Math.round(lz));
-  return !!(n && SOLID_TRIP.includes(n.kind));
+  // Inselleben 41: fest ist, was dasteht – auch der Krabbeltier-Busch; abgeernteter Obstbaum und leerer Busch sind weg, also frei
+  if (n && (SOLID_TRIP.includes(n.kind) || n.kind === 'bugs') && !((n.kind === 'fruit' || n.kind === 'bugs') && (s.trip.used?.[n.i] || 0) >= tripUses(n))) return true;
+  if (!s.trip) return false;
+  if (edgeMemo.seed !== s.trip.seed) edgeMemo = { seed: s.trip.seed, list: tripEdge(s.trip.seed, tripLayout(s.trip.seed).kind) };
+  return edgeMemo.list.some(e => Math.hypot(lx - e.x, lz - e.z) < (e.k === 'palm' ? 0.2 : 0.4)); // Palmen, Sträucher, Bambus am Rand
 }
+let edgeMemo = { seed: null, list: [] };
 export function resolveTrip(s, me, sel, at) {
   const px = at ? at.x : me.x + Math.sin(me.ry) * 0.9, pz = at ? at.z : me.z + Math.cos(me.ry) * 0.9;
   const lx = Math.round(px - TRIP.x), lz = Math.round(pz - TRIP.z), tiles = [[lx + TRIP.x, lz + TRIP.z]];

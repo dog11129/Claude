@@ -8,7 +8,12 @@ import { extra } from '../extras33.js';
 export const DEEPSEA = { x: 0, z: 3700, w: 2.2, d: 5 }; // das Boot: Deck um die Mitte
 export const DEEPSEA_PRICE = 2000;
 export const DEEPSEA_LVL = 3;
-export const deepBlocked = (s, x, z) => Math.abs(x - DEEPSEA.x) > DEEPSEA.w - 0.35 || Math.abs(z - DEEPSEA.z) > DEEPSEA.d - 0.4;
+export function deepBlocked(s, x, z) {
+  const lx = x - DEEPSEA.x, lz = z - DEEPSEA.z;
+  if (Math.abs(lx) > DEEPSEA.w - 0.35 || Math.abs(lz) > DEEPSEA.d - 0.4) return true;
+  // Inselleben 41: Kajüte am Bug, Mast und Fass sind fest (Maße wie das Modell, world-extra2.js)
+  return (Math.abs(lx) <= 0.85 && Math.abs(lz + 3.3) <= 0.65) || Math.hypot(lx, lz - 0.2) < 0.15 || Math.hypot(lx + 1.3, lz - 1.4) < 0.2;
+}
 export const BIGFISH = [['goldmakrele', 34], ['thunfisch', 28], ['mondfisch', 18], ['schwertfisch', 13], ['segelfisch', 7]];
 export function resolveDeep(s, me) {
   const lz = me.z - DEEPSEA.z;

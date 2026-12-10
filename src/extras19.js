@@ -47,6 +47,7 @@ export function blocked19(s, x, z) {
   if (id === 'bucht') {
     if (lz < -P.d + 1.6) return true; // Wasser
     if (COTS.some(c => xroomOpen(s, c.id) && (boxHit({ ...c, w: COT_W, d: COT_D }, lx, lz) || [1, 2].some(n => cotUp(s, c.id) >= n && boxHit({ x: c.x + (n === 1 ? 1 : -1) * cotSide(c.id) * COT_SIDE, z: c.z, w: 0.95, d: 0.9 }, lx, lz))))) return true;
+    if (COTS.some(c => xroomOpen(s, c.id) && cotUp(s, c.id) >= 4 && [-1, 1].some(sd => Math.hypot(lx - c.x - sd * (COT_W + 0.45), lz - c.z - COT_D - 0.75) < 0.25))) return true; // Inselleben 41: Palmen in Kübeln vor dem Luxus-Resort
     return boxHit(RECEPTION, lx, lz) || PALMS.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.45) || LOUNGERS.some(([px, pz]) => Math.hypot(lx - px, lz - pz) < 0.6);
   }
   return boxHit(SHED, lx, lz) || boxHit(CART, lx, lz) || TREES.some(t => Math.hypot(lx - t.x, lz - t.z) < 0.5);

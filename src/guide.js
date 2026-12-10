@@ -183,7 +183,7 @@ export const GUIDE = [
   ['Insel', '🌿', 'Seetang', 'Beim Tauchen hängt manchmal Seetang dran. An der Werkbank werden daraus Tangvorhang, Tanglampe und Tangkorb.', s => !!s.u41?.done?.tang],
   ['Insel', '🌺', 'Sträucher, die blühen', 'Gärtnerei: Azalee (Frühling), Hibiskus (Sommer), Duftblüte (Herbst) und Kamelie (Winter) – grün das ganze Jahr, in ihrer Jahreszeit voller Blüten.', s => Object.values(s.obj || {}).some(o => ['azalee', 'hibiskus', 'duftbluete', 'kamelie'].includes(o?.k))],
   ['Insel', '👣', 'Schritte, Spuren, Blick voraus', 'Schritte klingen nach dem Untergrund (Gras, Sand, Stein, Holz, Schnee), in Sand und Schnee bleiben Fußspuren, und die Kamera schaut beim Laufen ein Stück voraus.', () => true],
-  ['Insel', '🧱', 'Fest ist, was fest aussieht', 'Durch Beerensträucher, Tropfsteine, umgefallene Stämme, Bänke, Stempelpfosten und die Auslagen vor dem Laden läuft niemand mehr hindurch – und große Inselprojekte wie die Kapelle sind so breit, wie sie aussehen. Auf Stamm und Schaukel setzt ihr euch weiter mit E.'],
+  ['Insel', '🧱', 'Fest ist, was fest aussieht', 'Durch Beerensträucher, Tropfsteine, umgefallene Stämme, Bänke, Stempelpfosten und die Auslagen vor dem Laden läuft niemand mehr hindurch – und große Inselprojekte wie die Kapelle sind so breit, wie sie aussehen. Das gilt auch unterwegs: Büsche im Moor, Felsen im Riff, der Mast am Wrack, der Fuß des Vulkans. Auf Stamm und Schaukel setzt ihr euch weiter mit E.'],
   // Inselleben 40 „Wie von selbst“
   ['Insel', '🚶', 'Sauber laufen', 'Die Tore zu den Gebieten, Laternen und Tafeln sind so fest, wie sie aussehen – vor einem Tor stehen bleiben und mit E hinein. An Ecken gleitest du vorbei, und im Gespräch zeigt E den Satz sofort ganz.', () => true],
   // Inselleben 39 „Inselfieber“
