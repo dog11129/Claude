@@ -4,7 +4,8 @@
 import json, struct, sys, os
 
 DIR = os.path.join(os.path.dirname(__file__), '..', 'assets', 'models')
-DEAD = {'world2': {'zone13_brook', 'zone13_path_hoehle', 'zone13_path_wald', 'zone13_path_wiese'},  # seit „Bänder statt Scheiben“ nicht mehr gebaut
+DEAD = {'world2': {'zone13_brook', 'zone13_path_hoehle', 'zone13_path_wald', 'zone13_path_wiese',  # seit „Bänder statt Scheiben“ nicht mehr gebaut
+                   'gate_wald', 'gate_wald_open', 'gate_wiese', 'gate_wiese_open', 'gate_hoehle', 'gate_hoehle_open'},  # seit Inselleben 41: neue Tore (gate41_*)
         'furniture2': {'pilztisch.002'}}  # Blender-Doppel, nie abgefragt
 
 

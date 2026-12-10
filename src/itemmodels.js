@@ -10,7 +10,9 @@ import { ITEMS_22 } from './models-22.js';
 import { ITEMS_23 } from './models-23.js';
 import { ITEMS_24 } from './models-24.js';
 import { ITEMS_39 } from './models-39.js';
+import { ITEMS_41 } from './models-41.js';
 import { FISH_LOOK37 } from './data37.js';
+import { FISH_LOOK41 } from './data41.js';
 
 const PI = Math.PI;
 const EYE = 0x2b2222, WHITE = 0xffffff;
@@ -491,6 +493,7 @@ const NEW_MODELS = {
   ...ITEMS_23, // Inselleben 23: Mondperle, Phönixfeder, Sternenherz (models-23.js)
   ...ITEMS_24, // Inselleben 24: die 30 Entdeckungen (models-24.js)
   ...ITEMS_39, // Inselleben 39: Geschenkpapier, Wespe, Zierkugel, Perlmutt (models-39.js)
+  ...ITEMS_41, // Inselleben 41: Ahornblatt, Schneeflocke, Seetang (models-41.js)
   // Inselleben 9: Fundstücke aus den Gebieten
   waldmoos: () => [ell(0.24, 0x5fa84a, 0, 0.08, 0, 1.2, 0.45, 1), ell(0.16, 0x7cc85a, 0.1, 0.13, 0.05, 1, 0.5, 1), ell(0.12, 0x4f9a3c, -0.12, 0.12, -0.04, 1, 0.55, 1), ...[0, 1, 2].map(i => cyl(0.008, 0.008, 0.1, 0xc8a06a, -0.06 + i * 0.07, 0.2, 0.06 - i * 0.04, 4)), ...[0, 1, 2].map(i => ball(0.018, 0xd86a3a, -0.06 + i * 0.07, 0.25, 0.06 - i * 0.04))],
   harzperle: () => [ell(0.17, 0xffa82a, 0, 0.17, 0, 1, 1.15, 1), ell(0.07, 0xffe08a, -0.06, 0.24, 0.1, 1, 1, 0.5), ell(0.03, 0x8a5a2a, 0.03, 0.12, 0.05, 1, 0.6, 1)],
@@ -642,7 +645,7 @@ export function itemModel(id) {
   return model(parts.filter(Boolean), glow, false);
 }
 // Inselleben 37: 22 Fische (nur Farben und Form), 6 Insekten, 10 Meerestiere
-Object.assign(FISH_LOOK, FISH_LOOK37);
+Object.assign(FISH_LOOK, FISH_LOOK37, FISH_LOOK41); // Inselleben 41: drei Bachfische
 Object.assign(BUG_MODELS, {
   zipfelfalter: () => butterfly(0x6a4a2a, 0x8a6a3a, 0xf29a3a, 0.8), schillerfalter: () => butterfly(0x3a4ac8, 0x5a3a8a, 0xf4f4f0, 1.1), baerenspinner: () => schwaermer(0x4a3424, 0xe8502a, 0xf4f0e0),
   junikaefer: () => kaefer(0xb8884a, 0x8a6030), florfliege: () => dragonfly(0x8fd670, 0xe8f8e0, 0xf2c84a),

@@ -2,7 +2,7 @@
 import '../data.js';
 import * as S from '../state.js';
 import * as X from '../extras.js';
-import { AREAS, nodeAt, inArea } from '../areas.js';
+import { AREAS, nodeAt, sizeMid } from '../areas.js';
 import './util.js';
 
 // =====================================================================
@@ -12,11 +12,11 @@ export const cableBuilt = s => Object.entries(s.obj || {}).find(([, o]) => o?.k 
 const stops = {};
 export function cableStop(id) { // Haltestelle im Gebiet: freier Platz vorne links (nicht auf Bäumen oder Erz)
   if (stops[id]) return stops[id];
-  const A = AREAS[id];
-  for (let lz = A.d - 2; lz > 0; lz--) for (let lx = -A.w + 2; lx < 0; lx++) {
+  const A = AREAS[id], [w, d] = sizeMid(id); // gesucht wird im Gebiet, wie es vor Inselleben 41 war – die Haltestelle bleibt an ihrem Platz
+  for (let lz = d - 2; lz > 0; lz--) for (let lx = -w + 2; lx < 0; lx++) {
     let free = true;
-    for (let i = -1; i <= 1 && free; i++) for (let j = -1; j <= 1; j++) if (nodeAt(id, lx + i, lz + j) || !inArea(id, lx + i, lz + j)) { free = false; break; }
+    for (let i = -1; i <= 1 && free; i++) for (let j = -1; j <= 1; j++) if (nodeAt(id, lx + i, lz + j) || Math.abs(lx + i) > w + 0.4 || Math.abs(lz + j) > d + 0.4) { free = false; break; }
     if (free) return (stops[id] = [A.x + lx, A.z + lz]);
   }
-  return (stops[id] = [A.x - A.w + 2, A.z + A.d - 2]);
+  return (stops[id] = [A.x - w + 2, A.z + d - 2]);
 }

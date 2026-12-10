@@ -8,7 +8,7 @@ import { building } from './buildings.js';
 import { placeable } from './nature.js';
 import { tex, model } from './assets.js';
 import { STREET, TROPIC, STREET_SHOPS, TROPIC_HUT, TROPIC_TREES, TOURS, TOUR_ICON, shopOpen, concertNow } from './newleaf.js';
-import { AREAS, NODES, NODE_PICK, nodeToday, nodeUses, pathX, CAVE_LAKE } from './areas.js';
+import { AREAS, NODES, NODE_PICK, nodeToday, nodeUses, pathX, CAVE_LAKE, areaReserved } from './areas.js';
 import { decorateArea13, spotModel } from './world-extra10.js';
 import { cropModel } from './nature.js';
 import { crop } from './plants.js';
@@ -210,7 +210,7 @@ function buildArea(id) {
     // Tropfsteine und Leuchtpilze auf dem Boden
     for (let i = 0; i < 70; i++) {
       const x = (rnd() * 2 - 1) * (W - 0.5), z = (rnd() * 2 - 1) * (D - 0.5);
-      if (Math.abs(x) < 1.6 || Math.hypot(x - CAVE_LAKE[0], z - CAVE_LAKE[1]) < CAVE_LAKE[2] + 0.5 || NODES[id].some(n => Math.abs(n.x - x) < 1.4 && Math.abs(n.z - z) < 1.4) || Math.hypot(X + x - DEPTH_STAIRS[0], Z + z - DEPTH_STAIRS[1]) < 2) continue;
+      if (Math.abs(x) < 1.6 || areaReserved(id, x, z, 0.3) || Math.hypot(x - CAVE_LAKE[0], z - CAVE_LAKE[1]) < CAVE_LAKE[2] + 0.5 || NODES[id].some(n => Math.abs(n.x - x) < 1.4 && Math.abs(n.z - z) < 1.4) || Math.hypot(X + x - DEPTH_STAIRS[0], Z + z - DEPTH_STAIRS[1]) < 2) continue;
       if (i % 3) parts.push(M.cone(0.18 + rnd() * 0.12, 0.5 + rnd() * 0.8, 0x8e84a0, x, 0.3, z, 6));
       else { glow.push(M.ball(0.12, 0x9ff0ff, x, 0.18, z, 1, 0.5, 1, 8)); parts.push(M.cyl(0.03, 0.04, 0.14, 0xe8e0f0, x, 0.07, z, 5)); }
     }
@@ -549,22 +549,40 @@ export class Zones {
     const g = this.gates = new THREE.Group();
     for (const [id, A] of Object.entries(AREAS)) {
       const [x, z] = A.gate, open = !!s.areas?.[id], P = [], G = [];
-      if (id === 'wald') { // Holztreppe die Klippe hinauf
-        for (let i = 0; i < 6; i++) P.push(M.box(1.3, 0.16, 0.5, 0xc99260, x, 0.1 + i * 0.42, z - 0.1 - i * 0.42));
-        for (const sx of [-0.7, 0.7]) { P.push(M.box(0.08, 0.08, 3.4, 0x8f603c, x + sx, 1.6, z - 1.15, 0, 0.78)); for (let i = 0; i < 4; i++) P.push(M.cyl(0.05, 0.05, 0.9, 0x8f603c, x + sx, 0.45 + i * 0.6, z + 0.1 - i * 0.62, 6)); }
-      } else if (id === 'hoehle') { // dunkler Bogen in der Felswand mit Laternen
-        P.push(M.ball(1.5, 0x7e748a, x, 1.0, z - 0.7, 1.4, 1.2, 0.8, 9), M.ball(0.85, 0x2a2430, x, 0.7, z - 0.35, 1, 1.1, 0.6, 10));
-        for (const sx of [-1.1, 1.1]) { P.push(M.cyl(0.05, 0.05, 1.3, 0x45332f, x + sx, 0.65, z + 0.3, 6)); G.push(M.box(0.18, 0.22, 0.18, 0, x + sx, 1.38, z + 0.3)); }
-      } else { // Blumentor
-        for (const sx of [-0.85, 0.85]) P.push(M.cyl(0.09, 0.11, 1.9, 0xfff3e4, x + sx, 0.95, z, 8));
-        P.push(M.box(2.0, 0.16, 0.3, 0xfff3e4, x, 1.95, z));
-        for (let i = 0; i < 12; i++) P.push(M.ball(0.13, [0xff9ab8, 0xffd23f, 0xc9a8ff, 0xffffff][i % 4], x - 1 + i * 0.18, 2.08 + Math.sin(i) * 0.05, z + 0.14, 1, 1, 1, 6));
+      // Inselleben 41: die drei Tore neu gestaltet (Grundriss wie die festen Flächen in areas.js GATE_SHAPE)
+      const stick = (a, b, r, c, n = 6) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d); return M.cyl(r, r, L, c, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, n, Math.asin(d[2] / L), 0, Math.atan2(-d[0], d[1])); };
+      if (id === 'wald') { // Holztreppe die Klippe hinauf: Wangen, Geländer mit Pfosten, unten ein Torbogen mit Schild und zwei Laternen
+        for (let i = 0; i < 6; i++) P.push(M.box(1.3, 0.14, 0.5, i % 2 ? 0xc99260 : 0xb8824e, x, 0.1 + i * 0.42, z - 0.1 - i * 0.42), M.box(1.3, 0.3, 0.06, 0x8f603c, x, -0.08 + i * 0.42, z + 0.12 - i * 0.42));
+        for (const sx of [-0.68, 0.68]) {
+          P.push(stick([x + sx, 0.02, z + 0.2], [x + sx, 2.2, z - 2.35], 0.07, 0x8f603c), stick([x + sx, 0.95, z + 0.2], [x + sx, 3.1, z - 2.3], 0.045, 0xb07a48));
+          for (let i = 0; i < 4; i++) P.push(M.cyl(0.045, 0.05, 0.92, 0x8f603c, x + sx, 0.5 + i * 0.7, z + 0.2 - i * 0.82, 6));
+          P.push(M.cyl(0.07, 0.085, 2.3, 0x7a4e2e, x + sx, 1.15, z + 0.26, 8), M.ball(0.09, 0x8f603c, x + sx, 2.34, z + 0.26, 1, 1, 1, 7));
+          P.push(M.cyl(0.012, 0.012, 0.3, 0x45332f, x + sx * 0.62, 1.86, z + 0.26, 4), M.box(0.14, 0.04, 0.14, 0x45332f, x + sx * 0.62, 1.7, z + 0.26)); G.push(M.box(0.11, 0.15, 0.11, 0xffd27a, x + sx * 0.62, 1.6, z + 0.26));
+        }
+        P.push(M.box(1.56, 0.12, 0.12, 0x7a4e2e, x, 2.06, z + 0.26), M.box(0.9, 0.3, 0.05, 0xe8cf9a, x, 2.32, z + 0.27), M.box(0.96, 0.05, 0.07, 0x8f603c, x, 2.49, z + 0.27),
+          M.cone(0.1, 0.2, 0x4f8f3c, x - 0.2, 2.34, z + 0.3, 5), M.cone(0.12, 0.24, 0x3f7a34, x, 2.36, z + 0.3, 5), M.cone(0.1, 0.2, 0x4f8f3c, x + 0.2, 2.34, z + 0.3, 5));
+      } else if (id === 'hoehle') { // Felsbogen aus drei Brocken, dunkler Schlund, Kristalle im Gestein, zwei Laternen
+        P.push(M.ball(0.95, 0x7e748a, x - 1.15, 0.85, z - 0.7, 1, 1.55, 0.85, 9), M.ball(0.95, 0x6e6478, x + 1.15, 0.8, z - 0.7, 1, 1.5, 0.85, 9), M.ball(1.0, 0x8a8094, x, 2.0, z - 0.75, 1.95, 0.6, 0.9, 9),
+          M.ball(0.5, 0x6e6478, x - 1.6, 0.3, z - 0.2, 1.1, 0.8, 1, 7), M.ball(0.42, 0x7e748a, x + 1.65, 0.26, z - 0.25, 1.1, 0.8, 1, 7), M.ball(0.3, 0x8a8094, x + 0.9, 2.3, z - 0.6, 1.2, 0.7, 1, 7),
+          M.ball(0.9, 0x2a2430, x, 0.75, z - 0.42, 1, 1.15, 0.6, 10), M.ball(0.6, 0x15101e, x, 0.6, z - 0.2, 1, 1.2, 0.5, 9), M.box(1.3, 0.05, 0.9, 0x5a5068, x, 0.025, z + 0.05));
+        [[-1.5, 1.5, 0xc9a8ff, 0.5], [1.45, 1.6, 0x8fd4ff, -0.5], [-0.7, 2.5, 0xff9ad8, 0.3], [0.5, 2.55, 0x9ff0ff, -0.2], [-1.85, 0.6, 0x9ff0ff, 0.9], [1.9, 0.55, 0xc9a8ff, -0.9]].forEach(([dx, y, c, tilt]) => G.push(M.cone(0.09, 0.42, c, x + dx, y, z - 0.35, 5, 0.35, 0, tilt)));
+        for (const sx of [-1.1, 1.1]) { P.push(M.cyl(0.07, 0.09, 0.08, 0x45332f, x + sx, 0.04, z + 0.3, 8), M.cyl(0.045, 0.05, 1.3, 0x45332f, x + sx, 0.69, z + 0.3, 6), M.box(0.24, 0.04, 0.24, 0x45332f, x + sx, 1.5, z + 0.3), M.cone(0.16, 0.14, 0x45332f, x + sx, 1.6, z + 0.3, 4, 0, Math.PI / 4)); G.push(M.box(0.18, 0.2, 0.18, 0xffd27a, x + sx, 1.38, z + 0.3)); }
+      } else { // Blumentor: Rankbogen auf zwei Pfostenpaaren in Pflanzkübeln, Blüten den ganzen Bogen entlang
+        const arc = k => [x + Math.cos(Math.PI * (1 - k)) * 0.85, 1.75 + Math.sin(Math.PI * k) * 0.62];
+        for (const sx of [-0.85, 0.85]) {
+          P.push(M.box(0.36, 0.3, 0.36, 0xfff3e4, x + sx, 0.15, z), M.box(0.4, 0.05, 0.4, 0xe8d8c4, x + sx, 0.31, z), M.ball(0.2, 0x5fb84a, x + sx, 0.42, z, 1, 0.6, 1, 8));
+          for (const sz of [-0.09, 0.09]) P.push(M.cyl(0.035, 0.04, 1.6, 0xfff3e4, x + sx, 0.95, z + sz, 6));
+          for (let i = 0; i < 4; i++) P.push(M.box(0.05, 0.03, 0.22, 0xfff3e4, x + sx, 0.55 + i * 0.36, z), M.ball(0.07, [0xff9ab8, 0xffd23f, 0xc9a8ff, 0xffffff][i], x + sx + (i % 2 ? 0.07 : -0.07), 0.72 + i * 0.34, z + 0.1, 1, 1, 1, 6));
+        }
+        for (const sz of [-0.09, 0.09]) for (let i = 0; i < 8; i++) { const a = arc(i / 8), b = arc((i + 1) / 8); P.push(stick([a[0], a[1], z + sz], [b[0], b[1], z + sz], 0.035, 0xfff3e4)); }
+        for (let i = 0; i <= 16; i++) { const [ax, ay] = arc(i / 16); P.push(M.ball(0.1, [0xff9ab8, 0xffd23f, 0xc9a8ff, 0xffffff, 0xff7a9a][i % 5], ax, ay + 0.05, z + (i % 2 ? 0.12 : -0.1), 1, 1, 1, 7)); if (i % 2) P.push(M.ball(0.09, 0x5fb84a, ax + 0.06, ay - 0.04, z, 1.3, 0.6, 1, 6)); }
+        P.push(M.box(0.6, 0.2, 0.04, 0xfff3e4, x, 2.62, z), M.ball(0.06, 0xff7a9a, x - 0.14, 2.62, z + 0.04, 1, 1, 0.5, 6), M.ball(0.06, 0xffd23f, x, 2.62, z + 0.04, 1, 1, 0.5, 6), M.ball(0.06, 0xc9a8ff, x + 0.14, 2.62, z + 0.04, 1, 1, 0.5, 6));
       }
       if (!open) { // Schranke
         P.push(M.box(1.6, 0.14, 0.08, 0xff8a8a, x, 0.75, z + 0.55), M.box(1.6, 0.14, 0.08, 0xffffff, x, 0.5, z + 0.55));
         for (const sx of [-0.8, 0.8]) P.push(M.cyl(0.05, 0.05, 0.9, 0x8f603c, x + sx, 0.45, z + 0.55, 6));
       }
-      g.add(bm('gate_' + id + (open ? '_open' : ''), P, G));
+      g.add(bm('gate41_' + id + (open ? '_open' : ''), P, G));
     }
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.scene.add(g);

@@ -33,6 +33,7 @@ import * as E34 from './extras34.js';
 import * as E35 from './extras35.js';
 import * as E36 from './extras36.js';
 import * as E39 from './extras39.js';
+import * as E41 from './extras41.js';
 import { TRIP, TRIP_PRICE, TRIP_KINDS, tripLayout, tripNodeAt, onTripDock, tripWalk, SOLID_TRIP, tripUses, nodeThing, TRIP_BUGS, TRIP_FISH } from './trips.js';
 import { VIS37 } from './data37.js';
 import { migrate37 } from './extras37.js';
@@ -564,6 +565,7 @@ export function migrateX(s) {
   E35.migrate35(s);
   E36.migrate36(s);
   E39.migrate39(s);
+  E41.migrate41(s);
   migrate37(s);
   s.patterns = Array.from({ length: PAT_SLOTS }, (_, i) => { const p = Array.isArray(s.patterns) ? s.patterns[i] : null; return p && validPx(p.px) ? { name: String(p.name || 'Muster').slice(0, 20), px: p.px, by: String(p.by || '').slice(0, 16) } : null; });
   if (s.melody && !(Array.isArray(s.melody.notes) && s.melody.notes.length === 16 && s.melody.notes.every(n => Number.isInteger(n) && n >= 0 && n < MEL_NOTES.length))) s.melody = null;
@@ -614,6 +616,7 @@ export function morningX(s) {
   E34.morning34(s); // Fotos bei bester Freundschaft, kranke Nachbarn
   E35.morning35(s); // Bitten, Streit, Fundsachen, Gestrandeter, glitzernde Stelle
   E39.morning39(s); // Wespenstiche heilen über Nacht, Sammlermodelle kommen per Post
+  E41.morning41(s); // Verschenkkiste, Blätter und Flocken in der Luft, Bachbecken und Nester wieder voll
   E36.morning36(s); // Briefantworten, Federn, bastelnde Nachbarn, Floh, Besuch, Einladung, wandernde Floskeln
   makePaper(s);
   E9.paper9(s);

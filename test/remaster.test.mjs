@@ -86,7 +86,7 @@ test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbau
 test('Welt-Stücke aus Blender (world2.glb) passen zu den Namen im Code', () => {
   const names = new Set(roots(glb('world2')));
   for (const n of ['zone_fair', 'fair_wheel', 'fair_carousel', 'zone_moor', 'zone_reef', 'zone_wreck', 'zone_grotto', 'zone_volcano', 'zone9_deer',
-    'zone_depth_0', 'gate_wald', 'gate_wald_open', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest']) assert.ok(names.has(n), n);
+    'zone_depth_0', 'ride_pony', 'ride_tandem', 'ride_sled', 'wild_igel', 'zone_hive', 'eiernest_nest']) assert.ok(names.has(n), n);
   const b18 = new Set(roots(glb('world18'))); // Inselleben 39: der neu gestaltete Bambushain
   for (const n of ['zone_bambus', 'bambus_clump_0', 'bambus_clump_0_cut', 'bambus_clump_10_cut']) assert.ok(b18.has(n) && !names.has(n), n);
   const pre = ['zone_', 'zone13_', 'zone9_', 'fair_', 'gate_', 'ride_', 'wild_', 'moor_', 'bambus_', 'graft_', 'move_box', 'fish_bobber', 'eiernest_nest'];
@@ -105,8 +105,19 @@ test('Welt-Stücke aus Inselleben 19–23 (world3.glb): Bucht, Hang, Häuschen, 
 test('Grenzen und gewachsene Gebiete aus Inselleben 31 (world5.glb) ersetzen die alten Fassungen', () => {
   const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')), names = new Set(roots(glb('world5')));
   assert.ok(packs.indexOf('world5') > packs.indexOf('world3'), 'hinter world2/world3, damit es die alten Fassungen ersetzt');
-  for (const id of ['wald', 'wiese', 'hoehle', 'hang', 'bucht', 'moor', 'bambus']) assert.ok(names.has('zone31_border_' + id), id);
-  for (const n of ['zone31_far_wald', 'zone31_far_wiese', 'zone13_cave_hoehle', 'zone13_extra_hoehle', 'zone13_decor_hoehle', 'areadeko19_hoehle', 'zone13_extra_wald', 'zone13_decor_wiese', 'areadeko19_wald', 'areadeko19_wiese']) assert.ok(names.has(n), n);
+  for (const id of ['hang', 'bucht', 'moor', 'bambus']) assert.ok(names.has('zone31_border_' + id), id);
+});
+
+test('Inselleben 41 (world19, place19, furniture19, items19): größere Gebiete, neue Tore, Baumkronenpfad, Bach, Gleis – die alten Fassungen sind aus den älteren Paketen entfernt', () => {
+  const packs = JSON.parse(readFileSync(new URL('assets/models/packs.json', R), 'utf8')), w = new Set(roots(glb('world19')));
+  for (const p of ['place19', 'furniture19', 'items19', 'world19']) assert.ok(packs.indexOf(p) > packs.indexOf('world18'), p);
+  const area = ['zone31_border_wald', 'zone31_border_wiese', 'zone31_border_hoehle', 'zone31_far_wald', 'zone31_far_wiese', 'zone13_cave_hoehle', 'zone13_extra_hoehle', 'zone13_decor_hoehle', 'zone13_extra_wald', 'zone13_decor_wald', 'zone13_decor_wiese', 'areadeko19_hoehle', 'areadeko19_wald', 'areadeko19_wiese'];
+  for (const n of [...area, 'gate41_wald', 'gate41_wald_open', 'gate41_wiese', 'gate41_wiese_open', 'gate41_hoehle', 'gate41_hoehle_open', 'a41_krone', 'a41_wipfel', 'a41_bach', 'a41_gleis', 'lore41', 'a41_gem_0', 'a41_gem_2', 'kiste41', 'kiste41_voll', 'zone_ore_48', 'zone_ore_65']) assert.ok(w.has(n), n);
+  for (const p of packs.filter(q => q.startsWith('world') && q !== 'world19')) for (const n of roots(glb(p))) assert.ok(!area.includes(n) && !/^gate_(wald|wiese|hoehle)/.test(n), `${p}: ${n} ist ersetzt`);
+  const pl = new Set(roots(glb('place19'))), fu = new Set(roots(glb('furniture19'))), it = new Set(roots(glb('items19')));
+  for (const id of ['azalee', 'hibiskus', 'duftbluete', 'kamelie']) assert.ok(pl.has(id) && pl.has(id + '_ready'), id);
+  for (const id of ['ahornkranz', 'frostlampe', 'tangkorb']) assert.ok(fu.has(id), id);
+  for (const id of ['bachschmerle', 'bachforelle', 'muehlkoppe', 'ahornblatt', 'schneeflocke', 'seetang']) assert.ok(it.has('item_' + id), id);
 });
 
 test('Nachbau vom 04.12.2026: Gemüse, Pokale und Welt-Stücke kommen aus place7/items7/world6', () => {

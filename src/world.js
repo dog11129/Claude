@@ -39,6 +39,7 @@ import { sync36, mark36 } from './world-36.js';
 import { life37, cheer37 } from './world-37.js';
 import { heads38, look38, turn38 } from './world-38.js';
 import { sync39 } from './world-39.js';
+import { sync41, step41 } from './world-41.js';
 import { stung } from './extras39.js';
 import { hobbyOf, hobbyTime, HOBBIES, PERSONA } from './features/persona.js';
 const HOB_NEAR = []; for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) HOB_NEAR.push([a, b]); HOB_NEAR.sort((p, q) => p[0] * p[0] + p[1] * p[1] - q[0] * q[0] - q[1] * q[1]); // Ausweichplätze fürs Hobby, die nächsten zuerst
@@ -1117,7 +1118,7 @@ export class World {
     this.lanterns = [];
     this.sprinklers = [];
     for (const [k, o] of Object.entries(s.obj)) {
-      const p = PLACE[o.k], ready = p.kind === 'producer' && o.t >= p.every, flag = o.k === 'fahne' ? s.patterns?.[s.flagPat]?.px || '' : '';
+      const p = PLACE[o.k], ready = (p.kind === 'producer' && o.t >= p.every) || (!!p.bloom && p.bloom === this.season), flag = o.k === 'fahne' ? s.patterns?.[s.flagPat]?.px || '' : '';
       // Zäune verbinden sich mit Zaun-Nachbarn (Bit 1 = Norden, 2 = Osten, 4 = Süden, 8 = Westen); Tore stellen sich quer zur Zaunreihe
       const fm = p.fence || p.gate ? fenceMask(s, k) : 0, sig = `${o.k}|${o.r}|${ready}|${flag}|${fm}|${o.ox || 0}|${o.oz || 0}`;
       seen.add(k);
@@ -1859,6 +1860,7 @@ export class World {
       e.m.userData.update(dt, { speed: p.pose || bk || po || td || tp ? 0 : e.speed, run: p.run && !p.sw, swim: !!p.sw, act: e.actT < 1 || fishing ? e.ak : null, actT: e.actT, pose: bk || po || td || tp || (p.sl && !p.sw) ? 'sit' : p.pose === 'dive' ? null : p.pose || null, emote, sync: disco, time: this.time, look: look38(this.heads38, e), turn: turn38(e, dt), calm: this.animations === false, sting: this.lastS ? stung(this.lastS, p.key || 'host') : false });
       // Inselleben 38: Staubwölkchen beim Rennen (draußen, zu Fuß)
       if (p.run && e.speed > 0.7 && !p.sw && !p.pose && !bk && !po && !td && !tp && !tn && e.x < HOME_X / 2 && this.animations !== false && this.time > (e.dust38 || 0)) { e.dust38 = this.time + 0.22; this.burst(e.x - Math.sin(e.ry) * 0.25, e.z - Math.cos(e.ry) * 0.25, 'step'); }
+      step41(this, e, p, this.lastS, heightAt); // Inselleben 41: Fußspuren in Sand und Schnee
       this.syncBike(e, bk, dt);
       syncSled(this, e, !!p.sl && !p.sw);
       syncPony(this, e, po);
@@ -2249,6 +2251,7 @@ export class World {
     this.syncPuddles(s, info.hour);
     this.syncAurora(s, info.night || 0);
     this.zones.update(this, s, this.time, info.night || 0, this.target);
+    sync41(this, s, dt, players); // Inselleben 41: Fußspuren, Verschenkkiste, Blätter und Flocken, Baumkronenpfad, Bach, Lore
     updateIslandW(this, s, this.time); // Gezeiten-Tümpel, Stempelpfosten, Zeitkapseln
     updateIslandV(this, s, [...this.players.values()].some(e => e.ponyM?.visible)); // Pony am Stall
     updateIsland6(this, s, this.time, this.dt || 0.016); // Wildtiere, Bienen, veredelte Bäume, Schatz-Zeichen
@@ -2302,8 +2305,11 @@ export class World {
       const tk = this.talkK = (this.talkK || 0) + ((tkE || (this.catch39 > this.time && this.animations !== false && !opt.photo) ? 1 : 0) - (this.talkK || 0)) * Math.min(1, dt * 3); // catch39: beim Fang kurz heran (main.js)
       if (pl) {
         if (Math.abs(pl.x - this.target.x) > 40 || Math.abs(pl.z - this.target.z) > 40) this.target.set(pl.x, 0, pl.z); // Tür, Tor, Boot: Kamera springt mit
-        this.target.x += ((tkE ? (pl.x + tkE.x) / 2 : pl.x) - this.target.x) * Math.min(1, dt * 6 * cs);
-        this.target.z += ((tkE ? (pl.z + tkE.z) / 2 : pl.z) - this.target.z) * Math.min(1, dt * 6 * cs);
+        // Inselleben 41: die Kamera schaut ein Stück voraus – draußen, wenn man läuft (weich nachgezogen; beim Reden, im Haus und im Fotomodus nicht)
+        const ahead = pl.m && !tkE && !opt.photo && !opt.sky && this.animations !== false && pl.x < HOME_X / 2 ? (pl.run ? 1.7 : 1.2) : 0, lk = Math.min(1, dt * 1.8);
+        this.lead41x = (this.lead41x || 0) + (Math.sin(pl.ry) * ahead - (this.lead41x || 0)) * lk; this.lead41z = (this.lead41z || 0) + (Math.cos(pl.ry) * ahead - (this.lead41z || 0)) * lk;
+        this.target.x += ((tkE ? (pl.x + tkE.x) / 2 : pl.x + this.lead41x) - this.target.x) * Math.min(1, dt * 6 * cs);
+        this.target.z += ((tkE ? (pl.z + tkE.z) / 2 : pl.z + this.lead41z) - this.target.z) * Math.min(1, dt * 6 * cs);
       }
       const portrait = Math.min(1.7, Math.max(1, 1.25 / this.camera.aspect)), home = this.target.x > HOME_X / 2;
       // Himmelsblick (Sternschnuppen, Regenbogen): Kamera geht tief und schaut nach oben

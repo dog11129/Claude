@@ -6,7 +6,7 @@ import * as M from './models.js';
 import { bm, bmv } from './blend.js';
 import { placeable } from './nature.js';
 import { fencePiece } from './plants.js';
-import { AREAS, NODES, pathX, BROOK_Z, POND, MILL, CAVE_LAKE, CAMPFIRE, CART, MEADOW_FENCE, areaBlock } from './areas.js';
+import { AREAS, NODES, pathX, BROOK_Z, POND, MILL, CAVE_LAKE, CAMPFIRE, CART, MEADOW_FENCE, areaBlock, areaReserved, sizeMid } from './areas.js';
 
 const lcg = i => () => ((i = Math.imul(i, 48271) % 2147483647) / 2147483647);
 const at = (parts, X, Z) => parts.map(q => (q.g.translate(X, 0, Z), q));
@@ -29,7 +29,7 @@ export function spotModel(id) {
 
 export function decorateArea13(g, id, put) {
   const A = AREAS[id], X = A.x, Z = A.z, W = A.w, D = A.d, rnd = lcg(id.length * 4242 + 13), parts = [], glow = [];
-  const far = (x, z, r) => Math.abs(x - pathX(id, z)) > r && !areaBlock(id, x, z, 0.8) && !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) && !(Math.abs(x) < 2.5 && z > D - 3);
+  const far = (x, z, r) => Math.abs(x - pathX(id, z)) > r && !areaBlock(id, x, z, 0.8) && !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) && !(Math.abs(x) < 2.5 && z > D - 3) && !areaReserved(id, x, z, 0.5); // (Inselleben 41: Baumkronenpfad, Bach und Gleis bleiben frei)
   const spot = (r = 1.6) => { for (let t = 0; t < 40; t++) { const x = (rnd() * 2 - 1) * (W - 0.6), z = (rnd() * 2 - 1) * (D - 0.6); if (far(x, z, r)) return [x, z]; } return null; };
   if (id === 'wald') {
     // Waldboden: dunklere Nadel-Flecken, helle Lichtung in der Mitte
@@ -52,7 +52,8 @@ export function decorateArea13(g, id, put) {
     // Farne, bemooste Felsen, ein umgestürzter Stamm
     for (let i = 0; i < 18; i++) { const p = spot(1.5); if (!p) continue; const f = placeable('farnbusch'); f.scale.setScalar(0.75 + rnd() * 0.4); put(g, f, X + p[0], Z + p[1], rnd() * 6); }
     for (let i = 0; i < 9; i++) { const p = spot(1.9); if (!p) continue; const r = 0.3 + rnd() * 0.3; parts.push(M.ball(r, 0x9a938c, p[0], r * 0.45, p[1], 1.2, 0.75, 1, 8), M.ball(r * 0.6, 0x6fae52, p[0] - r * 0.2, r * 0.8, p[1] + r * 0.1, 1.2, 0.4, 1, 7)); }
-    parts.push(M.cyl(0.3, 0.34, 2.8, 0x8a5a36, W - 4.5, 0.3, D - 3.2, 9, 0, 0.5, Math.PI / 2), M.ball(0.3, 0x6fae52, W - 4.9, 0.58, D - 3.4, 1.6, 0.4, 1, 7), M.ball(0.2, 0x7fbf5c, W - 3.8, 0.58, D - 2.9, 1.4, 0.4, 1, 7));
+    const [w0, d0] = sizeMid(id); // der umgestürzte Stamm bleibt liegen, wo er vor Inselleben 41 lag
+    parts.push(M.cyl(0.3, 0.34, 2.8, 0x8a5a36, w0 - 4.5, 0.3, d0 - 3.2, 9, 0, 0.5, Math.PI / 2), M.ball(0.3, 0x6fae52, w0 - 4.9, 0.58, d0 - 3.4, 1.6, 0.4, 1, 7), M.ball(0.2, 0x7fbf5c, w0 - 3.8, 0.58, d0 - 2.9, 1.4, 0.4, 1, 7));
   } else if (id === 'wiese') {
     // Blumenfelder in Farbbändern (je ein Netz), dazwischen helles Gras
     const FIELDS = [[-10, 4.5, 0xff8fab, 0xffc4d2], [9, 2.5, 0xffd95c, 0xfff0a8], [-4.5, -8, 0xb39cff, 0xd9c8ff], [5.5, -2.2, 0xffffff, 0xffe9f0], [11, 7.5, 0xff9a5c, 0xffc89a], [-11.5, -0.5, 0x8fd4ff, 0xc8ecff]];
@@ -79,7 +80,7 @@ export function decorateArea13(g, id, put) {
       parts.push(M.ball(r, i % 2 ? 0x6e6478 : 0x7e748a, x, r * 0.35, z, 1.2, 0.7, 1, 7)); if (i % 3 === 0) glow.push(M.cone(0.08, 0.5, [0x9ff0ff, 0xc9a8ff, 0x8fd4ff][i % 3], x, 0.35, z, 5, 0, 0, (i % 2 ? 1 : -1) * 0.3)); }
     for (let i = 0; i < 5; i++) glow.push(M.ball(0.05, 0x9ff0ff, CAVE_LAKE[0] + Math.cos(i * 1.4) * 1.3, 0.05, CAVE_LAKE[1] + Math.sin(i * 1.4) * 1.3, 1, 0.5, 1, 6));
     // Kristallgruppen an den Wänden
-    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + 0.2, x = Math.cos(a) * (W - 0.4), z = Math.sin(a) * (D - 0.4); if ((z > D - 2 && Math.abs(x) < 3) || NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.6)) continue;
+    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU + 0.2, x = Math.cos(a) * (W - 0.4), z = Math.sin(a) * (D - 0.4); if ((z > D - 2 && Math.abs(x) < 3) || NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.6) || areaReserved(id, x, z, 0.4)) continue;
       parts.push(M.ball(0.45, 0x5a5068, x, 0.14, z, 1.2, 0.5, 1, 8));
       for (let k = 0; k < 4; k++) glow.push(M.cone(0.1 - k * 0.012, 0.9 - k * 0.16, [0xc9a8ff, 0x8fd4ff, 0xff9ad8, 0x9ff0ff][(i + k) % 4], x + (k - 1.5) * 0.17, 0.5 - k * 0.07, z + (k % 2) * 0.14, 5, (rnd() - 0.5) * 0.5, 0, (k - 1.5) * 0.22)); }
     // Lore auf einem Stück Gleis

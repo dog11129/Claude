@@ -44,10 +44,13 @@ import * as E36 from './extras36.js';
 import { VIS37 } from './data37.js';
 import { did37 } from './extras37.js';
 import * as E39 from './extras39.js';
+import * as E41 from './extras41.js';
 import { factOf } from './lore35.js';
 import { groupOf, GROUP_IDS } from './groups.js';
 import { decoTrees, DECO_LABEL, areaTreeBlock } from './decotrees.js';
-import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, gateBlock, propBlock, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
+import { PLACE_WIDE } from './place-wide.js';
+import { STAMPS } from './features/stamps.js';
+import { AREAS, AREA_IDS, NODES, nodeAt, nodeToday, nodeUses, SOLID, GEMS, inArea, areaExit, gateAt, gateBlock, propBlock, decoBlock, areaOf, areaBlock, SPOT_NAME, CAMPFIRE } from './areas.js';
 export { AREAS, NODES, areaOf };
 import { PROJECTS, STREET, TROPIC, zoneOf, STREET_SHOPS, streetWalk, streetShopAt, TROPIC_HUT, TROPIC_TREES, onDock, tropicWalk, tropicTree, ORDS, ORD_PRICE, ord, awakeHours, sellFactor, buyPrice, WARDROBE, SONGS, TOURS, tourTargets, MEDAL_SHOP, BOAT_PRICE, concertNow, homeScore, hhaRank, islandScore, fmt } from './newleaf.js';
 export { zoneOf, STREET, TROPIC };
@@ -386,7 +389,7 @@ export const boxCap = s => [s.home, ...Object.values(s.xrooms || {})].reduce((t,
 export function canPlace(s, x, z) {
   const k = key(x, z);
   return grass(x, z) && !gateAt(x, z) && !buildingAt(x, z) && !s.tiles[k] && !s.obj[k] && !resAt(s, k) && !s.digs?.includes(k) && !s.weeds?.[k] && !s.shells?.[k] && !s.ground?.[k] && !s.capsules?.some(c => c.k === k && !c.opened)
-    && !(s.terra && 'wq'.includes(s.terra[k])) && !s.snowmen?.[k] && !s.snowpiles?.includes(k) && !E35.busy35(s, k); // eigenes Wasser, Schneemänner (Inselleben 14)
+    && !(s.terra && 'wq'.includes(s.terra[k])) && !s.snowmen?.[k] && !s.snowpiles?.includes(k) && !E35.busy35(s, k) && !E41.busy41(s, k); // eigenes Wasser, Schneemänner (Inselleben 14), Verschenkkiste (41)
 }
 // Darf genau dieses Stück hierhin? (Brücken nur aufs eigene Wasser, auf Hügel nur Deko)
 export const canPlaceItem = (s, item, x, z) => (PLACE[item]?.bridge ? E14.placeOk14(s, item, x, z) : canPlace(s, x, z) && E14.placeOk14(s, item, x, z));
@@ -550,6 +553,27 @@ function actRoom(s, a, out) {
 // Kann man an dieser Weltposition stehen?
 // Mit Neoprenanzug (swim) darf man ins Meer – aber nicht zu weit hinaus, nicht in Fluss oder Teich
 export const swimmable = (x, z) => isSea(x, z) && !onPier(x, z) && coast(x, z) < 7.5 && Math.abs(x) < ISLAND + 6 && Math.abs(z) < ISLAND + 6;
+// Inselleben 41 – Hitboxen, die zum Modell passen (alles an den echten Modellen gemessen):
+// Stempelpfosten auf der Insel
+let isleStamps;
+const stampPost = (x, z) => (isleStamps ||= STAMPS.filter(p => Math.abs(p[3]) < 60 && Math.abs(p[4]) < 60)).some(p => Math.hypot(p[3] - x, p[4] - z) < 0.2);
+// was neben oder vor einem Gebäude über dessen Felder hinausragt: Auslagen links und rechts der Ladentür, Kisten neben Brunos
+// Haus, die breiteren Wände des ausgebauten Hauses (je Ausbaustufe: West, Ost, Süd)
+const HOUSE_SIDE = [[0, 0, 0], [0, 0, 0], [0.35, 0, 0], [0.35, 0, 0], [0.55, 0, 0], [0.7, 0.45, 0.35]];
+function buildingExtra(s, x, z) {
+  const SH = BUILDINGS.shop, H = BUILDINGS.house, BR = BUILDINGS.vh_bruno;
+  if (z > SH.z1 + 0.5 && z <= SH.z1 + 1.2 && ((x >= SH.cx - 2.0 && x <= SH.cx - 0.85) || (x >= SH.cx + 1.75 && x <= SH.cx + 2.4))) return true;
+  if (x > BR.x1 + 0.5 && x <= BR.x1 + 0.95 && z >= BR.z0 + 0.75 && z <= BR.z1 + 0.75) return true;
+  const [w, e, so] = HOUSE_SIDE[Math.max(0, Math.min(5, s.up?.house | 0))];
+  return z >= H.z0 - 0.5 && z <= H.z1 + 0.5 + so && x >= H.x0 - 0.5 - w && x <= H.x1 + 0.5 + e;
+}
+// Inselprojekte, die breiter sind als ihr Feld (Kapelle, Pavillon, Nachbarhaus …), sperren bis 0,2 m ins Nachbarfeld –
+// dessen Mitte bleibt begehbar (place-wide.js, tools/place-wide.mjs)
+function wideAt(s, x, z, cx, cz) {
+  const o = s.obj[key(cx, cz)], w = o && PLACE_WIDE[o.k];
+  return !!w && Math.abs(x - cx) <= w[(o.r | 0) & 1] && Math.abs(z - cz) <= w[1 - ((o.r | 0) & 1)];
+}
+
 export function blocked(s, x, z, swim) {
   if (x > HOME_X / 2) return homeBlocked(s, x, z);
   if (z < -1350 && Math.abs(x) < 150) { const p = E24.placeAt(x, z); if (p && E24.blocked24(s, p.id, p.lx, p.lz)) return true; } // Andenkenstand & Werkstück (Inselleben 24)
@@ -584,11 +608,13 @@ export function blocked(s, x, z, swim) {
     if (E9.blockedArea9(id, Math.round(lx), Math.round(lz))) return true; // Bewohner, Kristalle
     if (areaTreeBlock(id, lx, lz)) return true; // Randbäume in den Ecken
     if (areaBlock(id, lx, lz)) return true; // Teich, Mühle, See, Lagerfeuer (Inselleben 13)
-    if (propBlock(id, lx, lz)) return true; // Laternen, Bänke, Tafel, Stempelpfosten (Inselleben 40)
+    if (propBlock(id, lx, lz) || decoBlock(id, lx, lz)) return true; // Laternen, Bänke, Tafel, Stempelpfosten (Inselleben 40) · Tropfsteine, Stämme, Felsen, Büsche (Inselleben 41)
     if (E19.betriebBlocked(s, id, lx, lz)) return true; // Sägewerk, Imkerei, Schmelzhütte (Inselleben 19)
     return !!(n && SOLID.includes(n.kind));
   }
   if (gateBlock(x, z)) return true; // Tore zu den Gebieten (Inselleben 40)
+  if (E41.blocked41(s, x, z)) return true; // Verschenkkiste vor dem Rathaus (Inselleben 41)
+  if (stampPost(x, z) || buildingExtra(s, x, z)) return true; // Stempelpfosten, Auslagen vor dem Laden, breite Hauswände (Inselleben 41)
   if (bridgeRail(x, z)) return true; // Brückengeländer
   if (pondAt(x, z) && W4.isWinter(s)) return false; // im Winter ist der Teich zugefroren: Eislaufen!
   if (swim && swimmable(x, z)) return Math.abs(x - PIER.x) < PIER.w + 0.3 && z > PIER.z0 && z < PIER.z1; // unter dem Steg durch geht nicht
@@ -602,7 +628,9 @@ export function blocked(s, x, z, swim) {
   }
   if (E14.waterBlocked(s, tx, tz) || E14.snowBlocked(s, tx, tz)) return true; // selbst gegrabenes Wasser (ohne Brücke), Schneemänner
   const o = s.obj[key(tx, tz)];
-  return !!(o && PLACE[o.k].solid);
+  if (o && PLACE[o.k].solid) return true;
+  const fx = x - tx, fz = z - tz, ax = fx > 0.3 ? 1 : fx < -0.3 ? -1 : 0, az = fz > 0.3 ? 1 : fz < -0.3 ? -1 : 0; // nur am Feldrand: breites Inselprojekt nebenan?
+  return (ax !== 0 && wideAt(s, x, z, tx + ax, tz)) || (az !== 0 && wideAt(s, x, z, tx, tz + az)) || (ax !== 0 && az !== 0 && wideAt(s, x, z, tx + ax, tz + az));
 }
 
 // Welche Kacheln ein Werkzeug der Stufe l trifft (dx/dz = Blickrichtung).
@@ -1334,6 +1362,7 @@ const ACTIONS = {
     addInv(s, id, two ? 2 : 1);
     if (SEA.some(f => f[0] === id)) collect(s, id, out);
     E39.otterMaybe(s, id, out, d); // Inselleben 39: bei einer Muschel wird der Otter neugierig
+    E41.seaweed(s, out, d); // Inselleben 41: manchmal hängt Seetang dran
     if (id === 'riesenmuschel') out.msg = '🌟 Legendär! 🐚 Eine Riesenmuschel – im Schein der Taucherlampe entdeckt.';
     else if (id === 'schwarzeperle') out.msg = '⚫ Eine Schwarze Perle! So etwas zeigt nur die Taucherlampe.';
     else if (two) out.msg = `🔦 Taucherlampe: zwei ${ITEMS[id].name} auf einmal!`;
@@ -2078,7 +2107,7 @@ Object.assign(ACTIONS, {
 let xMerged = false;
 export function act(s, a, who) {
   const out = { ok: false, fx: [], snd: null, msg: null };
-  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS, E35.E35_ACTIONS, E36.E36_ACTIONS, E39.E39_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
+  if (!xMerged) { Object.assign(ACTIONS, X.X_ACTIONS, Y.Y_ACTIONS, Z.Z_ACTIONS, W4.W_ACTIONS, V.V_ACTIONS, E6.E6_ACTIONS, E7.E7_ACTIONS, E8.E8_ACTIONS, E9.E9_ACTIONS, E10.E10_ACTIONS, E11.E11_ACTIONS, E12.E12_ACTIONS, E13.E13_ACTIONS, E14.E14_ACTIONS, E15.E15_ACTIONS, E16.E16_ACTIONS, E17.E17_ACTIONS, E18.E18_ACTIONS, E19.E19_ACTIONS, E20.E20_ACTIONS, E21.E21_ACTIONS, E22.E22_ACTIONS, E24.E24_ACTIONS, E27.E27_ACTIONS, E28.E28_ACTIONS, E32.E32_ACTIONS, E34.E34_ACTIONS, E35.E35_ACTIONS, E36.E36_ACTIONS, E39.E39_ACTIONS, E41.E41_ACTIONS); xMerged = true; } // Erweiterungen (extras.js) erst hier: Modul-Kreis
   if (!a || typeof a !== 'object' || !has(ACTIONS, a.t)) return out;
   if (who !== undefined && PKEY.test(who)) { // für die Dauer der Aktion: Tasche dieses Spielers
     const before = s._who;
@@ -2277,7 +2306,7 @@ function resolveOff(s, me, sel, at) {
 function resolveBase(s, me, sel, at) {
   if (inside(me)) return resolveHome(s, me, sel, at);
   if (me.z > E8.DREAM_Z) return E8.resolveZone8(s, me, sel, at); // Traumwelt
-  const r6 = me.sw ? null : E39.resolve39(s, me, at) || E36.resolve36(s, me, sel, at) || E35.resolve35(s, me, at) || E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
+  const r6 = me.sw ? null : E41.resolve41(s, me, sel, at) || E39.resolve39(s, me, at) || E36.resolve36(s, me, sel, at) || E35.resolve35(s, me, at) || E34.resolve34(s, me, at) || E6.resolve6(s, me, sel, at) || E7.resolve7(s, me, sel, at) || E8.resolve8(s, me, sel, at); // Schatzkarte, Wildtiere, Konzert, Veredeln, Moor-/Bambusweg, Kartons, Wetter, Feste
   if (r6) return r6;
   if (me.x < -150 || Math.abs(me.z) > 150) { // abseits der Hauptinsel: erst was der Ort anbietet – ist dort nichts zu tun, die Stempelstelle (solange der Stempel fehlt)
     const r = resolveOff(s, me, sel, at), st = r?.a || r?.ui || r?.go ? null : W4.resolveStamp(s, me, at);
@@ -2413,6 +2442,8 @@ function resolveArea(s, me, sel, at) {
   if (id === 'hoehle' && Math.hypot(px - Z.DEPTH_STAIRS[0], pz - Z.DEPTH_STAIRS[1]) < 1.3) { // Treppe in die Höhlen-Tiefen
     return s.inv.grubenlaterne > 0 ? { go: 'depth:0', label: '🏮 In die Höhlen-Tiefen hinabsteigen', tiles } : { label: '🌑 Eine Treppe ins Dunkle … ohne Grubenlaterne (Werkbank) geht es nicht hinab', tiles };
   }
+  const r41 = E41.resolveArea41(s, id, px - A.x, pz - A.z, me); // Bachbecken, Baumkronenpfad, Lorenfahrt (Inselleben 41)
+  if (r41) return r41;
   const rb = E19.resolveBetrieb(s, id, px - A.x, pz - A.z); // Sägewerk, Imkerei, Schmelzhütte bzw. ihr Bauplatz
   if (rb) return rb;
   const r9 = E9.resolveArea9(s, id, sel, px, pz, me); // Bewohner, Fundstücke, Hirsch, Pilzkreis, Schmetterlinge, Kristallklang

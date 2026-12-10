@@ -28,7 +28,7 @@ const act = (s, a) => S.act(s, a, 'host');
 const rnd = Math.random, fix = v => { Math.random = () => v; }, free = () => { Math.random = rnd; };
 
 test('Tiere: 80 Fische, 80 Insekten, 40 Meerestiere – jedes neue mit Preis, Spruch, Museumswissen und Modell', () => {
-  assert.deepEqual([ALBUM.fish.length, ALBUM.bug.length, ALBUM.sea.length], [80, 80, 40]);
+  assert.deepEqual([ALBUM.fish.length, ALBUM.bug.length, ALBUM.sea.length], [83, 80, 40]); // seit Inselleben 41 drei Bachfische mehr
   assert.deepEqual([N.FISH37.length, N.BUGS37.length, N.SEA37.length], [22, 6, 10]);
   const ids = [...N.FISH37, ...N.BUGS37, ...N.SEA37].map(r => r[0]);
   assert.equal(new Set(ids).size, 38); assert.equal(new Set([...FISH, ...BUGS, ...SEA].map(r => r[0])).size, FISH.length + BUGS.length + SEA.length, 'kein Name doppelt');
@@ -38,7 +38,7 @@ test('Tiere: 80 Fische, 80 Insekten, 40 Meerestiere – jedes neue mit Preis, Sp
   // Museum: alles hat genau einen Platz, die Becken reichen
   const placed = M.SLOTS.flatMap(q => q.ids);
   assert.deepEqual([...placed].sort(), [...D.MUSEUM_ALL].sort());
-  assert.ok(M.SLOTS.filter(q => q.k === 'aquarium').every(q => q.ids.length <= 5) && M.SLOTS.filter(q => q.k === 'aquarium').length === 24);
+  assert.ok(M.SLOTS.filter(q => q.k === 'aquarium').every(q => q.ids.length <= 5) && M.SLOTS.filter(q => q.k === 'aquarium').length === 25); // 24 + das Bachbecken (Inselleben 41)
   assert.ok(MUSEUM.fish.includes('marlin') && MUSEUM.sea.includes('seelilie') && MUSEUM.bug.includes('florfliege'));
   const s = fresh(); s.inv.marlin = 1; assert.ok(act(s, { t: 'donate', id: 'marlin' }).msg.includes(L.factOf('marlin')));
 });

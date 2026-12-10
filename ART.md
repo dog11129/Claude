@@ -196,6 +196,18 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 41 „Draußen daheim“: 25 Stücke, größere Gebiete, Hitbox-Maske (10.12.2026, Cloud)
+
+- **4 Sträucher** (`place19.glb`, je mit `_ready` = in Blüte), **11 Möbel** (`furniture19.glb`), **6 Dinge** (`items19.glb`: Ahornblatt,
+  Schneeflocke, Seetang, drei Bachfische) – alles in `src/models-41.js`. Lauf wie zuvor mit `SUFFIX = '19'`; 21 Icons mit
+  `tools/icons-cloud.py`, dann `import-icons.py --rand` und `node tools/furni-tops.cjs` (zwei neue Abstellflächen, vier kleine Deko).
+- **48 Welt-Stücke** (`world19.glb`): die gewachsenen Gebiete (Grenzen, Fernes, Deko, Erzfelsen `zone_ore_48` … `_65`), die neuen Tore
+  `gate41_*`, Baumkronenpfad `a41_krone`/`a41_wipfel`, Bach `a41_bach`, Gleis und Kristalle `a41_gleis`/`a41_gem_*`, `lore41`,
+  `kiste41`/`kiste41_voll`. `python3 tools/capture-world.py`, `remaster.py` mit `PACKS = ['world']`, `SUFFIX = '19'`, danach
+  `python3 tools/prune-packs.py` (alte Fassungen und die alten Tore `gate_*` raus aus `world2.glb`/`world5.glb`).
+- **Hitboxen aus den Modellen:** `python3 tools/area-mask.py` misst die feste Deko der drei Gebiete im Browser aus ➜ `src/areas-mask.js`;
+  `node tools/place-wide.mjs` misst die Inselprojekte ➜ `src/place-wide.js`. Beide neu laufen lassen, wenn sich dort Modelle ändern.
+
 ## Inselleben 39 „Inselfieber“: 27 Stücke, drei Figuren, Bambushain (09.12.2026, Cloud)
 
 - **23 Möbel** (`furniture18.glb`, `src/models-39.js`): Meerjungfrau-Reihe (acht), Winterschmuck (vier), Geschenkeberg, zehn für den Laden.

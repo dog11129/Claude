@@ -202,8 +202,8 @@ export function roomAmb(kind) {
 }
 
 // Umgebung: Vögel am Tag, Grillen in der Nacht, Regen, Schritte
-let nextFire = 0, nextZone = 0;
-export function ambience({ day, night, rain, walking, area, storm, fog, underwater, fire }) {
+let nextFire = 0, nextZone = 0, stepFoot = false;
+export function ambience({ day, night, rain, walking, area, storm, fog, underwater, fire, ground = 'gras', run = false }) {
   if (!ctx || ctx.state !== 'running' || !audio.sound) return;
   const t = ctx.currentTime;
   // Unter Wasser: dumpfes Rauschen und ab und zu Blubbern – keine Vögel, kein Regen
@@ -246,9 +246,16 @@ export function ambience({ day, night, rain, walking, area, storm, fog, underwat
     nextCricket = t + 0.8 + Math.random() * 1.6;
     for (let i = 0; i < 3; i++) tone(4400 + Math.random() * 300, t + i * 0.06, 0.04, 'square', 0.012, ambGain);
   }
-  if (walking && t > nextStep) {
-    nextStep = t + 0.3;
-    noise(t, 0.06, 350 + Math.random() * 150, 0.12, sfxGain, 2);
+  if (walking && ground && t > nextStep) { // Inselleben 41: Schritte klingen nach dem Untergrund und im Takt der Füße (rennen = schneller)
+    nextStep = t + (run ? 0.2 : 0.3);
+    stepFoot = !stepFoot;
+    const v = (run ? 1.15 : 1) * (stepFoot ? 1 : 0.9), d = stepFoot ? 1 : 0.94; // links und rechts klingen eine Spur verschieden
+    if (ground === 'sand') noise(t, 0.1, (1000 + Math.random() * 300) * d, 0.07 * v, sfxGain, 0.7);
+    else if (ground === 'schnee') { noise(t, 0.09, (2400 + Math.random() * 500) * d, 0.06 * v, sfxGain, 1.4); noise(t + 0.03, 0.05, 700 * d, 0.05 * v, sfxGain, 1); }
+    else if (ground === 'stein') { noise(t, 0.03, (2000 + Math.random() * 400) * d, 0.1 * v, sfxGain, 3); tone(170 * d, t, 0.04, 'triangle', 0.03 * v); }
+    else if (ground === 'holz') { tone((120 + Math.random() * 16) * d, t, 0.07, 'triangle', 0.09 * v, sfxGain, 70); noise(t, 0.03, 900 * d, 0.05 * v, sfxGain, 2); }
+    else if (ground === 'boden') { tone((150 + Math.random() * 16) * d, t, 0.05, 'triangle', 0.05 * v, sfxGain, 95); noise(t, 0.025, 1300 * d, 0.03 * v, sfxGain, 2); }
+    else noise(t, 0.06, (350 + Math.random() * 150) * d, 0.12 * v, sfxGain, 2); // Gras
   }
 }
 

@@ -7,13 +7,13 @@ import { bm, bmv } from './blend.js';
 import { placeable } from './nature.js';
 import './assets.js';
 import { itemModel } from './itemmodels.js';
-import { AREAS, NODES, CAVE_LAKE } from './areas.js';
+import { AREAS, NODES, CAVE_LAKE, areaReserved } from './areas.js';
 import * as E from './extras9.js';
 
 const hourOf = s => 6 + s.dayTime * 18;
 const put = (g, m, x, z, ry = 0, y = 0) => { m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
 const at = (parts, X, Z) => parts.map(q => (q.g.translate(X, 0, Z), q));
-const free = (id, x, z, r = 1.3) => !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < r) && Math.abs(x) > 1.6;
+const free = (id, x, z, r = 1.3) => !NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < r) && Math.abs(x) > 1.6 && !areaReserved(id, x, z, 0.5);
 
 // ---------- Modelle ----------
 const OWL = () => bmv('zone9_owl', [M.cyl(0.42, 0.5, 0.55, 0x8a5a36, 0, 0.27, 0, 12), M.cyl(0.4, 0.4, 0.02, 0xd9a86c, 0, 0.555, 0, 12), M.ball(0.3, 0x9a7a5a, 0, 0.86, 0, 1, 1.15, 0.9),

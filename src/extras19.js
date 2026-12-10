@@ -193,7 +193,17 @@ export const BETRIEBE = { // Stufe 4 und 5: mehr von allem und etwas Besonderes 
 export const BETRIEB_COST = [10000, 28000, 62000, 120000, 220000], BOX_DAYS = 3;
 export const BETRIEB_MATS = [{ holz: 20, stein: 10 }, { holz: 40, stein: 30, eisen: 5 }, { holz: 60, stein: 50, eisen: 15 }, { holz: 100, stein: 80, eisen: 30 }, { holz: 150, stein: 120, eisen: 50, kristall: 2 }];
 export const betrLv = (s, id) => s.u19?.betr?.[id]?.lv | 0;
-export const betriebBlocked = (s, id, lx, lz) => betrLv(s, id) > 0 && Math.hypot(lx - WORKS[id][0], lz - WORKS[id][1]) < 1.25;
+// Inselleben 41: gesperrt ist auch, was neben dem Häuschen steht – Holz- und Bretterstapel, die Reihe Bienenkästen (wächst mit der
+// Stufe), Amboss und Erzlore. Kästen [x0, z0, x1, z1] um den Bauplatz, an den Modellen gemessen (world-extra14.js betrieb)
+const BETRIEB_BOX = {
+  wald: () => [[-1.95, -0.95, 1.95, 0.95]],
+  wiese: lv => [[-1.9, 0.55, Math.max(0.8, -1.6 + lv * 0.75 + (lv > 1 ? 1 : 0) + 0.35), 1.25]],
+  hoehle: () => [[0.9, 0.25, 1.7, 0.75], [-1.85, 0.15, -0.95, 0.85]],
+};
+export function betriebBlocked(s, id, lx, lz) {
+  const lv = betrLv(s, id), dx = lx - WORKS[id][0], dz = lz - WORKS[id][1];
+  return lv > 0 && (Math.hypot(dx, dz) < 1.25 || BETRIEB_BOX[id](lv).some(([x0, z0, x1, z1]) => dx >= x0 && dx <= x1 && dz >= z0 && dz <= z1));
+}
 // Tafel am Eingang jedes Gebiets: was dort heute wächst (für alle gleich, steht fest je Tag)
 export const boardAt = id => areaProps(id).board; // links vom Weg – rechts steht die Stempelstelle
 const KIND_ICON = { pine: '🌲', mush: '🍄', berry: '🫐', hive: '🍯', bloom: '🌸', ore: '⛏️', spot: '✨' };

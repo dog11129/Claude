@@ -116,11 +116,11 @@ test('Fleißkärtchen: fünf Aufgaben, die nie ausgehen; Sternchen-Laden; Wunsch
 
 test('Gebiete neu: größer, Weg bleibt frei, Fundstellen, Teich und See versperrt, alles erreichbar', () => {
   assert.ok(A.AREAS.wald.w >= 20 && A.AREAS.wiese.w >= 20 && A.AREAS.wald.d >= 15 && A.AREAS.hoehle.w >= 18 && A.AREAS.hoehle.d >= 13);
-  assert.equal(A.NODES.hoehle.filter(n => n.kind === 'ore').length, 38, 'Höhle: doppelt so viele Erzadern');
+  assert.equal(A.NODES.hoehle.filter(n => n.kind === 'ore').length, 56, 'Höhle: Erzadern (18 alte, 20 seit Inselleben 31, 18 seit Inselleben 41)');
   const s = S.migrate(S.newFarm()); s.areas = { wald: 1, wiese: 1, hoehle: 1 };
   for (const [id, AR] of Object.entries(A.AREAS)) {
     const N = A.NODES[id];
-    assert.equal(N.filter(n => n.kind === 'spot').length, id === 'hoehle' ? 10 : 9, id);
+    assert.equal(N.filter(n => n.kind === 'spot').length, id === 'hoehle' ? 14 : 12, id);
     assert.equal(new Set(N.map(n => n.x + ',' + n.z)).size, N.length, 'kein Platz doppelt');
     for (const n of N) { assert.ok(Math.abs(n.x) <= AR.w && Math.abs(n.z) <= AR.d); assert.ok(!A.areaBlock(id, n.x, n.z), `${id}: ${n.kind} im Wasser`); }
     for (const [k, p] of A.SPOT_LOOT[id]) assert.ok(D.ITEMS[k] && p > 0, k);

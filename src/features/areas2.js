@@ -2,7 +2,7 @@
 // die es nur dort gibt. Ein Bewohner pro Gebiet (Eule Oskar, Hummel Hilde, Maulwurf Grubi) tauscht sie gegen eigene
 // Möbel und Deko. Dazu Ereignisse: weißer Hirsch am Morgen, Pilzkreis in der Nacht, Schmetterlingstanz, Kristallklang.
 import { ITEMS } from '../data.js';
-import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z, OBJ24, sizeWas } from '../areas.js';
+import { AREAS, NODES, nodeAt, pathX, areaBlock, CAVE_LAKE, KEEP, BROOK_Z, OBJ24, sizeWas, sizeMid, areaReserved, propBlock, decoBlock } from '../areas.js';
 import * as X from '../extras.js';
 import { hour } from './util.js';
 import { areaTreesInside } from '../decotrees.js';
@@ -42,13 +42,13 @@ export const blockedArea9 = (id, tx, tz) => !!SOLID9[id]?.some(([x, z]) => x ===
 
 // Seilbahn-Haltestelle (gleiche Rechnung wie features/cable.js) – dort liegt nichts
 function cableAt(id) {
-  const A = AREAS[id], ok = (x, z) => Math.abs(x) <= A.w + 0.4 && Math.abs(z) <= A.d + 0.4;
-  for (let lz = A.d - 2; lz > 0; lz--) for (let lx = -A.w + 2; lx < 0; lx++) {
+  const [w, d] = sizeMid(id), ok = (x, z) => Math.abs(x) <= w + 0.4 && Math.abs(z) <= d + 0.4;
+  for (let lz = d - 2; lz > 0; lz--) for (let lx = -w + 2; lx < 0; lx++) {
     let free = true;
     for (let i = -1; i <= 1 && free; i++) for (let j = -1; j <= 1; j++) if (nodeAt(id, lx + i, lz + j) || !ok(lx + i, lz + j)) { free = false; break; }
     if (free) return [lx, lz];
   }
-  return [-A.w + 2, A.d - 2];
+  return [-w + 2, d - 2];
 }
 // Freie Kacheln für Fundstücke (keine Knoten, kein Weg, nicht am Ausgang, nicht bei Bewohnern & Ereignissen)
 // was in einem Gebiet fest steht: Bewohner, Ereignisse, Seilbahn, Zierbäume
@@ -71,6 +71,8 @@ for (const [id, A] of Object.entries(AREAS)) {
   for (let z = -A.d + 1; z <= A.d - 2; z++) for (let x = -A.w + 1; x <= A.w - 1; x++) {
     if (Math.abs(x - pathX(id, z)) <= 1.2 || areaBlock(id, x, z, 0.7) || NODES[id].some(n => Math.abs(n.x - x) <= 1 && Math.abs(n.z - z) <= 1 && (n.x === x && n.z === z || ['pine', 'ore', 'hive'].includes(n.kind)))) continue;
     if (busy.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < 2.2) || (x > 1 && x < 4 && z > A.d - 3)) continue;
+    if (areaReserved(id, x, z, 0.6) || propBlock(id, x, z)) continue; // Inselleben 41: nicht auf Baumkronenpfad, Bach, Gleis, Laternen
+    if ([[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].some(([a, b]) => decoBlock(id, x + a, z + b) || propBlock(id, x + a, z + b))) continue; // … und nicht in Tropfsteinen, Stämmen, Felsen, Bänken
     out.push([x, z]);
   }
   SPOTS9[id] = out;

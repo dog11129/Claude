@@ -2,12 +2,14 @@
 // vom Eingang (Süden) nach hinten Fossilien & Edelsteine, Insekten, Fische & Meerestiere, ganz hinten die Kunst.
 // Reine Daten und Rechnungen (keine Grafik) – die Tiere in Becken und auf Sockeln zeichnet world-35.js (museumDecor).
 import { MUSEUM } from '../data.js';
+import { FISH41 } from '../data41.js';
 import { FURNITURE } from '../furni-data.js';
 import { SKELETONS, skelParts, skelOf } from '../items34.js';
 
 export const MUS = 'museum', MUS_SIZE = [15, 33];
 export const MUS_DOOR = [13, -5.9]; // vor der Museumstür auf der Insel
 export const CURATOR = [2, 14]; // Professor Grabowski steht gleich am Eingang (Zimmer-Koordinaten)
+const BACH_IDS = FISH41.map(f => f[0]);
 const COLS = [-6, -4, -2, 2, 4, 6]; // in der Mitte bleibt ein breiter Gang
 const grid = rows => rows.flatMap(z => COLS.map(x => [x, z]));
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
@@ -15,7 +17,9 @@ const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) =
 // Feste Plätze: { x, z, k: Möbel, ids: was dort hingehört } – leere Becken und Sockel zeigen, was noch fehlt
 function build() {
   const out = [], fill = (cells, k, groups) => groups.forEach((ids, i) => { if (cells[i]) out.push({ x: cells[i][0], z: cells[i][1], k, ids }); });
-  fill(grid([-11, -9, -7, -5]), 'aquarium', chunk([...MUSEUM.fish, ...MUSEUM.sea], 5));
+  // Inselleben 41: die drei Bachfische bekommen ein eigenes Becken (bei den Terrarien war noch ein Platz frei) – alle anderen bleiben, wo sie waren
+  const bach = MUSEUM.fish.filter(id => BACH_IDS.includes(id));
+  fill([...grid([-11, -9, -7, -5]), [6, 4]], 'aquarium', [...chunk([...MUSEUM.fish.filter(id => !BACH_IDS.includes(id)), ...MUSEUM.sea], 5), bach]);
   fill(grid([-2, 0, 2, 4]), 'terrarium', chunk(MUSEUM.bug, 4));
   fill([...grid([7, 9, 11]), [-6, 13], [-4, 13], [-6, 15], [-4, 15], [4, 13], [6, 13], [4, 15], [6, 15]], 'mus_sockel',
     [...Object.keys(SKELETONS).map(skelParts), ...MUSEUM.fossil.filter(id => !skelOf(id)).map(id => [id]), ...MUSEUM.gem.map(id => [id])]);

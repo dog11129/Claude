@@ -4,6 +4,7 @@ import { PLACE31 } from './furni-data31.js';
 import { FISH34, BUGS34, SEA34, FOSSILS34, HATS34 } from './items34.js';
 import { ART_REAL } from './furni-data34.js';
 import { FISH37, BUGS37, SEA37, VIS37 } from './data37.js';
+import { FISH41, ITEMS41, PLACE41 } from './data41.js';
 export { MAP, SPAWN, POND };
 
 // Der Inseltag läuft von 6 bis 24 Uhr. Seit Inselleben 39 vergeht die Zeit ungleich schnell: der helle Tag (6–20 Uhr) dauert
@@ -416,6 +417,7 @@ export const FISH = [
 ];
 FISH.push(...FISH34); // Inselleben 34: 30 weitere Fische
 FISH.push(...FISH37); // Inselleben 37: noch 22 – jetzt 80
+FISH.push(...FISH41); // Inselleben 41: drei Bachfische (nur im Bachbecken der Blütenwiese) – jetzt 83
 const NOT_MUSEUM = ['flaschenpost', 'schatz'];
 for (const [id, name, icon, sell] of FISH) ITEMS[id] = { name, icon, sell, cat: NOT_MUSEUM.includes(id) ? 'misc' : 'fish', xp: Math.ceil(sell / 150) };
 
@@ -783,6 +785,7 @@ Object.assign(PLACE, {
   eisfahrrad:      { name: 'Eisfahrrad',       icon: '🍦', buy: 4200, lvl: 8, kind: 'deco', solid: 1 },
 });
 Object.assign(PLACE, PLACE31); // Inselleben 31 „Teppichwelt“: 18 Deko-Sachen für draußen (furni-data31.js, Modelle: models-31.js)
+Object.assign(PLACE, PLACE41); // Inselleben 41: vier Sträucher, die je in einer Jahreszeit blühen (data41.js, Modelle: models-41.js)
 export const PROJECTS = {
   laternenpfahl: { name: 'Gaslaterne',          icon: '💡', cost: 8000,  lvl: 1, glow: 1 },
   sonnenuhr:     { name: 'Sonnenuhr',           icon: '🕰️', cost: 12000, lvl: 1 },
@@ -923,6 +926,7 @@ export const BIRTHDAYS = { mira: ['spring', 2], bruno: ['summer', 1], pippa: ['s
 for (const [id, name, icon, sell] of BUGS) ITEMS[id] = { name, icon, sell, cat: 'bug', xp: Math.ceil(sell / 150) };
 // Inselleben 34: Kopfschmuck zum Verschenken, Medizin, Leiter und Sprungstab
 for (const [id, [name, icon, buy]] of Object.entries(HATS34)) ITEMS[id] = { name, icon, buy, lvl: 2, sell: Math.round(buy / 4), cat: 'misc', hat: true };
+Object.assign(ITEMS, ITEMS41); // Inselleben 41: Ahornblatt, Schneeflocke, Seetang
 Object.assign(ITEMS, {
   medizin:    { name: 'Medizin',    icon: '💊', buy: 400,  lvl: 1, sell: 100, cat: 'misc', desc: 'Macht kranke Nachbarn wieder gesund – und hilft gegen Wespenstiche' },
   // Inselleben 39: Geschenkpapier, die gefangene Wespe, Zierkugeln aus den Winterbäumen, Perlmutt vom Otter

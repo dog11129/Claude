@@ -50,6 +50,8 @@ import { initFun15, talk35, clear35, ui35, held35, stunned35, caught35, tick35 }
 import { initFun16, ui36, home36, net36, tick36 } from './client/fun16.js';
 import { initFun17, net39, result39, photo39, tick39 } from './client/fun17.js';
 import { slideMove, ease, isDoor } from './move40.js';
+import { initFun18, busy41, usable41, context41, execute41, act41, abort41, tick41 } from './client/fun18.js';
+import { groundKind } from './walk41.js';
 import { deedOf } from './extras37.js';
 import { nickOf } from './extras35.js';
 import * as E14 from './extras14.js';
@@ -117,6 +119,7 @@ initFun15({ get G() { return G; }, get world() { return world; }, send: a => sen
 initFun16({ get G() { return G; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; }, get profile() { return profile; }, saveProfile: () => saveProfile(),
   wear: look => { profile.look = cleanLook(look); saveProfile(); sendLook(); } });
 initFun17({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; } });
+initFun18({ get G() { return G; }, get world() { return world; }, get profile() { return profile; }, touch, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), interrupt: () => interrupt(), setBike: (on, quiet) => setBike(on, quiet), freeAt: (x, z) => freeAt(x, z) });
 initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
@@ -153,7 +156,7 @@ const x15 = out => { let r = null; for (const k in out) if (k.endsWith('15')) (r
 const pack = s => JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'number' && !Number.isInteger(v) ? r3(v) : v));
 const ACTS = ['hoe', 'can', 'sickle', 'plant', 'pet', 'fish', 'use', 'hug', 'shake', 'highfive', 'kiss', 'net'];
 const HELD = ['hoe', 'can', 'sickle', 'rod', 'seeds', 'box', 'net', 'shovel', 'axe', 'cup', 'luftballon', 'handwindrad', 'seifenblasen', 'wunderkerze'];
-const ANIM_OF = { mieze10: 'pet', dinner11: 'use', water: 'can', plant: 'plant', harvest: 'use', place: 'use', pickup: 'use', pick: 'plant', use: 'shake', chop: 'hoe', mine: 'hoe', dig: 'hoe', shake: 'shake', tpick: 'shake', hit: 'plant' };
+const ANIM_OF = { drift41: 'net', mieze10: 'pet', dinner11: 'use', water: 'can', plant: 'plant', harvest: 'use', place: 'use', pickup: 'use', pick: 'plant', use: 'shake', chop: 'hoe', mine: 'hoe', dig: 'hoe', shake: 'shake', tpick: 'shake', hit: 'plant' };
 
 // ---------- kleine Helfer fürs HUD ----------
 function toast(text, kind) {
@@ -1653,6 +1656,7 @@ const panels = new Panels({
 function interrupt() {
   if (!G?.ready) return;
   if (G.train) endTrain();
+  abort41();
   if (G.fishing) stopFishing();
   G.goal = null;
 }
@@ -2118,6 +2122,7 @@ function context(me, at) {
   }
   if (!at && G.sel === 'kite' && !S.inside(me)) return { kite: true, label: '🪁 Drachen steigen lassen', tiles: [] };
   if (G.train) return trainContext();
+  if (busy41()) return context41();
   if (!at) { const p8 = context8(me); if (p8) return p8; } // Träumen, Hochzeit, Surfen
   if (!at) { const p7 = context7(me); if (p7) return p7; } // Floß, Laternenumzug
   if (!at) { const pe = contextE(me); if (pe) return pe; } // Tandem
@@ -2141,6 +2146,7 @@ function pressAction() {
   if (G?.build) { if (G.build.pend) confirmBuild(); else pickBuild(G.hover ? pickAt(G.hover.cx, G.hover.cy) || buildFront() : buildFront()); return; }
   if (G?.kite) { kitePull(); return; }
   if (G?.train) { endTrain(); return; }
+  if (busy41()) { act41(); return; } // Lorenfahrt: nach dem Kristall greifen (Inselleben 41)
   if (G?.fride || busy7() || busy8()) return;
   if (busy()) return;
   actHeld = true;
@@ -2156,6 +2162,7 @@ function pressAction() {
 
 function execute(r, fresh) {
   if (!r) return;
+  if (execute41(r, fresh)) return;
   if (execute10(r, fresh)) return;
   if (execute9(r, fresh)) return;
   if (execute8(r, fresh)) return;
@@ -2286,6 +2293,7 @@ function standUp(me) {
 function tapAt(cx, cy) {
   if (G?.build) { buildTap(cx, cy); return; }
   if (G?.kite) { kitePull(); return; }
+  if (busy41()) { act41(); return; }
   if (busy() || G.train || busy6() || busy7() || busy8()) return;
   const me = G.players[G.me];
   if (G.fishing) { reelIn(); return; }
@@ -2307,7 +2315,7 @@ function tapAt(cx, cy) {
 }
 
 // Was zeigen Maus oder Finger an – und kann die Figur es von hier aus benutzen?
-const usable = r => !!r && !!(usable9(r) || usable10(r) || r.little || r.game32 || r.dreamIn || r.wedYes || r.surf || r.raft || r.paradeEnd || r.bigfish || r.bino || r.sled || r.snowball || r.canoe || r.a || r.ui || r.go || r.kite || r.bike || r.enter || r.exit || r.visit || r.npc || r.hug || r.sit || r.sleep || r.fish || r.net || r.petals || r.dive || r.wish);
+const usable = r => !!r && !!(usable9(r) || usable10(r) || usable41(r) || r.act41 || r.little || r.game32 || r.dreamIn || r.wedYes || r.surf || r.raft || r.paradeEnd || r.bigfish || r.bino || r.sled || r.snowball || r.canoe || r.a || r.ui || r.go || r.kite || r.bike || r.enter || r.exit || r.visit || r.npc || r.hug || r.sit || r.sleep || r.fish || r.net || r.petals || r.dive || r.wish);
 const reachOf = r => r.npc ? 1.9 : r.hug ? 1.5 : r.ui || r.go || r.enter || r.exit || r.visit ? 2.2 : r.fish ? 1.8 : r.net ? 2 : 1.6;
 function aimAt(cx, cy) {
   const me = G.players[G.me];
@@ -2893,7 +2901,7 @@ function gameFrame(dt, now) {
   if (spin && !editor.isOpen && !G.talk) { world.rotate(spin * dt * 2.2 * settings.camSpeed * (settings.invert ? -1 : 1)); world.yaw = world.yawT; }
   // Laufen (Tastatur/Joystick relativ zur Kamera, sonst zum Tipp-Ziel)
   let vx = 0, vz = 0;
-  if (!busy() && !G.train && !busy6() && !busy7() && !busy8()) {
+  if (!busy() && !G.train && !busy6() && !busy7() && !busy8() && !busy41()) {
     if (keys.has('a') || keys.has('arrowleft')) vx--;
     if (keys.has('d') || keys.has('arrowright')) vx++;
     if (keys.has('w') || keys.has('arrowup')) vz--;
@@ -2994,6 +3002,7 @@ function gameFrame(dt, now) {
   tick36();
   tick39();
   updateRide(dt);
+  tick41(dt); // Inselleben 41: Baumkronenpfad, Lorenfahrt (nach updateRide – das setzt sonst die Höhe zurück)
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)
   const gm = s.game;
@@ -3038,7 +3047,7 @@ function gameFrame(dt, now) {
   if (S.inside(me) === false && s.turnip?.p && (s.inv.ruebe || 0) > 0) { const hd = s.day * 2 + (6 + s.dayTime * 18 >= 12 ? 1 : 0), p = S.turnipPrice(s); if (G.turnip20 !== hd) { if (G.turnip20 !== undefined && p) toast(`🍠 Neuer Rübenkurs: ${p} Taler (Einkauf ${s.turnip.buy})${p >= s.turnip.buy * 1.3 ? ' – das lohnt sich!' : ''}`); G.turnip20 = hd; } }
   if (s.balloon && G.balloonSeen !== s.balloon.id) { G.balloonSeen = s.balloon.id; toast('🎈 Ein Geschenkballon schwebt über die Insel! Schnapp dir die Schleuder.'); play('chat'); }
   const zone = zoneOf(me), fireD = zone === 'island' ? Math.min(...Object.entries(s.obj || {}).filter(([, o]) => o?.k === 'strandgrill' || o?.k === 'lagerfeuer').map(([k]) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - me.x, z - me.z); }), 99) : 99;
-  ambience({ day: info.day, night: info.night, rain: XS.isRainy(s) && !S.inside(me), storm: s.weather === 'storm', fog: s.weather === 'fog', walking: me.m && !me.rh, area: me.x < -150 ? S.areaOf(me) : zone === 'depths' ? 'hoehle' : null, underwater: zone === 'reef' || zone === 'wreck', fire: fireD < 6 ? 1 - fireD / 6 : 0 });
+  ambience({ day: info.day, night: info.night, rain: XS.isRainy(s) && !S.inside(me), storm: s.weather === 'storm', fog: s.weather === 'fog', walking: me.m && !me.rh && !me.bike && !me.pony && !me.td && !me.sled, ground: groundKind(s, me, S.seasonOf(s.day)), run: !!me.run, area: me.x < -150 ? S.areaOf(me) : zone === 'depths' ? 'hoehle' : null, underwater: zone === 'reef' || zone === 'wreck', fire: fireD < 6 ? 1 - fireD / 6 : 0 });
   musicTick(6 + s.dayTime * 18, XS.isRainy(s), zone === 'home' ? (V.XROOMS[S.roomIdAt(me.z)] ? S.roomIdAt(me.z) : null) : zone); // Musik je Ort
   // Gewitter: Blitze und Donner (nur draußen auf der Insel)
   if (s.weather === 'storm' && !S.inside(me) && Math.abs(me.z) < 150 && me.x < 150 && Math.random() < dt / 11) {

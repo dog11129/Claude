@@ -2,20 +2,21 @@
 // Sie liegen – wie Zuhause, Bummelgasse und Tropeninsel – weit weg (x = -300) und werden über ein Tor auf der Insel betreten.
 // Nur Daten und reine Rechnungen (keine Grafik), damit Spiellogik und Tests in Node laufen.
 import { rng } from './island.js';
+import { AREA_MASK } from './areas-mask.js';
 
 export const AREAS = {
   wald: {
-    name: 'Kiefernwald', icon: '🌲', x: -300, z: 0, w: 20, d: 15, lvl: 4, cost: 18000, mats: { holz: 30, stein: 10 },
+    name: 'Kiefernwald', icon: '🌲', x: -300, z: 0, w: 26, d: 19, lvl: 4, cost: 18000, mats: { holz: 30, stein: 10 },
     gate: [-17, -15], gateName: 'Waldtreppe', ground: 0x6fb556,
     desc: 'Eine Treppe hinauf aufs Klippenplateau: ein großer Wald mit Bach und Lichtung, hohen Kiefern (Harz & Zapfen), Pilzen, Blaubeeren und alten Baumstümpfen.',
   },
   wiese: {
-    name: 'Blütenwiese', icon: '🌼', x: -300, z: 70, w: 20, d: 15, lvl: 5, cost: 25000, mats: { holz: 20, stein: 20 },
+    name: 'Blütenwiese', icon: '🌼', x: -300, z: 70, w: 26, d: 19, lvl: 5, cost: 25000, mats: { holz: 20, stein: 20 },
     gate: [15, 6], gateName: 'Blumentor', ground: 0x8fd067,
     desc: 'Eine weite, bunte Wiese hinter dem Blumentor: Windmühle, Seerosenteich, Bienenstöcke mit Honig, Himbeeren, Kleefelder und seltene Wiesenblumen.',
   },
   hoehle: {
-    name: 'Kristallhöhle', icon: '💎', x: -300, z: -70, w: 18, d: 13, lvl: 6, cost: 35000, mats: { stein: 40, eisen: 10 },
+    name: 'Kristallhöhle', icon: '💎', x: -300, z: -70, w: 23, d: 17, lvl: 6, cost: 35000, mats: { stein: 40, eisen: 10 },
     gate: [14, -15], gateName: 'Höhleneingang', ground: 0x6d6478, cave: true,
     desc: 'Ein Höhleneingang in der Klippe: eine große Grotte mit leuchtendem See, Erzadern mit Eisen, Gold und Edelsteinen und funkelnden Kristallnestern – jeden Tag neu.',
   },
@@ -23,12 +24,43 @@ export const AREAS = {
 export const AREA_IDS = Object.keys(AREAS);
 // Inselleben 31: die Gebiete sind gewachsen. Alles, was schon da war, bleibt an seinem Platz (Stände, Fundstellen, Nachbarn
 // sind darum herum gesetzt); neue Knoten kommen nur in den neuen Rand
+// Inselleben 41: noch einmal gewachsen (mid = Größe seit Inselleben 31, more2 = was im neuesten Rand dazukommt).
 const GROWN = {
-  wald: { was: [15, 11], more: [['pine', 12], ['spot', 3], ['mush', 10], ['berry', 5]] },
-  wiese: { was: [15, 11], more: [['hive', 2], ['spot', 3], ['bloom', 14], ['berry', 5]] },
-  hoehle: { was: [13, 9], more: [['ore', 20], ['spot', 4]] },
+  wald: { was: [15, 11], mid: [20, 15], more: [['pine', 12], ['spot', 3], ['mush', 10], ['berry', 5]], more2: [['pine', 16], ['spot', 3], ['mush', 12], ['berry', 6]] },
+  wiese: { was: [15, 11], mid: [20, 15], more: [['hive', 2], ['spot', 3], ['bloom', 14], ['berry', 5]], more2: [['hive', 2], ['spot', 3], ['bloom', 16], ['berry', 6]] },
+  hoehle: { was: [13, 9], mid: [18, 13], more: [['ore', 20], ['spot', 4]], more2: [['ore', 18], ['spot', 4]] },
 };
 export const sizeWas = id => GROWN[id]?.was || [AREAS[id].w, AREAS[id].d]; // Größe vor dem Wachsen (Betriebe, Weg)
+export const sizeMid = id => GROWN[id]?.mid || [AREAS[id].w, AREAS[id].d]; // Größe vor dem zweiten Wachsen (Seilbahn-Haltestelle bleibt, wo sie war)
+
+// ---------- Inselleben 41: was im neuesten Rand steht (lokal) ----------
+// Kiefernwald, Westrand: Baumkronenpfad – Leiter hinauf, vier Plattformen an alten Kiefern, am Ende wieder hinunter
+export const CANOPY = { up: [-22.4, 8.9], down: [-22.4, -12.4], h: 2.7, trees: [[-23.4, 7], [-23.4, 1.5], [-23.4, -2.4], [-23.4, -10.5]], nests: [1, 2, 3] }; // alle Stämme in einer Reihe: von Süden gesehen verdeckt keiner den Steg
+// Wo man oben läuft: jeweils östlich neben dem Stamm (dort hängen auch die Brücken)
+export const CANOPY_WAY = CANOPY.trees.map(([x, z]) => [x + 1, z]);
+export const canopyY = k => CANOPY.h - 0.22 * Math.sin(Math.max(0, Math.min(1, k)) * Math.PI); // die Hängebrücken hängen in der Mitte durch
+// Blütenwiese, Ostrand: Bach vom kleinen Wasserfall im Norden bis ins Becken (zum Durchwaten; im Becken wird geangelt)
+export const BACH = { z0: -14.4, z1: 7.2, fall: [22.8, -16.1, 1.65], pool: [22.8, 8.7, 1.7] };
+export const bachX = z => 22.8 + Math.sin(z * 0.45) * 0.7;
+// Kristallhöhle: Gleis der Lore von der alten Lore (CART) in den neuen Ostrand bis zum Kristallstollen – hin und zurück
+export const TRACK = [[9.6, 6.2], [12.4, 7.6], [16.8, 7.8], [20.4, 6.2], [21, -1], [20.6, -8.5], [19.6, -13.2]];
+// Lage auf dem Gleis nach d Metern: { x, z, a (Fahrtrichtung) }
+const TRACK_SEG = TRACK.slice(1).map((p, i) => Math.hypot(p[0] - TRACK[i][0], p[1] - TRACK[i][1]));
+export const TRACK_LEN = TRACK_SEG.reduce((a, b) => a + b, 0);
+export function trackAt(d) {
+  let i = 0; d = Math.max(0, Math.min(TRACK_LEN, d));
+  while (i < TRACK_SEG.length - 1 && d > TRACK_SEG[i]) d -= TRACK_SEG[i++];
+  const a = TRACK[i], b = TRACK[i + 1], k = d / TRACK_SEG[i];
+  return { x: a[0] + (b[0] - a[0]) * k, z: a[1] + (b[1] - a[1]) * k, a: Math.atan2(b[0] - a[0], b[1] - a[1]) };
+}
+export const LORE_AT = [trackAt(1.6).x, trackAt(1.6).z]; // hier steht die leere Lore zum Einsteigen (die alte, beladene bleibt am Gleisanfang)
+// zwölf Kristalle am Gleis, abwechselnd links und rechts: [x, z, Strecke]
+export const LORE_SPOTS = Array.from({ length: 12 }, (_, i) => { const d = TRACK_LEN * (0.16 + 0.8 * i / 11), p = trackAt(d), s = i % 2 ? 1 : -1; return [p.x + Math.cos(p.a) * 0.95 * s, p.z - Math.sin(p.a) * 0.95 * s, d]; });
+const segDist = (x, z, [ax, az], [bx, bz]) => { const dx = bx - ax, dz = bz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * k, z - az - dz * k); };
+export const trackDist = (x, z) => Math.min(...TRACK.slice(1).map((p, i) => segDist(x, z, TRACK[i], p)));
+// Platz, der für diese drei frei bleibt (keine Knoten, Fundstücke, Deko)
+export const areaReserved = (id, x, z, pad = 0) => (id === 'wald' ? x <= -20.8 + pad && z >= -14.5 - pad && z <= 10 + pad
+  : id === 'wiese' ? x >= 20.8 - pad && z >= -18 && z <= 11.5 + pad : trackDist(x, z) < 1.4 + pad);
 
 // ---------- Inselleben 13: die Gebiete neu gebaut – größer, mit geschwungenem Weg, Bach, Teich, Mühle und See ----------
 // Der Weg schlängelt sich vom Eingang (Süden) durch die Mitte bis zum Nordrand; in der Höhle führt er gerade hinein.
@@ -39,9 +71,9 @@ export const POND = [-9.5, -5.5, 2.3], MILL = [10.5, -7.5, 1.7], CAVE_LAKE = [-9
 export const MEADOW_FENCE = [-1.5, -2.5, -3.5, -4.5, -5.5].flatMap(k => { const z = 11 + k; return [[pathX('wiese', z) - 1.9, z], [pathX('wiese', z) + 1.9, z]]; }); // Lattenzaun am Wiesenweg
 // Wo man nicht durchlaufen kann: [x, z, Radius] (lokal)
 export const AREA_BLOCK = {
-  wald: [[CAMPFIRE[0], CAMPFIRE[1], 0.55]],
-  wiese: [POND, MILL, ...MEADOW_FENCE.map(([x, z]) => [x, z, 0.42])],
-  hoehle: [CAVE_LAKE, [CART[0], CART[1], 0.8]],
+  wald: [[CAMPFIRE[0], CAMPFIRE[1], 0.55], ...CANOPY.trees.map(([x, z]) => [x, z, 0.45])], // Inselleben 41: die vier Kiefern des Baumkronenpfads
+  wiese: [POND, MILL, ...MEADOW_FENCE.map(([x, z]) => [x, z, 0.42]), BACH.fall, BACH.pool], // Inselleben 41: Wasserfall-Felsen und Bachbecken
+  hoehle: [CAVE_LAKE, [CART[0], CART[1], 0.8], [...TRACK.at(-1), 0.9], [...LORE_AT, 0.55]], // Inselleben 41: Prellbock mit dem großen Kristall am Ende des Gleises, die Lore zum Einsteigen
 };
 // Inselleben 24: Andenkenstand und Werkstück in jedem Gebiet (lokal) – dort liegen keine Fundstücke (features/areas2.js)
 export const OBJ24 = { wald: { stand: [4, 9], work: [2, -9] }, wiese: { stand: [7, 9], work: [-4, -8] }, hoehle: { stand: [9, -3], work: [6, -1] } };
@@ -77,7 +109,8 @@ for (const [id, list] of Object.entries(LAYOUT)) {
     }
   };
   fill(G ? G.was[0] : A.w, G ? G.was[1] : A.d, list);
-  if (G) fill(A.w, A.d, G.more, (x, z) => Math.abs(x) > G.was[0] - 1 || Math.abs(z) > G.was[1] - 1);
+  if (G) fill(G.mid[0], G.mid[1], G.more, (x, z) => Math.abs(x) > G.was[0] - 1 || Math.abs(z) > G.was[1] - 1);
+  if (G) fill(A.w, A.d, G.more2, (x, z) => (Math.abs(x) > G.mid[0] || Math.abs(z) > G.mid[1]) && !areaReserved(id, x, z, 1)); // nur im neuen Rand, nicht auf Pfad, Bach und Gleis
   NODES[id] = out;
 }
 // Inselleben 40: Laternen am Weg, die Tafel und der Stempelpfosten am Eingang (world-extra14 areaDeko zeichnet sie, dazu Bänke)
@@ -86,8 +119,9 @@ const PROPS = {};
 export function areaProps(id) {
   if (PROPS[id]) return PROPS[id];
   const A = AREAS[id], lamps = [], benches = [];
-  for (let z = A.d - 2.5, k = 0; z > -A.d + 2; z -= 4.4, k++) {
-    const x = pathX(id, z) + (k % 2 ? 1.45 : -1.45);
+  const d0 = sizeMid(id)[1]; // die alten Laternen bleiben stehen; zum neuen Eingang hin kommt eine dazu
+  for (let k = -Math.round((A.d - d0) / 4.4), z = d0 - 2.5 - k * 4.4; z > -A.d + 2; z -= 4.4, k++) {
+    const x = pathX(id, z) + (k & 1 ? 1.45 : -1.45);
     if (NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 0.9) || areaBlock(id, x, z, 0.5)) continue;
     lamps.push([x, z]);
   }
@@ -95,15 +129,24 @@ export function areaProps(id) {
     const x = pathX(id, z) + s * 2.1;
     if (!NODES[id].some(n => Math.hypot(n.x - x, n.z - z) < 1.3) && !areaBlock(id, x, z, 0.8)) benches.push([x, z, s]);
   }
-  const posts = A.cave ? [] : [[2.2, A.d - 1.4]]; // Stempelpfosten (features/stamps.js)
+  const posts = A.cave ? [[-1.5, A.d - 1], [1.5, A.d - 1], [-1.5, 1], [1.5, 1]] : [[2.2, A.d - 1.4]]; // Höhle: die vier Laternen am Weg (zones.js) · sonst der Stempelpfosten (features/stamps.js)
   return (PROPS[id] = { lamps, benches, posts, board: [pathX(id, A.d - 1.2) - 2.0, A.d - 1.4] });
 }
 export function propBlock(id, lx, lz) {
   const P = areaProps(id), near = ([x, z]) => Math.hypot(lx - x, lz - z) < 0.15; // schmal: Fundstücke dürfen dicht daneben liegen
-  return P.lamps.some(near) || P.posts.some(near) || (Math.abs(lx - P.board[0]) <= 0.55 && Math.abs(lz - P.board[1]) <= 0.1); // Bänke nicht: dort liegen manchmal Fundstücke
+  return P.lamps.some(near) || P.posts.some(near) || (Math.abs(lx - P.board[0]) <= 0.55 && Math.abs(lz - P.board[1]) <= 0.1)
+    || P.benches.some(([x, z, s]) => Math.abs(lx - x - s * 0.06) <= 0.2 && Math.abs(lz - z) <= 0.6); // Inselleben 41: auch die Bänke (Sitz und Lehne)
 }
 export const nodeAt = (id, x, z) => NODES[id]?.find(n => n.x === x && n.z === z) || null;
-export const SOLID = ['pine', 'ore', 'hive'];
+export const SOLID = ['pine', 'ore', 'hive', 'berry']; // Inselleben 41: auch durch Beerensträucher läuft man nicht mehr hindurch
+// Inselleben 41: feste Deko, durch die man bisher hindurchlaufen konnte – Tropfsteine, Kristallgruppen, umgefallene Stämme, Felsen,
+// Eckbüsche, Heuballen, Schaukelbaum, die Leitern des Baumkronenpfads, Bachsteine. Die Felder misst tools/area-mask.py an den
+// echten Modellen aus (areas-mask.js: Zeilenstücke [z, von x, bis x] im 0,2-m-Raster).
+const MASKS = {};
+export function decoBlock(id, lx, lz) {
+  const m = MASKS[id] ||= new Set((AREA_MASK[id] || []).flatMap(([j, a, b]) => Array.from({ length: b - a + 1 }, (_, k) => (j + 512) * 1024 + a + k + 512)));
+  return m.has((Math.round(lz * 5) + 512) * 1024 + Math.round(lx * 5) + 512);
+}
 
 // Welches Gebiet? (alles bei x < -150)
 export function areaOf(p) {
@@ -118,9 +161,9 @@ export const gateAt = (x, z) => AREA_IDS.find(id => AREAS[id].gate[0] === x && A
 // Inselleben 40: Die Tore auf der Insel sind so fest, wie sie aussehen (vorher sperrte nur das eine Feld in der Mitte –
 // durch Felsbogen, Treppengeländer und Torpfosten lief man hindurch). Man bleibt davor stehen und geht mit E hinein.
 const GATE_SHAPE = {
-  wald: (dx, dz) => Math.abs(dx) <= 0.75 && dz >= -2.6 && dz <= 0.3, // Holztreppe mit Geländer die Klippe hinauf
-  hoehle: (dx, dz) => (dx / 2.1) ** 2 + ((dz + 0.7) / 1.1) ** 2 < 1 || Math.hypot(Math.abs(dx) - 1.1, dz - 0.3) < 0.2, // Felsbogen, zwei Laternen
-  wiese: (dx, dz) => Math.abs(dx) <= 0.95 && Math.abs(dz) <= 0.15, // Blumentor: Pfosten und Durchgang
+  wald: (dx, dz) => Math.abs(dx) <= 0.8 && dz >= -2.6 && dz <= 0.36, // Holztreppe mit Geländer die Klippe hinauf, unten der Torbogen
+  hoehle: (dx, dz) => (dx / 2.15) ** 2 + ((dz + 0.7) / 1.1) ** 2 < 1 || Math.hypot(Math.abs(dx) - 1.1, dz - 0.3) < 0.2, // Felsbogen, zwei Laternen
+  wiese: (dx, dz) => Math.abs(dx) <= 1.05 && Math.abs(dz) <= 0.2, // Blumentor: Pflanzkübel, Pfosten und Durchgang
 };
 export const gateBlock = (x, z) => AREA_IDS.some(id => { const [gx, gz] = AREAS[id].gate; return Math.abs(x - gx) < 3 && Math.abs(z - gz) < 3 && GATE_SHAPE[id](x - gx, z - gz); });
 
