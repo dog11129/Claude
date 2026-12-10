@@ -94,6 +94,16 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### 🧰 Neu: Werkstatt Blender (Inselleben 43)
+
+331 neue Modelle, alle in Blender gebaut (`place20.glb`, `furniture20.glb`), dazu 282 Icons aus Blender. Nur neue Einträge – **im Spielstand ändert sich nichts**.
+
+- **Vier Möbelserien** mit je 45 Stücken (`SERIES25` in `src/furni-data25.js`, Stil in `STYLE` von `src/models-25.js`): Pfirsich & Pistazie (ab Level 2), Makramee & Rattan (11), Kleiner Zirkus (19), Lebkuchenstube (25). Neue Motive `peach`, `macrame`, `ball`, `cookie`, Teppichmuster `scallop`, `boho`, `tent`, `icing` und der Zelt-Lampenschirm `tent`.
+- **Zwölf Rathaus-Projekte** (`PROJECTS43` in `src/data43.js`): Hundewiese, Fischerhütte, Strandbar, Pilzhaus, Vogelvoliere, Wasserturm, Bootshaus, Karussell, Badehaus, Sternwarte, Zirkuszelt, Riesenrad. Breite aus `tools/place-wide.mjs`.
+- **37 Deko-Sachen für draußen** (`PLACE43`, Krämerladen ➜ Deko) und **drei Zäune, zwei Tore** (`FENCES`/`GATES` in `src/models-13.js`: `flecht`, `ziegel`, `strand`).
+- **48 Möbel und Deko fürs Haus** (`FURN43`): Wohnen, Küche, Schlafen & Bad, Hobby, Musik, Kinderzimmer, Pflanzen.
+- Modelle in `src/models-43.js` (Grundformen, Drehkörper `L` und Halbkugeln `dome`, die Blender rund nachbaut). Test: `test/werkstatt43.test.mjs`.
+
 ### 🚀 Neu: Ans Limit (Inselleben 42)
 
 Sieben Dinge an der Grenze dessen, was im Browser geht. Alles ist Darstellung und Klang – **im Spielstand ändert sich nichts**.

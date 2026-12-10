@@ -74,7 +74,7 @@ test('eigene Icons: jede Datei gehört zu einem Gegenstand und ist eingetragen',
 });
 
 test('zusammengesetzte Stücke (Hase, Schneemann, Salon, Fassade, Erinnerungsbaum, Koi) und Zaunstücke sind im Paket', async () => {
-  const names = new Set(roots(glb('place2')));
+  const names = new Set([...roots(glb('place2')), ...roots(glb('place20'))]); // place20: Zäune und Tore aus Inselleben 43
   const M14 = await import('../src/models-14.js'), M15 = await import('../src/models-15.js'), E14 = await import('../src/extras14.js'), E15 = await import('../src/extras15.js');
   for (const n of [...Object.keys(M14.BLEND_14), ...Object.keys(M15.BLEND_15)]) assert.ok(names.has(n), n);
   for (const kind of ['door', 'shut', 'box']) for (const o of E14.EXT[kind]) if (o[0]) assert.ok(names.has(M14.FACADE_NAME[kind] + o[0]), kind + ' ' + o[0]);

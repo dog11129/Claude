@@ -93,6 +93,11 @@ const STYLE = {
   sonne: { main: 0xf4c430, main2: 0xfbe9a0, wood: 0x9a6a3c, woodd: 0x6a4424, top: 0xb8824c, acc: 0x7a4a26, acc2: 0x6aa84a, metal: 0x6a4424, leg: 'turned', e: 0.32, shade: 'cone', motif: 'sunflower', rug: 'sunflower', round: true },
   dschungel: { main: 0x2f6a4a, main2: 0x7ab87a, wood: 0xd8b070, woodd: 0x9a7440, top: 0xe8cc90, acc: 0xff8a3d, acc2: 0x3f8a52, metal: 0x9a7440, leg: 'bamboo', e: 0.25, shade: 'woven', motif: 'palm', rug: 'jungle', round: false },
   schnee: { main: 0xbfe3f5, main2: 0xf4fbff, wood: 0xf2f6fa, woodd: 0xb8c8d8, top: 0xfbfdff, acc: 0x6aa8d8, acc2: 0x4a7ab0, metal: 0xc8d4e0, leg: 'hairpin', e: 0.38, shade: 'globe', motif: 'flake', rug: 'flake', round: true },
+  // Inselleben 43
+  pfirsich: { main: 0xffb08a, main2: 0xfff0e4, wood: 0xf6ece0, woodd: 0xd8b89a, top: 0xfffaf4, acc: 0x9cc47a, acc2: 0xf0806a, metal: 0xd8b070, leg: 'taper', e: 0.42, shade: 'pleat', motif: 'peach', rug: 'scallop', round: true },
+  boho: { main: 0xf0e2c8, main2: 0xe2c49a, wood: 0xc8a070, woodd: 0x8a6440, top: 0xead6b2, acc: 0xc8643a, acc2: 0x8a9a5a, metal: 0x6a5038, leg: 'bamboo', e: 0.4, shade: 'woven', motif: 'macrame', rug: 'boho', round: false },
+  zirkus: { main: 0xd8333e, main2: 0xfff4e6, wood: 0xf6eee0, woodd: 0x2c3e7a, top: 0xfff6ea, acc: 0xe8b84a, acc2: 0x2c3e7a, metal: 0xe0b862, leg: 'ball', e: 0.34, shade: 'tent', motif: 'ball', rug: 'tent', round: true },
+  lebkuchen: { main: 0x9a5a30, main2: 0xfff8f0, wood: 0xb87440, woodd: 0x7a4424, top: 0xfff4e8, acc: 0xe8404a, acc2: 0x4fa860, metal: 0xfff4e8, leg: 'bun', e: 0.38, shade: 'bell', motif: 'cookie', rug: 'icing', round: true },
 };
 
 // Zierde, nach vorne (+z) gewandt, Mitte (x, y, z), Größe r
@@ -149,6 +154,16 @@ const MOTIF = {
   palm: (S, x, y, z, r) => [C(r * 0.035, r * 0.035, r * 0.7, S.woodd, x, y - r * 0.4, z, 5), ...[-1, -0.5, 0, 0.5, 1].map((a, i) => E(r * 0.36, i % 2 ? S.main2 : S.acc2, x + Math.sin(a) * r * 0.34, y + Math.cos(a) * r * 0.34 - r * 0.08, z + i * 0.001, 0.32, 1.25, 0.14, 0, 0, -a))],
   flake: (S, x, y, z, r) => [...[0, 1, 2].map(i => X(r * 0.09, r * 1.1, 0.014, S.acc, x, y, z, 0, 0, i * PI / 3)), ...ring(6, r * 0.42, (a, b, i, t) => [X(r * 0.17, r * 0.17, 0.016, S.acc2, x + a, y + b, z, 0, 0, t + PI / 4)], H),
     B(r * 0.12, WHITE, x, y, z + 0.006, 1, 1, 0.5, 8, 6)],
+  // Inselleben 43
+  peach: (S, x, y, z, r) => [E(r * 0.4, S.main, x, y - r * 0.06, z, 1, 0.95, 0.42), E(r * 0.4, S.acc2, x - r * 0.04, y - r * 0.06, z + 0.004, 0.07, 0.9, 0.44),
+    E(r * 0.16, S.acc2, x + r * 0.16, y - r * 0.2, z + r * 0.1, 1, 1, 0.3), C(r * 0.03, r * 0.03, r * 0.16, BROWN, x, y + r * 0.36, z, 5), E(r * 0.22, S.acc, x + r * 0.2, y + r * 0.38, z, 1.6, 0.55, 0.25, 0, 0, -0.45)],
+  macrame: (S, x, y, z, r) => [C(r * 0.035, r * 0.035, r * 1.05, S.wood, x, y + r * 0.46, z, 6, 0, 0, H), ...[-0.36, -0.12, 0.12, 0.36].map(a => seg([x + a * r, y + r * 0.44, z], [x + a * r * 0.3, y + r * 0.12, z], r * 0.018, S.main2, 4)),
+    X(r * 0.46, r * 0.46, 0.014, S.main2, x, y - r * 0.02, z, 0, 0, PI / 4), X(r * 0.26, r * 0.26, 0.016, S.acc, x, y - r * 0.02, z + 0.004, 0, 0, PI / 4), B(r * 0.06, S.acc2, x, y - r * 0.02, z + 0.012, 1, 1, 0.6, 6, 4),
+    ...[-0.24, -0.16, -0.08, 0, 0.08, 0.16, 0.24].map((a, i) => X(r * 0.028, r * (0.26 + (3 - Math.abs(i - 3)) * 0.05), 0.01, S.main2, x + a * r, y - r * (0.36 + (3 - Math.abs(i - 3)) * 0.025), z))],
+  ball: (S, x, y, z, r) => [B(r * 0.42, S.main, x, y - r * 0.04, z, 1, 1, 0.45), E(r * 0.42, S.main2, x, y - r * 0.04, z + 0.003, 1.02, 0.3, 0.47), E(r * 0.42, S.acc2, x, y - r * 0.04, z + 0.005, 1.03, 0.08, 0.49),
+    ...star(x, y - r * 0.04, z + r * 0.21, r * 0.22, S.acc), C(r * 0.01, r * 0.01, r * 0.2, S.metal, x, y + r * 0.46, z, 4), X(r * 0.16, r * 0.09, 0.008, S.acc2, x + r * 0.08, y + r * 0.51, z)],
+  cookie: (S, x, y, z, r) => [...heartAt(x, y, z - r * 0.08, r * 0.78, S.main2), ...heartAt(x, y, z + r * 0.04, r * 0.66, S.main), ...[[-0.2, 0.12, S.acc], [0.2, 0.12, S.acc2], [0, -0.14, S.acc]].map(([a, b, c]) => B(r * 0.06, c, x + a * r, y + b * r, z + r * 0.25, 1, 1, 0.6, 6, 4)),
+    ...[-1, 1].map(s => E(r * 0.1, S.acc, x + s * r * 0.08, y + r * 0.5, z + r * 0.12, 1.3, 0.8, 0.5, 0, 0, s * 0.4))],
 };
 const motif = (S, x, y, z, r) => MOTIF[S.motif](S, x, y, z, r);
 
@@ -209,6 +224,10 @@ function shade(S, x, y, z, r) {
       ...ring(6, r * 0.66, (a, b) => [C(0.008, 0.008, r * 1.2, S.metal, x + a, y + r * 0.04, z + b, 4)])], [E(r * 0.3, 0xffc070, x, y - r * 0.08, z, 1, 1.4, 1, 0, 0, 0, 10, 8)]];
     case 'moon': return [[C(r * 0.2, r * 0.25, r * 0.15, S.metal, x, y + r * 0.95, z, 10), ...[[0.35, 0.3, 0.16], [-0.3, -0.25, 0.12], [0.1, -0.45, 0.1]].map(([a, b, s]) => B(r * s, 0xd8cfa0, x + a * r, y + b * r, z + r * 0.82, 1, 1, 0.4, 8, 5))],
       [B(r * 0.9, 0xfff4c8, x, y, z, 1, 1, 1, 14, 10)]];
+    // Inselleben 43: Zirkuszelt mit Streifen, Bogenkante und Wimpel
+    case 'tent': return [[C(r * 0.3, r, r * 0.85, S.main2, x, y, z, 16), ...ring(8, r * 0.66, (a, b, i, t) => i % 2 ? [] : [X(r * 0.3, r * 0.9, 0.012, S.main, x + a, y, z + b, -0.7, H - t)]),
+      T(r, 0.014, S.acc, x, y - r * 0.42, z, H), ...ring(12, r * 0.98, (a, b) => [B(r * 0.09, S.main, x + a, y - r * 0.47, z + b, 1, 0.7, 1, 6, 4)]), C(0.006, 0.006, r * 0.4, S.metal, x, y + r * 0.6, z, 4),
+      X(r * 0.24, r * 0.14, 0.006, S.acc2, x + r * 0.12, y + r * 0.72, z)], [bulb]];
     default: return [[C(r * 0.6, r, r * 0.8, S.acc, x, y, z, 16)], [bulb]];
   }
 }
@@ -366,6 +385,24 @@ function rug(S) {
       p.push(C(0.95, 0.95, 0.012, main, 0, 0.006, 0, 32), T(0.9, 0.03, acc, 0, 0.012, 0, H));
       for (let i = 0; i < 3; i++) p.push(X(0.09, 0.016, 1.5, WHITE, 0, 0.008, 0, 0, i * PI / 3));
       p.push(...ring(6, 0.5, (a, b, i, t) => [-1, 1].map(s => X(0.06, 0.016, 0.3, WHITE, a, 0.009, b, 0, -t + H + s * 0.8)), H), ...ring(6, 0.3, (a, b, i, t) => [X(0.1, 0.018, 0.1, acc2, a, 0.009, b, 0, -t + PI / 4)]), C(0.1, 0.1, 0.022, acc, 0, 0.011, 0, 6));
+      break;
+    // Inselleben 43
+    case 'scallop':
+      p.push(C(0.84, 0.84, 0.012, main2, 0, 0.006, 0, 32), ...ring(20, 0.86, (a, b) => [C(0.13, 0.13, 0.012, main, a, 0.006, b, 14)]), T(0.68, 0.025, acc, 0, 0.014, 0, H));
+      p.push(...flat(S, 0, 0, 0.34), ...ring(6, 0.46, (a, b, i, t) => flat(S, a, b, 0.13, t)));
+      break;
+    case 'boho':
+      p.push(X(1.8, 0.012, 1.5, main, 0, 0.006, 0), X(1.66, 0.014, 1.36, acc, 0, 0.007, 0), X(1.58, 0.016, 1.28, main, 0, 0.008, 0), ...fringe(1.8, -0.8, main2), ...fringe(1.8, 0.8, main2));
+      for (let i = -3; i <= 3; i++) for (const z of [-0.36, 0, 0.36]) p.push(X(0.17, 0.018, 0.17, (i + (z ? 1 : 0)) % 2 ? acc2 : acc, i * 0.22, 0.009, z, 0, PI / 4));
+      for (const z of [-0.18, 0.18]) p.push(X(1.5, 0.018, 0.03, main2, 0, 0.009, z));
+      break;
+    case 'tent':
+      p.push(C(0.95, 0.95, 0.012, main2, 0, 0.006, 0, 32), ...ring(12, 0.44, (a, b, i, t) => i % 2 ? [] : [put(plain(new THREE.ConeGeometry(0.235, 0.88, 10).scale(1, 1, 0.05)), main, a, 0.009, b, -H, H - t)]));
+      p.push(T(0.9, 0.035, acc, 0, 0.014, 0, H), C(0.3, 0.3, 0.018, acc2, 0, 0.01, 0, 24), ...flat(S, 0, 0, 0.38));
+      break;
+    case 'icing':
+      p.push(C(0.95, 0.95, 0.012, main, 0, 0.006, 0, 32), ...ring(28, 0.86, (a, b) => [B(0.035, main2, a, 0.014, b, 1, 0.4, 1, 6, 4)]));
+      p.push(...ring(20, 0.62, (a, b, i, t) => [X(0.2, 0.016, 0.035, main2, a, 0.009, b, 0, -t + (i % 2 ? 0.6 : -0.6))]), ...ring(8, 0.4, (a, b, i) => [B(0.05, i % 2 ? acc : acc2, a, 0.016, b, 1, 0.4, 1, 6, 4)]), ...flat(S, 0, 0, 0.36));
       break;
   }
   return p;

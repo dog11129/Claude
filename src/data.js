@@ -5,6 +5,7 @@ import { FISH34, BUGS34, SEA34, FOSSILS34, HATS34 } from './items34.js';
 import { ART_REAL } from './furni-data34.js';
 import { FISH37, BUGS37, SEA37, VIS37 } from './data37.js';
 import { FISH41, ITEMS41, PLACE41 } from './data41.js';
+import { PLACE43, PROJECTS43 } from './data43.js';
 export { MAP, SPAWN, POND };
 
 // Der Inseltag läuft von 6 bis 24 Uhr. Seit Inselleben 39 vergeht die Zeit ungleich schnell: der helle Tag (6–20 Uhr) dauert
@@ -786,6 +787,7 @@ Object.assign(PLACE, {
 });
 Object.assign(PLACE, PLACE31); // Inselleben 31 „Teppichwelt“: 18 Deko-Sachen für draußen (furni-data31.js, Modelle: models-31.js)
 Object.assign(PLACE, PLACE41); // Inselleben 41: vier Sträucher, die je in einer Jahreszeit blühen (data41.js, Modelle: models-41.js)
+Object.assign(PLACE, PLACE43); // Inselleben 43: 37 Deko-Sachen für draußen, drei Zäune, zwei Tore (data43.js, Modelle: models-43.js, Zäune: models-13.js)
 export const PROJECTS = {
   laternenpfahl: { name: 'Gaslaterne',          icon: '💡', cost: 8000,  lvl: 1, glow: 1 },
   sonnenuhr:     { name: 'Sonnenuhr',           icon: '🕰️', cost: 12000, lvl: 1 },
@@ -824,6 +826,8 @@ export const PROJECTS = {
   nixenbrunnen:  { name: 'Nixenbrunnen',        icon: '🧜', cost: 76000, lvl: 6 },
   maerchenschloss: { name: 'Märchenschloss',    icon: '🏰', cost: 120000, lvl: 8, glow: 1 },
 };
+// Inselleben 43: zwölf weitere Projekte (data43.js, Modelle: models-43.js)
+for (const [k, name, icon, cost, lvl, x = {}] of PROJECTS43) PROJECTS[k] = { name, icon, cost, lvl, ...x };
 for (const [k, p] of Object.entries(PROJECTS)) PLACE[k] = { name: p.name, icon: p.icon, lvl: p.lvl, kind: 'project', solid: 1, glow: p.glow, sit: p.sit, desc: 'Inselprojekt' };
 for (const [k, p] of Object.entries(PLACE)) ITEMS[k] = { name: p.name, icon: p.icon, buy: p.buy, lvl: p.lvl, place: k, ...(p.buy || p.kind === 'site' || p.kind === 'project' ? {} : { sell: p.sell ?? 500, cat: 'misc' }), ...(p.garden ? { garden: 1 } : {}) };
 // Inselleben 16: Eissorten am Eiswagen – [id, Name, Icon, Zutaten, Verkaufspreis]; der Gegenstand heißt eis_<id>

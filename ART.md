@@ -196,6 +196,16 @@ ersten rund 24 s statt 3 s (335 Icons: über zwei Stunden). `tools/icons-cloud.p
 zerlegt die Pakete vorher) – 335 Icons in rund 20 Minuten. Danach wie immer `import-icons.py --rand`. `icons2.py` wirft
 mit `ONLY` jetzt alle anderen Modelle aus der Szene.
 
+## Inselleben 43 „Werkstatt Blender“: 331 Stücke (10.12.2026, Cloud)
+
+- **180 Serien-Möbel** (vier neue Serien, `STYLE` in `src/models-25.js`), **12 Inselprojekte**, **37 Deko-Sachen**, **48 Möbel**
+  (`src/models-43.js`), **3 Zäune × 15 Stücke und 3 Zaun-Gegenstände, 2 Tore × Rahmen/Flügel und 2 Tor-Gegenstände** (`src/models-13.js`).
+- Neu im Bauplan: Drehkörper (`LatheGeometry`, Helfer `L`) für Vasen, Töpfe, Kessel und Glocken und Halbkugeln (`dome`) für Kuppeln –
+  `remaster.py` baut beide mit feineren Segmenten nach. Giebel (`gable`) sind dreieckige Prismen (3 Segmente, bleiben kantig).
+- Lauf: `node tools/dump-models.mjs`, die 331 Namen nach `blender/pending.json`, `remaster.py` mit `PACKS = ['place', 'furniture']` und
+  `SUFFIX = '20'` ➜ `place20.glb`, `furniture20.glb` (Draco, in `packs.json` hinten; `furniture20` lädt wie alle Möbel-Pakete nach dem Start).
+  Icons mit `tools/icons-cloud.py`, dann `import-icons.py --rand`, `node tools/furni-tops.cjs` und `node tools/place-wide.mjs`.
+
 ## Inselleben 41 „Draußen daheim“: 25 Stücke, größere Gebiete, Hitbox-Maske (10.12.2026, Cloud)
 
 - **4 Sträucher** (`place19.glb`, je mit `_ready` = in Blüte), **11 Möbel** (`furniture19.glb`), **6 Dinge** (`items19.glb`: Ahornblatt,

@@ -38,6 +38,11 @@ export const SERIES25 = [
   ['sonne', '🌻', 'Sonnenblumenfeld', 'Sonnenblumen', 8, 1.4],
   ['dschungel', '🌴', 'Dschungel', 'Dschungel', 15, 1.85],
   ['schnee', '❄️', 'Schneekristall', 'Schneekristall', 21, 2.15],
+  // Inselleben 43 „Werkstatt Blender“: vier weitere Serien
+  ['pfirsich', '🍑', 'Pfirsich & Pistazie', 'Pfirsich', 2, 1.05],
+  ['boho', '🪶', 'Makramee & Rattan', 'Makramee', 11, 1.65],
+  ['zirkus', '🎪', 'Kleiner Zirkus', 'Zirkus', 19, 2.05],
+  ['lebkuchen', '🍪', 'Lebkuchenstube', 'Lebkuchen', 25, 2.35],
 ];
 // [Teil, Name, Symbol, Kategorie, Breite, Tiefe, Grundpreis, Level-Zuschlag, Extras] – Zimmer stehen im Kommentar
 export const TYPES25 = [

@@ -2,6 +2,7 @@
 // Reine Daten + Prüf-Funktionen (laufen auch in Node-Tests).
 import { PLACE, ALBUM } from './data.js';
 import { FURN25 } from './furni-data25.js';
+import { PROJECTS43, PLACE43, FURN43 } from './data43.js';
 
 const has = (s, ...k) => Object.values(s.obj || {}).some(o => k.includes(o?.k));
 const album = (s, list) => list.some(id => s.album?.[id]);
@@ -35,7 +36,7 @@ export const GUIDE = [
   ['Unterwegs', '🚡', 'Seilbahn', 'Rathaus-Projekt: schwebt zu Wald, Wiese und Höhle.', s => has(s, 'seilbahn')],
   ['Unterwegs', '🎈', 'Ballonfahrt', 'Rathaus-Projekt Ballonplatz: Rundflug mit Geschenken am Himmel.', s => (s.stats?.rides || 0) > 0],
   ['Unterwegs', '🚲', 'Fahrrad', 'Im Krämerladen (Werkzeug) – fast doppelt so schnell.', s => anyInv(s, 'fahrrad')],
-  ['Garten', '🚧', 'Zäune & Tore', 'Im Krämerladen (Deko): Zäune im Zehnerpack. Nebeneinander gesetzt verbinden sie sich von selbst, auch um die Ecke. Gartentore schwingen auf, wenn jemand kommt. Im Baumodus unter „Zäune“.', s => Object.values(s.obj || {}).some(o => ['lattenzaun', 'rosenzaun', 'steinmauer', 'hecke', 'eisenzaun', 'seilzaun', 'gartentor', 'lattentor'].includes(o?.k))],
+  ['Garten', '🚧', 'Zäune & Tore', 'Im Krämerladen (Deko): Zäune im Zehnerpack. Nebeneinander gesetzt verbinden sie sich von selbst, auch um die Ecke. Gartentore schwingen auf, wenn jemand kommt. Im Baumodus unter „Zäune“.', s => Object.values(s.obj || {}).some(o => ['lattenzaun', 'rosenzaun', 'steinmauer', 'hecke', 'eisenzaun', 'seilzaun', 'gartentor', 'lattentor', 'flechtzaun', 'ziegelmauer', 'strandzaun', 'flechttor', 'ziegeltor'].includes(o?.k))],
   ['Garten', '⛰️', 'Gelände formen', 'Im Baumodus unter „Gelände“: Wasser graben (nebeneinander wird es ein Teich oder Bach) und Hügel aufschütten. Über Wasser führen Stege, auf Hügel Treppen – beides gibt es als Deko im Krämerladen.', s => Object.keys(s.terra || {}).length > 0],
   ['Garten', '🧱', 'Neue Wege', 'Kiesweg, Sandsteinplatten, Kopfsteinpflaster und Blumen-Mosaik – alle Wege bekommen von selbst runde Ecken und einen Rand.', s => Object.values(s.paths || {}).some(k => ['kies', 'sandstein', 'kopfstein', 'mosaik'].includes(k))],
   ['Garten', '🏮', 'Laternen', 'Straßenlaterne, Doppel-Laterne, Wegleuchte und Lampion-Pfahl gehen abends von selbst an und werfen einen Lichtkreis auf den Boden.', s => Object.values(s.obj || {}).some(o => ['strassenlaterne', 'doppellaterne', 'wegleuchte', 'lampionpfahl'].includes(o?.k))],
@@ -173,6 +174,9 @@ export const GUIDE = [
   ['Kreativ', '🎨', 'Wohnstudio', 'Möbelhaus Hobelspan in der Neuen Gasse (ab Level 5) oder Handy ➜ Wohnen & Stil ➜ Wohnstudio: Zimmerwünsche der Nachbarn mit Brunos ganzem Katalog einrichten. Sterne bringen Taler, Herzen und Designpunkte für die Designer-Kollektion.', s => (s.u28?.n || 0) > 0],
   // Inselleben 29 „Bunte Vielfalt“
   ['Kreativ', '🌈', 'Bunte Vielfalt', 'Zwölf weitere Rathaus-Projekte (Herz-Denkmal bis Märchenschloss), zwanzig Deko-Sachen für draußen im Laden, fünf neue Möbelserien, dazu Sitzbank, Vitrine, Einzelbett, Wanduhr, Zimmerpflanze und Wandbild in jeder Serie. Die Türen zu den Anbauten hängen jetzt direkt an der Wand.', s => has(s, 'inseldenkmal', 'taubenschlag', 'schachfeld', 'torbogen', 'wunschbaum', 'inselkiosk', 'spielplatz', 'teepavillon', 'aussichtsturm', 'wassermuehle', 'nixenbrunnen', 'maerchenschloss') || Object.values(s.home?.walls || {}).some(o => /^tuer_/.test(o?.k))],
+  // Inselleben 43 „Werkstatt Blender“
+  ['Kreativ', '🧰', 'Werkstatt Blender', 'Über 300 neue Stücke, alle in Blender gebaut: vier Möbelserien (Pfirsich & Pistazie, Makramee & Rattan, Kleiner Zirkus, Lebkuchenstube) mit je 45 Stücken, zwölf Rathaus-Projekte von der Hundewiese bis zum Riesenrad, 37 Deko-Sachen für draußen (Litfaßsäule, Hüpfburg, Popcornwagen, Kürbiskutsche …), Flechtzaun, Ziegelmauer und Strandzaun mit zwei Toren – und 48 Möbel fürs Haus von der Chaiselongue bis zum Bällebad.',
+    s => has(s, ...PROJECTS43.map(p => p[0]), ...Object.keys(PLACE43)) || [s.home, ...Object.values(s.xrooms || {})].some(h => Object.values(h?.items || {}).some(o => FURN43[o?.k] || /^(pfirsich|boho|zirkus|lebkuchen)_/.test(o?.k || '')))],
   // Inselleben 42 „Ans Limit“
   ['Insel', '🌊', 'Echtes Wasser', 'Das Meer spiegelt Himmel, Insel und euch, am Ufer sieht man den Grund, Wellen laufen am Strand aus, Regen schlägt Ringe – und beim Tauchen tanzen Lichtmuster über den Meeresgrund. An- und ausschalten: Menü ➜ 🎨 Grafik ➜ Echtes Wasser.', () => true],
   ['Insel', '🌧️', 'Wetterspuren', 'An Regentagen wird morgens alles nass und dunkler, Pfützen wachsen eine nach der anderen und spiegeln; am Tag danach trocknet es bis zum Nachmittag. Schnee legt sich an Schneetagen bis mittags dick auf alles und taut am Tag danach – sonst liegt im Winter nur eine dünne Decke, durch die noch Gras schaut. An- und ausschalten: Menü ➜ 🎨 Grafik ➜ Wetterspuren.', () => true],

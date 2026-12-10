@@ -13,6 +13,7 @@ const NO_TOP_END = /_(herd|wanne|waschtisch)$/; // Inselleben 25: Herd, Badewann
 NO_TOP.push('deckenleiter'); // Inselleben 25: die Sprossen sind keine Abstellfläche
 NO_SMALL.push('zweigvase', 'deckenkorb', 'deckenleiter', 'schirmstaender', 'zeitungskorb', 'kissenstapel', 'kaufladen', 'riesenhase', 'bodenlaterne', 'katzenhoehle'); // Inselleben 25: stehen auf dem Boden
 NO_TOP.push('mikrowelle', 'wiege', 'spielautomat', 'popcornmaschine', 'karaokeanlage'); NO_SMALL.push('staubsauger', 'bongos', 'futternaepfe'); // Inselleben 31: die Mikrowelle steht selbst auf der Arbeitsplatte
+NO_TOP.push('plattenkiste', 'muschelwanne', 'zauberkessel', 'drehorgel', 'bastelwagen'); NO_SMALL.push('fussbad', 'personenwaage', 'kofferstapel', 'puppenwagen', 'wichteltuer', 'kaminbesteck', 'saxophon', 'bastelwagen', 'zauberkessel'); // Inselleben 43: oben liegt schon etwas bzw. steht auf dem Boden
 const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf einem eigenen Tischchen (an Bildern geprüft)
 (async () => {
   const base = process.argv[2] || 'http://127.0.0.1:8080', sheets = process.argv[3];
@@ -20,6 +21,7 @@ const YES_CUT = ['tischlampe', 'blumenvase', 'schreibmaschine']; // stehen auf e
   const page = await browser.newPage(); page.setDefaultTimeout(120000);
   await page.goto(base + '/index.html?cloud=http://127.0.0.1:9');
   await page.waitForFunction(() => window.__game && document.getElementById('loading').classList.contains('off'), null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__game.furnReady !== false, null, { timeout: 600000 }); // Inselleben 42: Möbel-Pakete laden nach dem Start – mit den echten Modellen messen
   const out = await page.evaluate(async ([NO_TOP, NO_SMALL, YES_CUT, NO_TOP_END]) => {
     const THREE = await import('./vendor/three.module.min.js'), A = await import('./src/assets.js'), FU = await import('./src/furniture.js'), S = await import('./src/state.js');
     const F = FU.FURNITURE, ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), top = {}, small = [], cut = {}, info = {};

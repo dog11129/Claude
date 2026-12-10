@@ -62,9 +62,9 @@ test('Zugezogene: morgens und abends zu Hause, tagsüber vor der Tür, nachts im
   assert.equal(E12.nhomeState(s, 'pingo'), 'away', 'wohnt nicht hier');
 });
 
-test('Zäune: acht Sorten, verbinden sich in alle Richtungen, bleiben in ihrer Kachel; Tore sind offen', () => {
+test('Zäune: elf Sorten, verbinden sich in alle Richtungen, bleiben in ihrer Kachel; Tore sind offen', () => {
   const kinds = Object.values(D.PLACE).filter(p => p.fence).map(p => p.fence);
-  assert.equal(kinds.length, 8);
+  assert.equal(kinds.length, 11); // + Flechtzaun, Ziegelmauer, Strandzaun (Inselleben 43)
   for (const k of kinds) {
     assert.ok(M13.FENCES[k], k);
     for (let m = 0; m < 16; m++) {

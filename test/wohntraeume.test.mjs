@@ -15,10 +15,10 @@ import { MOMENTE } from '../src/extras17.js';
 
 test('550 Möbel in 22 Serien und 100 Deko-Sachen, nichts Altes überschrieben', () => {
   const ids = Object.keys(FURN25);
-  assert.equal(SERIES25.length * TYPES25.length, 1395); // + 62 aus Inselleben 32 (Deckenlampe, Vorhang)
+  assert.equal(SERIES25.length * TYPES25.length, 1575); // + 62 aus Inselleben 32 (Deckenlampe, Vorhang), + 180 aus Inselleben 43 (vier Serien)
   // // 250 aus Inselleben 25, 300 aus Inselleben 26, 287 aus Inselleben 29 (5 Serien, 6 Möbelarten), 496 aus Inselleben 31 (4 Serien, 12 Möbelarten)
   assert.equal(DEKO25.length, 100);
-  assert.equal(ids.length, 1495);
+  assert.equal(ids.length, 1675);
   const old = JSON.parse(readFileSync(new URL('./fixtures/catalog-snapshot.json', import.meta.url), 'utf8')).F;
   const names = new Set(Object.entries(ITEMS).filter(([k]) => !FURN25[k]).map(([, v]) => v.name)); // auch kein Name, den es außerhalb schon gibt
   for (const id of ids) {

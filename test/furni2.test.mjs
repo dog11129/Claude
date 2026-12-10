@@ -16,7 +16,7 @@ import { homeScore } from '../src/newleaf.js';
 test('120 neue Möbel, zwölf Serien, nichts Altes überschrieben', async () => {
   const ids = Object.keys(FURN2);
   assert.ok(ids.length >= 100, `${ids.length} Möbel`);
-  assert.equal(Object.keys(FURN_SETS).length, 50); // 47.–50.: Inselleben 31; 42.–46.: Inselleben 29; 18./19.: Kirschblüte, Sternenglanz (Inselleben 21/23, nur im Möbelhaus); 20.–29.: Inselleben 25; 30.–41.: Inselleben 26
+  assert.equal(Object.keys(FURN_SETS).length, 54); // 51.–54.: Inselleben 43; 47.–50.: Inselleben 31; 42.–46.: Inselleben 29; 18./19.: Kirschblüte, Sternenglanz (Inselleben 21/23, nur im Möbelhaus); 20.–29.: Inselleben 25; 30.–41.: Inselleben 26
   assert.ok(ids.filter(id => FURN2[id].set === 'pfingstrose').length >= 12, 'Pfingstrosen-Serie');
   const { FURNITURE: ALL } = await import('../src/furni-data.js'); // die Serien aus Inselleben 18 stehen in furni-data.js
   for (const [k, n] of Object.entries(FURN_SETS)) assert.ok(Object.keys(ALL).filter(id => ALL[id].set === k).length >= SET_MIN, `${n[1]} hat genug Stücke`);

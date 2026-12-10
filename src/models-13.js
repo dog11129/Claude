@@ -26,6 +26,7 @@ function soft(w, h, d, c, x = 0, y = 0, z = 0, e = 0.3, ry = 0) {
 const WOOD = 0xd9a86c, WOODD = 0xa87449, WOODL = 0xeac894, CREAM = 0xfff3e0, WHITE = 0xffffff, PINK = 0xffb7c8, ROSE = 0xff8fab, MINT = 0xa8e2cf, SKY = 0xaed6f5,
   LILA = 0xcdb8f5, BUTTER = 0xffe39a, LEAF = 0x6cc06a, DLEAF = 0x4fa156, DARK = 0x4a3a3a, METAL = 0xb8c4d0, GLASS = 0xd8f0ff, TERRA = 0xd98a5c, RATTAN = 0xd9b07a, RATTAND = 0xb88a54,
   JUTE = 0xe2cfa4, WATER = 0x8fd0f0, STONE = 0xc8c0b8, RED = 0xe8445e;
+const WILLOW = 0xb08a5a, WILLOWL = 0xc8a070, WILLOWD = 0x8a6440, BRICK = 0xc8603a, MORTAR = 0xe8dcc8, DRIFT = 0xc8bcaa, DRIFTD = 0xa89a88; // Inselleben 43
 const ROPE = 0xd9c49a, IRON = 0x3d3f4a, BAMBOO = 0x8fcf5a, BAMBOOD = 0x6fae42, HEDGE = 0x5fae58, HEDGED = 0x4c9a4e, STONED = 0xa9a199;
 const fl = (c, x, y, z, r = 0.05) => [B(r, c, x, y, z, 1, 0.6, 1, 8, 5), B(r * 0.38, 0xffd23f, x, y + r * 0.4, z, 1, 0.7, 1, 6, 4)];
 const ring = (n, r, fn, off = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU + off; return fn(Math.cos(a) * r, Math.sin(a) * r, i, a); }).flat();
@@ -56,6 +57,15 @@ export const FENCES = {
     arm: () => [X(0.27, 0.036, 0.036, ROPE, 0.13, 0.385, 0, 0, 0, -0.26), X(0.26, 0.036, 0.036, ROPE, 0.375, 0.335, 0, 0, 0, -0.1)] },
   bambus: { post: () => [C(0.05, 0.055, 0.98, BAMBOO, 0, 0.49, 0, 7), C(0.056, 0.056, 0.02, BAMBOOD, 0, 0.4, 0, 7), C(0.056, 0.056, 0.02, BAMBOOD, 0, 0.75, 0, 7)],
     arm: () => [...[0.11, 0.21, 0.31, 0.41].map((x, i) => C(0.038, 0.042, 0.8 + (i % 2) * 0.1, i % 2 ? BAMBOOD : BAMBOO, x, 0.4 + (i % 2) * 0.05, 0, 6)), X(0.5, 0.035, 0.07, 0x6a8a3a, 0.25, 0.62, 0), X(0.5, 0.035, 0.07, 0x6a8a3a, 0.25, 0.2, 0)] },
+  // Inselleben 43: Flechtzaun (Weidenruten), Ziegelmauer, Strandzaun (Treibholz-Latten an zwei Drähten)
+  flecht: { post: () => [C(0.042, 0.052, 0.74, WILLOWD, 0, 0.37, 0, 7), B(0.05, WILLOW, 0, 0.74, 0, 1, 0.6, 1, 7, 5)],
+    arm: () => [...[0.17, 0.34].map(x => C(0.022, 0.026, 0.66, WILLOWD, x, 0.33, 0, 6)), ...[0, 1, 2, 3].map(j => X(0.5, 0.1, 0.03, j % 2 ? WILLOW : WILLOWL, 0.25, 0.15 + j * 0.13, j % 2 ? 0.016 : -0.016))] },
+  ziegel: { post: () => [X(0.3, 0.82, 0.3, BRICK, 0, 0.41, 0), X(0.36, 0.06, 0.36, STONE, 0, 0.85, 0), B(0.075, STONE, 0, 0.93, 0, 1, 1, 1, 8, 6), ...[0.2, 0.4, 0.6].map(y => X(0.31, 0.014, 0.31, MORTAR, 0, y, 0))],
+    arm: () => [X(0.5, 0.62, 0.22, BRICK, 0.25, 0.31, 0), X(0.52, 0.05, 0.27, STONE, 0.26, 0.645, 0), ...[0.13, 0.26, 0.39, 0.52].map(y => X(0.5, 0.014, 0.23, MORTAR, 0.25, y, 0)),
+      ...[0, 1, 2, 3, 4].flatMap(j => (j % 2 ? [0.2, 0.42] : [0.09, 0.31]).map(x => X(0.014, 0.12, 0.23, MORTAR, x, 0.065 + j * 0.13, 0)))] },
+  strand: { post: () => [C(0.045, 0.055, 0.8, DRIFTD, 0, 0.4, 0, 7), C(0.05, 0.05, 0.03, ROPE, 0, 0.6, 0, 7)],
+    arm: () => [...[0.1, 0.2, 0.3, 0.4].map((x, i) => X(0.05, 0.6 + (i % 2) * 0.1 - (i === 2) * 0.04, 0.02, i % 2 ? DRIFT : DRIFTD, x, (0.6 + (i % 2) * 0.1 - (i === 2) * 0.04) / 2, 0)),
+      ...[0.18, 0.48].map(y => X(0.5, 0.012, 0.012, IRON, 0.25, y, 0.014)), B(0.03, PINK, 0.3, 0.5, 0.022, 1, 1, 0.5, 7, 5), B(0.02, CREAM, 0.32, 0.47, 0.026, 1, 1, 0.5, 6, 4)] },
 };
 const DIRS = [[1, PI / 2], [2, 0], [4, -PI / 2], [8, PI]]; // Bit, Drehung des +x-Arms
 export function fenceParts(kind, mask) {
@@ -70,6 +80,15 @@ const GATES = {
   latten: { post: x => [X(0.11, 0.9, 0.11, WHITE, x, 0.45, 0), B(0.075, WHITE, x, 0.95, 0, 1, 1, 1, 8, 6)],
     leaf: () => [X(0.8, 0.05, 0.03, CREAM, 0.42, 0.5, -0.02), X(0.8, 0.05, 0.03, CREAM, 0.42, 0.2, -0.02), ...[0.06, 0.18, 0.3, 0.42, 0.54, 0.66, 0.78].flatMap((x, i) => picket(x, WHITE, 0.5 + Math.sin(i / 6 * PI) * 0.14)),
       ...fl(ROSE, 0.42, 0.62, 0.04, 0.05), B(0.028, 0xf0c94a, 0.78, 0.4, 0.05)] },
+  // Inselleben 43
+  flecht: { post: x => [C(0.055, 0.065, 0.92, WILLOWD, x, 0.46, 0, 7), B(0.065, WILLOW, x, 0.93, 0, 1, 0.6, 1, 7, 5)],
+    leaf: () => [X(0.8, 0.05, 0.04, WILLOWD, 0.42, 0.68, 0), X(0.8, 0.05, 0.04, WILLOWD, 0.42, 0.12, 0), ...[0.06, 0.78].map(x => X(0.05, 0.6, 0.04, WILLOWD, x, 0.4, 0)),
+      ...[0, 1, 2, 3].map(j => X(0.7, 0.1, 0.026, j % 2 ? WILLOW : WILLOWL, 0.42, 0.21 + j * 0.13, j % 2 ? 0.014 : -0.014)), B(0.045, ROSE, 0.39, 0.8, 0, 1, 1, 0.5), B(0.045, ROSE, 0.45, 0.8, 0, 1, 1, 0.5),
+      X(0.065, 0.065, 0.03, ROSE, 0.42, 0.76, 0, 0, 0, PI / 4), B(0.03, 0xf0c94a, 0.76, 0.42, 0.05)] },
+  ziegel: { post: x => [X(0.32, 1.02, 0.32, BRICK, x, 0.51, 0), X(0.38, 0.06, 0.38, STONE, x, 1.05, 0), B(0.08, STONE, x, 1.14, 0, 1, 1, 1, 8, 6), ...[0.25, 0.5, 0.75].map(y => X(0.33, 0.014, 0.33, MORTAR, x, y, 0))],
+    leaf: () => [X(0.8, 0.035, 0.035, IRON, 0.42, 0.72, 0), X(0.8, 0.035, 0.035, IRON, 0.42, 0.1, 0), ...[0.04, 0.8].map(x => X(0.035, 0.66, 0.035, IRON, x, 0.41, 0)),
+      ...[0.14, 0.26, 0.38, 0.5, 0.62, 0.72].map(x => C(0.011, 0.011, 0.62, IRON, x, 0.41, 0, 5)), T(0.38, 0.016, IRON, 0.42, 0.72, 0, 0, 0, PI), ...[0.14, 0.42, 0.7].map(x => K(0.025, 0.08, IRON, x, x === 0.42 ? 1.13 : 0.96, 0, 4)),
+      T(0.08, 0.012, IRON, 0.42, 0.41, 0, 0), B(0.03, 0xf0c94a, 0.76, 0.42, 0.04)] },
 };
 export const gateFrame = kind => [...GATES[kind].post(-0.45), ...GATES[kind].post(0.45)];
 export const gateLeaf = kind => GATES[kind].leaf(); // Ursprung = Angel (wird im Spiel bei x = −0,42 eingehängt)
@@ -80,6 +99,7 @@ export const PLACE_13 = {
   zaun: () => fenceParts('holz', 0), bambuszaun: () => fenceParts('bambus', 0), lattenzaun: () => fenceParts('latten', 0), rosenzaun: () => fenceParts('rosen', 0),
   steinmauer: () => fenceParts('stein', 0), hecke: () => fenceParts('hecke', 0), eisenzaun: () => fenceParts('eisen', 0), seilzaun: () => fenceParts('seil', 0),
   gartentor: () => gateWhole('holz'), lattentor: () => gateWhole('latten'),
+  flechtzaun: () => fenceParts('flecht', 0), ziegelmauer: () => fenceParts('ziegel', 0), strandzaun: () => fenceParts('strand', 0), flechttor: () => gateWhole('flecht'), ziegeltor: () => gateWhole('ziegel'), // Inselleben 43
   trittsteine: () => [[-0.22, -0.2, 0.2], [0.2, -0.05, 0.17], [-0.12, 0.22, 0.16], [0.26, 0.3, 0.12], [0.3, -0.34, 0.1], [-0.36, 0.02, 0.09]].map(([x, z, r], i) => C(r, r * 1.08, 0.05, i % 2 ? STONE : 0xd8d2ca, x, 0.025, z, 9, 0, i)),
   pergola: () => [...[[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]].flatMap(([x, z]) => [X(0.09, 1.8, 0.09, WHITE, x, 0.9, z), X(0.16, 0.06, 0.16, CREAM, x, 0.03, z)]),
     X(1.1, 0.07, 0.07, WHITE, 0, 1.82, -0.42), X(1.1, 0.07, 0.07, WHITE, 0, 1.82, 0.42), ...[-0.4, -0.2, 0, 0.2, 0.4].map(x => X(0.05, 0.05, 1.12, CREAM, x, 1.88, 0)),
