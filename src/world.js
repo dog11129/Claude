@@ -2339,7 +2339,7 @@ export class World {
       // Himmelsblick (Sternschnuppen, Regenbogen): Kamera geht tief und schaut nach oben
       this.skyK = (this.skyK || 0) + ((opt.sky && !home ? 1 : 0) - (this.skyK || 0)) * Math.min(1, dt * 3);
       this.rideY = (this.rideY || 0) + ((pl?.rh || 0) + (pl?.fh || 0) * 0.8 - (this.rideY || 0)) * Math.min(1, dt * 2.5);
-      const k = this.skyK, d = 13.4 * this.zoom * portrait * (home ? 0.78 : 1) * (1 + this.rideY * 0.07) * (1 - 0.3 * tk), el = opt.photo ? this.el : home ? 0.83 : (this.baseEl || 0.74);
+      const k = this.skyK, d = 13.4 * this.zoom * (this.push42 || 1) * portrait * (home ? 0.78 : 1) * (1 + this.rideY * 0.07) * (1 - 0.3 * tk), el = opt.photo ? this.el : home ? 0.83 : (this.baseEl || 0.74);
       const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), cam = this.camera.position;
       // das Gesprächsfenster verdeckt unten einen Teil des Bildes (am Handy die Hälfte): die Kamera bleibt stehen und neigt sich, bis beide
       // in der freien Mitte zwischen Anzeigeleiste (oberes Zehntel, im Hochformat knapp ein Viertel) und Fenster stehen

@@ -6,6 +6,7 @@ const FOSSIL_IDS = FOSSILS.map(f => f[0]);
 import * as net from './net.js';
 import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote, listen, setSpace, emitters } from './audio.js';
 import { sources42, FX_SOUND } from './sound42.js';
+import { initFun19, passage, busy42, tick42 } from './client/fun19.js';
 import { Panels, hotbarItems, slotHtml, waitingCount } from './ui.js';
 import { fillIcons, itemIcon, loadIconFiles } from './icons.js';
 import { Editor, settingsHtml, setOwnedHats, PRESETS, SETTING_DEFAULTS } from './menu.js';
@@ -127,6 +128,7 @@ initFun16({ get G() { return G; }, send: a => send(a), play: n => play(n), toast
   wear: look => { profile.look = cleanLook(look); saveProfile(); sendLook(); } });
 initFun17({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), get panels() { return panels; } });
 initFun18({ get G() { return G; }, get world() { return world; }, get profile() { return profile; }, touch, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), interrupt: () => interrupt(), setBike: (on, quiet) => setBike(on, quiet), freeAt: (x, z) => freeAt(x, z) });
+initFun19({ get G() { return G; }, world, anim: () => settings.anim !== false, free: (x, z) => freeAt(x, z) });
 initFun14({ get G() { return G; }, get world() { return world; }, send: a => send(a), play: n => play(n), toast: (t, l) => toast(t, l), animate: k => animate(k), free: (x, z) => walkable(x, z) && freeAt(x, z) });
 initFun13({ get G() { return G; }, send: a => send(a), play: n => play(n), nameOf: k => Object.values(G.players).find(p => (p.key || 'host') === k)?.name });
 initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n => play(n), send: a => send(a), animate: k => animate(k), sendEmote: e => sendEmote(e), standUp: m => standUp(m) });
@@ -2253,8 +2255,9 @@ function execute(r, fresh) {
   } else if (r.enter || r.exit) {
     if (!fresh) return;
     if (r.enter && !furnReady) return furnWait(() => execute(r, true));
+    if (viaPass(() => execute(r, true), true)) return; // Inselleben 42: ohne Schnitt durch die Tür
     interrupt();
-    fade();
+    if (!inPass) fade();
     play('door');
     const [, d] = S.roomSize(G.s);
     if (r.enter) Object.assign(me, { x: S.HOME_X, z: d / 2 - 0.7, ry: Math.PI, pose: null });
@@ -2390,12 +2393,16 @@ function areaTravel(where, me) {
   }
   return null;
 }
+const GATES42 = /^(wald|wiese|hoehle|island|street|moor|moorback|bambus|bambusback|fair|fairback|xroom:|nroom:|depth)/; // hier läuft die Figur hinein, sonst blendet nur der Kreis
+let inPass = false; // gerade mitten im Übergang (client/fun19.js): der Ortswechsel selbst
+const viaPass = (go, walk) => !inPass && (busy42() || passage(() => { inPass = true; try { go(); } finally { inPass = false; } }, walk)); // läuft schon einer: weitere Wünsche verfallen
 function travel(where) {
   if (!furnReady && /^(xroom|nroom):/.test(where)) return furnWait(() => travel(where));
+  if (viaPass(() => travel(where), GATES42.test(where))) return; // Inselleben 42: erst hineinlaufen, Kreisblende – dann der Wechsel
   const me = G.players[G.me];
   interrupt();
   panels.close();
-  fade();
+  if (!inPass) fade();
   const to = travel8(where) || travel7(where) || travel6(where) || travelV(where) || travelW(where) || (where.startsWith('depth') ? depthTravel(where) : where.startsWith('nroom:') ? nroomTravel(where.slice(6)) : where.startsWith('cable:') ? cableTravel(where.slice(6)) : me.x < -150 && where === 'island' ? areaTravel(where, me) : {
     street: [STREET.x, STREET.z + STREET.d - 0.4, Math.PI, '🛍️ Willkommen in der Bummelgasse!', 'door'],
     bucht: [E19.PLACES.bucht.x, E19.PLACES.bucht.z + E19.PLACES.bucht.d + 1.4, Math.PI, '🏖️ Die Sonnenbucht! Richtet die Ferienhäuser ein – an der Rezeption liegt die Miete.', 'splash'],
@@ -2918,7 +2925,7 @@ function gameFrame(dt, now) {
   if (spin && !editor.isOpen && !G.talk) { world.rotate(spin * dt * 2.2 * settings.camSpeed * (settings.invert ? -1 : 1)); world.yaw = world.yawT; }
   // Laufen (Tastatur/Joystick relativ zur Kamera, sonst zum Tipp-Ziel)
   let vx = 0, vz = 0;
-  if (!busy() && !G.train && !busy6() && !busy7() && !busy8() && !busy41()) {
+  if (!busy() && !G.train && !busy6() && !busy7() && !busy8() && !busy41() && !busy42()) {
     if (keys.has('a') || keys.has('arrowleft')) vx--;
     if (keys.has('d') || keys.has('arrowright')) vx++;
     if (keys.has('w') || keys.has('arrowup')) vz--;
@@ -3020,6 +3027,7 @@ function gameFrame(dt, now) {
   tick39();
   updateRide(dt);
   tick41(dt); // Inselleben 41: Baumkronenpfad, Lorenfahrt (nach updateRide – das setzt sonst die Höhe zurück)
+  tick42(dt); // Inselleben 42: Übergang durch Tür oder Tor
   autoQuality(dt);
   // Spieleabend: Züge der Nachbarn macht der Gastgeber (mit kleiner Denkpause)
   const gm = s.game;
@@ -3174,4 +3182,4 @@ function demoFarm() {
 
 showMenu(joinParam ? 'join' : 'title');
 requestAnimationFrame(frame);
-window.__game = { get G() { return G; }, world, S, profile, settings, openTalk, social, showRiddle, panels, XS, send, travel, leave, SW, get furnReady() { return furnReady; }, furnLater: () => furnLater };  // für Tests & Fehlersuche
+window.__game = { get G() { return G; }, world, S, profile, settings, openTalk, social, showRiddle, panels, XS, send, travel: w => { inPass = true; try { travel(w); } finally { inPass = false; } }, leave, SW, passing: () => busy42(), get furnReady() { return furnReady; }, furnLater: () => furnLater };  // für Tests & Fehlersuche
