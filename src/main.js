@@ -4,7 +4,8 @@ import * as S from './state.js';
 import { SPAWN, SPEED, walkLevel, EMOTES, ITEMS, CROPS, PLACE, BUILDINGS, MAP, ACHIEVEMENTS, SEASONS, SOCIAL, STORY, PAVE, WEEKDAYS, weekday, FOSSILS, FESTS } from './data.js';
 const FOSSIL_IDS = FOSSILS.map(f => f[0]);
 import * as net from './net.js';
-import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote } from './audio.js';
+import { audio, unlock, play, setMusic, setVolumes, ambience, speak, musicTick, pianoNote, listen, setSpace, emitters } from './audio.js';
+import { sources42, FX_SOUND } from './sound42.js';
 import { Panels, hotbarItems, slotHtml, waitingCount } from './ui.js';
 import { fillIcons, itemIcon, loadIconFiles } from './icons.js';
 import { Editor, settingsHtml, setOwnedHats, PRESETS, SETTING_DEFAULTS } from './menu.js';
@@ -691,6 +692,8 @@ function showFx(fx) {
   for (const f of fx || []) {
     if (f.txt) world.float(f.x, f.z, f.txt);
     if (f.k) world.burst(f.x, f.z, f.k);
+    const me = G?.players?.[G.me]; // Inselleben 42: was jemand anderes tut, hört man von dort, wo es passiert
+    if (f.k && FX_SOUND[f.k] && me && Math.hypot(f.x - me.x, f.z - me.z) > 1.6) play(FX_SOUND[f.k], f);
     world.squishAt(f.x, f.z); // was getroffen wurde, wackelt kurz
   }
 }
@@ -3062,6 +3065,14 @@ function gameFrame(dt, now) {
   if (s.balloon && G.balloonSeen !== s.balloon.id) { G.balloonSeen = s.balloon.id; toast('🎈 Ein Geschenkballon schwebt über die Insel! Schnapp dir die Schleuder.'); play('chat'); }
   const zone = zoneOf(me), fireD = zone === 'island' ? Math.min(...Object.entries(s.obj || {}).filter(([, o]) => o?.k === 'strandgrill' || o?.k === 'lagerfeuer').map(([k]) => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - me.x, z - me.z); }), 99) : 99;
   ambience({ day: info.day, night: info.night, rain: XS.isRainy(s) && !S.inside(me), storm: s.weather === 'storm', fog: s.weather === 'fog', walking: me.m && !me.rh && !me.bike && !me.pony && !me.td && !me.sled, ground: groundKind(s, me, S.seasonOf(s.day)), run: !!me.run, area: me.x < -150 ? S.areaOf(me) : zone === 'depths' ? 'hoehle' : null, underwater: zone === 'reef' || zone === 'wreck', fire: fireD < 6 ? 1 - fireD / 6 : 0 });
+  // Inselleben 42 „Raumklang“: Ohren an die Figur, Hall je Ort, Wasserfall/Fluss/Brandung aus ihrer Richtung, Schritte der anderen
+  listen(me.x, me.z, world.yaw);
+  const area42 = me.x < -150 ? S.areaOf(me) : null;
+  setSpace(zone === 'reef' || zone === 'wreck' ? 'water' : zone === 'depths' || zone === 'grotto' || area42 === 'hoehle' ? 'cave' : S.inside(me) ? 'room' : null);
+  emitters(sources42(me, zone, area42, world.fallAt));
+  const now42 = performance.now(), st42 = G.steps42 ||= {};
+  for (const [id, p] of Object.entries(G.players)) if (id !== G.me && p.m && !p.sw && now42 > (st42[id] || 0)) { st42[id] = now42 + (p.run ? 210 : 310); play('step42', p); }
+  if (world.rustled42) { play('rustle42', world.rustled42); world.rustled42 = null; }
   musicTick(6 + s.dayTime * 18, XS.isRainy(s), zone === 'home' ? (V.XROOMS[S.roomIdAt(me.z)] ? S.roomIdAt(me.z) : null) : zone); // Musik je Ort
   // Gewitter: Blitze und Donner (nur draußen auf der Insel)
   if (s.weather === 'storm' && !S.inside(me) && Math.abs(me.z) < 150 && me.x < 150 && Math.random() < dt / 11) {

@@ -8,13 +8,20 @@ export function unlock() {
     if (!AC) return;
     ctx = new AC();
     master = ctx.createGain();
-    master.connect(ctx.destination);
+    muffle = ctx.createBiquadFilter(); muffle.type = 'lowpass'; muffle.frequency.value = 20000; // Inselleben 42: unter Wasser dumpf
+    master.connect(muffle).connect(ctx.destination);
     sfxGain = ctx.createGain();
     musicGain = ctx.createGain();
     ambGain = ctx.createGain();
     sfxGain.connect(master);
     musicGain.connect(master);
     ambGain.connect(master);
+    for (const [k, len, decay] of [['cave', 2.4, 2.2], ['room', 0.45, 5]]) { // Hall: Rauschen, das ausklingt
+      const ir = ctx.createBuffer(2, Math.floor(ctx.sampleRate * len), ctx.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, decay); }
+      const cv = ctx.createConvolver(), g = ctx.createGain(); cv.buffer = ir; g.gain.value = 0;
+      sfxGain.connect(cv); ambGain.connect(cv); cv.connect(g).connect(master); halls[k] = g;
+    }
     // Regen: gefiltertes Rauschen in Dauerschleife, Lautstärke wird geregelt
     const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -30,6 +37,7 @@ export function unlock() {
     wxGain.connect(ambGain); wxSfx.connect(sfxGain);
     src.connect(f).connect(rainGain).connect(wxGain);
     src.start();
+    noiseBuf = b;
     setVolumes();
     setMusic(audio.music);
     loadAudio();
@@ -74,6 +82,8 @@ function noise(t0, dur, freq, vol, out = sfxGain, q = 1) {
 }
 
 const SFX = {
+  step42: t => noise(t, 0.06, 420 + Math.random() * 160, 0.1, sfxGain, 2), // Schritte der anderen (Inselleben 42)
+  rustle42: t => { noise(t, 0.16, 3200, 0.1, sfxGain, 0.8); noise(t + 0.07, 0.12, 2400, 0.07, sfxGain, 0.8); }, // ein Busch raschelt
   till: t => { noise(t, 0.14, 500, 0.5); noise(t + 0.05, 0.1, 300, 0.3); },
   water: t => noise(t, 0.35, 2600, 0.22),
   plant: t => tone(420, t, 0.12, 'sine', 0.25, sfxGain, 700),
@@ -181,10 +191,58 @@ export function speak(ch, v = {}, end = '') {
   o.stop(t + dur + 0.03);
 }
 
-export function play(name) {
+// at = { x, z }: Das Geräusch kommt von dort – leiser mit dem Abstand, links oder rechts je nach Blickrichtung (Inselleben 42)
+export function play(name, at) {
   if (!ctx || !audio.sound) return;
-  if (sample(name) || !SFX[name]) return;
-  SFX[name](ctx.currentTime + 0.01);
+  const keep = sfxGain;
+  if (at) {
+    const h = hear(at.x, at.z, ear.x, ear.z, ear.yaw);
+    if (h.gain < 0.02) return;
+    const g = ctx.createGain(), p = ctx.createStereoPanner();
+    g.gain.value = h.gain; p.pan.value = h.pan; g.connect(p).connect(keep);
+    sfxGain = g; // die Klang-Bausteine hängen sich an sfxGain – für diesen einen Aufruf an die Stelle im Raum
+  }
+  try { if (!sample(name) && SFX[name]) SFX[name](ctx.currentTime + 0.01); } finally { sfxGain = keep; }
+}
+
+// ---------- Inselleben 42: Raumklang ----------
+let muffle, noiseBuf;
+const halls = {}, ear = { x: 0, z: 0, yaw: 0 }, loops = new Map();
+// Wie laut (0…1) und von wo (-1 links … 1 rechts) klingt eine Quelle bei (ex, ez) für jemanden bei (lx, lz), der in Richtung yaw schaut?
+export function hear(ex, ez, lx, lz, yaw, reach = 26) {
+  const dx = ex - lx, dz = ez - lz, d = Math.hypot(dx, dz);
+  const gain = d >= reach ? 0 : (1 - (d / reach) ** 2) / (1 + (d / 5) ** 2);
+  return { gain, pan: d < 0.01 ? 0 : Math.max(-1, Math.min(1, (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / d)) * Math.min(1, d / 2) };
+}
+export function listen(x, z, yaw) { ear.x = x; ear.z = z; ear.yaw = yaw; }
+// Wo sind wir? 'cave' = langer Hall, 'room' = kurzer Hall, 'water' = dumpf, sonst frei
+export function setSpace(kind) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  halls.cave?.gain.setTargetAtTime(kind === 'cave' ? 0.5 : 0, t, 0.3);
+  halls.room?.gain.setTargetAtTime(kind === 'room' ? 0.16 : 0, t, 0.2);
+  muffle?.frequency.setTargetAtTime(kind === 'water' ? 650 : 20000, t, 0.25);
+}
+// Dauerquellen im Raum: list = [{ id, x, z, kind }] mit kind 'fall' (Wasserfall), 'river' (Bach) oder 'sea' (Brandung).
+// Was nicht mehr in der Liste steht, verstummt.
+const LOOP = { fall: ['bandpass', 950, 0.5, 0.55], river: ['bandpass', 1900, 0.8, 0.16], sea: ['lowpass', 520, 0.7, 0.5] };
+export function emitters(list) {
+  if (!ctx || ctx.state !== 'running' || !noiseBuf) return;
+  const t = ctx.currentTime, on = audio.sound ? 1 : 0, seen = new Set();
+  for (const e of list) {
+    const K = LOOP[e.kind]; if (!K) continue;
+    seen.add(e.id);
+    let n = loops.get(e.id);
+    if (!n) {
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner();
+      src.buffer = noiseBuf; src.loop = true; src.playbackRate.value = 0.8 + Math.random() * 0.4; f.type = K[0]; f.frequency.value = K[1]; f.Q.value = K[2]; g.gain.value = 0;
+      src.connect(f).connect(g).connect(p).connect(ambGain); src.start(0, Math.random() * 1.5);
+      loops.set(e.id, n = { src, g, p });
+    }
+    const h = hear(e.x, e.z, ear.x, ear.z, ear.yaw, e.kind === 'sea' ? 34 : 22), swell = e.kind === 'sea' ? 0.55 + 0.45 * Math.sin(t * 0.7) ** 2 : 1; // Brandung rollt an und ab
+    n.g.gain.setTargetAtTime(h.gain * K[3] * swell * on, t, 0.15); n.p.pan.setTargetAtTime(h.pan, t, 0.15);
+  }
+  for (const [id, n] of loops) if (!seen.has(id)) { n.g.gain.setTargetAtTime(0, t, 0.2); if (n.g.gain.value < 0.001) { n.src.stop(); loops.delete(id); } }
 }
 
 // Inselleben 39: Geräuschkulisse je Zimmer – wie die Gebiets-Geräusche aus kurzem Rauschen und Tönen gemischt.

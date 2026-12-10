@@ -63,7 +63,7 @@ import { update15, furnSig15, furnPic15 } from './world-extra12.js';
 import { building } from './buildings.js';
 import { Zones } from './zones.js';
 import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry, groundHook } from './assets.js';
-import { reflect42, traces42, REAL_GLSL } from './world-42.js';
+import { reflect42, traces42, REAL_GLSL, react42, fall42, pushU } from './world-42.js';
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
@@ -127,12 +127,12 @@ const plateau = (x, z) => z < cliffZ(x) - 0.4 && coast(x, z) < -1.2;
 
 // Wind: Pflanzen, Gras und Bäume wiegen sich (Vertex-Shader-Ergänzung)
 const windTime = { value: 0 };
-function windy(base, amp) {
+function windy(base, amp, push = 0) { // push: wie weit Halme den Figuren ausweichen (Inselleben 42, world-42.js pushU)
   const m = base.clone();
   m.onBeforeCompile = sh => {
     M.cozy(sh);
-    sh.uniforms.uWind = windTime;
-    sh.vertexShader = 'uniform float uWind;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.uniforms.uWind = windTime; sh.uniforms.uPush = pushU;
+    sh.vertexShader = 'uniform float uWind; uniform vec3 uPush[4];\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vec4 wpos = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         wpos = instanceMatrix * wpos;
@@ -141,14 +141,21 @@ function windy(base, amp) {
       float hh = max(position.y, 0.0);
       float ww = sin(uWind * 1.6 + wpos.x * 0.55 + wpos.z * 0.35) + 0.45 * sin(uWind * 3.3 + wpos.x * 1.7 - wpos.z);
       transformed.x += ww * ${amp.toFixed(4)} * hh * hh;
-      transformed.z += ww * ${(amp * 0.6).toFixed(4)} * hh * hh;`);
+      transformed.z += ww * ${(amp * 0.6).toFixed(4)} * hh * hh;
+      ${push ? `vec3 pd42 = vec3(0.0);
+      for (int i = 0; i < 4; i++) { vec2 dv = wpos.xz - uPush[i].xy; float dd = length(dv), pk = uPush[i].z * (1.0 - smoothstep(0.12, 0.75, dd)); pd42.xz += dv / max(dd, 0.06) * pk; pd42.y -= pk * 0.45; }
+      mat3 tl42 = transpose(mat3(modelMatrix));
+      #ifdef USE_INSTANCING
+        tl42 = transpose(mat3(instanceMatrix)) * tl42;
+      #endif
+      transformed += tl42 * pd42 * min(hh, 1.0) * ${push.toFixed(3)};` : ''}`);
     // doppelseitige Halme: Rückseite nicht umdrehen, sonst wirkt sie grau
     if (base.side === THREE.DoubleSide) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal);');
   };
-  m.customProgramCacheKey = () => 'wind' + amp;
+  m.customProgramCacheKey = () => 'wind' + amp + 'p' + push;
   return m;
 }
-const WIND_CROP = windy(M.MAT, 0.09), WIND_TREE = windy(M.MAT, 0.012);
+const WIND_CROP = windy(M.MAT, 0.09, 0.3), WIND_TREE = windy(M.MAT, 0.012);
 const CLOUD_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
 CLOUD_MAT.defines = { NO_CURVE: '' };
 
@@ -692,7 +699,7 @@ export class World {
       g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((v, i) => i % 3 === 1 ? 1 : 0), 3));
       this.bladeGeo = g;
-      this.bladeMat = windy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 1.3);
+      this.bladeMat = windy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 1.3, 0.9);
     }
     const spots = [];
     for (let x = -MAP; x <= MAP; x++) for (let z = -MAP; z <= MAP; z++) {
@@ -756,6 +763,7 @@ export class World {
       dirt: [10, [0x8a5a3a, 0x6e4a2a, 0xa0714a], 1.8, 2.6, 9, 0.06, 0.6, 0.15],
       water: [14, [0x6cc4ff, 0xbfe9ff, 0x9fdcff], 1.4, 1.2, 9, 0.045, 0.7, 0.7],
       leaf: [12, [0x7cc96a, 0xb6e07a, 0xffe066], 2, 3, 7, 0.06, 0.9, 0.3],
+      rustle42: [4, this.season === 'winter' ? [0xffffff, 0xeef4f8] : this.season === 'autumn' ? [0xe8a03a, 0xd9742a, 0xf2c14e] : [0x7cc96a, 0xb6e07a], 1.4, 2, 7, 0.05, 0.8, 0.3], // ein Busch raschelt (Inselleben 42)
       fruit: [14, [0x6cc04a, 0x8fdc72, 0xff5d5d, 0xffd23f], 2.2, 1.5, 7, 0.07, 1.0, 1.8],
       mist: [2, [0xffffff, 0xe6f6ff], 0.5, 0.8, -0.2, 0.18, 1.4, 0.1],
       plop: [6, [0xe8dcc6, 0xffffff], 1.0, 1.6, 6, 0.05, 0.5, 0.2],
@@ -1723,7 +1731,7 @@ export class World {
         this.groundM.set(sig, e);
       }
       const t = this.time - e.born; // kurzer Hüpfer beim Herunterfallen
-      e.m.position.y = 0.02 + (t < 0.6 ? Math.abs(Math.sin(t * 10)) * 0.5 * (1 - t / 0.6) : 0);
+      fall42(this, e, t); // Inselleben 42: vom Baum fällt es wirklich – sonst der alte kleine Hüpfer
     }
     for (const [sig, e] of this.groundM) if (!seen.has(sig)) { this.vanish(e.m); this.groundM.delete(sig); this.burst(e.x, e.z, 'sparkle', 0.2); }
     // Luftblasen über den Meerestieren
@@ -2261,6 +2269,7 @@ export class World {
     this.syncHome(s);
     this.syncGrass(s);
     this.syncPlayers(players, me, dt, !opt.hideNames);
+    react42(this, s, players); // Inselleben 42: Halme weichen aus, Büsche rascheln
     const indoors = this.target.x > HOME_X / 2, tropic = this.target.z > 150; // im Haus regnet es nicht, auf der Tropeninsel ist immer Sommer
     const info = this.light(s), rain = (s.weather === 'rain' || s.weather === 'storm') && !indoors && !tropic, snowing = s.weather === 'snow' && !indoors && !tropic;
     this.syncFest(s);

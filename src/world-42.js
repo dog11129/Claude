@@ -130,3 +130,42 @@ export function traces42(w, s, hour, night, dt, indoors, tropic) {
   });
   caustics(w, night);
 }
+
+// ---------- Die Insel reagiert ----------
+// Halme und Beete weichen den Figuren aus (Shader windy() in world.js liest uPush: x, z, Stärke)
+export const pushU = { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) };
+const BUSHY = /busch|hecke|strauch|hortensie|flieder|buchs|azalee|hibiskus|duftbluete|kamelie|rose|farn|baum|palme|ahorn|weide|tanne|kiefer|bambus/, TALL = /baum|palme|ahorn|weide|tanne|kiefer/;
+export function react42(w, s, players) {
+  const P = Object.values(players);
+  for (let i = 0; i < 4; i++) { const p = P[i]; pushU.value[i].set(p ? p.x : 0, p ? p.z : 0, p && !p.sw && !p.fh && p.x < 150 ? 1 : 0); }
+  if (w.animations === false) return;
+  // Büsche und Bäume rascheln, wenn jemand sie streift: kurzes Wackeln, ein paar Blätter, ein Geräusch (main.js spielt es von dort)
+  const R = w.react42 ||= { last: new Map(), cool: new Map() }, now = w.time;
+  for (const [id, p] of Object.entries(players)) {
+    const l = R.last.get(id); R.last.set(id, [p.x, p.z]);
+    if (!l || Math.hypot(p.x - l[0], p.z - l[1]) < 0.015 || Math.abs(p.x) > 60 || Math.abs(p.z) > 60) continue;
+    const tx = Math.round(p.x), tz = Math.round(p.z);
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const k = (tx + a) + ',' + (tz + b), wild = w.wildM?.get(k), e = wild || w.objs.get(k), kind = s.obj?.[k]?.k || '';
+      if (!e?.m || Math.hypot(p.x - tx - a, p.z - tz - b) > 0.95 || (R.cool.get(k) || 0) > now || (!wild && !BUSHY.test(kind))) continue;
+      R.cool.set(k, now + 1.6);
+      w.squish(e.m, 0.05, 0.5); w.burst(tx + a, tz + b, 'rustle42', wild || TALL.test(kind) ? 1.3 : 0.5);
+      w.rustled42 = { x: tx + a, z: tz + b };
+    }
+  }
+}
+// Was vom Baum fällt, fällt wirklich: unter der Krone los, ein paar Hüpfer, kullert an seinen Platz (e = Eintrag aus world.groundM)
+export function fall42(w, e, t) {
+  if (e.from === undefined) {
+    w.boot42 ??= e.born; e.from = null;
+    if (e.born - w.boot42 > 1) { // was beim Laden schon dalag, fällt nicht noch einmal
+      let bd = 1.7;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = (Math.round(e.x) + a) + ',' + (Math.round(e.z) + b), d = Math.hypot(a, b); if (d > 0 && d < bd && (w.wildM?.get(k) || TALL.test(w.lastS?.obj?.[k]?.k || ''))) { bd = d; e.from = [a, b]; } }
+    }
+  }
+  const D = 0.95;
+  if (!e.from || t >= D) { e.m.position.set(e.x, 0.02 + (!e.from && t < 0.6 ? Math.abs(Math.sin(t * 10)) * 0.5 * (1 - t / 0.6) : 0), e.z); if (e.from) e.m.rotation.x = e.m.rotation.z = 0; return; }
+  const u = t / D, ease = 1 - (1 - u) ** 2, sx = e.x + e.from[0] * 0.6, sz = e.z + e.from[1] * 0.6;
+  e.m.position.set(sx + (e.x - sx) * ease, 0.02 + Math.abs(Math.cos(u * Math.PI * 2.5)) * 1.5 * (1 - u) ** 1.6, sz + (e.z - sz) * ease);
+  e.m.rotation.z = (1 - ease) * 4 * Math.sign(e.from[0] || 1); e.m.rotation.x = (1 - ease) * 3 * Math.sign(e.from[1] || 1);
+}
