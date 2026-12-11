@@ -1,5 +1,6 @@
 // Natur aus Blender (assets/models/nature.glb): Bäume, Palmen, Felsen, Obst, Muscheln, Unkraut, Grabstellen.
 // Gleiche Aufrufe wie die alten Modelle in models.js; fehlt die Datei, bleiben die alten Modelle.
+import { mergeGeometries } from '../vendor/loaders/BufferGeometryUtils.js';
 import { hasModel, model, part } from './assets.js';
 import * as M from './models.js';
 import { bm } from './blend.js';
@@ -17,6 +18,25 @@ function hang(parent, kind, x, y, z, s = 1) {
   f.traverse(o => { if (o.isMesh) o.castShadow = false; }); // die Krone wirft den Schatten, einzelne Früchte nicht
   parent.add(f);
 }
+// Inselleben 44: alle Früchte eines Baums als EIN Netz je Material (vorher ein Zeichenaufruf je Frucht und Teil).
+// Die Lagen sind für jede Sorte gleich, also einmal bauen und teilen.
+const BUNCH = new Map();
+function hangAll(parent, kind, spots) {
+  const key = kind + spots.map(p => p.join()).join('|');
+  if (!BUNCH.has(key)) {
+    const tmp = new THREE.Group();
+    for (const p of spots) hang(tmp, kind, ...p);
+    tmp.updateMatrixWorld(true);
+    const byMat = new Map();
+    tmp.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { const l = byMat.get(o.material) || []; l.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); byMat.set(o.material, l); } });
+    const parts = [];
+    for (const [mat, geos] of byMat) { const g = mergeGeometries(geos); if (g) { g.computeBoundingSphere(); parts.push([g, mat]); } }
+    BUNCH.set(key, parts.length ? parts : null);
+  }
+  const parts = BUNCH.get(key);
+  if (!parts) { for (const p of spots) hang(parent, kind, ...p); return; } // passt nicht zusammen: wie bisher einzeln
+  for (const [g, mat] of parts) { const m = new THREE.Mesh(g, mat); m.name = 'fruit_' + kind; m.castShadow = false; m.receiveShadow = true; parent.add(m); }
+}
 
 export function wild(kind, season, left, fruit, ready) {
   if (!hasModel('tree_summer')) return M.wild(kind, season, left, fruit, ready);
@@ -24,14 +44,11 @@ export function wild(kind, season, left, fruit, ready) {
   const g = model(kind === 'palm' ? 'palm' : 'tree_' + season);
   if (kind === 'palm') {
     const f = part(g, 'fronds') || g;
-    if (ready) for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4; hang(f, 'kokosnuss', Math.cos(a) * 0.17, -0.16, Math.sin(a) * 0.17); }
+    if (ready) hangAll(f, 'kokosnuss', [0, 1, 2].map(i => { const a = i * 2.1 + 0.4; return [Math.cos(a) * 0.17, -0.16, Math.sin(a) * 0.17]; }));
   } else if (ready && season !== 'winter') {
     // Krone dreht um (0, 1.0, 0); ihr Mittelpunkt liegt auf 1.62
-    const c = part(g, 'crown') || g, cy = c === g ? 0 : c.position.y;
-    for (const [a, e] of FRUIT_AT) {
-      const R = 1.02;
-      hang(c, fruit, Math.cos(a) * Math.cos(e) * R, 1.62 + Math.sin(e) * R * 0.8 - cy, Math.sin(a) * Math.cos(e) * R);
-    }
+    const c = part(g, 'crown') || g, cy = c === g ? 0 : c.position.y, R = 1.02;
+    hangAll(c, fruit, FRUIT_AT.map(([a, e]) => [Math.cos(a) * Math.cos(e) * R, 1.62 + Math.sin(e) * R * 0.8 - cy, Math.sin(a) * Math.cos(e) * R]));
   }
   if (left <= 0) { const w = model('woodchips'); if (w) g.add(w); }
   return g;

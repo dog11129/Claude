@@ -135,7 +135,7 @@ initFun12({ get G() { return G; }, world, toast: (x, k) => toast(x, k), play: n 
 initFun5({ get G() { return G; }, world, touch, get panels() { return panels; }, send: a => send(a), toast: (t, k) => toast(t, k), play: n => play(n), travel: w => travel(w), interrupt: () => interrupt(), listPhotos: async () => [...await photos.list(isleKey(), 'photo'), ...await photos.list(isleKey(), 'moment')] });
 // Alle Grafik-, Kamera- und Anzeige-Einstellungen anwenden
 function applyView() {
-  world.setQuality({ scale: settings.scale, shadows: settings.shadows, bloom: settings.bloom, grass: settings.grass, lights: settings.lights, view: settings.view, style: settings.style, water: settings.water, traces: settings.traces });
+  world.setQuality({ scale: settings.scale, shadows: settings.shadows, bloom: settings.bloom, grass: settings.grass, lights: settings.lights, view: settings.view, style: settings.style, water: settings.water, traces: settings.traces, ao: settings.ao });
   world.camSmooth = settings.camSmooth;
   world.baseEl = settings.camAngle;
   world.animations = settings.anim;
@@ -1470,7 +1470,7 @@ function applySettings(k, redraw) {
   setVolumes();
   if (k === 'music') setMusic(settings.music);
   if (k === 'quality') Object.assign(settings, PRESETS[settings.quality]);
-  if (['quality', 'style', 'scale', 'shadows', 'bloom', 'grass', 'lights', 'view', 'camSmooth', 'camAngle', 'anim', 'uiScale', 'textScale', 'cbMode', 'contrast', 'lefty', 'panelBg', 'panelDim', 'panelBlur'].includes(k)) { store.set('kh.settings', settings); applyView(); }
+  if (['quality', 'style', 'scale', 'shadows', 'bloom', 'grass', 'lights', 'view', 'water', 'traces', 'ao', 'camSmooth', 'camAngle', 'anim', 'uiScale', 'textScale', 'cbMode', 'contrast', 'lefty', 'panelBg', 'panelDim', 'panelBlur'].includes(k)) { store.set('kh.settings', settings); applyView(); }
   if (k === 'landscape') applyLandscape();
   if (k === 'fullscreen' && settings.fullscreen !== isFs()) toggleFullscreen();
   if (redraw && menuScreen === 'settings' && !$('menu').classList.contains('hidden')) $('msettings').innerHTML = settingsHtml(settings, touch);

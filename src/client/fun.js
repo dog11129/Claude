@@ -28,15 +28,19 @@ export function initFun(ctx) {
 // ---------- Ruckel-Schutz: bei dauerhaft wenigen Bildern pro Sekunde die Grafik eine Stufe runter ----------
 const QUALITY_STEPS = ['ultra', 'high', 'mid', 'low'];
 export function autoQuality(dt) {
-  if (C.settings.autoQuality === false || document.hidden || C.G.photo) return;
-  const q = C.G.fpsQ ||= { t: 0, n: 0, slow: 0 };
+  if (C.settings.autoQuality === false || document.hidden) return;
+  if (C.G.photo) { C.world.setPixelScale?.(1); return; } // Fotos immer in voller Auflösung
+  const q = C.G.fpsQ ||= { t: 0, n: 0, slow: 0, good: 0 };
   q.t += dt; q.n++;
-  if (q.t < 4) return;
+  if (q.t < 2) return;
   const fps = q.n / q.t;
-  q.slow = fps < 24 ? q.slow + 1 : 0;
   q.t = 0; q.n = 0;
+  // Inselleben 44: dynamische Auflösung – erst ein paar Bildpunkte weniger (höchstens auf 60 %), läuft es wieder flüssig, langsam zurück
+  const step = pixelStep(C.world.pxScale ?? 1, fps, C.settings.fps, q);
+  if (step) { C.world.setPixelScale(step); return; }
+  q.slow = fps < 24 ? q.slow + 1 : 0;
   const i = QUALITY_STEPS.indexOf(C.settings.quality);
-  if (q.slow >= 3 && i >= 0 && i < QUALITY_STEPS.length - 1) {
+  if (q.slow >= 6 && i >= 0 && i < QUALITY_STEPS.length - 1) {
     q.slow = 0;
     C.settings.quality = QUALITY_STEPS[i + 1];
     Object.assign(C.settings, PRESETS[C.settings.quality]);
@@ -44,6 +48,15 @@ export function autoQuality(dt) {
     C.applyView();
     C.toast(`🐢 Das Spiel hat geruckelt – Grafik automatisch auf „${{ high: 'Hoch', mid: 'Mittel', low: 'Niedrig' }[C.settings.quality]}“ gestellt. (⚙️ Optionen)`);
   }
+}
+
+// Nächste Auflösungsstufe oder 0 (bleibt): unter 80 % des Ziels eine Stufe runter, nach drei ruhigen Messungen (6 s) über 93 % ein halber Schritt hoch
+export function pixelStep(k, fps, cap, q) {
+  const want = Math.min(cap || 60, 60);
+  if (fps < want * 0.8) { q.good = 0; return k > 0.6 + 1e-6 ? Math.max(0.6, +(k - 0.1).toFixed(2)) : 0; }
+  if (fps > want * 0.93 && k < 1 && ++q.good >= 3) { q.good = 0; return Math.min(1, +(k + 0.05).toFixed(2)); }
+  if (fps <= want * 0.93) q.good = 0;
+  return 0;
 }
 
 // ---------- Ballonfahrt ----------

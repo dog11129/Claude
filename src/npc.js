@@ -1,5 +1,6 @@
 // Dorfbewohner: vier Tier-Nachbarn mit eigenem Modell, Animation, Vorlieben und Sprüchen.
 // Aufbau wie avatar.js: Gelenk-Gruppen, jedes Teil EIN Mesh mit Vertex-Farben (merge + MAT) -> höchstens 10 Draw-Calls.
+import { wind44 } from './sway44.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { jointed, gait42 } from './joints42.js';
 import { MAT, merge, box, cyl } from './models.js';
@@ -442,7 +443,7 @@ export function makeNpc(id) {
   root.userData.id = id;
   root.userData.headTop = new THREE.Box3().setFromObject(root).max.y;
 
-  let ph = 0, T = Math.random() * 9, blinkAt = 1 + Math.random() * 3, mood = null, moodT = 0;
+  let ph = 0, T = Math.random() * 9, blinkAt = 1 + Math.random() * 3, mood = null, moodT = 0, lastS = 0;
   const c = { ...REST }, v = { hx: 0, hy: 0, hz: 0, ear: 0, tail: 0 }; // v: Kopf, Ohren und Schwanz sind gefedert und wippen nach
   const SIT = 0.14; // so tief rutscht die Figur beim Hinsetzen (etwa eine Beinlänge)
   root.userData.update = (dt, st = {}) => {
@@ -508,6 +509,9 @@ export function makeNpc(id) {
     if (T > blinkAt && mood !== 'sleep') { if (T > blinkAt + 0.13) blinkAt = T + 2 + Math.random() * 3; else if (mood !== 'surprised') t.eye = 0.1; }
 
     const k = 1 - Math.exp(-dt * 16), h = Math.min(dt, 0.05);
+    // Inselleben 44: Anlaufen und Bremsen schlägt auf Ohren und Schwanz durch, draußen wehen sie ein wenig im Wind
+    const acc = (s - lastS) / Math.max(dt, 1e-3); lastS = s;
+    if (!st.calm) { v.ear -= Math.max(-6, Math.min(6, acc)) * 0.25; v.tail += Math.max(-6, Math.min(6, acc)) * 0.3; t.ear += wind44.v * Math.sin(T * 2.3) * 0.1; t.tail += wind44.v * Math.sin(T * 1.9) * 0.12; }
     for (const n in c) {
       if (n in v && !st.calm) { v[n] += ((t[n] - c[n]) * 150 - v[n] * 13) * h; c[n] += v[n] * h; } // Feder statt Angleichen: leichtes Nachwippen
       else c[n] += (t[n] - c[n]) * k;

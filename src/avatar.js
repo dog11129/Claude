@@ -1,5 +1,6 @@
 // Spieler-Avatare: anpassbares Aussehen, Gelenke (Hüfte, Schultern, Hals) für Animationen, Werkzeug in der Hand, Haustiere.
 // Jedes Körperteil ist EIN Mesh mit Vertex-Farben (merge + MAT) -> 8 Draw-Calls pro Spieler, 5 pro Haustier.
+import { swayMat, springStep, applySway, wind44 } from './sway44.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { jointed, gait42 } from './joints42.js';
 import { patMesh } from './patterns.js';
@@ -581,6 +582,8 @@ export function makeAvatar(look) {
   const l = cleanLook(look);
   const root = new THREE.Group(), rig = grp(root), hips = grp(rig, 0, HIP), torso = grp(hips);
   const body = mesh(bgeo(['av_torso_' + l.top], l, 'torso' + [l.top, l.topColor, l.bottomColor], () => torsoParts(l)), torso);
+  if (DRESSES.includes(l.top)) body.material = swayMat(-0.02, 0.25); // Inselleben 44: der Rock schwingt nach
+  const headMat = swayMat(-0.3, 0.25, 0.52, 0.3), sw44 = {}; // … lange Haare, Zöpfe und hohe Hutspitzen auch
   if (l.pat) { // Muster-Shirt: bedruckte Hülle ums Oberteil
     const dress = DRESSES.includes(l.top), g = new THREE.CylinderGeometry(dress ? 0.175 : 0.171, dress ? 0.235 : 0.207, dress ? 0.3 : 0.25, 24, 1, true);
     const pm = patMesh(g, l.pat, { repeat: 2 });
@@ -598,7 +601,8 @@ export function makeAvatar(look) {
   if (l.wrist && l.wrist !== 'none') mesh(bgeo(['av_wrist_' + l.wrist], l, 'wrist' + l.wrist, () => wristParts(l.wrist)), foreL, 0, offL).castShadow = false;
   if (l.neck && l.neck !== 'none') mesh(bgeo(['av_neck_' + l.neck], l, 'neck' + l.neck, () => neckParts(l.neck)), torso).castShadow = false;
   const hand = grp(foreR, 0, -0.25 + offR), neck = grp(torso, 0, 0.38);
-  mesh(bgeo(headNames(l), l, 'head' + [l.skin, l.hairStyle, l.hairColor, l.hat, l.glasses, l.topColor, l.bottomColor], () => headParts(l)), neck, 0, HEAD);
+  const headM = mesh(bgeo(headNames(l), l, 'head' + [l.skin, l.hairStyle, l.hairColor, l.hat, l.glasses, l.topColor, l.bottomColor], () => headParts(l)), neck, 0, HEAD);
+  headM.material = headMat;
   const eyes = mesh(bgeo(['av_eyes_' + l.eyes], l, 'eyes' + l.eyes, () => eyeParts(l.eyes)), neck, 0, HEAD + EY);
   eyes.castShadow = false;
   const face = buildFace(neck);
@@ -606,9 +610,9 @@ export function makeAvatar(look) {
   if (MAKEUP.some(k => l[k] !== 'none')) { const mk = mesh(geo('mk' + MAKEUP.map(k => l[k]).join(), () => makeupParts(l)), neck, 0, HEAD); mk.castShadow = false; }
   const hairN = `av_${HAT_HIDES.includes(l.hat) ? 'hairlow' : 'hair'}_${l.hairStyle}`;
   if (BL() && l.hairStyle !== 'bald' && !hasModel(hairN)) { // Frisur ohne Blender-Modell: aus Code (unter Hüten nur, was unten herausschaut)
-    mesh(geo('hair' + [l.hairStyle, l.hairColor, HAT_HIDES.includes(l.hat)], () => { let h = hairParts(l.hairStyle, l.hairColor); if (HAT_HIDES.includes(l.hat)) h = h.filter(q => (q.g.computeBoundingBox(), q.g.boundingBox.min.y + q.g.boundingBox.max.y < 0.28)); return h; }), neck, 0, HEAD);
+    mesh(geo('hair' + [l.hairStyle, l.hairColor, HAT_HIDES.includes(l.hat)], () => { let h = hairParts(l.hairStyle, l.hairColor); if (HAT_HIDES.includes(l.hat)) h = h.filter(q => (q.g.computeBoundingBox(), q.g.boundingBox.min.y + q.g.boundingBox.max.y < 0.28)); return h; }), neck, 0, HEAD).material = headMat;
   }
-  if (BL() && l.hat !== 'none' && !hasModel('av_hat_' + l.hat)) mesh(geo('hat' + [l.hat, l.topColor, l.bottomColor, l.hairColor], () => hatParts(l)), neck, 0, HEAD); // Hut ohne Blender-Modell: aus Code
+  if (BL() && l.hat !== 'none' && !hasModel('av_hat_' + l.hat)) mesh(geo('hat' + [l.hat, l.topColor, l.bottomColor, l.hairColor], () => hatParts(l)), neck, 0, HEAD).material = headMat; // Hut ohne Blender-Modell: aus Code
 
   if (l.ear && l.ear !== 'none') mesh(bgeo(['av_ear_' + l.ear], l, 'ear' + l.ear, () => earParts(l.ear)), neck, 0, HEAD).castShadow = false;
 
@@ -732,6 +736,7 @@ export function makeAvatar(look) {
       if (n in v && !st.calm) { v[n] += ((t[n] - c[n]) * 170 - v[n] * 15) * h; c[n] += v[n] * h; } // Feder statt Angleichen: leichtes Nachwippen
       else c[n] += (t[n] - c[n]) * k;
     }
+    if (!st.calm) { const o = springStep(sw44, root.position.x, root.position.z, root.rotation.y, dt, wind44.v, T); applySway(root, headM, o); if (body.material !== MAT) applySway(root, body, o); } // Inselleben 44
     rig.position.set(0, c.y, c.z); rig.rotation.set(c.rx, st.emote === '✨' || st.emote === '💫' ? t.ry % (Math.PI * 2) : c.ry, c.rz);
     torso.rotation.set(c.tx, c.ty, c.tz);
     body.scale.y = 1 + br * 0.012;

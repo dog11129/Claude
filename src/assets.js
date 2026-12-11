@@ -90,6 +90,19 @@ export function compact(geo) {
     geo.setAttribute(k, new THREE.BufferAttribute(out, a.itemSize, true));
   }
 }
+// Inselleben 44: was flach am Boden liegt (Pfütze, Weg, Grabstelle, Teppich), wirft keinen sichtbaren Schatten –
+// also gar nicht erst ins Schattenbild zeichnen
+const FB = new THREE.Box3(), FM = new THREE.Matrix4(), FI = new THREE.Matrix4();
+export function noFlatShadow(root) {
+  root.updateMatrixWorld(true);
+  FI.copy(root.matrixWorld).invert();
+  root.traverse(o => {
+    if (!o.isMesh || !o.castShadow) return;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    FB.copy(o.geometry.boundingBox).applyMatrix4(FM.multiplyMatrices(FI, o.matrixWorld));
+    if (FB.max.y - FB.min.y < 0.04 && FB.max.y < 0.08) o.castShadow = false;
+  });
+}
 function register(gltf, file) {
   for (const root of [...gltf.scene.children]) {
     const names = new Set();
@@ -105,6 +118,7 @@ function register(gltf, file) {
       o.receiveShadow = !glow;
       o.geometry.computeBoundingSphere();
     });
+    if (!file.startsWith('world')) noFlatShadow(root);
     const clips = gltf.animations.filter(c => c.tracks.length && c.tracks.every(t => names.has(t.name.split('.')[0])));
     root.position.set(0, 0, 0);
     LIB.set(root.name, { root, clips, file });

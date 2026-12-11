@@ -94,6 +94,17 @@ Einmal **Meine Inseln → 🌍 Serverwelt → Zur Serverwelt machen**, den Link 
 - **Schneller:** Nachbarn, die keinen Weg finden, suchen nur noch alle 2 Sekunden neu statt in jedem Bild – mit vielen Deko-Sachen sinkt die Rechenzeit je Bild deutlich (gemessen 30 → 12 ms).
 - **Stil:** Die großen Menü-Knöpfe färben nicht mehr auf Jahresrückblick, Adventstür 24 und große Meldungen ab.
 
+### ✨ Neu: Feinschliff (Inselleben 44)
+
+Fünf Dinge aus der Liste „Ans Limit“, wieder nur Darstellung – **im Spielstand ändert sich nichts**.
+
+- **Weiche Eckschatten** (Schalter: Menü ➜ Grafik ➜ „Weiche Eckschatten“, `Q.ao`, an in Hoch und Ultra): `world-44.js` `AOPass` rechnet aus der Tiefe des Hauptbilds (DepthTexture am Ziel des Composers, Float), wo es ringsum näher zur Kamera wird – halbe Auflösung, 12 Proben in einer Spirale, Normale aus den Nachbarpunkten. Beim Zusammensetzen weichgezeichnet, ohne über Tiefenkanten zu verwischen. Die Tiefe kommt aus dem Hauptbild, also stimmt sie mit der gekrümmten Welt. Die Schalter „Echtes Wasser“ und „Wetterspuren“ wirken jetzt auch sofort (vorher erst nach dem nächsten Grafikwechsel).
+- **Nachschwingen** (`sway44.js`): Kopf (mit Haaren und Hut aus Code) und Kleider der Spielfiguren bekommen je ein eigenes Material; im Vertex-Shader wird alles unter einer Schnittlinie (lange Haare, Zöpfe, Rocksaum) bzw. über einer oberen Linie (hohe Hutspitzen) um den Federweg verschoben – keine Nähte. `springStep` ist eine Feder gegen Beschleunigung, Laufrichtung, Drehung und Wind (`wind44`, je Bild von `world.js` gesetzt); höchstens 9 cm, bei Ortswechseln kein Ausschlag. Nachbarn: Anlaufen und Bremsen stoßen die schon vorhandenen Federn von Ohren und Schwanz an (`npc.js`). Atemwölkchen im Winter (`world.js` `breath44`, Teilchen `breath`).
+- **Fließende Jahreszeiten** (`seasonBlend`, `treeTurn`): in den letzten drei von sieben Tagen geht es in Zwölftel-Schritten in die nächste Jahreszeit über – Bodenfarben (`colorGround(season, next, f)`, vor dem Winter nur ein Hauch Reif), Grasfarbe, Bäume einzeln nach Lage (Bäume mit reifem Obst erst mit der neuen Jahreszeit), Vorgeschmack-Teilchen (`fall`, `flake`, `petal`).
+- **Himmel**: runder Mond (`makeMoon`) mit Phase nach echtem Datum (`moonPhase`, im Blickraum geschattet), Milchstraße als Sternenband plus Schimmer im Himmels-Shader (`milkyWay`, `MILKY_GLSL`) in klaren Nächten, Sonnenstrahlen am Vormittag nach einem Regentag (`makeRays`, `updateRays`, gleiche Bedingung wie der Regenbogen).
+- **Flüssiger** (gemessen mit eurem Spielstand, Grafik „Hoch“, auf dem Dorfplatz): Früchte eines Baums sind ein Netz statt einzelner Teile (`nature.js` `hangAll`), flache Dinge am Boden werfen keinen Schatten mehr (`assets.js` `noFlatShadow`), das Spiegelbild lässt Beete, Fundsachen, Grabstellen und Pfützen weg – Schattenbild 168 → 142, Spiegelbild 321 → 250 Zeichenaufrufe. Dazu dynamische Auflösung (`client/fun.js` `pixelStep`, `world.setPixelScale`: unter 80 % der Bildrate 10 % weniger Bildpunkte, bis 60 %; nach drei ruhigen Messungen 5 % zurück; Fotos immer voll) und bei ≤ 75 % Schatten nur jedes dritte Bild neu. Die Grafikstufe sinkt erst, wenn das nicht reicht.
+- Test: `test/feinschliff44.test.mjs`.
+
 ### 🧰 Neu: Werkstatt Blender (Inselleben 43)
 
 331 neue Modelle, alle in Blender gebaut (`place20.glb`, `furniture20.glb`), dazu 282 Icons aus Blender. Nur neue Einträge – **im Spielstand ändert sich nichts**.

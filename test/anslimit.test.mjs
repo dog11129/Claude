@@ -34,7 +34,7 @@ test('Schalter: „Echtes Wasser“ und „Wetterspuren“ stehen in jeder Vorei
   for (const [k, p] of Object.entries(PRESETS)) { assert.equal(typeof p.water, 'boolean', k); assert.equal(typeof p.traces, 'boolean', k); }
   assert.equal(PRESETS.low.water, false); assert.equal(PRESETS.low.traces, false); assert.equal(PRESETS.high.water, true); assert.equal(PRESETS.high.traces, true);
   const world = readFileSync(new URL('../src/world.js', import.meta.url), 'utf8'); // world.js braucht einen Browser – hier nur der Text
-  assert.equal((world.match(/lights: \d, water: (true|false), traces: (true|false) }/g) || []).length, 3, 'auch die drei festen Stufen der Welt kennen beide Schalter');
+  assert.equal((world.match(/lights: \d, water: (true|false), traces: (true|false)(, ao: (true|false))? }/g) || []).length, 3, 'auch die drei festen Stufen der Welt kennen beide Schalter');
   assert.ok(world.includes('water: !!q.water, traces: !!q.traces'));
   for (const name of ['Echtes Wasser', 'Wetterspuren', 'Ohne Schnitt durch Türen und Tore', 'Die Insel reagiert', 'Raumklang', 'Knie und Ellbogen', 'Start in Sekunden']) assert.ok(GUIDE.some(g => g[2] === name), `Inselführer: ${name}`);
 });

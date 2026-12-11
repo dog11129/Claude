@@ -64,6 +64,8 @@ import { building } from './buildings.js';
 import { Zones } from './zones.js';
 import { tickAssets, part, snow, model, hasModel, GLOW_VC, tex, flatGeometry, groundHook } from './assets.js';
 import { reflect42, traces42, REAL_GLSL, react42, fall42, pushU } from './world-42.js';
+import { AOPass, seasonBlend, treeTurn, moonMaterial, moonPhase, makeMoon, milkyWay, MILKY_GLSL, makeRays, updateRays } from './world-44.js';
+import { wind44 } from './sway44.js';
 import { makeFurniture, makeRoom, FURNITURE } from './furniture.js';
 import { LIGHTS } from './furni-data.js';
 import { furnSig18, furnPic18, furnModel18, clipAbove } from './world-extra13.js';
@@ -160,9 +162,9 @@ const CLOUD_MAT = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false
 CLOUD_MAT.defines = { NO_CURVE: '' };
 
 export const QUALITY = {
-  low: { ratio: 1, shadows: 0, bloom: false, grass: 0, lights: 0, water: false, traces: false },
-  mid: { ratio: 1.5, shadows: 1024, bloom: false, grass: 4, lights: 0, water: false, traces: true },
-  high: { ratio: 2, shadows: 2048, bloom: true, grass: 9, lights: 4, water: true, traces: true }, // water/traces: Inselleben 42 (world-42.js)
+  low: { ratio: 1, shadows: 0, bloom: false, grass: 0, lights: 0, water: false, traces: false, ao: false },
+  mid: { ratio: 1.5, shadows: 1024, bloom: false, grass: 4, lights: 0, water: false, traces: true, ao: false },
+  high: { ratio: 2, shadows: 2048, bloom: true, grass: 9, lights: 4, water: true, traces: true, ao: true }, // water/traces: Inselleben 42 (world-42.js), ao: Inselleben 44 (world-44.js)
 };
 
 function fenceMask(s, k) {
@@ -282,11 +284,11 @@ export class World {
   setQuality(q) {
     // style 'orig' (kurz: look) = Bildstil „Wie im Original“ – glatter, gemusterter Rasen statt Halmen, weiches Licht, runde Schatten, mehr Tiefenunschärfe
     const look = typeof q === 'object' && q.style === 'orig';
-    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: look ? 0 : q.grass, lights: q.lights ? 4 : 0, exact: true, look, water: !!q.water, traces: !!q.traces } : QUALITY[q] || QUALITY.mid;
+    const Q = this.Q = typeof q === 'object' ? { ratio: Math.max(0.5, Math.min(devicePixelRatio, 2) * (q.scale || 1)), shadows: q.shadows, bloom: q.bloom, grass: look ? 0 : q.grass, lights: q.lights ? 4 : 0, exact: true, look, water: !!q.water, traces: !!q.traces, ao: !!q.ao } : QUALITY[q] || QUALITY.mid;
     if (this.groundMat) { this.groundMat.map = look ? this.lawnTex : this.grassTex; this.groundMat.needsUpdate = true; }
     this.quality = q;
     const r = this.renderer;
-    r.setPixelRatio(Q.exact ? Q.ratio : Math.min(devicePixelRatio, Q.ratio));
+    r.setPixelRatio((Q.exact ? Q.ratio : Math.min(devicePixelRatio, Q.ratio)) * (this.pxScale ?? 1));
     if (typeof q === 'object') { this.fogNear = this.scene.fog.near = 34 * (q.view || 1); this.fogFar = this.scene.fog.far = 80 * (q.view || 1); }
     r.shadowMap.enabled = !!Q.shadows;
     r.shadowMap.type = look ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // nur PCF kennt einen Weichheits-Radius
@@ -309,11 +311,12 @@ export class World {
     this.composer?.passes.forEach(p => p.dispose?.());
     this.composer?.renderTarget1.dispose();
     this.composer?.renderTarget2.dispose();
-    this.composer = this.bloom = this.finish = null;
-    if (Q.bloom || look) { // der Stil braucht den Abschlussfilter auch ohne Leuchten
-      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+    this.composer = this.bloom = this.finish = this.ao44 = null;
+    if (Q.bloom || look || Q.ao) { // der Stil braucht den Abschlussfilter auch ohne Leuchten
+      const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: Q.ao ? new THREE.DepthTexture(1, 1, THREE.FloatType) : null });
       this.composer = new EffectComposer(r, rt);
       this.composer.addPass(new RenderPass(this.scene, this.camera));
+      if (Q.ao) this.composer.addPass(this.ao44 = new AOPass(this.camera, look ? 0.8 : 1)); // Inselleben 44: weiche Schatten in Ecken
       if (Q.bloom) { this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.35, 0.55, 0.92); this.composer.addPass(this.bloom); }
       this.composer.addPass(new OutputPass());
       this.finish = new ShaderPass(FINISH);
@@ -323,6 +326,17 @@ export class World {
     }
     this.grassSig = null;
     this.scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+    this.resize();
+  }
+
+  // Inselleben 44: dynamische Auflösung (client/fun.js autoQuality) – k = Anteil der eingestellten Auflösung (0,6 … 1)
+  setPixelScale(k) {
+    k = Math.max(0.6, Math.min(1, k));
+    if (k === (this.pxScale ?? 1) || !this.Q) return;
+    this.pxScale = k;
+    const r = this.renderer;
+    r.setPixelRatio((this.Q.exact ? this.Q.ratio : Math.min(devicePixelRatio, this.Q.ratio)) * k);
+    this.composer?.setPixelRatio(r.getPixelRatio());
     this.resize();
   }
 
@@ -338,11 +352,11 @@ export class World {
 
   // ---------- Himmel, Boden, Teich ----------
   buildSky() {
-    this.skyU = { top: { value: SKY_TOP[0].clone() }, hor: { value: SKY_HOR[0].clone() } };
+    this.skyU = { top: { value: SKY_TOP[0].clone() }, hor: { value: SKY_HOR[0].clone() }, milky: { value: 0 } };
     const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.ShaderMaterial({
       uniforms: this.skyU, side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vp; void main(){ vp = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 hor; varying vec3 vp; void main(){ float h = normalize(vp).y; gl_FragColor = vec4(mix(hor, top, smoothstep(-0.02, 0.45, h)), 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform float milky; varying vec3 vp;' + MILKY_GLSL + 'void main(){ vec3 d = normalize(vp); float h = d.y; vec3 c = mix(hor, top, smoothstep(-0.02, 0.45, h)); if (milky > 0.001) c += milky44(d) * milky * 0.32; gl_FragColor = vec4(c, 1.0); }',
     }));
     sky.renderOrder = -1;
     this.sky = sky;
@@ -355,6 +369,8 @@ export class World {
     sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
     this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false }));
     sky.add(this.stars);
+    sky.add(this.milky = milkyWay()); // Inselleben 44: Milchstraße in klaren Nächten
+    this.scene.add(this.rays44 = makeRays()); // Inselleben 44: Sonnenstrahlen durch die Wolken nach dem Regen
     this.clouds = [];
     for (let i = 0; i < 9; i++) {
       let c = model('cloud_' + (i % 4)); // Wolken aus Blender, sonst die alten Kugelwolken
@@ -370,13 +386,17 @@ export class World {
       this.scene.add(c);
     }
     this.scene.add(sky);
-    // Sonne und Mond mit Gesicht (aus Blender), schweben vor der Kamera am Himmel – sieht man beim Blick nach oben
+    // Sonne mit Gesicht (aus Blender) und runder Mond mit Phase (Inselleben 44), schweben vor der Kamera am Himmel – sieht man beim Blick nach oben
     for (const k of ['skysun', 'skymoon']) {
-      const m = model(k);
+      const m = k === 'skymoon' ? makeMoon() : model(k); // Inselleben 44: runder Mond mit Phasen statt der Sichel
       if (!m) continue;
       const mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, transparent: true });
       mat.defines = { NO_CURVE: '' };
       m.traverse(o => { if (o.isMesh) { o.material = mat; o.castShadow = o.receiveShadow = false; o.renderOrder = -1; } });
+      if (k === 'skymoon') { // Inselleben 44: Mondphase nach echtem Datum
+        const sz = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()), U = this.moon44 = moonMaterial(mat, Math.max(sz.x, sz.y) / 2 * 9);
+        m.traverse(o => { if (o.isMesh) o.onBeforeRender = (r, sc, cam) => U.center.value.copy(m.position).applyMatrix4(cam.matrixWorldInverse); });
+      }
       m.scale.setScalar(k === 'skysun' ? 11 : 9);
       m.frustumCulled = false;
       this[k] = m;
@@ -499,9 +519,12 @@ export class World {
   }
 
   // Boden färben: Rasen (je Jahreszeit), Sand, Klippenwände, Fluss- und Meeresgrund
-  colorGround(season) {
-    const [a, b, c] = { spring: [0x8ad65c, 0x77c94f, 0xa6e070], summer: [0x6cc24a, 0x5cb43f, 0x86d05a], autumn: [0xa9c45a, 0xc4b052, 0xd0b866], winter: [0xeef3f6, 0xdfe8ee, 0xffffff] }[season].map(C);
-    const SAND = C(season === 'winter' ? 0xf2efe6 : 0xf3e0aa), WET_SAND = C(0xd9c48e), ROCK = C(0xa07a55), ROCK2 = C(0x8a6646), BED = C(0x7fb7a8), DEEP = C(0x3f9bb5);
+  colorGround(season, next = null, f = 0) {
+    const PAL = { spring: [0x8ad65c, 0x77c94f, 0xa6e070], summer: [0x6cc24a, 0x5cb43f, 0x86d05a], autumn: [0xa9c45a, 0xc4b052, 0xd0b866], winter: [0xeef3f6, 0xdfe8ee, 0xffffff] };
+    const [a, b, c] = PAL[season].map(C), sandOf = k => C(k === 'winter' ? 0xf2efe6 : 0xf3e0aa);
+    const fk = next === 'winter' ? f * 0.3 : f; // vor dem Winter nur ein Hauch Reif – der Schnee kommt erst mit dem ersten Wintertag
+    if (next && fk > 0) PAL[next].map(C).forEach((x, i) => [a, b, c][i].lerp(x, fk));
+    const SAND = sandOf(season).lerp(sandOf(next || season), fk), WET_SAND = C(0xd9c48e), ROCK = C(0xa07a55), ROCK2 = C(0x8a6646), BED = C(0x7fb7a8), DEEP = C(0x3f9bb5);
     const pos = this.groundGeo.attributes.position, nrm = this.groundGeo.attributes.normal, col = this.groundGeo.attributes.color, tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), n = noise(x * 2.3, z * 2.1) * 0.5 + 0.5, cst = coast(x, z);
@@ -547,9 +570,14 @@ export class World {
   syncSeason(s) {
     this.buildCliffRocks();
     const season = seasonOf(s.day);
-    if (season === this.season) return;
-    this.season = season;
-    this.colorGround(season);
+    // Inselleben 44: fließende Jahreszeiten – in den letzten drei Tagen geht es schon langsam in die nächste über (in Zwölftel-Schritten)
+    const B = seasonBlend(s.day, 6 + (s.dayTime || 0) * 18), fq = Math.round(B.f * 12) / 12;
+    if (season === this.season && fq === this.seasonFq) return;
+    const changed = season !== this.season;
+    this.season = season; this.seasonFq = fq; this.seasonNext = B.next;
+    this.colorGround(season, B.next, fq);
+    this.grassSig = null;
+    if (!changed) return;
     if (this.forest) this.scene.remove(this.forest);
     this.forest = N.scenery((x, z) => grass(x, z) && !buildingAt(x, z) && !onPath(x, z) && !onPlaza(x, z, 0.5) && !RES_SPOTS[key(x, z)], heightAt, season, plateau);
     if (!this.forest.userData.asset) this.forest.children[0].material = WIND_TREE;
@@ -682,7 +710,8 @@ export class World {
 
   // ---------- Gras (instanziert, wiegt im Wind) ----------
   syncGrass(s) {
-    const per = this.season === 'winter' ? 0 : this.Q.grass, sig = `${per}|${this.season}|${keySum(s.obj)}|${keySum(s.tiles)}|${keySum(s.paths)}`;
+    const per = this.season === 'winter' ? 0 : this.Q.grass, sig = `${per}|${this.season}|${this.seasonFq}|${keySum(s.obj)}|${keySum(s.tiles)}|${keySum(s.paths)}`;
+    const hueOf = k => k === 'autumn' ? 0.1 : 0.22, hue = hueOf(this.season) + (hueOf(this.seasonNext) - hueOf(this.season)) * (this.seasonFq || 0); // Inselleben 44: färbt sich langsam um
     if (sig === this.grassSig) return;
     this.grassSig = sig;
     if (this.grass) { this.scene.remove(this.grass); this.grass.dispose(); this.grass = null; }
@@ -717,7 +746,7 @@ export class World {
       d.scale.setScalar(0.7 + rnd() * 0.7);
       d.updateMatrix();
       im.setMatrixAt(i, d.matrix);
-      im.setColorAt(i, c.setHSL((this.season === 'autumn' ? 0.1 : 0.22) + rnd() * 0.1, 0.5, 0.82 + rnd() * 0.14));
+      im.setColorAt(i, c.setHSL(hue + rnd() * 0.1, 0.5, 0.82 + rnd() * 0.14));
       i++;
     }
     this.grass = im;
@@ -780,14 +809,29 @@ export class World {
       splash: [3, [0xcfe8ff], 0.8, 1.2, 9, 0.025, 0.3, 0.02],
       petal: [1, [0xffc8dc, 0xffb7d0, 0xffffff], 0.6, 0, 0.35, 0.05, 9, 4],
       fall: [1, [0xf0a040, 0xd9583a, 0xf2c94c], 0.6, 0, 0.4, 0.06, 9, 4],
+      flake: [1, [0xffffff, 0xf2f7ff], 0.35, 0, 0.22, 0.035, 9, 4], // Inselleben 44: erste Schneeflocken vor dem Winter
+      breath: [1, [0xffffff, 0xf4f8fb], 0.12, 0.25, -0.12, 0.045, 1.0, 1], // Inselleben 44: Atemwölkchen
       snowball: [8, [0xffffff, 0xeef4f8], 1.2, 2, 8, 0.06, 0.6, 0.3],
     }[kind];
     if (!K) return;
     const [n, cols, v, up, g, size, life, y0] = K;
     for (let i = 0; i < n && this.parts.length < 1300; i++) {
       const a = Math.random() * Math.PI * 2, sp = v * (0.4 + Math.random() * 0.6);
-      this.parts.push({ x, y: y ?? y0, z, vx: Math.cos(a) * sp, vy: up * (0.6 + Math.random() * 0.5), vz: Math.sin(a) * sp, g, size, life: life * (0.7 + Math.random() * 0.5), age: 0, c: C(cols[i % cols.length]), grow: kind === 'smoke' });
+      this.parts.push({ x, y: y ?? y0, z, vx: Math.cos(a) * sp, vy: up * (0.6 + Math.random() * 0.5), vz: Math.sin(a) * sp, g, size, life: life * (0.7 + Math.random() * 0.5), age: 0, c: C(cols[i % cols.length]), grow: kind === 'smoke' || kind === 'breath' });
     }
+  }
+  // Inselleben 44: Atemwölkchen vor dem Mund – Spieler und Nachbarn in der Nähe, jede Figur in ihrem eigenen Takt
+  breath44() {
+    const puff = (x, z, e, m) => {
+      if (!m?.visible || Math.abs(x - this.target.x) > 14 || Math.abs(z - this.target.z) > 11) return;
+      if (e.b44 === undefined) e.b44 = this.time + Math.random() * 3;
+      if (this.time < e.b44) return;
+      e.b44 = this.time + 2.6 + Math.random() * 1.8;
+      const ry = m.rotation.y, y = m.userData.setHeld ? 0.88 : (m.userData.headTop || 1.3) * 0.7; // Spielfigur: Mundhöhe fest
+      this.burst(x + Math.sin(ry) * 0.26, z + Math.cos(ry) * 0.26, 'breath', y);
+    };
+    for (const e of this.players.values()) puff(e.m.position.x, e.m.position.z, e, e.m);
+    for (const e of this.npcM?.values() || []) if (e.awake) puff(e.x, e.z, e, e.m);
   }
   updateParticles(dt) {
     const d = this.dummy;
@@ -1363,15 +1407,18 @@ export class World {
       const kind = all[k], fr = kind === 'rock' ? '' : fruitOf(s, k);
       const left = s.res?.[k] ?? 3, ready = kind !== 'rock' && fruitReady(s, k);
       let e = this.wildM.get(k);
-      if (e && (e.kind !== kind || e.fr !== fr || e.season !== this.season || e.alive !== left > 0 || e.ready !== ready)) { this.scene.remove(e.m); e = null; }
+      // Inselleben 44: im Übergang färbt sich ein Baum nach dem anderen um (Bäume mit reifem Obst erst mit der neuen Jahreszeit)
+      let ts = this.season;
+      if (this.seasonFq > 0 && kind !== 'rock' && kind !== 'palm' && !ready) { const [x, z] = e ? [e.x, e.z] : k.split(',').map(Number); if (treeTurn(x, z, this.seasonFq)) ts = this.seasonNext; }
+      if (e && (e.kind !== kind || e.fr !== fr || e.season !== ts || e.alive !== left > 0 || e.ready !== ready)) { this.scene.remove(e.m); e = null; }
       if (!e) {
         const [x, z] = k.split(',').map(Number);
-        const m = N.wild(kind, this.season, left, fr, ready);
+        const m = N.wild(kind, ts, left, fr, ready);
         m.position.set(x, 0, z);
         m.rotation.y = (x * 3 + z) % 6;
         if (kind !== 'rock' && !m.userData.asset) m.children[0].material = WIND_TREE;
         this.scene.add(m);
-        e = { m, kind, fr, season: this.season, alive: left > 0, ready, x, z };
+        e = { m, kind, fr, season: ts, alive: left > 0, ready, x, z };
         this.wildM.set(k, e);
       }
       if (e.shake > 0) { e.shake -= 1 / 60; e.m.rotation.z = Math.sin(e.shake * 40) * 0.06 * e.shake; }
@@ -1791,6 +1838,10 @@ export class World {
     this.rainbow.traverse(m => { if (m.isMesh) m.material.opacity = 0.32 * this.rainbowA; });
     this.rainbow.position.x = this.target.x;
     this.rainbow.position.z = this.target.z - 110;
+    // Inselleben 44: am selben Vormittag fallen Sonnenstrahlen schräg durch die letzten Wolken (nur auf der Heimatinsel)
+    const ra = rb && hour > 6.5 && this.target.x < HOME_X / 2 && Math.abs(this.target.z) < 150 ? 1 : 0;
+    this.raysA = (this.raysA || 0) + (ra - (this.raysA || 0)) * Math.min(1, (this.dt || 0.016) * 0.8);
+    updateRays(this.rays44, this.raysA, this.target, this.sunDir, this.time, this.yaw);
     // Sternschnuppen in Sternschnuppen-Nächten (nur zum Anschauen und Wünschen, jedes Gerät sieht eigene)
     const night = s.starNight && hour >= 19 && !rain && this.target.x < HOME_X / 2 && this.target.z < 1900;
     if (night && this.shootT < 0 && Math.random() < this.dt / (s.starShower ? 1.4 : 4)) { // Sternschnuppen-Schauer: viel öfter
@@ -1986,6 +2037,11 @@ export class World {
       this.hemi.intensity = Math.max(this.hemi.intensity, 0.9);
       for (const k of ['skysun', 'skymoon']) if (this[k]) this[k].visible = false;
     }
+    // Inselleben 44: Milchstraße nur in klaren, ganz dunklen Nächten; die Mondphase folgt dem echten Datum
+    const mk = this.stars.material.opacity * smooth(0.75, 1, night) * (s.weather === 'sun' || !s.weather ? 0.9 : 0);
+    this.milky.material.opacity = this.skyU.milky.value = mk;
+    this.milky.visible = mk > 0.01;
+    if (this.moon44 && !(this.moonAt44 > this.time)) { this.moonAt44 = this.time + 60; this.moon44.phase.value = moonPhase(); }
     return { hour, night, day };
   }
 
@@ -2272,6 +2328,7 @@ export class World {
     react42(this, s, players); // Inselleben 42: Halme weichen aus, Büsche rascheln
     const indoors = this.target.x > HOME_X / 2, tropic = this.target.z > 150; // im Haus regnet es nicht, auf der Tropeninsel ist immer Sommer
     const info = this.light(s), rain = (s.weather === 'rain' || s.weather === 'storm') && !indoors && !tropic, snowing = s.weather === 'snow' && !indoors && !tropic;
+    wind44.v = indoors ? 0 : s.weather === 'storm' ? 1 : rain ? 0.6 : snowing ? 0.45 : 0.25; // Inselleben 44: Haare und Ohren wehen
     this.syncFest(s);
     this.syncExtras(s);
     this.syncPuddles(s, info.hour);
@@ -2363,7 +2420,7 @@ export class World {
     // damit nichts flimmert; bei Ortswechseln sofort neu.
     const jump = !this.sunAt || Math.abs(this.sunAt.x - this.target.x) > 6 || Math.abs(this.sunAt.z - this.target.z) > 6;
     this.shadowTick = (this.shadowTick || 0) + 1;
-    if (this.shadowTick % 2 === 0 || jump || !this.Q?.shadows) {
+    if (this.shadowTick % ((this.pxScale ?? 1) <= 0.75 ? 3 : 2) === 0 || jump || !this.Q?.shadows) { // Inselleben 44: kämpft das Gerät, nur jedes dritte Bild
       this.sun.position.copy(this.target).addScaledVector(this.sunDir, 35);
       this.sun.target.position.copy(this.target);
       (this.sunAt ||= new THREE.Vector3()).copy(this.target);
@@ -2407,6 +2464,11 @@ export class World {
       // Jahreszeit: Blütenblätter im Frühling, bunte Blätter im Herbst
       const drift = !indoors && Math.abs(this.target.z) < 150 && { spring: 'petal', autumn: 'fall' }[this.season];
       if (drift && !rain && Math.random() < 0.5) this.burst(this.target.x + (Math.random() - 0.5) * 18, this.target.z + (Math.random() - 0.5) * 14, drift, 4 + Math.random() * 2);
+      // Inselleben 44: Vorgeschmack auf die nächste Jahreszeit – erste bunte Blätter, erste Flocken, erste Blüten
+      const pre = !indoors && Math.abs(this.target.z) < 150 && this.seasonFq > 0 && { summer: 'fall', autumn: 'flake', winter: 'petal' }[this.season];
+      if (pre && !rain && Math.random() < this.seasonFq * 0.45) this.burst(this.target.x + (Math.random() - 0.5) * 18, this.target.z + (Math.random() - 0.5) * 14, pre, 4 + Math.random() * 2);
+      // Atemwölkchen: im Winter (und in den letzten Herbsttagen) draußen, alle paar Sekunden
+      if (!indoors && Math.abs(this.target.z) < 150 && (this.season === 'winter' || (this.seasonNext === 'winter' && this.seasonFq > 0.5))) this.breath44();
     }
     this.updateParticles(dt);
     this.updateTweens(dt);

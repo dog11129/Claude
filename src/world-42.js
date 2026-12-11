@@ -49,6 +49,9 @@ export function reflect42(w) {
   clip.multiplyScalar(2 / clip.dot(q));
   pm[2] = clip.x; pm[6] = clip.y; pm[10] = clip.z + 1 - 0.003; pm[14] = clip.w;
   const hide = (w.noRefl42 || []).filter(o => o.visible), rt0 = r.getRenderTarget(), auto = r.shadowMap.autoUpdate;
+  // Inselleben 44: Kleinkram am Boden (Beete, Muscheln, Fundsachen, Grabstellen, Pfützen) sieht man im Spiegelbild nicht – weglassen
+  for (const M of [w.crops, w.pickM, w.groundM, w.digM]) if (M) for (const e of M.values()) if (e.m?.visible) hide.push(e.m);
+  for (const p of w.puddles || []) if (p.m.visible) hide.push(p.m);
   for (const o of hide) o.visible = false;
   r.shadowMap.autoUpdate = false;
   r.setRenderTarget(R.rt); r.clear(); r.render(w.scene, v); r.setRenderTarget(rt0);
