@@ -7,6 +7,9 @@ const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const CODE = /^[A-Z0-9]{5}$/, KEY = /^[A-Z2-9]{20}$/, ISLE = /^[A-Za-z0-9_-]{1,40}$/, PEER = /^[A-Za-z0-9_-]{4,40}$/;
 const MAX_SAVE = 1_800_000, MAX_ISLES = 40, MAX_MSG = 1_000_000;
+// Cloudflare liefert in getWebSockets() auch schon geschlossene Verbindungen (z. B. ein Handy im Funkloch, das sich neu verbunden
+// hat); send() wirft dort – das darf die Weitergabe an die anderen nicht abbrechen.
+const tell = (ws, m) => { try { ws.send(m); } catch { /* schon zu */ } };
 
 export default {
   async fetch(req, env) {
@@ -45,7 +48,7 @@ export class Room extends DurableObject {
       server.serializeAttachment({ role: 'host', s: sec });
       server.send('{"sys":"ok"}');
       // Gäste, die noch da sind (Gastgeber hat sich neu verbunden), wieder anmelden
-      for (const g of this.ctx.getWebSockets('guest')) { const a = g.deserializeAttachment(); if (a?.id) server.send(JSON.stringify({ sys: 'join', id: a.id })); }
+      for (const g of this.ctx.getWebSockets('guest')) { const a = g.deserializeAttachment(); if (a?.id) tell(server, JSON.stringify({ sys: 'join', id: a.id })); }
     } else {
       if (!PEER.test(id)) return json({ error: 'bad' }, 400);
       if (!hosts.length) { this.ctx.acceptWebSocket(server, ['dead']); server.send('{"sys":"nohost"}'); server.close(4004, 'nohost'); return new Response(null, { status: 101, webSocket: client }); }
@@ -53,7 +56,7 @@ export class Room extends DurableObject {
       this.ctx.acceptWebSocket(server, ['guest', 'g:' + id]);
       server.serializeAttachment({ role: 'guest', id });
       server.send('{"sys":"ok"}');
-      for (const h of hosts) h.send(JSON.stringify({ sys: 'join', id }));
+      for (const h of hosts) tell(h, JSON.stringify({ sys: 'join', id }));
     }
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -61,13 +64,13 @@ export class Room extends DurableObject {
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;
     const a = ws.deserializeAttachment();
     if (a?.role === 'guest') {
-      for (const h of this.ctx.getWebSockets('host')) h.send('{"f":' + JSON.stringify(a.id) + ',"d":' + msg + '}');
+      for (const h of this.ctx.getWebSockets('host')) tell(h, '{"f":' + JSON.stringify(a.id) + ',"d":' + msg + '}');
     } else if (a?.role === 'host') {
       let m;
       try { m = JSON.parse(msg); } catch { return; }
       const d = JSON.stringify(m.d);
-      if (m.to) { for (const g of this.ctx.getWebSockets('g:' + m.to)) g.send(d); }
-      else for (const g of this.ctx.getWebSockets('guest')) { if (m.ex && g.deserializeAttachment()?.id === m.ex) continue; g.send(d); }
+      if (m.to) { for (const g of this.ctx.getWebSockets('g:' + m.to)) tell(g, d); }
+      else for (const g of this.ctx.getWebSockets('guest')) { if (m.ex && g.deserializeAttachment()?.id === m.ex) continue; tell(g, d); }
       if (m.drop) for (const g of this.ctx.getWebSockets('g:' + m.drop)) try { g.close(4003, 'dropped'); } catch { /* */ }
     }
   }
@@ -75,7 +78,7 @@ export class Room extends DurableObject {
   webSocketError(ws) { this.gone(ws); }
   gone(ws) {
     const a = ws.deserializeAttachment();
-    if (a?.role === 'guest') { for (const h of this.ctx.getWebSockets('host')) try { h.send(JSON.stringify({ sys: 'leave', id: a.id })); } catch { /* */ } }
+    if (a?.role === 'guest') { for (const h of this.ctx.getWebSockets('host')) tell(h, JSON.stringify({ sys: 'leave', id: a.id })); }
     else if (a?.role === 'host' && !this.ctx.getWebSockets('host').some(h => h !== ws)) {
       for (const g of this.ctx.getWebSockets('guest')) try { g.send('{"sys":"hostgone"}'); g.close(4005, 'hostgone'); } catch { /* */ }
     }

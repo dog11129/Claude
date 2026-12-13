@@ -14,7 +14,7 @@ const PORT = +process.argv[2] || 8787;
 
 class FakeSocket {
   constructor() { this.q = []; this.real = null; this.att = null; this.tags = []; this.dead = false; }
-  send(m) { if (this.real) this.real.send(m); else this.q.push(m); }
+  send(m) { if (this.dead) throw new TypeError("Can't call WebSocket send() after close()."); if (this.real) this.real.send(m); else this.q.push(m); } // wie bei Cloudflare
   close(code, reason) { this.dead = true; if (this.real) { try { this.real.close(code, reason); } catch { /* */ } } else this.q.push({ close: [code, reason] }); }
   serializeAttachment(a) { this.att = JSON.parse(JSON.stringify(a)); }
   deserializeAttachment() { return this.att; }
